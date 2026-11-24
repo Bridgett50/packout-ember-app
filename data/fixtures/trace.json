@@ -1,0 +1,91 @@
+{
+  "mock": true,
+  "label": "MOCK fixture for UI testing. Derived from Open Images human labels. Not Muse Ember output.",
+  "note": "Zero tokens and $0: no Muse Ember call has been made yet. Real entries come from trace/ledger.jsonl.",
+  "entries": [
+    {
+      "time": "MOCK",
+      "feature": "item_draft",
+      "model": "muse-ember-1.0",
+      "reasoning_effort": "minimal",
+      "input_tokens": 0,
+      "cached_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "prompt_file": "prompts/item-draft.md",
+      "prompt_sha256": "MOCK",
+      "response_id": "MOCK-1"
+    },
+    {
+      "time": "MOCK",
+      "feature": "item_draft",
+      "model": "muse-ember-1.0",
+      "reasoning_effort": "minimal",
+      "input_tokens": 0,
+      "cached_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "prompt_file": "prompts/item-draft.md",
+      "prompt_sha256": "MOCK",
+      "response_id": "MOCK-2"
+    },
+    {
+      "time": "MOCK",
+      "feature": "item_draft",
+      "model": "muse-ember-1.0",
+      "reasoning_effort": "minimal",
+      "input_tokens": 0,
+      "cached_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "prompt_file": "prompts/item-draft.md",
+      "prompt_sha256": "MOCK",
+      "response_id": "MOCK-3"
+    },
+    {
+      "time": "MOCK",
+      "feature": "item_draft",
+      "model": "muse-ember-1.0",
+      "reasoning_effort": "minimal",
+      "input_tokens": 0,
+      "cached_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "prompt_file": "prompts/item-draft.md",
+      "prompt_sha256": "MOCK",
+      "response_id": "MOCK-4"
+    },
+    {
+      "time": "MOCK",
+      "feature": "item_draft",
+      "model": "muse-ember-1.0",
+      "reasoning_effort": "minimal",
+      "input_tokens": 0,
+      "cached_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "prompt_file": "prompts/item-draft.md",
+      "prompt_sha256": "MOCK",
+      "response_id": "MOCK-5"
+    },
+    {
+      "time": "MOCK",
+      "feature": "pack_agent",
+      "model": "muse-ember-1.0",
+      "reasoning_effort": "low",
+      "input_tokens": 0,
+      "cached_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "prompt_file": "prompts/pack-agent.md",
+      "prompt_sha256": "MOCK",
+      "response_id": "MOCK-6"
+    }
+  ]
+}

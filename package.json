@@ -1,0 +1,30 @@
+{
+  "name": "packout-ember",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PackOut Ember: contents packout inventory on Muse Ember (muse-ember-1.0). Hackathon build.",
+  "license": "MIT",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "dev:server": "node server/server.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "start": "node server/server.ts",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "node checkers/run-all.mjs",
+    "photos": "node scripts/source-photos.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

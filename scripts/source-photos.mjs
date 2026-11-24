@@ -1,6 +1,7 @@
 // Builds the open-license demo photo set from Open Images V7 (validation split).
 // No client photos. Each image's own license field must be CC BY 2.0; author and source are recorded.
 // Usage: node scripts/source-photos.mjs <open-images-metadata-dir> [count=200]
+// Full-size downloads go to RAW_DIR (default ../oi-raw, outside the repo); only resized copies enter photos/.
 // Metadata files (download once, outside the repo):
 //   https://storage.googleapis.com/openimages/2018_04/validation/validation-images-with-rotation.csv
 //   https://storage.googleapis.com/openimages/v7/oidv7-val-annotations-human-imagelabels.csv
@@ -60,11 +61,12 @@ for (let round = 0; picked.length < COUNT; round++) {
   if (!added) break;
 }
 
-mkdirSync("photos/raw", { recursive: true });
+const RAW_DIR = process.env.RAW_DIR || "../oi-raw";
+mkdirSync(RAW_DIR, { recursive: true });
 mkdirSync("photos/openimages", { recursive: true });
 const out = [];
 for (const p of picked) {
-  const raw = `photos/raw/${p.img}.jpg`;
+  const raw = `${RAW_DIR}/${p.img}.jpg`;
   const file = `photos/openimages/${p.img}.jpg`;
   if (!existsSync(raw)) execFileSync("curl", ["-sSfL", "-o", raw, `https://s3.amazonaws.com/open-images-dataset/validation/${p.img}.jpg`]);
   if (!existsSync(file)) execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", raw, "-vf", "scale='if(gt(iw,ih),512,-2)':'if(gt(iw,ih),-2,512)'", "-q:v", "4", file]);

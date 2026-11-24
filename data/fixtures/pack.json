@@ -1,0 +1,86 @@
+{
+  "mock": true,
+  "label": "MOCK fixture for UI testing. Derived from Open Images human labels. Not Muse Ember output.",
+  "room": "Living room",
+  "tool_log": [
+    {
+      "step": 1,
+      "tool": "list_items",
+      "args": {
+        "room": "Living room"
+      },
+      "result": "6 approved items",
+      "check": "ok"
+    },
+    {
+      "step": 2,
+      "tool": "create_box",
+      "args": {
+        "box_id": "LR-01",
+        "size": "medium",
+        "fragile": true
+      },
+      "result": "box LR-01 created",
+      "check": "ok"
+    },
+    {
+      "step": 3,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-002",
+        "box_id": "LR-01"
+      },
+      "result": "Bookcase in LR-01",
+      "check": "ok"
+    },
+    {
+      "step": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-006",
+        "box_id": "LR-01"
+      },
+      "result": "Clock in LR-01",
+      "check": "ok"
+    },
+    {
+      "step": 5,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-010",
+        "box_id": "LR-01"
+      },
+      "result": "Couch in LR-01",
+      "check": "ok"
+    },
+    {
+      "step": 6,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-002",
+        "box_id": "LR-02"
+      },
+      "result": "rejected",
+      "check": "rejected: item is already in LR-01 (one item, one box)"
+    },
+    {
+      "step": 7,
+      "tool": "flag_missing_info",
+      "args": {
+        "item_id": "item-015",
+        "field": "serial_number"
+      },
+      "result": "flagged for a serial photo",
+      "check": "ok"
+    },
+    {
+      "step": 8,
+      "tool": "write_room_summary",
+      "args": {
+        "room": "Living room"
+      },
+      "result": "MOCK summary text",
+      "check": "ok"
+    }
+  ]
+}
