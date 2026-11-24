@@ -1,0 +1,42 @@
+// R6: open-license photos only, every one attributed. Read-only.
+import { read, exists, listDir, report } from "./lib.mjs";
+
+const problems = [];
+const LICENSE = "https://creativecommons.org/licenses/by/2.0/";
+if (!exists("photos/manifest.csv")) {
+  report("check-photos (R6 open-license photos)", ["photos/manifest.csv is missing"]);
+} else {
+  const lines = read("photos/manifest.csv").trim().split("\n");
+  const header = parseCsvLine(lines[0]);
+  const need = ["file", "image_id", "label", "license_url", "author", "author_profile_url", "landing_url", "source_dataset"];
+  for (const n of need) if (!header.includes(n)) problems.push(`manifest header missing column ${n}`);
+  const idx = Object.fromEntries(header.map((h, i) => [h, i]));
+  const files = new Set();
+  const attribution = exists("photos/ATTRIBUTION.md") ? read("photos/ATTRIBUTION.md") : "";
+  if (!attribution) problems.push("photos/ATTRIBUTION.md is missing");
+  lines.slice(1).forEach((l, n) => {
+    const r = parseCsvLine(l);
+    const row = n + 2;
+    if (r[idx.license_url] !== LICENSE) problems.push(`manifest row ${row}: license is not CC BY 2.0 (${r[idx.license_url]})`);
+    if (!r[idx.author]) problems.push(`manifest row ${row}: author missing`);
+    if (!/^https:\/\/www\.flickr\.com\//.test(r[idx.landing_url] || "")) problems.push(`manifest row ${row}: landing_url missing`);
+    if (!exists(r[idx.file])) problems.push(`manifest row ${row}: file ${r[idx.file]} not found`);
+    if (attribution && !attribution.includes(r[idx.image_id])) problems.push(`ATTRIBUTION.md does not credit ${r[idx.image_id]}`);
+    files.add(r[idx.file]);
+  });
+  const onDisk = listDir("photos").filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f));
+  for (const f of onDisk) if (!files.has(f)) problems.push(`${f} is not in the manifest (possible client photo)`);
+  for (const f of listDir(".").filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f) && !f.startsWith("photos/") && !f.startsWith("node_modules/") && !f.startsWith("web/dist/") && !f.startsWith("web/node_modules/")))
+    problems.push(`${f}: image outside photos/ (all images must be in the attributed set)`);
+  report("check-photos (R6 open-license photos)", problems, [`${files.size} manifest photo(s), ${onDisk.length} image file(s) on disk`]);
+}
+
+function parseCsvLine(line) {
+  const out = []; let cur = ""; let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === ",") { out.push(cur); cur = ""; } else cur += c;
+  }
+  out.push(cur); return out;
+}
