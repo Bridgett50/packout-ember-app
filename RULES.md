@@ -1,0 +1,49 @@
+# PackOut Ember: No-Slop Rule Sheet
+
+Every checker, reviewer, and build agent reads this file before each gate. A gate passes only when every automated checker exits 0 and both read-only reviewers (Claude and Codex) return PASS.
+
+Source plan: "PackOut Muse Ember Winning Game Plan," Nov 24, 2026 (owner's Drive). Event rules: https://cerebralvalley.ai/e/muse-ember-hackathon/details (opened Nov 24, 2026).
+
+## Rules
+
+R1. Ember only. Every AI function in this product calls `muse-ember-1.0` through the Meta Model API (`https://api.meta.ai/v1`). The repo contains no other model ID, AI SDK, or AI gateway. Checker: `check-models`.
+
+R2. Spend cap. The project's own ledger stops new calls at $6.00 total, which leaves $4.00 of the $10 event cap untouched. Public Live mode has its own $0.50 cap. Checkers: `check-ledger` and the unit tests.
+
+R3. No live calls before credits and Gate 1. Until the owner's Go for live calls, the real ledger has zero entries, `EMBER_LIVE_ENABLED` defaults to `no`, and fixtures are labeled MOCK. Checker: `check-ledger`.
+
+R4. Public means Replay. The default mode is `replay`. In replay mode the live Ember client cannot be created, so judges and visitors spend nothing. Checker: the unit tests.
+
+R5. No secrets. No API key, token, password, private key, or `.env` file is ever committed, in any commit. Checker: `check-secrets`, which scans the whole git history.
+
+R6. No client data. There are no client photos, names, addresses, claim numbers, or policy numbers. Every photo in `photos/` appears in `photos/manifest.csv` with an open license (CC BY 2.0), author, and source URL, and is credited in `photos/ATTRIBUTION.md`. Checker: `check-photos`.
+
+R7. Every number is reproducible. Any number in the README, the UI copy, or the video comes from a file in this repo: a run log, the ledger, a test result, or a manifest. Mock numbers are labeled MOCK and never presented as results. Checker: `check-claims` (MOCK labels) and the reviewers.
+
+R8. No untested claims. The repo makes no HUBZone, WOSB, 8(a), or finalist claims. It never says "Xactimate-compatible" or "XactContents" unless the import test passed. It states no coverage or causation conclusion; a mold item is only flagged "possible resulting damage" for a person to decide. Checker: `check-claims`.
+
+R9. A person approves every line. No inventory line, box, or export becomes final without a human approval action in the UI. Reviewers check this.
+
+R10. Six screens only: Job, Run, Review, Pack, Export, and Trace. Checker: `check-screens`.
+
+R11. Checkers are read-only. Checker scripts never write, delete, or send anything, and never call the network. Checker: `check-readonly`.
+
+R12. Honest history. The README separates what existed before Nov 23, 2026 (ported from the owner's private PackOut app) from what was built during the hackathon window.
+
+R13. Times are in Central Time (CT) in human-facing docs. Owner-facing docs use no tables and show no public prices.
+
+R14. Trace completeness. Each live call writes one ledger line with: time, feature, model, reasoning effort, input, cached, output, and reasoning tokens, computed cost at Meta's published rates, prompt file and hash, and response ID. Checker: `check-ledger` validates the schema.
+
+## Published prices used for cost math (Meta pricing page, opened Nov 24, 2026)
+
+muse-ember-1.0, Standard mode, requests up to 200K input tokens:
+- $0.10 per 1M input tokens
+- $0.004 per 1M cached input tokens
+- $0.50 per 1M output tokens
+
+Requests over 200K input tokens:
+- $0.30 per 1M input tokens
+- $0.012 per 1M cached input tokens
+- $1.50 per 1M output tokens
+
+Assumption to confirm on the first live call: the usage object follows the OpenAI Responses shape, where reasoning tokens are counted inside `output_tokens` and cached tokens inside `input_tokens`.
