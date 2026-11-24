@@ -1,0 +1,14 @@
+# Images removed after visual review (Gate 1, Nov 24, 2026). Format: ImageID<TAB>reason
+00ec4ba83d648c33	person on screen
+01ada3c0d980be5e	people
+01f26ca52e27a8d9	people
+09ea349ee555b61d	person on TV
+0c295283d2a46bd7	person
+1137115713a9b356	people on TV
+18ae84497163bf21	screen text with names
+078487a2cbd4e706	copyrighted artwork on cover
+2c7d34af39a69273	webpage screenshot text
+3e6f64434b3da5bd	off-topic package
+38f856190cd92fd5	food
+4e27af7b8d8bc34c	food
+66235d2030328e03	people on TV

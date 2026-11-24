@@ -1,0 +1,206 @@
+# Photo attribution
+
+These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). Images with people labels were excluded. No client photos are used anywhere in this project.
+
+Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
+
+- 0a6bc386b28f2aac: "IMG_1741" by Prince Roy, https://www.flickr.com/photos/princeroy/102634476, CC BY 2.0. Label: Bed.
+- caa59ce4f210e906: "colour coded books" by Shay Moradi, https://www.flickr.com/photos/organised/8831035, CC BY 2.0. Label: Bookcase.
+- 45577cf10f4eac50: "DSC02461a" by Sam Churchill, https://www.flickr.com/photos/samchurchill/15863977505, CC BY 2.0. Label: Cabinetry.
+- 02d3d8579d152a67: "Charles and Ray Eames Exhitbit" by Tracy Hunter, https://www.flickr.com/photos/tracyhunter/21478594763, CC BY 2.0. Label: Chair.
+- 05042cfa44abe4f6: "UDLL-handicap-accessible-kitchen-sink" by Joffre Essley, https://www.flickr.com/photos/homesower/8394124620, CC BY 2.0. Label: Chest of drawers.
+- 0201c52dd49833a7: "Old Lucketts Store" by Forsaken Fotos, https://www.flickr.com/photos/55229469@N07/15756222681, CC BY 2.0. Label: Clock.
+- d0dd806989582fe0: "Cafissimo Latte: Der Tchibo Kapselvollautomat im Test" by Sammy Zimmermanns, https://www.flickr.com/photos/baynado/13443512575, CC BY 2.0. Label: Coffeemaker.
+- 02deba0102b5ce2a: "ck one" by Shinji, https://www.flickr.com/photos/cinz/3462051499, CC BY 2.0. Label: Computer keyboard.
+- 00a36f96e31731c4: "Untitled" by Johan Larsson, https://www.flickr.com/photos/johanl/8289365270, CC BY 2.0. Label: Computer monitor.
+- 00f3dbbbf5bdf2cf: "Welcome" by woot, https://www.flickr.com/photos/wuzzlive/15557668485, CC BY 2.0. Label: Couch.
+- 4a05a4f0b4914657: "Sample suite layout at the Ülker Sports Arena" by David Jones, https://www.flickr.com/photos/davidcjones/5862419127, CC BY 2.0. Label: Desk.
+- 0049a724f5dc20e4: "For Sale" by Randen Pederson, https://www.flickr.com/photos/chefranden/20716526735, CC BY 2.0. Label: Guitar.
+- 00d962525f1ea4e7: "normal_1319463631.547224" by no prev, https://www.flickr.com/photos/noprev/6276108767, CC BY 2.0. Label: Houseplant.
+- 0cc863049519f490: "Port Adelaide Football Club, best and fairest trophy" by Port Adelaide Enfield Local History Photos, https://www.flickr.com/photos/paelocalhistory/13396023685, CC BY 2.0. Label: Kettle.
+- 36dc138cd25d2224: "Inside yusupov palace" by Carlton Browne, https://www.flickr.com/photos/carltonbrowne/53499238, CC BY 2.0. Label: Lamp.
+- 12e6fbba563aa075: "geek porn" by Shay Moradi, https://www.flickr.com/photos/organised/8830572, CC BY 2.0. Label: Laptop.
+- 154bb12ff0554141: "Metemos la Bolsa en el Horno" by Javier Lastras, https://www.flickr.com/photos/jlastras/3754681117, CC BY 2.0. Label: Microwave oven.
+- 1773ef49f38531a9: "P6090025" by Benjamin Rabe, https://www.flickr.com/photos/nonuts/19150056, CC BY 2.0. Label: Mirror.
+- 02400d99c2eaf5cc: "watermellon juice with lots of ice!" by Savio Sebastian, https://www.flickr.com/photos/savioseb/5204008897, CC BY 2.0. Label: Mug.
+- 10c183f776fe5e73: "Kitchen" by goblinbox_(queen_of_ad_hoc_bento), https://www.flickr.com/photos/goblinbox/19086154108, CC BY 2.0. Label: Oven.
+- 00714f9e7d062900: "IMG_0369.JPG" by Mark Barry, https://www.flickr.com/photos/markart/151489511, CC BY 2.0. Label: Piano.
+- 0f8c04a91af8c42a: "Papillon pillow" by Melinda, https://www.flickr.com/photos/melindasutton/7248423528, CC BY 2.0. Label: Pillow.
+- 025ffa27eb2ba851: "Untitled" by .dh, https://www.flickr.com/photos/25968780@N03/15196159923, CC BY 2.0. Label: Printer.
+- 0477154c66e5ddcb: "we have a new freezer" by woodleywonderworks, https://www.flickr.com/photos/wwworks/9233825265, CC BY 2.0. Label: Refrigerator.
+- 109579ce7ee8898b: "Cowhide couch" by Davidwhitewolf of Random Nuclear Strikes blog, https://www.flickr.com/photos/8143727@N07/3272414398, CC BY 2.0. Label: Sofa bed.
+- 73c4177f9fa2af3c: "banquetas" by Manuel, https://www.flickr.com/photos/martius/14432421098, CC BY 2.0. Label: Stool.
+- 003775320f1d6937: "Kings casino St Johns Antigua" by wemissedthebus, https://www.flickr.com/photos/24936303@N08/7026265947, CC BY 2.0. Label: Table.
+- 0c9b2fa4f623f229: "Old Sturbridge Village" by Carol, https://www.flickr.com/photos/puresugar/7732640476, CC BY 2.0. Label: Teapot.
+- 007f71665b0812a7: "Rain rain rain, welcome to Sweden" by Sorosh Tavakoli, https://www.flickr.com/photos/sorosh/759905168, CC BY 2.0. Label: Television.
+- 5339d7acea25b7ed: "pantry" by henbogle, https://www.flickr.com/photos/henbogle/5543736519, CC BY 2.0. Label: Toaster.
+- 0d06df53671a61c4: "Crátera de cáliz  figuras rojas V adC y IV adC Altes Museum, Berlín" by Grupo Galatea, https://www.flickr.com/photos/grupogalatea/303686919, CC BY 2.0. Label: Vase.
+- 03d459ae21e00e9a: "washer" by J E Theriot, https://www.flickr.com/photos/jetheriot/6340359139, CC BY 2.0. Label: Washing machine.
+- 01d160559286c930: "Copes i gots Moritz" by Moritz Barcelona, https://www.flickr.com/photos/moritzbarcelona/9501631298, CC BY 2.0. Label: Wine glass.
+- 1229d5e203956ac6: "Bedroom at Treyarnon Youth Hostel" by Heather Cowper, https://www.flickr.com/photos/heatheronhertravels/2276798529, CC BY 2.0. Label: Bed.
+- 06e011fbb8d24f19: "Cherchez l'intru" by *pascal*, https://www.flickr.com/photos/pascal-blachier/201886963, CC BY 2.0. Label: Chair.
+- 06df78346e1d333e: "Wood furniture" by Anugerah Jati, https://www.flickr.com/photos/indonesia-furniture/9476704985, CC BY 2.0. Label: Chest of drawers.
+- 0447d80c8ce6fa36: "Old Analog clock" by Solarbotics, https://www.flickr.com/photos/solarbotics/6863273796, CC BY 2.0. Label: Clock.
+- d39ad8f98ceb04ee: "Oops! II" by Kojach, https://www.flickr.com/photos/kojach/5192583134, CC BY 2.0. Label: Coffeemaker.
+- 0421a6e230527185: "Windows 7 + MacBook" by Esparta Palma, https://www.flickr.com/photos/esparta/3861904561, CC BY 2.0. Label: Computer keyboard.
+- 14dab1085d21f94a: "Ну, куцо как-то выглядит этот обновляемый тикер в FB" by gilipollastv, https://www.flickr.com/photos/14387977@N03/6172905377, CC BY 2.0. Label: Computer monitor.
+- 0651ced5fb5f7a21: "Dinning area" by jgagnon, https://www.flickr.com/photos/jgagnon/8701308063, CC BY 2.0. Label: Couch.
+- 590f63eb87ae3901: "Circulation desk" by Bonner Springs Library, https://www.flickr.com/photos/bonnerlibrary/3619639851, CC BY 2.0. Label: Desk.
+- 05aaa74d02f762d1: "Electric Guitar" by eurok, https://www.flickr.com/photos/21025851@N00/2169185956, CC BY 2.0. Label: Guitar.
+- 00f695485d605b32: "hotel costa linda, venezuela" by derek rose, https://www.flickr.com/photos/derek7272/447606664, CC BY 2.0. Label: Houseplant.
+- 0e5613a5e521f5c5: "Office (upstairs)" by Shawn Hargreaves, https://www.flickr.com/photos/shawnhargreaves/3737459891, CC BY 2.0. Label: Kettle.
+- 48942b0a3a3665e8: "Flagler Lamp" by DeusXFlorida (9,099,774 views) - thanks guys!, https://www.flickr.com/photos/8363028@N08/2874692602, CC BY 2.0. Label: Lamp.
+- 2dfbee88b3b304ae: "My standing desk (as it were)" by Jose Camões Silva, https://www.flickr.com/photos/josecamoessilva/5297450269, CC BY 2.0. Label: Laptop.
+- 1c638bccdd166c99: "Microwave UX Design" by David French, https://www.flickr.com/photos/thedonquixotic/16814556933, CC BY 2.0. Label: Microwave oven.
+- 2305e785c4e0bf51: "1186 Greenwich St" by Brad Coy, https://www.flickr.com/photos/bradfordcoy/4393182016, CC BY 2.0. Label: Mirror.
+- 182c1f2bfa4b4280: "Crazy alien robot coffee machine from the future" by Dan_Sai, https://www.flickr.com/photos/dan_sai/3462798057, CC BY 2.0. Label: Mug.
+- 258d4b14b0a13e52: "Both Options" by Lauren, https://www.flickr.com/photos/laurgasms/6939826084/, CC BY 2.0. Label: Oven.
+- 0555611d6ba08875: "HACK TONALITY" by Aaron Muszalski, https://www.flickr.com/photos/sfslim/14077443303, CC BY 2.0. Label: Piano.
+- 28c9331905cb8c5b: "Eilidh's room" by Iain and Sarah, https://www.flickr.com/photos/sarahandiain/13350590094/, CC BY 2.0. Label: Pillow.
+- 1a9c8dd776481df7: "Canon MF4150 Printer" by Amber &amp; Eric Davila, https://www.flickr.com/photos/ramblinbears/7435907724, CC BY 2.0. Label: Printer.
+- 04b5017f1384f197: "Hmmm" by Sarah, https://www.flickr.com/photos/dichohecho/4477385814, CC BY 2.0. Label: Refrigerator.
+- 306663933be99f85: "Ernie thinks it was mighty nice of me to get such a nice bed for him, but wonders where I plan on sitting." by Marissa Bracke, https://www.flickr.com/photos/marissabracke/8283903999, CC BY 2.0. Label: Sofa bed.
+- 8f9d070358325f77: "Deadstock work boots from the surplus store. &quot;Bearfoot&quot;-brand granulated-cork-and-rubber soles, storm welt, fully lined, no maker's mark." by Eli Naeher, https://www.flickr.com/photos/56883654@N04/6933057609, CC BY 2.0. Label: Stool.
+- 0052ea56ee869426: "The Elusive Eight" by Will Folsom, https://www.flickr.com/photos/willfolsom/5127727938, CC BY 2.0. Label: Table.
+- 29a533ddc9a19a46: "Vase art nouveau (Musée de l'île-de-France)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/21574331225, CC BY 2.0. Label: Teapot.
+- 159f1e673e2b5dd7: "Chak de India!" by Ian Brown, https://www.flickr.com/photos/igb/5582255525, CC BY 2.0. Label: Television.
+- 1beff2cde64b62ab: "CIMG6089" by PRCC88, https://www.flickr.com/photos/54998581@N08/5246617962, CC BY 2.0. Label: Vase.
+- 3243876480654953: "DSC_0066" by lynch_m_j, https://www.flickr.com/photos/mjlynch/8006013362, CC BY 2.0. Label: Washing machine.
+- 17135174fbbf3301: "Rheinhessen 2005ER Weisser Burqunder Trocken" by Yusuke Kawasaki, https://www.flickr.com/photos/u-suke/2835619435, CC BY 2.0. Label: Wine glass.
+- 15e9f230f8f0609f: "zanzariera" by Anthony Majanlahti, https://www.flickr.com/photos/antmoose/12113983, CC BY 2.0. Label: Bed.
+- 07bb1574590ad7fd: "HMCS Haida, Hamilton (460233)" by Robert Linsdell, https://www.flickr.com/photos/boblinsdell/9449213968, CC BY 2.0. Label: Chair.
+- 0774d2f6414c4b10: "Clerks Desk" by Ian Burt, https://www.flickr.com/photos/oddsock/10442984343, CC BY 2.0. Label: Chest of drawers.
+- 097d056ffa82fced: "Vulcan church" by Cinty Ionescu, https://www.flickr.com/photos/10752848@N07/15205925462, CC BY 2.0. Label: Clock.
+- 14be91e9e9170798: "HP200LX Keyboard" by Guwashi999, https://www.flickr.com/photos/guwashi999/2403410016, CC BY 2.0. Label: Computer keyboard.
+- 2499021935fff88f: "0620" by Kosuke Kaneko, https://www.flickr.com/photos/pumpkinkaneko/5456001050/, CC BY 2.0. Label: Computer monitor.
+- 0f29a2812d951d97: "Street Furniture" by Fraser Smith, https://www.flickr.com/photos/frasshanghai/20679219800, CC BY 2.0. Label: Couch.
+- 0dc95bb47db93514: "26th TSGA Jamboree - 06" by brad_bechtel, https://www.flickr.com/photos/wellvis/4435812856, CC BY 2.0. Label: Guitar.
+- 0148fb9a454a9bd0: "Pentecost Flowers 2015" by fourthandfifteen, https://www.flickr.com/photos/chelmsfordblue/17830646170, CC BY 2.0. Label: Houseplant.
+- 1b8b495f818a78f2: "Chinese teapot" by Jeff Hart, https://www.flickr.com/photos/ipeguy/7666465776, CC BY 2.0. Label: Kettle.
+- 66dcab823ea72a7c: "_MG_2255" by Lucas Young, https://www.flickr.com/photos/101318719@N08/10072274416, CC BY 2.0. Label: Lamp.
+- 403656193dc35cad: "OpenBeacon development setup." by makototakeuchi, https://www.flickr.com/photos/makototakeuchi/7775526472, CC BY 2.0. Label: Laptop.
+- 1f2dc2f1001d56d7: "Day 152 - October 12, 2012" by Sonia Belviso, https://www.flickr.com/photos/soniabelviso/8083546065, CC BY 2.0. Label: Microwave oven.
+- 249f37fe659d30e9: "The Rear View" by Nicki Mannix, https://www.flickr.com/photos/nickimm/21562620085, CC BY 2.0. Label: Mirror.
+- 34aebaebe39bfaf0: "Té matutino..." by Carles Caño Valls, https://www.flickr.com/photos/carlescv/6429975597, CC BY 2.0. Label: Mug.
+- 89fb4f3b001d677e: "71/365" by Amy, https://www.flickr.com/photos/amylovesyah/4434546018, CC BY 2.0. Label: Oven.
+- 08d19c47425abccb: "Sticky Keys" by Alan Levine, https://www.flickr.com/photos/cogdog/16898226575, CC BY 2.0. Label: Piano.
+- 36fb4da1df30f769: "Pining for the Great Outdoors" by Sheila Sund, https://www.flickr.com/photos/sheila_sund/8256623138, CC BY 2.0. Label: Pillow.
+- 2beacefc4b7902bb: "２百万円" by hawken king, https://www.flickr.com/photos/hawken/335972623, CC BY 2.0. Label: Printer.
+- 04f2044207c1bff1: "Everything in Ben's Fridge" by Debs (ò‿ó)♪, https://www.flickr.com/photos/littledebbie11/3855498466, CC BY 2.0. Label: Refrigerator.
+- 50e978e23c0308bf: "1B, Bay window, adult children's bedroom, Sherwood Forest Court" by Deb Nystrom, https://www.flickr.com/photos/stella12/12932970774, CC BY 2.0. Label: Sofa bed.
+- 019d4676e353ac67: "_MG_3768" by Sparsh Ahuja, https://www.flickr.com/photos/weliveinabeautifulworld/6943859794, CC BY 2.0. Label: Table.
+- 476bc3f85275a03b: "Dubai 2007 018" by Sy Clark, https://www.flickr.com/photos/sybot/906152801, CC BY 2.0. Label: Teapot.
+- 1f8d2f13a6cd1206: "iMac (5)" by iTopic, https://www.flickr.com/photos/itopic/3581031485, CC BY 2.0. Label: Television.
+- 1fc8f41dad194e06: "Baskets" by PhotoAtelier, https://www.flickr.com/photos/glenbledsoe/4955122623, CC BY 2.0. Label: Vase.
+- 32ad9a324aeedcef: "Waschmaschine mit Lochkarten-Steuerung" by andreas_fischler, https://www.flickr.com/photos/fischler/1559345847, CC BY 2.0. Label: Washing machine.
+- 1b75ec99a2b81fa6: "Untitled" by iza p, https://www.flickr.com/photos/izap/347684238/, CC BY 2.0. Label: Wine glass.
+- 17e05469444c8e0a: "sp-kintakun-ceremony-sweetheart" by Grosir Seprei Online, https://www.flickr.com/photos/grosirseprei/6416405611/, CC BY 2.0. Label: Bed.
+- 0a7c597abf1e90d4: "My cushy set-up (through the dining room window)" by Casey McKinnon, https://www.flickr.com/photos/caseymckinnon/800930629, CC BY 2.0. Label: Chair.
+- 0faf733d08b38efa: "100_0159" by wzombie70, https://www.flickr.com/photos/chrismac70/9073871932, CC BY 2.0. Label: Chest of drawers.
+- 0cf1810cce054319: "Cinc segons, un instant" by Jaume Escofet, https://www.flickr.com/photos/jaumescar/5443993280, CC BY 2.0. Label: Clock.
+- 16bb316c7c76b5a5: "HDR 01 - My Desktop. Gotta clean it sometime..." by Jakob Montrasio, https://www.flickr.com/photos/yakobusan/141738938, CC BY 2.0. Label: Computer keyboard.
+- 32bf2344be92e972: "Unprepared Piano" by Sascha Pohflepp, https://www.flickr.com/photos/saschapohflepp/2922267772, CC BY 2.0. Label: Computer monitor.
+- 0f731adcd7458c2b: "who are u lookin at" by fnstein, https://www.flickr.com/photos/13412697@N08/1366157429, CC BY 2.0. Label: Couch.
+- 0eedb1a0d3b8ddae: "DSC_0207" by steve lodefink, https://www.flickr.com/photos/lodefink/4806460169, CC BY 2.0. Label: Guitar.
+- 0541fb11de1df8de: "Gardening, growing and stocking up the backyard" by Su--May, https://www.flickr.com/photos/su-may/17239481886, CC BY 2.0. Label: Houseplant.
+- 1d7929b66a611ea8: "096" by &gt;littleyiye&lt;, https://www.flickr.com/photos/little_yiye/6317035320, CC BY 2.0. Label: Kettle.
+- 7ec82241cc6bd4cd: "Olympiatulen kuljetuslyhty" by Urheilumuseo, https://www.flickr.com/photos/urheilumuseo/14224958188, CC BY 2.0. Label: Lamp.
+- 4342a7037ea1bdea: "Untitled" by Abdullah Eroğlu, https://www.flickr.com/photos/eabdullah/12073790223, CC BY 2.0. Label: Laptop.
+- 2523ac25dfbfa2f8: "IMG_2003" by Design Build Love, https://www.flickr.com/photos/59265321@N03/5701698231, CC BY 2.0. Label: Microwave oven.
+- 2ef2d4a9f2502fed: "Fireplace, Ardenwood Historic Farm 2014" by Ray Bouknight, https://www.flickr.com/photos/raybouk/15263650777/, CC BY 2.0. Label: Mirror.
+- 42894a81eca95732: "Spearmint tea with a touch of milk. Yum!" by Aaron Stidwell, https://www.flickr.com/photos/rankingfuuta/4645322024, CC BY 2.0. Label: Mug.
+- ba87b8458e637186: "Designer Kitchen" by Dru Bloomfield, https://www.flickr.com/photos/athomeinscottsdale/5321714367, CC BY 2.0. Label: Oven.
+- 0bff5d8cb2c2a2c9: "Piano app UI (tutorial)" by Alan Klim, https://www.flickr.com/photos/igraph/8170733832, CC BY 2.0. Label: Piano.
+- 43d99b3a8c95a41d: "My Cat Is Fatter Than Your Cat" by Joe Shlabotnik, https://www.flickr.com/photos/joeshlabotnik/2176843606, CC BY 2.0. Label: Pillow.
+- 4babec5c7441cf9a: "the squeaky wheel" by Robert Couse-Baker, https://www.flickr.com/photos/29233640@N07/6267610935, CC BY 2.0. Label: Printer.
+- 0b730c49ccf74eae: "Paczki!" by evan p. cordes, https://www.flickr.com/photos/pheezy/3305812121, CC BY 2.0. Label: Refrigerator.
+- 72aca4c6b3b6443d: "sofa" by María Marín, https://www.flickr.com/photos/mariadelao2011/5512026139, CC BY 2.0. Label: Sofa bed.
+- 024f0e5cc2e7b405: "Getting Ready For Eftar" by Zoha Nve, https://www.flickr.com/photos/benetton/2842834308, CC BY 2.0. Label: Table.
+- 668233ba2eb61801: "Like a Coffee Tray on a Table" by Garry Knight, https://www.flickr.com/photos/8176740@N05/6147191008, CC BY 2.0. Label: Teapot.
+- 2dc6e65820bf79f3: "Dead Media, Dead Surveillance Systems - Stasi Apparat" by pixelrust, https://www.flickr.com/photos/pixelrust/6796485393, CC BY 2.0. Label: Television.
+- 2b64b976ad4eb667: "Combination Vase" by Justin Kern, https://www.flickr.com/photos/justin_kern/7284667796/, CC BY 2.0. Label: Vase.
+- 3d332e34175d8fb4: "Cleveland-Allerton Hotel (OHPTC)" by Ohio Redevelopment Projects - ODSA, https://www.flickr.com/photos/63837784@N08/6893011553, CC BY 2.0. Label: Washing machine.
+- 24e7a124ecb7ef0f: "Red wine duo" by Paul IJsendoorn, https://www.flickr.com/photos/ijsendoorn/4858959/, CC BY 2.0. Label: Wine glass.
+- 18c8303c966a5ac6: "Kalahari Linen Pillow Covers" by Didriks, https://www.flickr.com/photos/dinnerseries/14272501960, CC BY 2.0. Label: Bed.
+- 0b37c87f551023c7: "Theatre" by Ian, https://www.flickr.com/photos/cr03/42435135, CC BY 2.0. Label: Chair.
+- 15f0965b63397a40: "La chambre d'esthétique De Stijl (Villa Cavrois, Croix)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/20059027984, CC BY 2.0. Label: Chest of drawers.
+- 13bdc517adfdff2b: "FRS in HDR" by Sodanie Chea, https://www.flickr.com/photos/sodaniechea/8296403248, CC BY 2.0. Label: Clock.
+- 1735d6aa0d62cb00: "Spacebar gets ridiculously tiny with all the mode input keys. Entering Japanese is quite clumsy though not as clumsy as I imagined." by Eliazar Parra Cardenas, https://www.flickr.com/photos/eliazar/3037733438, CC BY 2.0. Label: Computer keyboard.
+- 330cc7e286c669d7: "Custom design on the laser-cutter software" by David Mellis, https://www.flickr.com/photos/mellis/4802197370, CC BY 2.0. Label: Computer monitor.
+- 13076ce2581be456: "IMG_0914" by SpaceUp Houston, https://www.flickr.com/photos/spaceuphouston/6794077014/, CC BY 2.0. Label: Couch.
+- 0fe6ff19ef840721: "LanikaiSpaltedMangoUkulele2012" by Brian Miller, https://www.flickr.com/photos/135306143@N02/20493698189, CC BY 2.0. Label: Guitar.
+- 060091417ccafbcf: "Pink Ice Latifollia Protea" by Cliff, https://www.flickr.com/photos/nostri-imago/2852877959, CC BY 2.0. Label: Houseplant.
+- 2060c72e6db79c09: "Musée de Suzhou" by Nicolas Vollmer, https://www.flickr.com/photos/nicolas_vollmer_photo/16977942767, CC BY 2.0. Label: Kettle.
+- 891eb3db70a678e8: "Lampara Roja" by Naturaleza, https://www.flickr.com/photos/alita/2731425009, CC BY 2.0. Label: Lamp.
+- 435d906eb2bbc878: "Thinkpad Totalview X100E vs X61S" by Acid Pix, https://www.flickr.com/photos/acidpix/5276981786, CC BY 2.0. Label: Laptop.
+- 3692c7b2c4697ed9: "Rental" by Ben Andrews, https://www.flickr.com/photos/bandrews/16269340471, CC BY 2.0. Label: Microwave oven.
+- 3a02fdeb0bc94965: "objects in mirror are larger than they appear" by Jeffrey, https://www.flickr.com/photos/brainware3000/2377510, CC BY 2.0. Label: Mirror.
+- 460475ca9d34e13e: "Due Espressi" by Ayolt de Roos, https://www.flickr.com/photos/ayoltderoos/9110815638, CC BY 2.0. Label: Mug.
+- bef1d1b7146ead5d: "Cooking up some bacon at #swfoo" by Michael Richardson, https://www.flickr.com/photos/mtrichardson/3459868400, CC BY 2.0. Label: Oven.
+- 0e160088b30f6234: "2013-05-09_15-20-56_789" by aaron mccammon, https://www.flickr.com/photos/aaronmcc/8723194371, CC BY 2.0. Label: Piano.
+- 4d2ebf08668fc217: "Heart grenade pillow" by asfo_del, https://www.flickr.com/photos/asfo_del/162501662, CC BY 2.0. Label: Pillow.
+- 4d3e89a376ccad29: "CLX-9251" by Samsung Belgium, https://www.flickr.com/photos/samsungbelgium/8511711543, CC BY 2.0. Label: Printer.
+- 13ae232e3bf907fd: "0528001309" by ALEX MARTINEZ, https://www.flickr.com/photos/110746905@N06/12114696726, CC BY 2.0. Label: Refrigerator.
+- 83aae7915aabcbd8: "Sofa brown with cushion" by jacquelinekothbauer, https://www.flickr.com/photos/71128088@N00/399018082, CC BY 2.0. Label: Sofa bed.
+- 03d9eaadefad5eaf: "Union College Schenectady NY" by Jirka Matousek, https://www.flickr.com/photos/jirka_matousek/9107254689, CC BY 2.0. Label: Table.
+- 8134ecd11b86ef75: "Monmouthshire Leopard cup" by Portable Antiquities Scheme, https://www.flickr.com/photos/finds/972850410, CC BY 2.0. Label: Teapot.
+- 332ee2febc318127: "Mi Pieza" by MUNDO TECNOLOGICO BY CHILENSIS, https://www.flickr.com/photos/mundotecnologicobychilensis/3161210824, CC BY 2.0. Label: Television.
+- 3899c607aca2a85c: "The Etruscans, an Exhibition" by Newtown grafitti, https://www.flickr.com/photos/newtown_grafitti/6218445983/, CC BY 2.0. Label: Vase.
+- 3da0da4fe8e8b981: "Photo" by macbosse, https://www.flickr.com/photos/macbosse/15639516735, CC BY 2.0. Label: Washing machine.
+- 392c3c9f706c5bb5: "Vino Dell’ Amore" by Olivier GENDRIN, https://www.flickr.com/photos/olivier_g/8007460788, CC BY 2.0. Label: Wine glass.
+- 18ced18aee04c48e: "San Diego  01" by L.A. Foodie, https://www.flickr.com/photos/lafoodie/18612369905/in/photostream/, CC BY 2.0. Label: Bed.
+- 0b6227bb06345402: "VIZ Install 9" by Craftsman Court Ceramics, https://www.flickr.com/photos/95499292@N07/20436257976, CC BY 2.0. Label: Chair.
+- 19349d4334093e00: "IMG_9184" by Abigail Batchelder, https://www.flickr.com/photos/abbybatchelder/3338174611, CC BY 2.0. Label: Chest of drawers.
+- 162645ef9fcd7d29: "object #5: clock" by Asja Boroš, https://www.flickr.com/photos/asjaboros/3038247070, CC BY 2.0. Label: Clock.
+- 1f3915bdd8737cd8: "Solar Charger and Nokia N82" by Mark Guim, https://www.flickr.com/photos/mackarus/2851262330, CC BY 2.0. Label: Computer keyboard.
+- 36c17bace8e698ff: "Snapshot 2007, March 28" by Poakpong, https://www.flickr.com/photos/poakpong/437720563, CC BY 2.0. Label: Computer monitor.
+- 1ead457c867be1cd: "Park Inn Trysil Mountain Resort" by Trysil, https://www.flickr.com/photos/trysil/6498609087/, CC BY 2.0. Label: Couch.
+- 12f351c0d464d69a: "Geige" by Daniel Timm, https://www.flickr.com/photos/maxilution/15303284953, CC BY 2.0. Label: Guitar.
+- 0867ed7b739f753a: "部屋のサボテンからツノがニョキニョキ生えてきた。" by bizmac, https://www.flickr.com/photos/bizmac/5953713008, CC BY 2.0. Label: Houseplant.
+- 274b93016f1073da: "Teapot" by cosmicsmudge, https://www.flickr.com/photos/cosmicsmudge/223143304, CC BY 2.0. Label: Kettle.
+- 924d4695abfca81a: "Lamps" by Jun Seita, https://www.flickr.com/photos/jseita/15962569326, CC BY 2.0. Label: Lamp.
+- 71037fe3d8da73aa: "Dell Mini 12" by Pittaya Sroilong, https://www.flickr.com/photos/pittaya/3037142368, CC BY 2.0. Label: Laptop.
+- 58b5c1b5a4add461: "via Valenza 17" by Cinzia Scarcella Filippo Schininà, https://www.flickr.com/photos/36063169@N00/378832485, CC BY 2.0. Label: Microwave oven.
+- 3e420574e8ca0ea6: "Rear view mirror on Broadway" by George Kelly, https://www.flickr.com/photos/allaboutgeorge/4518842542, CC BY 2.0. Label: Mirror.
+- 4756eb5d588de749: "Lonely Mug" by Sid Mosdell, https://www.flickr.com/photos/sidm/8025053329, CC BY 2.0. Label: Mug.
+- 1a52dc1f1350e3eb: "Bästa att flytta!" by erik forsberg, https://www.flickr.com/photos/hepp/5335112621, CC BY 2.0. Label: Piano.
+- 588594ab25a52fe7: "Copying & printing on fabric will be a breeze in #gigatownnsn with new fast tech in my #gigahome" by Karen Rachel Lee, https://www.flickr.com/photos/100087993@N03/12266749396, CC BY 2.0. Label: Pillow.
+- 5b502a4afe4ef80a: "printer" by Michael Kroepfl, https://www.flickr.com/photos/22695964@N00/5329432914, CC BY 2.0. Label: Printer.
+- 48306abd61592488: "Pestcold packaway refrigerator" by Frankie Roberto, https://www.flickr.com/photos/frankieroberto/2553704423, CC BY 2.0. Label: Refrigerator.
+- 9913bc3a5ffdd64b: "IKEA STHLM" by Joakim Jardenberg, https://www.flickr.com/photos/jocke66/456776348, CC BY 2.0. Label: Sofa bed.
+- 0471711ee51561d9: "Light Source" by John Loo, https://www.flickr.com/photos/johnloo/19250761506, CC BY 2.0. Label: Table.
+- b6132916cd76b1b2: "eggs" by Tatiana Duiker, https://www.flickr.com/photos/97459313@N08/9383575207, CC BY 2.0. Label: Teapot.
+- 4afce4e856a68aed: "DSCF4236" by Anna Ryslinge, https://www.flickr.com/photos/anna-ryslinge/15012825106, CC BY 2.0. Label: Television.
+- 4ae2277dc53355d6: "Spring in da Agency" by Michael Reuter, https://www.flickr.com/photos/michaelreuter/5600082581, CC BY 2.0. Label: Vase.
+- 44f6da86951211ce: "In Tumble Dryer" by Phelyan Sanjoin, https://www.flickr.com/photos/phelyan/2755976797, CC BY 2.0. Label: Washing machine.
+- 3d3324b8ac298d83: "Vintage Bollinger" by Elin B, https://www.flickr.com/photos/beckmann/3090313054/, CC BY 2.0. Label: Wine glass.
+- 208e95b8f33fecda: "Oh, The Places You'll Go mural" by ramsey beyer, https://www.flickr.com/photos/everydaypants/4234657390, CC BY 2.0. Label: Bed.
+- 0bc7015328a7f447: "Aquarium lab_0144" by James Emery, https://www.flickr.com/photos/emeryjl/2552818167, CC BY 2.0. Label: Chair.
+- 1f07d7d2f3db7c7e: "Pair of Camphorwood Cabinets" by KaDeWeGirl, https://www.flickr.com/photos/kadewegirl/3306945421, CC BY 2.0. Label: Chest of drawers.
+- 17822ef8bada01c6: "13:11:14" by Edward Webb, https://www.flickr.com/photos/crazyeddie/1464829212, CC BY 2.0. Label: Clock.
+- 1f5cf6e96f0e0690: "Exposição Game On - CCBB/DF" by Cesar Cardoso, https://www.flickr.com/photos/cesarcardoso/6818950291, CC BY 2.0. Label: Computer keyboard.
+- 4e0277825c80fed8: "[What do you expect from Windows?]" by Rocco Lucia, https://www.flickr.com/photos/foxtwo/11682923, CC BY 2.0. Label: Computer monitor.
+- 296e2701210a2cab: "New Couch" by Dean Souglass, https://www.flickr.com/photos/deansouglass/870799088, CC BY 2.0. Label: Couch.
+- 1888aa8f2a6fc780: "We are a conjugation of others ideas" by Wonderlane, https://www.flickr.com/photos/wonderlane/6111199972, CC BY 2.0. Label: Guitar.
+- 089f5f735de590ef: "Agave victoriae reginae (Royal agave)" by Isabelle Acatauassú Alves Almeida, https://www.flickr.com/photos/96386958@N07/16013474401, CC BY 2.0. Label: Houseplant.
+- 37052661d85d40b2: "crate and barrel 50th anniversary teapots" by homestilo, https://www.flickr.com/photos/homestilo/8524107481, CC BY 2.0. Label: Kettle.
+- 9fbfc457317811cf: "lampara eclipse" by moonoa, https://www.flickr.com/photos/75393944@N03/8047167161, CC BY 2.0. Label: Lamp.
+- 843b65da2d2f213e: "Are you trying to tell me something?" by chriscom, https://www.flickr.com/photos/chrigu/4258914867, CC BY 2.0. Label: Laptop.
+- 6142a6f0fdcaf904: "in the oven" by John Lambert Pearson, https://www.flickr.com/photos/orphanjones/411879298/, CC BY 2.0. Label: Microwave oven.
+- 489076e07c213206: "My sink and the edge of the bathtub" by Shoshanah, https://www.flickr.com/photos/shoshanah/3260905561, CC BY 2.0. Label: Mirror.
+- 52072b5c865a4f30: "splash" by Mark Nicolson, https://www.flickr.com/photos/m-nicolson/3115946285, CC BY 2.0. Label: Mug.
+- 1cd5479e1fc89343: "ARP-2600" by Ethan Hein, https://www.flickr.com/photos/ethanhein/2315299616, CC BY 2.0. Label: Piano.
+- 71f5556efb79e111: "IMG_1892" by Jim Holmes, https://www.flickr.com/photos/jimholmes/3758014509, CC BY 2.0. Label: Pillow.
+- 5ba6c3d6b98cb93f: "All in One Copy-Scanner-Fax" by Andrew Michael Nathan, https://www.flickr.com/photos/digitaldrew/4930418632, CC BY 2.0. Label: Printer.
+- 566c52c5dbe43c4a: "Belofte ingelost :-) @danischouten #fridgefriday #koelkast" by Jaap den Dulk, https://www.flickr.com/photos/11527081@N05/3598203771, CC BY 2.0. Label: Refrigerator.
+- a45ae0f7162c07eb: "sofa" by kishisaka, https://www.flickr.com/photos/70681780@N00/3685357058, CC BY 2.0. Label: Sofa bed.
+- 04d23234a24acc99: "Poe Spring (Alachua County, FL)" by Paul Clark, https://www.flickr.com/photos/systemslibrarian/1951706354, CC BY 2.0. Label: Table.
+- d96609dcb5d94621: "On A Winter's Evening" by Donald Lee Pardue, https://www.flickr.com/photos/oldrebel/8514105181, CC BY 2.0. Label: Teapot.
+- 6e2ea48a2474adf1: "BigPond Movies on LG" by Lachlan Hardy, https://www.flickr.com/photos/lachlanhardy/8324447255, CC BY 2.0. Label: Television.
+- 50cae92f70c64ddb: "Avocado-banana-spinach smoothie アボカドとバナナ、ほうれん草のスムージー" by Naotake Murayama, https://www.flickr.com/photos/naotakem/16377511966, CC BY 2.0. Label: Vase.
+- 4d6551838dab6f2b: "Swedish washing machines!" by Karl Baron, https://www.flickr.com/photos/kalleboo/2448376399, CC BY 2.0. Label: Washing machine.
+- 419e1902dcac2d77: "Jamon Iberico de Bellota" by Evan Bench, https://www.flickr.com/photos/austinevan/448242267, CC BY 2.0. Label: Wine glass.
+- 28a4c2b31f945e5f: "kids bedroom" by Tertia Albertyn, https://www.flickr.com/photos/tertia/4213200655, CC BY 2.0. Label: Bed.
+- 0bef695c9183119a: "Country Maison's Dolls Quilt" by Eva, https://www.flickr.com/photos/69974578@N04/8946821664, CC BY 2.0. Label: Chair.
+- 260802f47131158f: "Our favorite things: Munchkin diaper pail" by Abi Porter, https://www.flickr.com/photos/vanillaandlaceblog/16300139853, CC BY 2.0. Label: Chest of drawers.
+- 1b64e9b0d9679064: "time card stamper" by mari, https://www.flickr.com/photos/birdies-perch/407497009, CC BY 2.0. Label: Clock.
