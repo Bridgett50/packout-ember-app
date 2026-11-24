@@ -1,0 +1,23 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Dependencies and rebuildable output
+node_modules/
+web/dist/
+dist/
+.cache/
+coverage/
+
+# Real spend ledger stays local until the trace export step
+trace/ledger.jsonl
+trace/live-*.jsonl
+
+# Raw downloads (only resized, attributed photos are committed)
+photos/raw/
+*.log
+.DS_Store
