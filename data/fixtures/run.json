@@ -177,7 +177,7 @@
     },
     {
       "id": "item-010",
-      "photo": "photos/openimages/00f3dbbbf5bdf2cf.jpg",
+      "photo": "photos/openimages/0651ced5fb5f7a21.jpg",
       "room": "Living room",
       "description": "MOCK draft: couch",
       "category": "Couch",
@@ -189,7 +189,7 @@
       "fragile": false,
       "electronics": false,
       "high_value": false,
-      "confidence": 0.56,
+      "confidence": 0.58,
       "needs_review": true,
       "review_reason": "Low confidence",
       "status": "draft"
@@ -215,7 +215,7 @@
     },
     {
       "id": "item-012",
-      "photo": "photos/openimages/0049a724f5dc20e4.jpg",
+      "photo": "photos/openimages/05aaa74d02f762d1.jpg",
       "room": "Living room",
       "description": "MOCK draft: guitar",
       "category": "Guitar",
@@ -227,7 +227,7 @@
       "fragile": false,
       "electronics": false,
       "high_value": true,
-      "confidence": 0.97,
+      "confidence": 0.7,
       "needs_review": true,
       "review_reason": "High-value item: a person confirms every field",
       "status": "draft"
@@ -329,7 +329,7 @@
     },
     {
       "id": "item-018",
-      "photo": "photos/openimages/1773ef49f38531a9.jpg",
+      "photo": "photos/openimages/2305e785c4e0bf51.jpg",
       "room": "Living room",
       "description": "MOCK draft: mirror",
       "category": "Mirror",
@@ -341,7 +341,7 @@
       "fragile": true,
       "electronics": false,
       "high_value": false,
-      "confidence": 0.79,
+      "confidence": 0.89,
       "needs_review": false,
       "review_reason": null,
       "status": "draft"
@@ -386,7 +386,7 @@
     },
     {
       "id": "item-021",
-      "photo": "photos/openimages/00714f9e7d062900.jpg",
+      "photo": "photos/openimages/08d19c47425abccb.jpg",
       "room": "Living room",
       "description": "MOCK draft: piano",
       "category": "Piano",
@@ -398,7 +398,7 @@
       "fragile": false,
       "electronics": false,
       "high_value": true,
-      "confidence": 0.94,
+      "confidence": 0.68,
       "needs_review": true,
       "review_reason": "High-value item: a person confirms every field",
       "status": "draft"
@@ -424,7 +424,7 @@
     },
     {
       "id": "item-023",
-      "photo": "photos/openimages/025ffa27eb2ba851.jpg",
+      "photo": "photos/openimages/1a9c8dd776481df7.jpg",
       "room": "Office",
       "description": "MOCK draft: printer",
       "category": "Printer",
@@ -436,14 +436,14 @@
       "fragile": false,
       "electronics": true,
       "high_value": false,
-      "confidence": 0.86,
+      "confidence": 0.96,
       "needs_review": false,
       "review_reason": null,
       "status": "draft"
     },
     {
       "id": "item-024",
-      "photo": "photos/openimages/0477154c66e5ddcb.jpg",
+      "photo": "photos/openimages/04b5017f1384f197.jpg",
       "room": "Kitchen",
       "description": "MOCK draft: refrigerator",
       "category": "Refrigerator",
@@ -455,14 +455,14 @@
       "fragile": false,
       "electronics": true,
       "high_value": true,
-      "confidence": 0.91,
+      "confidence": 0.6,
       "needs_review": true,
       "review_reason": "High-value item: a person confirms every field",
       "status": "draft"
     },
     {
       "id": "item-025",
-      "photo": "photos/openimages/109579ce7ee8898b.jpg",
+      "photo": "photos/openimages/50e978e23c0308bf.jpg",
       "room": "Living room",
       "description": "MOCK draft: sofa bed",
       "category": "Sofa bed",
@@ -474,7 +474,7 @@
       "fragile": false,
       "electronics": false,
       "high_value": false,
-      "confidence": 0.74,
+      "confidence": 0.72,
       "needs_review": false,
       "review_reason": null,
       "status": "draft"
@@ -538,7 +538,7 @@
     },
     {
       "id": "item-029",
-      "photo": "photos/openimages/007f71665b0812a7.jpg",
+      "photo": "photos/openimages/159f1e673e2b5dd7.jpg",
       "room": "Living room",
       "description": "MOCK draft: television",
       "category": "Television",
@@ -550,7 +550,7 @@
       "fragile": true,
       "electronics": true,
       "high_value": true,
-      "confidence": 0.71,
+      "confidence": 0.66,
       "needs_review": true,
       "review_reason": "High-value item: a person confirms every field",
       "status": "draft"
@@ -766,7 +766,7 @@
     },
     {
       "id": "item-041",
-      "photo": "photos/openimages/0651ced5fb5f7a21.jpg",
+      "photo": "photos/openimages/0f29a2812d951d97.jpg",
       "room": "Living room",
       "description": "MOCK draft: couch",
       "category": "Couch",
@@ -778,9 +778,9 @@
       "fragile": false,
       "electronics": false,
       "high_value": false,
-      "confidence": 0.58,
-      "needs_review": true,
-      "review_reason": "Low confidence",
+      "confidence": 0.9,
+      "needs_review": false,
+      "review_reason": null,
       "status": "draft"
     },
     {
@@ -804,7 +804,7 @@
     },
     {
       "id": "item-043",
-      "photo": "photos/openimages/05aaa74d02f762d1.jpg",
+      "photo": "photos/openimages/0dc95bb47db93514.jpg",
       "room": "Living room",
       "description": "MOCK draft: guitar",
       "category": "Guitar",
@@ -816,7 +816,7 @@
       "fragile": false,
       "electronics": false,
       "high_value": true,
-      "confidence": 0.7,
+      "confidence": 0.85,
       "needs_review": true,
       "review_reason": "High-value item: a person confirms every field",
       "status": "draft"

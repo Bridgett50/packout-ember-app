@@ -77,7 +77,7 @@ writeFileSync("photos/manifest.csv", [cols.join(","), ...out.map((r) => cols.map
 writeFileSync("photos/ATTRIBUTION.md", [
   "# Photo attribution",
   "",
-  "These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). Images with people labels were excluded. No client photos are used anywhere in this project.",
+  "These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). Images with people, food, or screen-text content were excluded, along with any image whose Flickr page did not show CC BY 2.0 when checked (see photos/excluded.txt and photos/license-check.tsv). No client photos are used anywhere in this project.",
   "",
   "Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html",
   "",

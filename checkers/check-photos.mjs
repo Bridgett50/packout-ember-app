@@ -24,6 +24,10 @@ if (!exists("photos/manifest.csv")) {
     if (attribution && !attribution.includes(r[idx.image_id])) problems.push(`ATTRIBUTION.md does not credit ${r[idx.image_id]}`);
     files.add(r[idx.file]);
   });
+  // Each photo's Flickr landing page must have shown CC BY 2.0 when checked (photos/license-check.tsv).
+  const verified = new Set(exists("photos/license-check.tsv") ? read("photos/license-check.tsv").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")).filter((p) => p[1] === "CC-BY-2.0").map((p) => p[0]) : []);
+  if (verified.size === 0) problems.push("photos/license-check.tsv is missing or has no verified rows");
+  for (const l of lines.slice(1)) { const id = parseCsvLine(l)[idx.image_id]; if (!verified.has(id)) problems.push(`${id}: license not verified on its Flickr page`); }
   const onDisk = listDir("photos").filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f));
   for (const f of onDisk) if (!files.has(f)) problems.push(`${f} is not in the manifest (possible client photo)`);
   for (const f of listDir(".").filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f) && !f.startsWith("photos/") && !f.startsWith("node_modules/") && !f.startsWith("web/dist/") && !f.startsWith("web/node_modules/")))

@@ -12,3 +12,59 @@
 38f856190cd92fd5	food
 4e27af7b8d8bc34c	food
 66235d2030328e03	people on TV
+0049a724f5dc20e4	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0052ea56ee869426	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+00714f9e7d062900	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+007f71665b0812a7	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+00f3dbbbf5bdf2cf	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0148fb9a454a9bd0	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+025ffa27eb2ba851	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0477154c66e5ddcb	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0555611d6ba08875	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0774d2f6414c4b10	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0a7c597abf1e90d4	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0b37c87f551023c7	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0bff5d8cb2c2a2c9	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0cf1810cce054319	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+109579ce7ee8898b	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+162645ef9fcd7d29	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+16bb316c7c76b5a5	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+1773ef49f38531a9	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+1ead457c867be1cd	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+208e95b8f33fecda	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+24e7a124ecb7ef0f	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+28a4c2b31f945e5f	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+28c9331905cb8c5b	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+2beacefc4b7902bb	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+306663933be99f85	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+36c17bace8e698ff	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+3d3324b8ac298d83	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+42894a81eca95732	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+4342a7037ea1bdea	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+435d906eb2bbc878	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+44f6da86951211ce	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+4afce4e856a68aed	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+4babec5c7441cf9a	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+50cae92f70c64ddb	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+71037fe3d8da73aa	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+7ec82241cc6bd4cd	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+89fb4f3b001d677e	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+bef1d1b7146ead5d	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+20d72fbd291c1f84	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+520db7cc6d86ae21	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+5e7860330b1ce233	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+23a9e09a0687e9dc	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+84a1048891bb636c	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0d27f48afe799682	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+7825f9ab4054ad3d	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+23738324f95fcdca	person (hands)
+9062afa58c7af78a	person (hand)
+a6cd0e29296069a8	people on TV
+7adc406b75d6d407	social media screenshot
+84603b2dba0e4eb3	document text on screen
+a28daae055d8d934	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+aee8640dbc1f1400	person on TV
+b6b94c404f5492ab	food
+c7b633ae7ac4a3f3	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+bfa65e0e57804889	people
+dc747e1d542bf243	Flickr page did not show CC BY 2.0 on Nov 24, 2026
