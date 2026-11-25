@@ -214,3 +214,66 @@ ba203a90803733a4	Gate 1 visual review 2 (Nov 24, 2026): museum pottery display (
 cca5946517b5d72e	Gate 1 visual review 2 (Nov 24, 2026): food
 51da239e2fc5d489	Gate 1 visual review 2 (Nov 24, 2026): hands (body parts)
 29def08271143710	Gate 1 visual review 2 (Nov 24, 2026): diner with sign text (off-topic)
+# Round 3, Nov 24, 2026, CT: narrowed policy, reviewer-named frames, and full-size review of the rest.
+0a6bc386b28f2aac	drink bottle and cups on the side table
+caa59ce4f210e906	SERENDIPITY signs; magazine cover showing a person
+0201c52dd49833a7	price tag on the clock; figurine
+d39ad8f98ceb04ee	coffee visible in the carafe (drink)
+1735d6aa0d62cb00	printed note with readable text on the keyboard
+0cc863049519f490	engraved personal dedication on the teapot
+10c183f776fe5e73	food jars and bottles in the open cabinets
+0f8c04a91af8c42a	decorative butterflies (animal pattern) on the pillow
+04f2044207c1bff1	milk and a food package in the fridge; also a toy car on top
+73c4177f9fa2af3c	painted animals and a person on the stools
+03d9eaadefad5eaf	EXIT sign; framed pictures on the wall
+1229d5e203956ac6	vehicle visible through the window
+0faf733d08b38efa	date watermark 03/24/2010
+0e5613a5e521f5c5	poster of cartoon people with text; framed photos of people
+8930cd57e7f4e6a1	Mailings box text and handwriting on packing tape
+48306abd61592488	signage with readable text beside the fridge
+0d06df53671a61c4	painted figures of people on pottery
+0bef695c9183119a	handwritten personal text on the quilt
+296e2701210a2cab	picture of a raccoon (animal) on the wall
+891eb3db70a678e8	magazine with a photo of a person and readable text
+ba87b8458e637186	fruit bowl (food) on the counter
+71f5556efb79e111	date watermark 07/25/2009
+9e21c7896cb36b7a	corona watermark or caption text
+19349d4334093e00	stuffed-animal figurine on the toy shelf
+3b1d6bb240a0ae42	decorative chicken on the pillow
+72629128427cf83c	food packaging visible beside the microwave
+94f128075f1524fe	clipboard and papers posted on the wall
+a527d5cb19600ada	champagne bottle and glasses (drink) on the counter
+18ced18aee04c48e	towel swans (animal figurines)
+10f64dac50ca0f16	papers and notes on the desk, and maps on the wall
+507d5beadbfbb1b4	readable asset/ID sticker DE14 2007
+9bea36757c0e50c4	whiteboard with handwriting
+c37752154e1c0523	decorative bird on the pillow
+260802f47131158f	OK banner text; toy car
+0d47b1892ac1cf8a	display card with text in front of the bonsai
+eaf093324f219b70	embroidered animals on the pillows
+be21359ab8a5c419	real person in the background
+3899c607aca2a85c	painted animals on pottery
+4d6551838dab6f2b	price stickers on the machines
+133667cd04b760e7	figurine of a person; display card with text
+c4837e76d6ce7946	papers and documents with readable text behind the scanner
+18e8b39f23696a5f	bicycle (vehicle)
+38f481601bac0d4a	drink bottle on the bed
+1654c86093ada840	computer screens that are on
+305b6520c1c6458b	decorative giraffe pattern behind the clocks
+8f5244eec98887a6	engraved readable text on the kettle
+e3338cdb2d22d30a	printer screen that is on
+3a689e83e0e9f6e9	posted paper on the door
+2ccda0175d74e6ca	toy cars (vehicles)
+46a0cd25a1f06d65	cartoon animal character on the clock
+8ba1eddf57c8c0ba	readable packaging text on the air-pillow bag
+1cadca0d3ff6e185	card with writing in the flower arrangement
+b74e6caff7b0229a	plaque with a person's face and text
+dd524cdb2e8652cf	papers posted on the door
+5ba65f801a71d6b7	MACHINES 5/6 KG sign and numbered machine signs
+640bc6dff7a52ecc	framed portrait of a person in the background
+de5c50f8027f7701	SPECIAL sign; bottles on a shelf
+4109e714b7a44c21	handwriting on the piano keys
+3fb5e100e9962553	price tags hanging from the lamps
+3dd40beb8e7f03b9	water jugs (drink in containers)
+a3196fa577444985	watermark text across the image
+8134ecd11b86ef75	animal figurine as the handle

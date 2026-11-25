@@ -28,11 +28,22 @@ if (!exists("photos/manifest.csv")) {
   const verified = new Set(exists("photos/license-check.tsv") ? read("photos/license-check.tsv").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")).filter((p) => p[1] === "CC-BY-2.0").map((p) => p[0]) : []);
   if (verified.size === 0) problems.push("photos/license-check.tsv is missing or has no verified rows");
   for (const l of lines.slice(1)) { const id = parseCsvLine(l)[idx.image_id]; if (!verified.has(id)) problems.push(`${id}: license not verified on its Flickr page`); }
-  // Each photo must also be on photos/reviewed.txt: looked at on a contact sheet and kept (no people, food, drink, screen text, or off-topic).
+  // Each photo must also be on photos/reviewed.txt: looked at at full size and kept under the R6 home-contents policy.
   const reviewed = new Set(exists("photos/reviewed.txt") ? read("photos/reviewed.txt").split("\n").filter((l) => l && !l.startsWith("#")) : []);
   for (const l of lines.slice(1)) { const id = parseCsvLine(l)[idx.image_id]; if (!reviewed.has(id)) problems.push(`${id}: not on photos/reviewed.txt (visual review)`); }
   const excludedIds = new Set(exists("photos/excluded.txt") ? read("photos/excluded.txt").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")[0]) : []);
   for (const l of lines.slice(1)) { const id = parseCsvLine(l)[idx.image_id]; if (excludedIds.has(id)) problems.push(`${id}: is on photos/excluded.txt but still in the manifest`); }
+  // photos/review-log.tsv is the full-size review evidence: every manifest photo must be a keep, and a drop must not be in the manifest.
+  const logLines = exists("photos/review-log.tsv") ? read("photos/review-log.tsv").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")) : [];
+  if (logLines.length === 0) problems.push("photos/review-log.tsv is missing or has no review rows");
+  const log = new Map(logLines.map((p) => [p[0], p[1]]));
+  for (const l of lines.slice(1)) {
+    const id = parseCsvLine(l)[idx.image_id];
+    const v = log.get(id);
+    if (!v) problems.push(`${id}: not in photos/review-log.tsv`);
+    else if (v !== "keep") problems.push(`${id}: review-log verdict is ${v}, but the photo is still in the manifest`);
+  }
+  for (const [id, v] of log) if (v === "keep" && !lines.slice(1).some((l) => parseCsvLine(l)[idx.image_id] === id)) problems.push(`${id}: review-log says keep, but it is not in the manifest`);
   const onDisk = listDir("photos").filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f));
   for (const f of onDisk) if (!files.has(f)) problems.push(`${f} is not in the manifest (possible client photo)`);
   for (const f of listDir(".").filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f) && !f.startsWith("photos/") && !f.startsWith("node_modules/") && !f.startsWith("web/dist/") && !f.startsWith("web/node_modules/")))
