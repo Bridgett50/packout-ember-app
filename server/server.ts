@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { randomBytes } from "node:crypto";
 import { resolveStatic } from "./static.ts";
-import { readSettings, assertLiveDemoStorage, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
+import { readSettings, assertLiveDemoStorage, listenAddress, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
@@ -116,9 +116,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     const checkReviewToken = (): HandleResult | null => {
       const expected = review.getReviewToken();
-      if (!expected) return json(409, { error: "Review screen has not been loaded in this session." });
       const provided = typeof parsedBody.reviewToken === "string" ? parsedBody.reviewToken : headerValue(headers, "x-review-token");
-      if (!provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
+      if (!expected || !provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
       return null;
     };
 
@@ -146,14 +145,18 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       }
       const bm = path.match(/^\/api\/pack\/box\/([A-Z]{2}-\d{2})\/approve$/);
       if (bm && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
         review.approveBox(fixture("pack").boxes.find((b: any) => b.box_id === bm[1]));
         return json(200, { box_id: bm[1], status: review.boxStatus(bm[1]) });
       }
       if (path === "/api/export/confirm" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
         const run = fixture("run");
         const pack = fixture("pack");
         review.confirmExport(run.items);
-        return json(200, review.exportStats(run.items, pack.boxes));
+        return json(200, { ...review.exportStats(run.items, pack.boxes), reviewToken: review.getReviewToken() });
       }
     } catch (e) {
       if (e instanceof ApprovalError) return json(409, { error: e.message });
@@ -165,10 +168,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       review.markBoxesShown(pack.boxes);
       const items = new Map(fixture("run").items.map((i: any) => [i.id, i]));
       pack.boxes = pack.boxes.map((b: any) => ({ ...b, status: review.boxStatus(b.box_id), lines: b.items.map((id: string) => ({ id, description: (items.get(id) as any)?.description, status: review.status(id) })) }));
-      return json(200, pack);
+      return json(200, { ...pack, reviewToken: review.getReviewToken() });
     }
     if (path === "/api/export" && method === "GET") {
-      return json(200, review.exportStats(fixture("run").items, fixture("pack").boxes));
+      return json(200, { ...review.exportStats(fixture("run").items, fixture("pack").boxes), reviewToken: review.getReviewToken() });
     }
     if (path === "/api/export.csv" && method === "GET") {
       if (!review.isExportConfirmed()) {
@@ -199,7 +202,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 }
 
 if (process.argv[1]?.endsWith("server.ts")) {
-  const port = Number(process.env.PORT || 8787);
+  const { host, port } = listenAddress();
   createServer((req, res) => {
     let body = "";
     req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
@@ -208,5 +211,5 @@ if (process.argv[1]?.endsWith("server.ts")) {
       res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
       res.end(r.body);
     });
-  }).listen(port, () => console.log(`PackOut Ember (${settings.mode} mode) on http://localhost:${port}`));
+  }).listen(port, host, () => console.log(`PackOut Ember (${settings.mode} mode) on http://${host}:${port}`));
 }

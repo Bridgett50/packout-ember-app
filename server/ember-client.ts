@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { EMBER_MODEL, HARD_STOP_USD, LIVE_DEMO_CAP_USD, MAX_OUTPUT_TOKENS_LIMIT, type AppMode } from "./config.ts";
 import { Ledger, BudgetExceededError } from "./ledger.ts";
-import { estimateInputTokens, worstCaseUsd, type Usage } from "./pricing.ts";
+import { estimateInputTokens, worstCaseUsd, rebuildInput, costUsd, USAGE_SUSPECT_INPUT_FACTOR, type Usage } from "./pricing.ts";
 
 export class LiveCallsDisabledError extends Error {}
 
@@ -52,14 +52,16 @@ export class EmberClient {
       throw new BudgetExceededError(`Refused: maxOutputTokens must be an integer from 1 to ${MAX_OUTPUT_TOKENS_LIMIT} (got ${req.maxOutputTokens}). No call made.`);
     }
     const promptText = readFileSync(req.promptFile, "utf8");
-    // Validates input (text + <= 512 px data-URL images only) and estimates worst-case tokens BEFORE reserve/send.
-    const worst = worstCaseUsd(estimateInputTokens(promptText, req.input), req.maxOutputTokens);
+    // Rebuilds input to only allowed parts (rejects unknown keys) and estimates worst-case tokens BEFORE reserve/send.
+    const input = rebuildInput(req.input);
+    const estimatedInput = estimateInputTokens(promptText, input);
+    const worst = worstCaseUsd(estimatedInput, req.maxOutputTokens);
     const reservation = ledger.reserve(worst, liveDemo);
 
     const body: Record<string, unknown> = {
       model: EMBER_MODEL,
       instructions: promptText, // fixed prefix so repeated calls can bill at the cached-input rate
-      input: req.input,
+      input, // rebuilt object only, never the original
       reasoning: { effort: req.reasoningEffort },
       max_output_tokens: req.maxOutputTokens,
     };
@@ -112,6 +114,15 @@ export class EmberClient {
         }
       : { input_tokens: 0, cached_tokens: 0, output_tokens: 0, reasoning_tokens: 0 };
 
+    const computed = usageValid ? costUsd(usage) : reservation.usd;
+    const usageSuspect = usageValid && (
+      (usage.input_tokens === 0 && usage.output_tokens === 0) ||
+      usage.output_tokens > req.maxOutputTokens ||
+      usage.input_tokens > estimatedInput * USAGE_SUSPECT_INPUT_FACTOR
+    );
+    // Suspect or missing usage records at least the reserved worst case (and the computed cost if larger).
+    // The recorded amount is not capped; subsequent reserve() uses the ledger total, so further calls are refused once the hard stop is reached or exceeded.
+    const charge = usageValid && !usageSuspect ? computed : Math.max(reservation.usd, computed);
     ledger.record({
       feature: req.feature,
       reasoning_effort: req.reasoningEffort,
@@ -122,7 +133,9 @@ export class EmberClient {
       live_demo: liveDemo,
       max_output_tokens: req.maxOutputTokens,
       reservation,
-      ...(usageValid ? {} : { cost_usd_override: reservation.usd, usage_missing: true }),
+      ...(usageValid && !usageSuspect ? {} : { cost_usd_override: charge }),
+      ...(usageValid ? {} : { usage_missing: true }),
+      ...(usageSuspect ? { usage_suspect: true } : {}),
     });
     return { id: json?.id ?? "unknown", text: extractText(json), usage };
   }

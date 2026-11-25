@@ -14,6 +14,7 @@ export interface LedgerEntry extends Usage {
   max_output_tokens?: number;
   reserved_usd?: number;
   usage_missing?: boolean;
+  usage_suspect?: boolean;
   send_failed?: boolean;
   error?: string;
   prompt_file: string;
@@ -30,10 +31,10 @@ export interface Reservation { id: number; usd: number; liveDemo: boolean }
 // in flight at once cannot both pass the check. Running several processes on one ledger is not supported.
 export class Ledger {
   path: string;
-  hardStopUsd: number;
-  liveDemoCapUsd: number;
-  private pending = new Map<number, Reservation>();
-  private nextId = 1;
+  #hardStopUsd: number;
+  #liveDemoCapUsd: number;
+  #pending = new Map<number, Reservation>();
+  #nextId = 1;
   constructor(path: string, hardStopUsd = HARD_STOP_USD, liveDemoCapUsd = LIVE_DEMO_CAP_USD) {
     if (!Number.isFinite(hardStopUsd) || hardStopUsd <= 0 || hardStopUsd > HARD_STOP_USD) {
       throw new BudgetExceededError(`Refused: hardStopUsd must be > 0 and <= $${HARD_STOP_USD.toFixed(2)} (got ${hardStopUsd}).`);
@@ -42,9 +43,15 @@ export class Ledger {
       throw new BudgetExceededError(`Refused: liveDemoCapUsd must be > 0 and <= $${LIVE_DEMO_CAP_USD.toFixed(2)} (got ${liveDemoCapUsd}).`);
     }
     this.path = path;
-    this.hardStopUsd = hardStopUsd;
-    this.liveDemoCapUsd = liveDemoCapUsd;
+    this.#hardStopUsd = hardStopUsd;
+    this.#liveDemoCapUsd = liveDemoCapUsd;
+    Object.freeze(this);
   }
+  // Readonly views; reserve() always applies min(field, published constant) so mutation cannot raise the cap.
+  get hardStopUsd() { return this.#hardStopUsd; }
+  get liveDemoCapUsd() { return this.#liveDemoCapUsd; }
+  private effectiveHardStop() { return Math.min(this.#hardStopUsd, HARD_STOP_USD); }
+  private effectiveLiveDemoCap() { return Math.min(this.#liveDemoCapUsd, LIVE_DEMO_CAP_USD); }
   entries(): LedgerEntry[] {
     if (!existsSync(this.path)) return [];
     return readFileSync(this.path, "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
@@ -54,7 +61,7 @@ export class Ledger {
   }
   pendingUsd(liveDemoOnly = false): number {
     let s = 0;
-    for (const r of this.pending.values()) if (!liveDemoOnly || r.liveDemo) s += r.usd;
+    for (const r of this.#pending.values()) if (!liveDemoOnly || r.liveDemo) s += r.usd;
     return s;
   }
   // Called BEFORE every live request, synchronously, so concurrent calls are serialized here.
@@ -64,23 +71,25 @@ export class Ledger {
     if (typeof worstCaseUsd !== "number" || !Number.isFinite(worstCaseUsd) || worstCaseUsd <= 0) {
       throw new BudgetExceededError(`Refused: the worst-case estimate must be a positive number (got ${worstCaseUsd}). No call made.`);
     }
+    const hardStop = this.effectiveHardStop();
     const spent = this.totalUsd() + this.pendingUsd();
-    if (spent + worstCaseUsd >= this.hardStopUsd) {
-      throw new BudgetExceededError(`Hard stop: spent and reserved $${spent.toFixed(4)} + worst case $${worstCaseUsd.toFixed(4)} reaches the $${this.hardStopUsd.toFixed(2)} cap. No call made.`);
+    if (spent + worstCaseUsd >= hardStop) {
+      throw new BudgetExceededError(`Hard stop: spent and reserved $${spent.toFixed(4)} + worst case $${worstCaseUsd.toFixed(4)} reaches the $${hardStop.toFixed(2)} cap. No call made.`);
     }
     if (liveDemo) {
+      const liveCap = this.effectiveLiveDemoCap();
       const demo = this.totalUsd((e) => Boolean(e.live_demo)) + this.pendingUsd(true);
-      if (demo + worstCaseUsd >= this.liveDemoCapUsd) {
-        throw new BudgetExceededError(`Live-demo cap: spent and reserved $${demo.toFixed(4)} + worst case $${worstCaseUsd.toFixed(4)} reaches the $${this.liveDemoCapUsd.toFixed(2)} cap. No call made.`);
+      if (demo + worstCaseUsd >= liveCap) {
+        throw new BudgetExceededError(`Live-demo cap: spent and reserved $${demo.toFixed(4)} + worst case $${worstCaseUsd.toFixed(4)} reaches the $${liveCap.toFixed(2)} cap. No call made.`);
       }
     }
-    const r = { id: this.nextId++, usd: worstCaseUsd, liveDemo };
-    this.pending.set(r.id, r);
+    const r = { id: this.#nextId++, usd: worstCaseUsd, liveDemo };
+    this.#pending.set(r.id, r);
     return r;
   }
   // Releases a reservation only when failure happened BEFORE any request was sent.
   release(r: Reservation) {
-    this.pending.delete(r.id);
+    this.#pending.delete(r.id);
   }
   record(args: {
     feature: string;
@@ -94,6 +103,7 @@ export class Ledger {
     reservation?: Reservation;
     cost_usd_override?: number;
     usage_missing?: boolean;
+    usage_suspect?: boolean;
     send_failed?: boolean;
     error?: string;
     now?: Date;
@@ -108,6 +118,7 @@ export class Ledger {
       ...(args.max_output_tokens ? { max_output_tokens: args.max_output_tokens } : {}),
       ...(args.reservation ? { reserved_usd: args.reservation.usd } : {}),
       ...(args.usage_missing ? { usage_missing: true } : {}),
+      ...(args.usage_suspect ? { usage_suspect: true } : {}),
       ...(args.send_failed ? { send_failed: true } : {}),
       ...(args.error ? { error: args.error } : {}),
       prompt_file: args.prompt_file,
@@ -117,7 +128,7 @@ export class Ledger {
     };
     mkdirSync(dirname(this.path), { recursive: true });
     appendFileSync(this.path, JSON.stringify(entry) + "\n");
-    if (args.reservation) this.pending.delete(args.reservation.id);
+    if (args.reservation) this.#pending.delete(args.reservation.id);
     return entry;
   }
 }

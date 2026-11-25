@@ -54,3 +54,12 @@ export function assertLiveDemoStorage(settings: AppSettings) {
     throw new Error(`Live-demo mode refused: persistent ledger path is not writable (${abs}).`);
   }
 }
+
+export function listenAddress(env: Record<string, string | undefined> = process.env) {
+  const port = Number(env.PORT || 8787);
+  const host = env.HOST || "0.0.0.0";
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+    throw new Error(`Invalid PORT (${env.PORT}); must be an integer from 1 to 65535.`);
+  }
+  return { host, port };
+}

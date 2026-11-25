@@ -14,7 +14,7 @@ export default function Pack() {
             <h3>Box {b.box_id} <span className="muted">({b.size}{b.fragile ? ", fragile" : ""}) · {b.status}</span></h3>
             <ul>{b.lines.map((l: any) => <li key={l.id}>{l.id}: {l.description} <small className="muted">[{l.status}]</small></li>)}</ul>
             {b.status !== "approved" && (
-              <button disabled={!ready} onClick={() => post(`/api/pack/box/${b.box_id}/approve`).then(reload)}>
+              <button disabled={!ready} onClick={() => post(`/api/pack/box/${b.box_id}/approve`, { reviewToken: data.reviewToken }).then(reload)}>
                 {ready ? `Approve box ${b.box_id}` : "Approve every line in this box on Review first"}
               </button>
             )}

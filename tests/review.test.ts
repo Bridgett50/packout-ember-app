@@ -71,10 +71,11 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}").status, 415);
   assert.equal(handle("POST", "/api/export/confirm", "{}", { "content-type": "text/plain" }).status, 415);
 
-  // No approve-all route; approvals before GET /api/review are refused (409)
+  // No approve-all route; pack approve and export confirm (and review approve) require a session reviewToken (403 otherwise)
   assert.equal(handle("POST", "/api/review/approve-confident", "{}", JSON_HDR).status, 404);
-  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}", JSON_HDR).status, 409);
-  assert.equal(handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", JSON_HDR).status, 409);
+  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}", JSON_HDR).status, 403);
+  assert.equal(handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", JSON_HDR).status, 403);
+  assert.equal(handle("POST", "/api/export/confirm", "{}", JSON_HDR).status, 403);
 
   // Visitor A loads /api/review -> gets session cookie & reviewToken
   const revA = handle("GET", "/api/review");
@@ -91,8 +92,12 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[0].id }), hdrA).status, 403);
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: "wrong" }), hdrA).status, 403);
 
-  // Confirm export before any approved line returns 409; CSV before Confirm export returns 409
-  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 409);
+  // Confirm export and pack approve with a wrong or missing token are 403 even in-session
+  assert.equal(handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", hdrA).status, 403);
+  assert.equal(handle("POST", `/api/pack/box/${box.box_id}/approve`, JSON.stringify({ reviewToken: "wrong" }), hdrA).status, 403);
+  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 403);
+  // Confirm export with a valid token but no approved lines returns 409; CSV before Confirm export returns 409
+  assert.equal(handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken: tokenA }), hdrA).status, 409);
   assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
 
   // Client posts shown-ack per rendered line
@@ -116,7 +121,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
 
   // Export CSV still refused for Visitor A until explicit Confirm export
   assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
-  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 200);
+  assert.equal(handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
   const csv = String(handle("GET", "/api/export.csv", "", { cookie: cookieA }).body);
   assert.equal(csv.trim().split("\n").length, 2);
 
@@ -124,6 +129,6 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[0].id, reviewToken: tokenA }), hdrA).status, 200);
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
   assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
-  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 200);
+  assert.equal(handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
   assert.equal(String(handle("GET", "/api/export.csv", "", { cookie: cookieA }).body).trim().split("\n").length, 3);
 });

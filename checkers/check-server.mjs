@@ -35,11 +35,12 @@ const JSON_HDR = { "content-type": "application/json" };
 const expect = (label, r, status) => { if (r.status !== status) problems.push(`${label} returned ${r.status}, expected ${status} (R9)`); };
 
 expect("POST without Content-Type: application/json", handle("POST", `/api/review/${run.items[0].id}/approve`, "{}"), 415);
-expect("POST approve before the line was listed", handle("POST", `/api/review/${run.items[0].id}/approve`, "{}", JSON_HDR), 409);
-expect("POST approve-listed before the lines were listed", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [run.items[0].id] }), JSON_HDR), 409);
+expect("POST approve without a review token", handle("POST", `/api/review/${run.items[0].id}/approve`, "{}", JSON_HDR), 403);
+expect("POST approve-listed without a review token", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [run.items[0].id] }), JSON_HDR), 403);
 expect("POST /api/review/approve-confident (bulk route must not exist)", handle("POST", "/api/review/approve-confident", "{}", JSON_HDR), 404);
-if (box) expect("POST box approve before Pack listed it", handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", JSON_HDR), 409);
+if (box) expect("POST box approve without a review token", handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", JSON_HDR), 403);
 else problems.push("data/fixtures/pack.json has no boxes to approve (R9)");
+expect("POST /api/export/confirm without a review token", handle("POST", "/api/export/confirm", "{}", JSON_HDR), 403);
 expect("GET /api/export.csv before confirm-export", handle("GET", "/api/export.csv"), 409);
 
 const revRes = handle("GET", "/api/review");
@@ -47,12 +48,14 @@ const cookie = revRes.headers?.["Set-Cookie"]?.split(";")[0] || "";
 const reviewToken = JSON.parse(String(revRes.body)).reviewToken;
 const sessHdr = { "content-type": "application/json", cookie };
 expect("POST approve after GET /api/review but before shown-ack", handle("POST", `/api/review/${run.items[0].id}/approve`, JSON.stringify({ reviewToken }), sessHdr), 409);
+if (box) expect("POST box approve with token before Pack listed it", handle("POST", `/api/pack/box/${box.box_id}/approve`, JSON.stringify({ reviewToken }), sessHdr), 409);
+expect("POST /api/export/confirm with token but no approved lines", handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken }), sessHdr), 409);
 
 const needs = run.items.find((i) => i.needs_review);
 if (needs) {
   handle("POST", "/api/review/shown", JSON.stringify({ id: needs.id, reviewToken }), sessHdr);
   expect("POST approve-listed with a line that needs a closer look", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [needs.id], reviewToken }), sessHdr), 409);
 }
-notes.push("approval probes: 415 non-JSON POST, unlisted line, unlisted list, shown-ack required, bulk route, unlisted box, unconfirmed export, needs-a-closer-look line");
+notes.push("approval probes: 415 non-JSON POST, missing review token (403), shown-ack required, bulk route, unlisted box, unconfirmed export, needs-a-closer-look line");
 
 report("check-server (R9 approvals, R15 static confinement)", problems, notes);

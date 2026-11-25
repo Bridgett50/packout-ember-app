@@ -16,7 +16,7 @@ export default function Export() {
         Approved lines ready: <b>{data.approvedCount}</b> · Approved boxes: <b>{data.approvedBoxesCount}</b>
       </p>
       {!data.exportConfirmed ? (
-        <button disabled={data.approvedCount === 0} onClick={() => post("/api/export/confirm", {}).then(reload)}>
+        <button disabled={data.approvedCount === 0} onClick={() => post("/api/export/confirm", { reviewToken: data.reviewToken }).then(reload)}>
           {data.approvedCount === 0 ? "Approve at least one line on Review first" : "Confirm export"}
         </button>
       ) : (

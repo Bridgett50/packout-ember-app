@@ -9,7 +9,7 @@ PackOut Ember is being built for the Muse Ember Hackathon (Cerebral Valley and M
 What exists now:
 
 - The six screens, running on MOCK data: Job, Run, Review, Pack, Export, and Trace.
-- Review lists every line and requires it to render before it can be approved, and there is no "approve all". Pack has a per-box approval. Export holds approved lines only and requires an explicit "Confirm export" human step before CSV download.
+- Review lists every line and requires it to render before it can be approved, and there is no "approve all". Pack has a per-box approval (and both pack approval and Confirm export require the session review token). Export holds approved lines only and requires an explicit "Confirm export" human step before CSV download. Viewport-level shown-ack (confirming a line was actually in the viewport, not only rendered in the document) is deferred to Gate 2.
 - The Ember client (Responses API, structured output, reasoning effort, 429 backoff), unit-tested against a mocked fetch only. It has never called the real API.
 - The spend guard. Every request must send `max_output_tokens`. Before sending, the client reserves a positive worst-case cost (estimated input tokens plus that output limit) and refuses the call unless it fits under the $6.00 hard stop. A public `live-demo` deployment also has a $0.50 cap. The input-token estimate and the usage shape are assumptions to confirm on the first live call.
 - The token and cost trace (`trace/ledger.jsonl`): one line per live call. It has zero lines today.
@@ -34,7 +34,7 @@ Node 22.18 or newer is required (`package.json` engines) and runs the TypeScript
 npm install
 npm test          # unit tests (no network)
 npm run build     # builds the web app into web/dist
-npm start         # http://localhost:8787 in replay mode
+npm start         # listens on HOST (default 0.0.0.0) and PORT (default 8787) in replay mode
 ```
 
 Live calls need all of these: `APP_MODE=private` (or `live-demo` plus `LIVE_PASSCODE`, `LEDGER_PERSISTENT=1`, and a writable `LEDGER_PATH` on persistent storage for a public deployment), `EMBER_LIVE_ENABLED=yes`, and `MODEL_API_KEY` in a local `.env` file, which is never committed. These stay off until the owner approves live calls.
