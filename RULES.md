@@ -24,7 +24,7 @@ R8. No untested claims. The repo makes no HUBZone, WOSB, 8(a), or finalist claim
 
 R9. A person approves every line and every box. No inventory line, box, or export becomes final without a human approval action in the UI. A line can be approved only after the Review screen has listed it; there is no "approve all". Confident lines are listed one by one and may be approved together only as that listed set; lines that need a closer look are approved one at a time. A box is final only after its own approval on Pack, once every line in it is approved. Export holds approved lines only and requires an explicit "Confirm export" human step before CSV download. Checkers: `check-server` and the unit tests; reviewers also check this.
 
-R10. Seven screens only: Job, Customer & Claim, Run, Review, Pack, Export, and Trace (owner's GO, Nov 24, 2026, 9:35 PM CT). The Customer & Claim screen holds fictional MOCK sample data only, and a read-only claim header shows on all seven screens. E-sign, the discard check, the NFIP inventory and actual cash value, live customer and adjuster links, and pack-back are launch scope and are not built here. Checker: `check-screens`.
+R10. Seven screens only: Job, Customer & Claim, Run, Review, Pack, Export, and Trace (owner's GO, Nov 24, 2026, 9:35 PM CT). The Customer & Claim screen must hold fictional MOCK sample data only, and a read-only claim header must show on all seven screens. E-sign, the throw-out check, the NFIP inventory and actual cash value, live customer and adjuster links, and pack-back are launch scope and are not built here. Checker: `check-screens`.
 
 R11. Checkers are read-only. Checker scripts never write, delete, or send anything, and never call the network. Checker: `check-readonly`.
 
