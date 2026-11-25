@@ -1,0 +1,30 @@
+{
+  "model": "muse-ember-1.0",
+  "api_base": "https://api.meta.ai/v1",
+  "calls": 59,
+  "ledger_floor_usd": 0.10957270400000005,
+  "measured_usd_from_usage": 0.02739228000000001,
+  "hard_stop_usd": 6,
+  "spend_alert_usd": 5,
+  "flags": {
+    "usage_missing": 0,
+    "usage_suspect": 0,
+    "send_failed": 1
+  },
+  "features": {
+    "calibrate_item_draft": 2,
+    "calibrate_cache_check": 1,
+    "tune_item_draft": 7,
+    "item_selfcheck": 15,
+    "pack_agent": 15,
+    "holdout_item_draft": 15,
+    "room_damage_draft": 4
+  },
+  "tokens": {
+    "input_tokens": 114145,
+    "cached_tokens": 13320,
+    "output_tokens": 34513,
+    "reasoning_tokens": 9232
+  },
+  "note": "cost_usd in ledger.csv is the reservation-floor charge (max(reservation, computed)). measured_usd_from_usage uses Meta published rates on returned usage and is the unit-cost figure to cite. The local trace/ledger.jsonl is gitignored; this folder is the auditable export."
+}

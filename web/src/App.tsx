@@ -87,7 +87,7 @@ export default function App() {
           </div>
           <p>
             {status?.mode === "replay"
-              ? "Replay mode is active. Browsing sample fixtures with $0 spend."
+              ? "Replay mode is active. Browsing a $0 replay of the Gate 2 live run (data/gate2-run/). Customer & Claim stays fictional MOCK sample data."
               : `Mode: ${status?.mode ?? "replay"}. Every line and box requires sign-off.`}
           </p>
         </div>

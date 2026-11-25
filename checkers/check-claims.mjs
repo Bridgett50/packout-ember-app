@@ -14,10 +14,17 @@ for (const f of repoFiles()) {
     for (const [re, label] of BANNED) if (re.test(line)) problems.push(`${f}:${i + 1}: ${label}`);
   });
 }
-// Every fixture must be labeled MOCK.
+// claim.json must stay fictional MOCK sample data. Inventory/pack/trace/job fixtures may be
+// a REPLAY of a committed Gate 2 run (replay:true and REPLAY in the label) instead of MOCK.
 const fixtures = repoFiles().filter((f) => f.startsWith("data/fixtures/") && f.endsWith(".json"));
 for (const f of fixtures) {
   const j = JSON.parse(read(f));
-  if (j.mock !== true || !/MOCK/.test(j.label || "")) problems.push(`${f}: fixture is not labeled mock:true with a MOCK label`);
+  if (f === "data/fixtures/claim.json") {
+    if (j.mock !== true || !/MOCK/.test(j.label || "")) problems.push(`${f}: claim fixture must stay mock:true with a MOCK label`);
+    continue;
+  }
+  const replay = j.replay === true && /REPLAY/.test(j.label || "");
+  const mock = j.mock === true && /MOCK/.test(j.label || "");
+  if (!replay && !mock) problems.push(`${f}: fixture is not labeled mock:true with a MOCK label, and is not a REPLAY of a committed run`);
 }
-report("check-claims (R7/R8 claims and MOCK labels)", problems, [`${fixtures.length} fixture file(s) checked for MOCK labels`]);
+report("check-claims (R7/R8 claims, MOCK labels, and REPLAY fixtures)", problems, [`${fixtures.length} fixture file(s) checked for MOCK or REPLAY labels`]);

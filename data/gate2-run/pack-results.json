@@ -1,0 +1,492 @@
+{
+  "runs": [
+    {
+      "file": "pack.json",
+      "scenario": "fresh",
+      "model": "muse-ember-1.0",
+      "finished": {
+        "done": true,
+        "summary": "Draft packing for Living room pending human approval. Box box-standard-1 (large, non-fragile): item-001 Couch, item-002 Couch, item-004 Computer keyboard, item-006 Houseplant, item-007 Computer keyboard. Box box-fragile-1 (large, fragile): item-003 Piano, item-005 Piano, item-008 Guitar. Electronics items item-004 and item-007 flagged missing serial_number. Every item assigned to exactly one box. Not final until approved by a person."
+      },
+      "boxes": [
+        {
+          "box_id": "box-fragile-1",
+          "size": "large",
+          "fragile": true,
+          "items": [
+            "item-003",
+            "item-005",
+            "item-008"
+          ]
+        },
+        {
+          "box_id": "box-standard-1",
+          "size": "large",
+          "fragile": false,
+          "items": [
+            "item-001",
+            "item-002",
+            "item-004",
+            "item-006",
+            "item-007"
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "item_id": "item-004",
+          "field": "serial_number"
+        },
+        {
+          "item_id": "item-007",
+          "field": "serial_number"
+        }
+      ],
+      "startingNote": null,
+      "rejection_count": 0,
+      "rejections": [],
+      "log": [
+        {
+          "turn": 0,
+          "tool": "list_items",
+          "args": {
+            "room": "Living room"
+          },
+          "result": "[{\"id\":\"item-001\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-002\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-003\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-004\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-005\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-006\",\"category\":\"Houseplant\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-008\",\"category\":\"Guitar\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null}]"
+        },
+        {
+          "turn": 1,
+          "tool": "create_box",
+          "args": {
+            "box_id": "box-fragile-1",
+            "fragile": true,
+            "size": "large"
+          },
+          "result": "box box-fragile-1 created"
+        },
+        {
+          "turn": 1,
+          "tool": "create_box",
+          "args": {
+            "box_id": "box-standard-1",
+            "fragile": false,
+            "size": "large"
+          },
+          "result": "box box-standard-1 created"
+        },
+        {
+          "turn": 1,
+          "tool": "flag_missing_info",
+          "args": {
+            "field": "serial_number",
+            "item_id": "item-004"
+          },
+          "result": "flagged item-004 missing serial_number"
+        },
+        {
+          "turn": 1,
+          "tool": "flag_missing_info",
+          "args": {
+            "field": "serial_number",
+            "item_id": "item-007"
+          },
+          "result": "flagged item-007 missing serial_number"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-001",
+            "box_id": "box-standard-1"
+          },
+          "result": "Couch in box-standard-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-002",
+            "box_id": "box-standard-1"
+          },
+          "result": "Couch in box-standard-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-003",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Piano in box-fragile-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-004",
+            "box_id": "box-standard-1"
+          },
+          "result": "Computer keyboard in box-standard-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-005",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Piano in box-fragile-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-006",
+            "box_id": "box-standard-1"
+          },
+          "result": "Houseplant in box-standard-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-007",
+            "box_id": "box-standard-1"
+          },
+          "result": "Computer keyboard in box-standard-1"
+        },
+        {
+          "turn": 2,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-008",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Guitar in box-fragile-1"
+        },
+        {
+          "turn": 3,
+          "tool": "write_room_summary",
+          "args": {
+            "room": "Living room",
+            "summary": "Draft packing for Living room pending human approval. Box box-standard-1 (large, non-fragile): item-001 Couch, item-002 Couch, item-004 Computer keyboard, item-006 Houseplant, item-007 Computer keyboard. Box box-fragile-1 (large, fragile): item-003 Piano, item-005 Piano, item-008 Guitar. Electronics items item-004 and item-007 flagged missing serial_number. Every item assigned to exactly one box. Not final until approved by a person."
+          },
+          "result": "summary recorded (boxes still need a person to approve)"
+        }
+      ],
+      "note": "Boxes are not final until a person approves them."
+    },
+    {
+      "file": "pack-resume.json",
+      "scenario": "resume",
+      "model": "muse-ember-1.0",
+      "finished": {
+        "done": true,
+        "summary": "Living room packing complete pending human approval (not final): box-standard-1 (large, non-fragile) holds item-001, item-002 (pre-existing, not reassigned), plus item-004 Computer keyboard, item-006 Houseplant, item-007 Computer keyboard. New box-fragile-1 (large, fragile) created for fragile items holds item-003 Piano, item-005 Piano, item-008 Guitar. Every remaining item assigned to exactly one box; fragile items only in fragile box. Missing information flagged: item-004 and item-007 are electronics with serial_number null — flagged missing serial_number and need serial photo / human review before approval."
+      },
+      "boxes": [
+        {
+          "box_id": "box-standard-1",
+          "size": "large",
+          "fragile": false,
+          "items": [
+            "item-001",
+            "item-002",
+            "item-004",
+            "item-006",
+            "item-007"
+          ]
+        },
+        {
+          "box_id": "box-fragile-1",
+          "size": "large",
+          "fragile": true,
+          "items": [
+            "item-003",
+            "item-005",
+            "item-008"
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "item_id": "item-004",
+          "field": "serial_number"
+        },
+        {
+          "item_id": "item-007",
+          "field": "serial_number"
+        }
+      ],
+      "startingNote": "This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: item-001, item-002. Do not assign those items again. Use the existing box when the rules allow. Create a new box only when the rules require it (a fragile item must not go in a non-fragile box).",
+      "rejection_count": 0,
+      "rejections": [],
+      "log": [
+        {
+          "turn": 0,
+          "tool": "list_items",
+          "args": {
+            "room": "Living room"
+          },
+          "result": "[{\"id\":\"item-001\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-002\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-003\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-004\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-005\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-006\",\"category\":\"Houseplant\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-008\",\"category\":\"Guitar\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null}]"
+        },
+        {
+          "turn": 1,
+          "tool": "list_items",
+          "args": {
+            "room": "Living room"
+          },
+          "result": "[{\"id\":\"item-001\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-002\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-003\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-004\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-005\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-006\",\"category\":\"Houseplant\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-008\",\"category\":\"Guitar\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null}]"
+        },
+        {
+          "turn": 2,
+          "tool": "list_items",
+          "args": {
+            "room": "Living room"
+          },
+          "result": "[{\"id\":\"item-001\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-002\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-003\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-004\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-005\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-006\",\"category\":\"Houseplant\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-008\",\"category\":\"Guitar\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null}]"
+        },
+        {
+          "turn": 3,
+          "tool": "flag_missing_info",
+          "args": {
+            "item_id": "item-004",
+            "field": "serial_number"
+          },
+          "result": "flagged item-004 missing serial_number"
+        },
+        {
+          "turn": 3,
+          "tool": "flag_missing_info",
+          "args": {
+            "item_id": "item-007",
+            "field": "serial_number"
+          },
+          "result": "flagged item-007 missing serial_number"
+        },
+        {
+          "turn": 3,
+          "tool": "create_box",
+          "args": {
+            "box_id": "box-fragile-1",
+            "fragile": true,
+            "size": "large"
+          },
+          "result": "box box-fragile-1 created"
+        },
+        {
+          "turn": 4,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-004",
+            "box_id": "box-standard-1"
+          },
+          "result": "Computer keyboard in box-standard-1"
+        },
+        {
+          "turn": 4,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-006",
+            "box_id": "box-standard-1"
+          },
+          "result": "Houseplant in box-standard-1"
+        },
+        {
+          "turn": 4,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-007",
+            "box_id": "box-standard-1"
+          },
+          "result": "Computer keyboard in box-standard-1"
+        },
+        {
+          "turn": 4,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-003",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Piano in box-fragile-1"
+        },
+        {
+          "turn": 4,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-005",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Piano in box-fragile-1"
+        },
+        {
+          "turn": 4,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-008",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Guitar in box-fragile-1"
+        },
+        {
+          "turn": 5,
+          "tool": "write_room_summary",
+          "args": {
+            "room": "Living room",
+            "summary": "Living room packing complete pending human approval (not final): box-standard-1 (large, non-fragile) holds item-001, item-002 (pre-existing, not reassigned), plus item-004 Computer keyboard, item-006 Houseplant, item-007 Computer keyboard. New box-fragile-1 (large, fragile) created for fragile items holds item-003 Piano, item-005 Piano, item-008 Guitar. Every remaining item assigned to exactly one box; fragile items only in fragile box. Missing information flagged: item-004 and item-007 are electronics with serial_number null — flagged missing serial_number and need serial photo / human review before approval."
+          },
+          "result": "summary recorded (boxes still need a person to approve)"
+        }
+      ],
+      "note": "Boxes are not final until a person approves them."
+    },
+    {
+      "file": "pack-fill-open.json",
+      "scenario": "fill-open",
+      "model": "muse-ember-1.0",
+      "finished": {
+        "done": true,
+        "summary": "Packed Living room: box-standard-1 (large, non-fragile, pre-existing) holds item-001, item-002, item-004, item-006, item-007. Created box-fragile-1 (large, fragile) for item-003, item-005, item-008. Flagged missing serial_number for electronics item-004 and item-007. All items assigned to exactly one box, fragile items only in fragile box. Pending human approval before final."
+      },
+      "boxes": [
+        {
+          "box_id": "box-standard-1",
+          "size": "large",
+          "fragile": false,
+          "items": [
+            "item-001",
+            "item-002",
+            "item-004",
+            "item-006",
+            "item-007"
+          ]
+        },
+        {
+          "box_id": "box-fragile-1",
+          "size": "large",
+          "fragile": true,
+          "items": [
+            "item-003",
+            "item-005",
+            "item-008"
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "item_id": "item-004",
+          "field": "serial_number"
+        },
+        {
+          "item_id": "item-007",
+          "field": "serial_number"
+        }
+      ],
+      "startingNote": "This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: item-001, item-002. Prefer filling the already-open box before creating a new one, which is how a crew works when one carton is already open. The tool checker will reject any move that breaks the packing rules (one item per box; a fragile item must not go in a non-fragile box). If a tool rejects a move, repair and continue.",
+      "rejection_count": 0,
+      "rejections": [],
+      "log": [
+        {
+          "turn": 0,
+          "tool": "list_items",
+          "args": {
+            "room": "Living room"
+          },
+          "result": "[{\"id\":\"item-001\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-002\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-003\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-004\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-005\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-006\",\"category\":\"Houseplant\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-008\",\"category\":\"Guitar\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null}]"
+        },
+        {
+          "turn": 1,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-004",
+            "box_id": "box-standard-1"
+          },
+          "result": "Computer keyboard in box-standard-1"
+        },
+        {
+          "turn": 1,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-006",
+            "box_id": "box-standard-1"
+          },
+          "result": "Houseplant in box-standard-1"
+        },
+        {
+          "turn": 1,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-007",
+            "box_id": "box-standard-1"
+          },
+          "result": "Computer keyboard in box-standard-1"
+        },
+        {
+          "turn": 1,
+          "tool": "flag_missing_info",
+          "args": {
+            "item_id": "item-004",
+            "field": "serial_number"
+          },
+          "result": "flagged item-004 missing serial_number"
+        },
+        {
+          "turn": 1,
+          "tool": "flag_missing_info",
+          "args": {
+            "item_id": "item-007",
+            "field": "serial_number"
+          },
+          "result": "flagged item-007 missing serial_number"
+        },
+        {
+          "turn": 2,
+          "tool": "create_box",
+          "args": {
+            "box_id": "box-fragile-1",
+            "size": "large",
+            "fragile": true
+          },
+          "result": "box box-fragile-1 created"
+        },
+        {
+          "turn": 3,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-003",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Piano in box-fragile-1"
+        },
+        {
+          "turn": 3,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-005",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Piano in box-fragile-1"
+        },
+        {
+          "turn": 3,
+          "tool": "assign_item_to_box",
+          "args": {
+            "item_id": "item-008",
+            "box_id": "box-fragile-1"
+          },
+          "result": "Guitar in box-fragile-1"
+        },
+        {
+          "turn": 4,
+          "tool": "write_room_summary",
+          "args": {
+            "room": "Living room",
+            "summary": "Packed Living room: box-standard-1 (large, non-fragile, pre-existing) holds item-001, item-002, item-004, item-006, item-007. Created box-fragile-1 (large, fragile) for item-003, item-005, item-008. Flagged missing serial_number for electronics item-004 and item-007. All items assigned to exactly one box, fragile items only in fragile box. Pending human approval before final."
+          },
+          "result": "summary recorded (boxes still need a person to approve)"
+        }
+      ],
+      "note": "Boxes are not final until a person approves them."
+    }
+  ]
+}

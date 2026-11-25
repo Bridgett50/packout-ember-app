@@ -1,6 +1,6 @@
 # Gate 2 Live-Run Checklist — First Real `muse-ember-1.0` Calls
 
-**Status:** Gate 2 executed Wed Nov 25, 2026 (CT), after owner Go at 1:31 PM CT. `checkers/gate.json` has `"liveCallsAllowed": true`. Local `trace/ledger.jsonl` (gitignored) has 44 rows: measured usage $0.021023320, reservation floor $0.089223002, usage_missing 0, usage_suspect 0, send_failed 1. Item-label holdout (`data/splits/holdout.txt`, scored by `server/score.ts`): 97/118 correct, overall 0.8220338983050848, macro 0.7952380952380952. The 200-photo scale run is not yet run (scheduled Sun Nov 29). Hard stop remains $6.00; do not start the scale run until that date.
+**Status:** Gate 2 executed Wed Nov 25, 2026 (CT), after owner Go at 1:31 PM CT. `checkers/gate.json` has `"liveCallsAllowed": true`. The auditable export is `data/gate2-run/` (59 rows in `data/gate2-run/ledger.csv` and `data/gate2-run/summary.json`): measured usage $0.027392280, reservation floor $0.109572704, usage_missing 0, usage_suspect 0, send_failed 1. It picked the right item type, out of 21, for 97 of 118 held-out photos (primary overall 0.8220338983050848, macro 0.7952380952380952; secondary any-correct-label 100/118) (`data/gate2-run/holdout-results.json`, `server/score.ts`, `data/splits/holdout.txt`). Self-check: 15 flagged, 1 disagreement (`data/gate2-run/selfcheck-summary.json`). Pack agent: 0 rejections across three live scenarios (`data/gate2-run/pack-results.json`). Room-damage type score on 32 photos: 25/32, overall 0.78125, macro 0.8 (`data/gate2-run/damage-results.json`). The 200-photo scale run is not yet run (scheduled Sun Nov 29). Hard stop remains $6.00; do not start the scale run until that date.
 
 ---
 
@@ -59,7 +59,7 @@ Check these **6 things immediately** on the response and the single row written 
    - Because `server/ember-client.ts:128` records `charge = Math.max(reservation.usd, computed)`, at the current reservation a [TARGET 2,000-photo] scale run could show `~$0.80` in the ledger (over its `$0.50` planned budget) vs `~$0.23` real spend. Therefore, **plan the scale run's budget check after calibration**.
    - **Hard calibration rule:** Never set the reservation (`IMAGE_TOKENS_MAX` / `SAFETY_FACTOR`) below the largest real per-photo token count seen on the first calls, plus the safety margin, so the `$6.00` hard stop stays a true ceiling.
    - **Unit-cost reporting rule:** Per-item cost in the demo video and `README.md` comes from the usage numbers Muse returns (`trace/ledger.jsonl` token counts at Meta's published rates), **not** the ledger's reservation floor.
-5. **Prompt-prefix caching check (Call #2):** Run a second call with the same `prompts/item-draft.md` `instructions` within 1 minute and verify `cached_tokens > 0` (billing cached tokens at `$0.004/1M` instead of `$0.10/1M`).
+5. **Prompt-prefix caching check (Call #2):** Done on Nov 25: a second identical calibration call returned 756 `cached_tokens` of 775 input tokens (`data/gate2-run/ledger.csv`). The later 118-photo holdout cached 372 of 39950 input tokens (0.93%) (`data/gate2-run/holdout-results.json`); do not treat that as a cached-prompt claim.
 6. **Optional audio probe (for Feature C decision):** Run one 3-second spoken test note to `muse-ember-1.0` on day one to verify audio input works on `/v1/responses` *before* investing time building Feature C.
 
 ---

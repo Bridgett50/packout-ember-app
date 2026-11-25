@@ -1,0 +1,1856 @@
+{
+  "kind": "holdout_item_label",
+  "model": "muse-ember-1.0",
+  "scored_by": "server/score.ts",
+  "gold_source": "data/splits/holdout.txt and photos/manifest.csv",
+  "closed_list_size": 21,
+  "headline": "It picked the right item type, out of 21, for 97 of 118 held-out photos.",
+  "scoring_note": "Primary (headline) accuracy requires the predicted type to match the photo's primary Open Images label. The secondary any-correct-label metric counts a prediction as correct if it appears in photos/manifest.csv all_labels.",
+  "photos": 118,
+  "batches": 15,
+  "ms": 40131,
+  "items_per_minute": 176.4222172385438,
+  "usage_totals": {
+    "input_tokens": 39950,
+    "cached_tokens": 372,
+    "output_tokens": 14043,
+    "reasoning_tokens": 2189
+  },
+  "measured_usd_from_usage": 0.010980788000000002,
+  "score": {
+    "n": 118,
+    "correct": 97,
+    "overall": 0.8220338983050848,
+    "macro": 0.7952380952380952,
+    "perLabel": [
+      {
+        "label": "Bed",
+        "n": 10,
+        "correct": 8,
+        "accuracy": 0.8
+      },
+      {
+        "label": "Cabinetry",
+        "n": 1,
+        "correct": 0,
+        "accuracy": 0
+      },
+      {
+        "label": "Chair",
+        "n": 10,
+        "correct": 8,
+        "accuracy": 0.8
+      },
+      {
+        "label": "Chest of drawers",
+        "n": 10,
+        "correct": 3,
+        "accuracy": 0.3
+      },
+      {
+        "label": "Clock",
+        "n": 4,
+        "correct": 4,
+        "accuracy": 1
+      },
+      {
+        "label": "Computer keyboard",
+        "n": 8,
+        "correct": 8,
+        "accuracy": 1
+      },
+      {
+        "label": "Couch",
+        "n": 5,
+        "correct": 4,
+        "accuracy": 0.8
+      },
+      {
+        "label": "Guitar",
+        "n": 15,
+        "correct": 15,
+        "accuracy": 1
+      },
+      {
+        "label": "Houseplant",
+        "n": 7,
+        "correct": 7,
+        "accuracy": 1
+      },
+      {
+        "label": "Kettle",
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1
+      },
+      {
+        "label": "Lamp",
+        "n": 3,
+        "correct": 3,
+        "accuracy": 1
+      },
+      {
+        "label": "Microwave oven",
+        "n": 4,
+        "correct": 1,
+        "accuracy": 0.25
+      },
+      {
+        "label": "Oven",
+        "n": 1,
+        "correct": 1,
+        "accuracy": 1
+      },
+      {
+        "label": "Piano",
+        "n": 16,
+        "correct": 16,
+        "accuracy": 1
+      },
+      {
+        "label": "Pillow",
+        "n": 1,
+        "correct": 1,
+        "accuracy": 1
+      },
+      {
+        "label": "Printer",
+        "n": 1,
+        "correct": 1,
+        "accuracy": 1
+      },
+      {
+        "label": "Refrigerator",
+        "n": 1,
+        "correct": 1,
+        "accuracy": 1
+      },
+      {
+        "label": "Sofa bed",
+        "n": 4,
+        "correct": 1,
+        "accuracy": 0.25
+      },
+      {
+        "label": "Table",
+        "n": 4,
+        "correct": 2,
+        "accuracy": 0.5
+      },
+      {
+        "label": "Vase",
+        "n": 5,
+        "correct": 5,
+        "accuracy": 1
+      },
+      {
+        "label": "Washing machine",
+        "n": 6,
+        "correct": 6,
+        "accuracy": 1
+      }
+    ],
+    "misses": [
+      {
+        "image_id": "45577cf10f4eac50",
+        "label": "Cabinetry",
+        "predicted_label": "Bed"
+      },
+      {
+        "image_id": "feb70e5c996fcb5e",
+        "label": "Chest of drawers",
+        "predicted_label": "Oven"
+      },
+      {
+        "image_id": "4e3f0daf8e5e2307",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "3692c7b2c4697ed9",
+        "label": "Microwave oven",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "72aca4c6b3b6443d",
+        "label": "Sofa bed",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "2523ac25dfbfa2f8",
+        "label": "Microwave oven",
+        "predicted_label": "Refrigerator"
+      },
+      {
+        "image_id": "1f07d7d2f3db7c7e",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "13beffd1256dcb7b",
+        "label": "Table",
+        "predicted_label": "Printer"
+      },
+      {
+        "image_id": "2830555fb925b7cd",
+        "label": "Chair",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "ed897e3c646c618c",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "9913bc3a5ffdd64b",
+        "label": "Sofa bed",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "a23e5cf055323737",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "10fb73ee47a33a83",
+        "label": "Table",
+        "predicted_label": "Kettle"
+      },
+      {
+        "image_id": "a45ae0f7162c07eb",
+        "label": "Sofa bed",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "ce10b909451393b7",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "12e4c0ed71c75b87",
+        "label": "Chair",
+        "predicted_label": "Table"
+      },
+      {
+        "image_id": "c6bbe756d89aaacf",
+        "label": "Couch",
+        "predicted_label": "Chair"
+      },
+      {
+        "image_id": "9afab31afacbba12",
+        "label": "Bed",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "598ce21cc779ff81",
+        "label": "Chest of drawers",
+        "predicted_label": "Oven"
+      },
+      {
+        "image_id": "31c5a21d1d2fb132",
+        "label": "Bed",
+        "predicted_label": "Guitar"
+      },
+      {
+        "image_id": "b10730442db3217a",
+        "label": "Microwave oven",
+        "predicted_label": "Oven"
+      }
+    ],
+    "missingPredictions": [],
+    "anyCorrect": 100,
+    "anyCorrectOverall": 0.847457627118644,
+    "anyCorrectHits": [
+      {
+        "image_id": "2523ac25dfbfa2f8",
+        "label": "Microwave oven",
+        "predicted_label": "Refrigerator",
+        "all_labels": [
+          "Microwave oven",
+          "Oven",
+          "Refrigerator"
+        ]
+      },
+      {
+        "image_id": "31c5a21d1d2fb132",
+        "label": "Bed",
+        "predicted_label": "Guitar",
+        "all_labels": [
+          "Bed",
+          "Guitar"
+        ]
+      },
+      {
+        "image_id": "b10730442db3217a",
+        "label": "Microwave oven",
+        "predicted_label": "Oven",
+        "all_labels": [
+          "Microwave oven",
+          "Oven"
+        ]
+      }
+    ]
+  },
+  "predictions": [
+    {
+      "image_id": "93121159f9779350",
+      "photo": "photos/openimages/93121159f9779350.jpg",
+      "gold_label": "Printer",
+      "all_labels": [
+        "Printer"
+      ],
+      "predicted_label": "Printer",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.98,
+      "validation_ok": null
+    },
+    {
+      "image_id": "caede041e92b55c7",
+      "photo": "photos/openimages/caede041e92b55c7.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.97,
+      "validation_ok": null
+    },
+    {
+      "image_id": "a350fd1b187d4244",
+      "photo": "photos/openimages/a350fd1b187d4244.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.97,
+      "validation_ok": null
+    },
+    {
+      "image_id": "873875bcc2e76868",
+      "photo": "photos/openimages/873875bcc2e76868.jpg",
+      "gold_label": "Pillow",
+      "all_labels": [
+        "Pillow",
+        "Sofa bed"
+      ],
+      "predicted_label": "Pillow",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "bfe4e92a6abafe46",
+      "photo": "photos/openimages/bfe4e92a6abafe46.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "74fe00dcf307c42e",
+      "photo": "photos/openimages/74fe00dcf307c42e.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.96,
+      "validation_ok": null
+    },
+    {
+      "image_id": "67bad60ec0f7af00",
+      "photo": "photos/openimages/67bad60ec0f7af00.jpg",
+      "gold_label": "Kettle",
+      "all_labels": [
+        "Kettle"
+      ],
+      "predicted_label": "Kettle",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.94,
+      "validation_ok": null
+    },
+    {
+      "image_id": "08d19c47425abccb",
+      "photo": "photos/openimages/08d19c47425abccb.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "553144e7947c8314",
+      "photo": "photos/openimages/553144e7947c8314.jpg",
+      "gold_label": "Kettle",
+      "all_labels": [
+        "Kettle"
+      ],
+      "predicted_label": "Kettle",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "45577cf10f4eac50",
+      "photo": "photos/openimages/45577cf10f4eac50.jpg",
+      "gold_label": "Cabinetry",
+      "all_labels": [
+        "Cabinetry"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "48c09918a72118a1",
+      "photo": "photos/openimages/48c09918a72118a1.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3030fcc2b2c9e66c",
+      "photo": "photos/openimages/3030fcc2b2c9e66c.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair",
+        "Chest of drawers",
+        "Table"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.7,
+      "validation_ok": null
+    },
+    {
+      "image_id": "f60e235437422b5d",
+      "photo": "photos/openimages/f60e235437422b5d.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "0eedb1a0d3b8ddae",
+      "photo": "photos/openimages/0eedb1a0d3b8ddae.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "06e011fbb8d24f19",
+      "photo": "photos/openimages/06e011fbb8d24f19.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "feb70e5c996fcb5e",
+      "photo": "photos/openimages/feb70e5c996fcb5e.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Oven",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "56ba66c8050abfc3",
+      "photo": "photos/openimages/56ba66c8050abfc3.jpg",
+      "gold_label": "Washing machine",
+      "all_labels": [
+        "Washing machine"
+      ],
+      "predicted_label": "Washing machine",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "e3a41aa21875053e",
+      "photo": "photos/openimages/e3a41aa21875053e.jpg",
+      "gold_label": "Washing machine",
+      "all_labels": [
+        "Washing machine"
+      ],
+      "predicted_label": "Washing machine",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "924d4695abfca81a",
+      "photo": "photos/openimages/924d4695abfca81a.jpg",
+      "gold_label": "Lamp",
+      "all_labels": [
+        "Lamp"
+      ],
+      "predicted_label": "Lamp",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "cabbf79c0a4e40e6",
+      "photo": "photos/openimages/cabbf79c0a4e40e6.jpg",
+      "gold_label": "Washing machine",
+      "all_labels": [
+        "Washing machine"
+      ],
+      "predicted_label": "Washing machine",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "e409ffcb1268a606",
+      "photo": "photos/openimages/e409ffcb1268a606.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "917be97d4553b0b9",
+      "photo": "photos/openimages/917be97d4553b0b9.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "4e3f0daf8e5e2307",
+      "photo": "photos/openimages/4e3f0daf8e5e2307.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "44e6ff6555a759f3",
+      "photo": "photos/openimages/44e6ff6555a759f3.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1d6468e90f600660",
+      "photo": "photos/openimages/1d6468e90f600660.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "eaa9828fea069047",
+      "photo": "photos/openimages/eaa9828fea069047.jpg",
+      "gold_label": "Washing machine",
+      "all_labels": [
+        "Washing machine"
+      ],
+      "predicted_label": "Washing machine",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "9d848059d846a9f2",
+      "photo": "photos/openimages/9d848059d846a9f2.jpg",
+      "gold_label": "Couch",
+      "all_labels": [
+        "Couch",
+        "Pillow",
+        "Sofa bed"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "749bd801be2b5be7",
+      "photo": "photos/openimages/749bd801be2b5be7.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "811bef6233f25e4b",
+      "photo": "photos/openimages/811bef6233f25e4b.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3243876480654953",
+      "photo": "photos/openimages/3243876480654953.jpg",
+      "gold_label": "Washing machine",
+      "all_labels": [
+        "Washing machine"
+      ],
+      "predicted_label": "Washing machine",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3692c7b2c4697ed9",
+      "photo": "photos/openimages/3692c7b2c4697ed9.jpg",
+      "gold_label": "Microwave oven",
+      "all_labels": [
+        "Microwave oven",
+        "Oven"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "29a533ddc9a19a46",
+      "photo": "photos/openimages/29a533ddc9a19a46.jpg",
+      "gold_label": "Vase",
+      "all_labels": [
+        "Vase"
+      ],
+      "predicted_label": "Vase",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "72aca4c6b3b6443d",
+      "photo": "photos/openimages/72aca4c6b3b6443d.jpg",
+      "gold_label": "Sofa bed",
+      "all_labels": [
+        "Sofa bed"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1d8766876ad7362a",
+      "photo": "photos/openimages/1d8766876ad7362a.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant",
+        "Vase"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "2523ac25dfbfa2f8",
+      "photo": "photos/openimages/2523ac25dfbfa2f8.jpg",
+      "gold_label": "Microwave oven",
+      "all_labels": [
+        "Microwave oven",
+        "Oven",
+        "Refrigerator"
+      ],
+      "predicted_label": "Refrigerator",
+      "primary_correct": false,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "c90603701b0371a9",
+      "photo": "photos/openimages/c90603701b0371a9.jpg",
+      "gold_label": "Microwave oven",
+      "all_labels": [
+        "Microwave oven",
+        "Oven"
+      ],
+      "predicted_label": "Microwave oven",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3d332e34175d8fb4",
+      "photo": "photos/openimages/3d332e34175d8fb4.jpg",
+      "gold_label": "Washing machine",
+      "all_labels": [
+        "Washing machine"
+      ],
+      "predicted_label": "Washing machine",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3f26f78e96430d20",
+      "photo": "photos/openimages/3f26f78e96430d20.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant",
+        "Vase"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "48f051819927ee14",
+      "photo": "photos/openimages/48f051819927ee14.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1f07d7d2f3db7c7e",
+      "photo": "photos/openimages/1f07d7d2f3db7c7e.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "0dd09cf15ce15412",
+      "photo": "photos/openimages/0dd09cf15ce15412.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "c3fd5f3c65c29839",
+      "photo": "photos/openimages/c3fd5f3c65c29839.jpg",
+      "gold_label": "Lamp",
+      "all_labels": [
+        "Lamp"
+      ],
+      "predicted_label": "Lamp",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "b2e3d40273f8da5b",
+      "photo": "photos/openimages/b2e3d40273f8da5b.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "7c3b876233adde13",
+      "photo": "photos/openimages/7c3b876233adde13.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Pillow"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "e1dd4965674e5181",
+      "photo": "photos/openimages/e1dd4965674e5181.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1cc968372ac03d88",
+      "photo": "photos/openimages/1cc968372ac03d88.jpg",
+      "gold_label": "Clock",
+      "all_labels": [
+        "Clock"
+      ],
+      "predicted_label": "Clock",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.98,
+      "validation_ok": null
+    },
+    {
+      "image_id": "50e978e23c0308bf",
+      "photo": "photos/openimages/50e978e23c0308bf.jpg",
+      "gold_label": "Sofa bed",
+      "all_labels": [
+        "Sofa bed"
+      ],
+      "predicted_label": "Sofa bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "c8096c36b36d8f3b",
+      "photo": "photos/openimages/c8096c36b36d8f3b.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Chest of drawers",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "13beffd1256dcb7b",
+      "photo": "photos/openimages/13beffd1256dcb7b.jpg",
+      "gold_label": "Table",
+      "all_labels": [
+        "Table"
+      ],
+      "predicted_label": "Printer",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.1,
+      "validation_ok": null
+    },
+    {
+      "image_id": "61250918d5d7c7e5",
+      "photo": "photos/openimages/61250918d5d7c7e5.jpg",
+      "gold_label": "Vase",
+      "all_labels": [
+        "Vase"
+      ],
+      "predicted_label": "Vase",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "00d962525f1ea4e7",
+      "photo": "photos/openimages/00d962525f1ea4e7.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "c789860e81b0f2f9",
+      "photo": "photos/openimages/c789860e81b0f2f9.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.6,
+      "validation_ok": null
+    },
+    {
+      "image_id": "2250c417f8fdede6",
+      "photo": "photos/openimages/2250c417f8fdede6.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "98f25c64461ba4a2",
+      "photo": "photos/openimages/98f25c64461ba4a2.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "084d79827d3d15d3",
+      "photo": "photos/openimages/084d79827d3d15d3.jpg",
+      "gold_label": "Table",
+      "all_labels": [
+        "Table"
+      ],
+      "predicted_label": "Table",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "de75b186a53ac209",
+      "photo": "photos/openimages/de75b186a53ac209.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "ceda9adb4e88fc8e",
+      "photo": "photos/openimages/ceda9adb4e88fc8e.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "8a01d74cbf72e782",
+      "photo": "photos/openimages/8a01d74cbf72e782.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Table"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1beff2cde64b62ab",
+      "photo": "photos/openimages/1beff2cde64b62ab.jpg",
+      "gold_label": "Vase",
+      "all_labels": [
+        "Vase"
+      ],
+      "predicted_label": "Vase",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "2830555fb925b7cd",
+      "photo": "photos/openimages/2830555fb925b7cd.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.8,
+      "validation_ok": null
+    },
+    {
+      "image_id": "ed897e3c646c618c",
+      "photo": "photos/openimages/ed897e3c646c618c.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "9913bc3a5ffdd64b",
+      "photo": "photos/openimages/9913bc3a5ffdd64b.jpg",
+      "gold_label": "Sofa bed",
+      "all_labels": [
+        "Sofa bed"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "a359ca53d4609faa",
+      "photo": "photos/openimages/a359ca53d4609faa.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Chair",
+        "Table"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "4948a8d435d70f7d",
+      "photo": "photos/openimages/4948a8d435d70f7d.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "da182095a1a7c104",
+      "photo": "photos/openimages/da182095a1a7c104.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "a23e5cf055323737",
+      "photo": "photos/openimages/a23e5cf055323737.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "a86c99772420c77e",
+      "photo": "photos/openimages/a86c99772420c77e.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Chair",
+        "Table"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "0e160088b30f6234",
+      "photo": "photos/openimages/0e160088b30f6234.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3070bed07f1a7adc",
+      "photo": "photos/openimages/3070bed07f1a7adc.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "10fb73ee47a33a83",
+      "photo": "photos/openimages/10fb73ee47a33a83.jpg",
+      "gold_label": "Table",
+      "all_labels": [
+        "Table"
+      ],
+      "predicted_label": "Kettle",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "a45ae0f7162c07eb",
+      "photo": "photos/openimages/a45ae0f7162c07eb.jpg",
+      "gold_label": "Sofa bed",
+      "all_labels": [
+        "Sofa bed"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "520b9c2ed1244b44",
+      "photo": "photos/openimages/520b9c2ed1244b44.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "cfa5389b9eeba8f1",
+      "photo": "photos/openimages/cfa5389b9eeba8f1.jpg",
+      "gold_label": "Refrigerator",
+      "all_labels": [
+        "Refrigerator"
+      ],
+      "predicted_label": "Refrigerator",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "12f351c0d464d69a",
+      "photo": "photos/openimages/12f351c0d464d69a.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.4,
+      "validation_ok": null
+    },
+    {
+      "image_id": "66dcab823ea72a7c",
+      "photo": "photos/openimages/66dcab823ea72a7c.jpg",
+      "gold_label": "Lamp",
+      "all_labels": [
+        "Lamp"
+      ],
+      "predicted_label": "Lamp",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "ce10b909451393b7",
+      "photo": "photos/openimages/ce10b909451393b7.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers",
+        "Table"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "97e230c056f95b45",
+      "photo": "photos/openimages/97e230c056f95b45.jpg",
+      "gold_label": "Clock",
+      "all_labels": [
+        "Clock"
+      ],
+      "predicted_label": "Clock",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "d1aa33f5417da9a7",
+      "photo": "photos/openimages/d1aa33f5417da9a7.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "ea64670b316f8a66",
+      "photo": "photos/openimages/ea64670b316f8a66.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1b64e9b0d9679064",
+      "photo": "photos/openimages/1b64e9b0d9679064.jpg",
+      "gold_label": "Clock",
+      "all_labels": [
+        "Clock"
+      ],
+      "predicted_label": "Clock",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "b819103d6933da36",
+      "photo": "photos/openimages/b819103d6933da36.jpg",
+      "gold_label": "Clock",
+      "all_labels": [
+        "Clock"
+      ],
+      "predicted_label": "Clock",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.98,
+      "validation_ok": null
+    },
+    {
+      "image_id": "0651ced5fb5f7a21",
+      "photo": "photos/openimages/0651ced5fb5f7a21.jpg",
+      "gold_label": "Couch",
+      "all_labels": [
+        "Couch",
+        "Sofa bed",
+        "Table"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.97,
+      "validation_ok": null
+    },
+    {
+      "image_id": "ab34671a51453297",
+      "photo": "photos/openimages/ab34671a51453297.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "d6c3e0bdeae8d384",
+      "photo": "photos/openimages/d6c3e0bdeae8d384.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.8,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1ad333a66420128c",
+      "photo": "photos/openimages/1ad333a66420128c.jpg",
+      "gold_label": "Table",
+      "all_labels": [
+        "Table"
+      ],
+      "predicted_label": "Table",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "12e4c0ed71c75b87",
+      "photo": "photos/openimages/12e4c0ed71c75b87.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Table",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "cb1abb0fc94b341a",
+      "photo": "photos/openimages/cb1abb0fc94b341a.jpg",
+      "gold_label": "Couch",
+      "all_labels": [
+        "Couch",
+        "Sofa bed"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "a0f881141625f648",
+      "photo": "photos/openimages/a0f881141625f648.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Chest of drawers",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.96,
+      "validation_ok": null
+    },
+    {
+      "image_id": "88f9b29c0b113b5e",
+      "photo": "photos/openimages/88f9b29c0b113b5e.jpg",
+      "gold_label": "Vase",
+      "all_labels": [
+        "Vase"
+      ],
+      "predicted_label": "Vase",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.97,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3272419aac29a2b4",
+      "photo": "photos/openimages/3272419aac29a2b4.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.98,
+      "validation_ok": null
+    },
+    {
+      "image_id": "68e8e0f5c126fd1b",
+      "photo": "photos/openimages/68e8e0f5c126fd1b.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.96,
+      "validation_ok": null
+    },
+    {
+      "image_id": "c6bbe756d89aaacf",
+      "photo": "photos/openimages/c6bbe756d89aaacf.jpg",
+      "gold_label": "Couch",
+      "all_labels": [
+        "Couch"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.94,
+      "validation_ok": null
+    },
+    {
+      "image_id": "18c8303c966a5ac6",
+      "photo": "photos/openimages/18c8303c966a5ac6.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Pillow"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.96,
+      "validation_ok": null
+    },
+    {
+      "image_id": "86291eee68f3b6f4",
+      "photo": "photos/openimages/86291eee68f3b6f4.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.97,
+      "validation_ok": null
+    },
+    {
+      "image_id": "6d02c3a4f0fbe7d1",
+      "photo": "photos/openimages/6d02c3a4f0fbe7d1.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.96,
+      "validation_ok": null
+    },
+    {
+      "image_id": "d6aeabaa3367dcaa",
+      "photo": "photos/openimages/d6aeabaa3367dcaa.jpg",
+      "gold_label": "Couch",
+      "all_labels": [
+        "Couch"
+      ],
+      "predicted_label": "Couch",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "c2b9ea7fa6acb336",
+      "photo": "photos/openimages/c2b9ea7fa6acb336.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.7,
+      "validation_ok": null
+    },
+    {
+      "image_id": "ac5cc082416b1f29",
+      "photo": "photos/openimages/ac5cc082416b1f29.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "3d93458d9b114321",
+      "photo": "photos/openimages/3d93458d9b114321.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Chest of drawers",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "05aaa74d02f762d1",
+      "photo": "photos/openimages/05aaa74d02f762d1.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "41b47a112a05f195",
+      "photo": "photos/openimages/41b47a112a05f195.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.85,
+      "validation_ok": null
+    },
+    {
+      "image_id": "6dabc38dbc66624d",
+      "photo": "photos/openimages/6dabc38dbc66624d.jpg",
+      "gold_label": "Guitar",
+      "all_labels": [
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.75,
+      "validation_ok": null
+    },
+    {
+      "image_id": "258d4b14b0a13e52",
+      "photo": "photos/openimages/258d4b14b0a13e52.jpg",
+      "gold_label": "Oven",
+      "all_labels": [
+        "Oven"
+      ],
+      "predicted_label": "Oven",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "7cd3726cefd5dcc3",
+      "photo": "photos/openimages/7cd3726cefd5dcc3.jpg",
+      "gold_label": "Vase",
+      "all_labels": [
+        "Vase"
+      ],
+      "predicted_label": "Vase",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1eddbeb71c160e03",
+      "photo": "photos/openimages/1eddbeb71c160e03.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "4a058b85ecb93098",
+      "photo": "photos/openimages/4a058b85ecb93098.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "02d3d8579d152a67",
+      "photo": "photos/openimages/02d3d8579d152a67.jpg",
+      "gold_label": "Chair",
+      "all_labels": [
+        "Chair"
+      ],
+      "predicted_label": "Chair",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "9afab31afacbba12",
+      "photo": "photos/openimages/9afab31afacbba12.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Couch"
+      ],
+      "predicted_label": "Cabinetry",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "0867ed7b739f753a",
+      "photo": "photos/openimages/0867ed7b739f753a.jpg",
+      "gold_label": "Houseplant",
+      "all_labels": [
+        "Houseplant"
+      ],
+      "predicted_label": "Houseplant",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "1cd5479e1fc89343",
+      "photo": "photos/openimages/1cd5479e1fc89343.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.6,
+      "validation_ok": null
+    },
+    {
+      "image_id": "44615bece0a97866",
+      "photo": "photos/openimages/44615bece0a97866.jpg",
+      "gold_label": "Computer keyboard",
+      "all_labels": [
+        "Computer keyboard",
+        "Table"
+      ],
+      "predicted_label": "Computer keyboard",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.5,
+      "validation_ok": null
+    },
+    {
+      "image_id": "216489e992cce2b6",
+      "photo": "photos/openimages/216489e992cce2b6.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.7,
+      "validation_ok": null
+    },
+    {
+      "image_id": "6fd58d1393876837",
+      "photo": "photos/openimages/6fd58d1393876837.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.98,
+      "validation_ok": null
+    },
+    {
+      "image_id": "cbc8443a05cf29cc",
+      "photo": "photos/openimages/cbc8443a05cf29cc.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed"
+      ],
+      "predicted_label": "Bed",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.95,
+      "validation_ok": null
+    },
+    {
+      "image_id": "598ce21cc779ff81",
+      "photo": "photos/openimages/598ce21cc779ff81.jpg",
+      "gold_label": "Chest of drawers",
+      "all_labels": [
+        "Chest of drawers"
+      ],
+      "predicted_label": "Oven",
+      "primary_correct": false,
+      "any_label_correct": false,
+      "confidence": 0.97,
+      "validation_ok": null
+    },
+    {
+      "image_id": "9d6ecdd93b153afd",
+      "photo": "photos/openimages/9d6ecdd93b153afd.jpg",
+      "gold_label": "Piano",
+      "all_labels": [
+        "Piano"
+      ],
+      "predicted_label": "Piano",
+      "primary_correct": true,
+      "any_label_correct": true,
+      "confidence": 0.96,
+      "validation_ok": null
+    },
+    {
+      "image_id": "31c5a21d1d2fb132",
+      "photo": "photos/openimages/31c5a21d1d2fb132.jpg",
+      "gold_label": "Bed",
+      "all_labels": [
+        "Bed",
+        "Guitar"
+      ],
+      "predicted_label": "Guitar",
+      "primary_correct": false,
+      "any_label_correct": true,
+      "confidence": 0.9,
+      "validation_ok": null
+    },
+    {
+      "image_id": "b10730442db3217a",
+      "photo": "photos/openimages/b10730442db3217a.jpg",
+      "gold_label": "Microwave oven",
+      "all_labels": [
+        "Microwave oven",
+        "Oven"
+      ],
+      "predicted_label": "Oven",
+      "primary_correct": false,
+      "any_label_correct": true,
+      "confidence": 0.97,
+      "validation_ok": null
+    }
+  ]
+}

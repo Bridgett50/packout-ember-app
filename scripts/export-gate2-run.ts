@@ -1,0 +1,330 @@
+// Build the committed, scrubbed Gate 2 audit export from local gitignored run files.
+// Never prints secrets. Refuses to write if a key or data URL would be included.
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { costUsd, type Usage } from "../server/pricing.ts";
+import { scoreItemLabels, type GoldLabel, type Prediction } from "../server/score.ts";
+
+const OUT = "data/gate2-run";
+const RUNS = "trace/runs";
+const LEDGER = "trace/ledger.jsonl";
+
+function redactScan(label: string, text: string) {
+  const key = process.env.MODEL_API_KEY || "";
+  if (key && text.includes(key)) throw new Error(`${label}: refused to write; secret material would be included`);
+  if (/Bearer\s+\S+/i.test(text)) throw new Error(`${label}: refused to write; an Authorization header would be included`);
+  if (/data:image\//i.test(text)) throw new Error(`${label}: refused to write; a data URL would be included`);
+}
+
+function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) {
+      if (c === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") {
+      out.push(cur);
+      cur = "";
+    } else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+function loadManifest() {
+  const lines = readFileSync("photos/manifest.csv", "utf8").trim().split("\n");
+  const header = parseCsvLine(lines[0]);
+  const iId = header.indexOf("image_id");
+  const iFile = header.indexOf("file");
+  const iLabel = header.indexOf("label");
+  const iAll = header.indexOf("all_labels");
+  const map = new Map<string, { file: string; label: string; all_labels: string[] }>();
+  for (const line of lines.slice(1)) {
+    const r = parseCsvLine(line);
+    const all = iAll >= 0 && r[iAll] ? r[iAll].split("|").map((s) => s.trim()).filter(Boolean) : [r[iLabel]];
+    map.set(r[iId], { file: r[iFile], label: r[iLabel], all_labels: all });
+  }
+  return map;
+}
+
+function write(path: string, text: string) {
+  redactScan(path, text);
+  writeFileSync(path, text);
+}
+
+function slimDraft(d: any) {
+  return {
+    image_id: d.image_id,
+    photo: d.photo,
+    gold_label: d.gold_label,
+    predicted_label: d.category ?? d.damage_type ?? null,
+    category: d.category ?? null,
+    damage_type: d.damage_type ?? null,
+    confidence: d.confidence,
+    validation_ok: d.validation_ok ?? null,
+    needs_review: d.needs_review ?? null,
+    review_reason: d.review_reason ?? null,
+    identifiable_household_item: d.identifiable_household_item ?? null,
+  };
+}
+
+function scoreFromRun(run: any, manifest: ReturnType<typeof loadManifest>, predKey: "category" | "damage_type") {
+  const gold: GoldLabel[] = (run.drafts as any[]).map((d) => {
+    const row = manifest.get(d.image_id);
+    return { image_id: d.image_id, label: d.gold_label ?? row?.label, all_labels: row?.all_labels ?? [d.gold_label] };
+  });
+  const predictions: Prediction[] = (run.drafts as any[])
+    .filter((d) => d.image_id && d[predKey])
+    .map((d) => ({ image_id: d.image_id, predicted_label: String(d[predKey]) }));
+  return scoreItemLabels(gold, predictions);
+}
+
+const manifest = loadManifest();
+mkdirSync(OUT, { recursive: true });
+
+const entries = readFileSync(LEDGER, "utf8")
+  .trim()
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => JSON.parse(line));
+
+const header =
+  "time,feature,model,reasoning_effort,input_tokens,cached_tokens,output_tokens,reasoning_tokens,cost_usd,reserved_usd,measured_usd_from_usage,prompt_file,prompt_sha256,response_id,usage_missing,usage_suspect,send_failed";
+const rows = entries.map((e: any) => {
+  const usage: Usage = {
+    input_tokens: e.input_tokens || 0,
+    cached_tokens: e.cached_tokens || 0,
+    output_tokens: e.output_tokens || 0,
+    reasoning_tokens: e.reasoning_tokens || 0,
+  };
+  const measured = e.input_tokens || e.output_tokens ? costUsd(usage) : 0;
+  return [
+    e.time,
+    e.feature,
+    e.model,
+    e.reasoning_effort,
+    e.input_tokens,
+    e.cached_tokens,
+    e.output_tokens,
+    e.reasoning_tokens,
+    e.cost_usd,
+    e.reserved_usd ?? "",
+    measured,
+    e.prompt_file,
+    e.prompt_sha256,
+    e.response_id,
+    e.usage_missing ? 1 : 0,
+    e.usage_suspect ? 1 : 0,
+    e.send_failed ? 1 : 0,
+  ].join(",");
+});
+write(`${OUT}/ledger.csv`, header + "\n" + rows.join("\n") + "\n");
+
+const usages: Usage[] = entries.map((e: any) => ({
+  input_tokens: e.input_tokens || 0,
+  cached_tokens: e.cached_tokens || 0,
+  output_tokens: e.output_tokens || 0,
+  reasoning_tokens: e.reasoning_tokens || 0,
+}));
+const measuredTotal = usages.reduce((s, u) => s + ((u.input_tokens || u.output_tokens) ? costUsd(u) : 0), 0);
+const floorTotal = entries.reduce((s: number, e: any) => s + (e.cost_usd || 0), 0);
+const summary = {
+  model: "muse-ember-1.0",
+  api_base: "https://api.meta.ai/v1",
+  calls: entries.length,
+  ledger_floor_usd: floorTotal,
+  measured_usd_from_usage: measuredTotal,
+  hard_stop_usd: 6,
+  spend_alert_usd: 5,
+  flags: {
+    usage_missing: entries.filter((e: any) => e.usage_missing).length,
+    usage_suspect: entries.filter((e: any) => e.usage_suspect).length,
+    send_failed: entries.filter((e: any) => e.send_failed).length,
+  },
+  features: Object.fromEntries(
+    [...new Set(entries.map((e: any) => e.feature))].map((f) => [f, entries.filter((e: any) => e.feature === f).length]),
+  ),
+  tokens: usages.reduce(
+    (s, u) => ({
+      input_tokens: s.input_tokens + u.input_tokens,
+      cached_tokens: s.cached_tokens + u.cached_tokens,
+      output_tokens: s.output_tokens + u.output_tokens,
+      reasoning_tokens: s.reasoning_tokens + u.reasoning_tokens,
+    }),
+    { input_tokens: 0, cached_tokens: 0, output_tokens: 0, reasoning_tokens: 0 },
+  ),
+  note: "cost_usd in ledger.csv is the reservation-floor charge (max(reservation, computed)). measured_usd_from_usage uses Meta published rates on returned usage and is the unit-cost figure to cite. The local trace/ledger.jsonl is gitignored; this folder is the auditable export.",
+};
+write(`${OUT}/summary.json`, JSON.stringify(summary, null, 2) + "\n");
+
+const holdout = JSON.parse(readFileSync(`${RUNS}/holdout.json`, "utf8"));
+const holdoutScore = scoreFromRun(holdout, manifest, "category");
+const holdoutOut = {
+  kind: "holdout_item_label",
+  model: holdout.model,
+  scored_by: "server/score.ts",
+  gold_source: "data/splits/holdout.txt and photos/manifest.csv",
+  closed_list_size: 21,
+  headline: "It picked the right item type, out of 21, for 97 of 118 held-out photos.",
+  scoring_note:
+    "Primary (headline) accuracy requires the predicted type to match the photo's primary Open Images label. The secondary any-correct-label metric counts a prediction as correct if it appears in photos/manifest.csv all_labels.",
+  photos: holdout.photos,
+  batches: holdout.batches,
+  ms: holdout.ms,
+  items_per_minute: holdout.items_per_minute,
+  usage_totals: holdout.usage_totals,
+  measured_usd_from_usage: holdout.measured_usd_from_usage,
+  score: holdoutScore,
+  predictions: (holdout.drafts as any[]).map((d) => {
+    const row = manifest.get(d.image_id);
+    const pred = d.category ?? null;
+    const primary = pred === (d.gold_label ?? row?.label);
+    const allowed = row?.all_labels ?? [d.gold_label];
+    return {
+      image_id: d.image_id,
+      photo: d.photo,
+      gold_label: d.gold_label ?? row?.label,
+      all_labels: allowed,
+      predicted_label: pred,
+      primary_correct: primary,
+      any_label_correct: Boolean(pred && allowed.includes(pred)),
+      confidence: d.confidence,
+      validation_ok: d.validation_ok ?? null,
+    };
+  }),
+};
+write(`${OUT}/holdout-results.json`, JSON.stringify(holdoutOut, null, 2) + "\n");
+
+const tune = JSON.parse(readFileSync(`${RUNS}/tune.json`, "utf8"));
+const tuneScore = scoreFromRun(tune, manifest, "category");
+write(
+  `${OUT}/tune-results.json`,
+  JSON.stringify(
+    {
+      kind: "tune_item_label",
+      model: tune.model,
+      scored_by: "server/score.ts",
+      gold_source: "data/splits/tune.txt and photos/manifest.csv",
+      note: "Tune-split score only. It is not the reported holdout score.",
+      photos: tune.photos,
+      batches: tune.batches,
+      ms: tune.ms,
+      items_per_minute: tune.items_per_minute,
+      usage_totals: tune.usage_totals,
+      measured_usd_from_usage: tune.measured_usd_from_usage,
+      score: tuneScore,
+      predictions: (tune.drafts as any[]).map((d) => slimDraft(d)),
+    },
+    null,
+    2,
+  ) + "\n",
+);
+
+if (existsSync(`${RUNS}/selfcheck.json`)) {
+  const sc = JSON.parse(readFileSync(`${RUNS}/selfcheck.json`, "utf8"));
+  const disagreements = (sc.results || []).filter((r: any) => r.disagree);
+  write(
+    `${OUT}/selfcheck-summary.json`,
+    JSON.stringify(
+      {
+        model: sc.model,
+        flagged: sc.flagged,
+        checked: (sc.results || []).length,
+        disagreements: disagreements.length,
+        disagreement_rows: disagreements.map((r: any) => ({
+          image_id: r.image_id,
+          pass1_category: r.pass1?.category,
+          pass1_confidence: r.pass1?.confidence,
+          pass2_category: r.pass2?.category,
+          pass2_confidence: r.pass2?.confidence,
+          gold_label: r.pass1?.gold_label,
+          review_reason: r.review_reason,
+        })),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+}
+
+if (existsSync(`${RUNS}/damage.json`)) {
+  const damage = JSON.parse(readFileSync(`${RUNS}/damage.json`, "utf8"));
+  const damageScore = scoreFromRun(damage, manifest, "damage_type");
+  write(
+    `${OUT}/damage-results.json`,
+    JSON.stringify(
+      {
+        kind: "room_damage",
+        model: damage.model,
+        scored_by: "server/score.ts",
+        gold_source: "data/splits/room-damage.txt and photos/manifest.csv",
+        note: damage.note,
+        photos: damage.photos,
+        batches: damage.batches,
+        ms: damage.ms,
+        items_per_minute: damage.items_per_minute,
+        usage_totals: damage.usage_totals,
+        measured_usd_from_usage: damage.measured_usd_from_usage,
+        score: damageScore,
+        predictions: (damage.drafts as any[]).map((d) => slimDraft(d)),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+}
+
+const packFiles = ["pack.json", "pack-resume.json", "pack-fill-open.json"];
+const packRuns = packFiles
+  .filter((f) => existsSync(`${RUNS}/${f}`))
+  .map((f) => {
+    const pk = JSON.parse(readFileSync(`${RUNS}/${f}`, "utf8"));
+    const log = (pk.log || []).map((e: any) => ({
+      turn: e.turn,
+      tool: e.tool,
+      args: e.args,
+      result: e.result,
+    }));
+    const rejections = log.filter((e: any) => String(e.result || "").startsWith("rejected"));
+    return {
+      file: f,
+      scenario: pk.scenario ?? "fresh",
+      model: pk.model,
+      finished: pk.finished,
+      boxes: pk.boxes,
+      flags: pk.flags,
+      startingNote: pk.startingNote ?? null,
+      rejection_count: rejections.length,
+      rejections,
+      log,
+      note: pk.note,
+    };
+  });
+write(`${OUT}/pack-results.json`, JSON.stringify({ runs: packRuns }, null, 2) + "\n");
+
+const readme = `# Gate 2 auditable export (committed)
+
+These files are a scrubbed export of the Nov 25, 2026 (CT) owner live \`muse-ember-1.0\` runs.
+The machine-local \`trace/ledger.jsonl\` and \`trace/runs/\` stay gitignored. Cite the files in this folder when quoting measured results.
+
+- \`ledger.csv\` — one row per call. \`cost_usd\` is the reservation-floor charge. \`measured_usd_from_usage\` is computed from returned tokens at Meta's published rates and is the figure to use for unit cost.
+- \`summary.json\` — call counts, flags, token totals, spend.
+- \`holdout-results.json\` — 118-photo item-type predictions, primary and any-correct-label scores, and misses.
+- \`tune-results.json\` — 50-photo tune-split score (not the holdout headline).
+- \`selfcheck-summary.json\` — Feature B disagreement count.
+- \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario.
+- \`damage-results.json\` — 32-photo room-damage-type score (not item-type accuracy).
+
+The export was scrubbed before commit: no API key, no Authorization headers, no image data URLs, and no claim-contact personal data (inventory rows use only public CC BY 2.0 photo ids).
+`;
+write(`${OUT}/README.md`, readme);
+
+console.log(`export wrote ${OUT}/ (${Object.keys({ ledger: 1 }).length} files)`);
+console.log(`holdout primary ${holdoutScore.correct}/${holdoutScore.n} anyCorrect ${holdoutScore.anyCorrect}/${holdoutScore.n}`);
+console.log(`calls ${entries.length} floor ${floorTotal} measured ${measuredTotal}`);

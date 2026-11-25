@@ -18,8 +18,11 @@ import {
   PHOTOS_PER_REQUEST,
   MAX_OUTPUT_TOKENS_LIMIT,
 } from "../server/config.ts";
-import { itemDraftSchema, ITEM_CATEGORIES } from "../server/item-schema.ts";
+import { itemDraftSchema } from "../server/item-schema.ts";
+import { roomDamageSchema, DAMAGE_TYPES } from "../server/room-damage-schema.ts";
 import { scoreItemLabels, type GoldLabel, type Prediction, type ScoreReport } from "../server/score.ts";
+import { attachDraftValidation, isPackableDraft, validateRoomDamageDraft } from "../server/draft-validate.ts";
+import { execPackTool, type PackBox } from "../server/pack-tools.ts";
 
 const ROOT = process.cwd();
 const TUNE_FILE = "data/splits/tune.txt";
@@ -27,6 +30,8 @@ const HOLDOUT_FILE = "data/splits/holdout.txt";
 const MANIFEST = "photos/manifest.csv";
 const ITEM_PROMPT = "prompts/item-draft.md";
 const PACK_PROMPT = "prompts/pack-agent.md";
+const DAMAGE_PROMPT = "prompts/room-damage.md";
+const DAMAGE_FILE = "data/splits/room-damage.txt";
 const RUNS = "trace/runs";
 const EXPORTS = "trace/exports";
 
@@ -63,7 +68,7 @@ function parseCsvLine(line: string): string[] {
   return out;
 }
 
-type PhotoRow = { image_id: string; file: string; label: string };
+type PhotoRow = { image_id: string; file: string; label: string; all_labels: string[] };
 
 function loadManifest(): Map<string, PhotoRow> {
   const lines = readFileSync(MANIFEST, "utf8").trim().split("\n");
@@ -71,10 +76,12 @@ function loadManifest(): Map<string, PhotoRow> {
   const iId = header.indexOf("image_id");
   const iFile = header.indexOf("file");
   const iLabel = header.indexOf("label");
+  const iAll = header.indexOf("all_labels");
   const map = new Map<string, PhotoRow>();
   for (const line of lines.slice(1)) {
     const r = parseCsvLine(line);
-    map.set(r[iId], { image_id: r[iId], file: r[iFile], label: r[iLabel] });
+    const all = iAll >= 0 && r[iAll] ? r[iAll].split("|").map((s) => s.trim()).filter(Boolean) : [r[iLabel]];
+    map.set(r[iId], { image_id: r[iId], file: r[iFile], label: r[iLabel], all_labels: all });
   }
   return map;
 }
@@ -185,7 +192,7 @@ function printSpend(ledger: Ledger, label: string, usages?: Usage[]) {
 
 function formatScore(report: ScoreReport): string {
   const per = report.perLabel.map((r) => `${r.label} ${r.correct}/${r.n} (${r.accuracy})`).join("; ");
-  return `n=${report.n} correct=${report.correct} overall=${report.overall} macro=${report.macro} per-label: ${per}`;
+  return `n=${report.n} correct=${report.correct} overall=${report.overall} macro=${report.macro} anyCorrect=${report.anyCorrect} anyCorrectOverall=${report.anyCorrectOverall} per-label: ${per}`;
 }
 
 async function draftBatch(
@@ -203,7 +210,7 @@ async function draftBatch(
       content: [
         {
           type: "input_text",
-          text: `Draft one inventory line per photo. photo_index is the 0-based order below.\nAllowed categories: ${ITEM_CATEGORIES.join(", ")}.\nPhotos:\n${list}`,
+          text: `Draft one inventory line per photo. photo_index is the 0-based order below.\nPhotos:\n${list}`,
         },
         ...urls.map((image_url) => ({ type: "input_image", image_url })),
       ],
@@ -225,8 +232,12 @@ async function draftBatch(
   }
   const drafts = parsed.items.map((it: any, i: number) => {
     const photo = batch[typeof it.photo_index === "number" && batch[it.photo_index] ? it.photo_index : i];
-    return { ...it, image_id: photo?.image_id, photo: photo?.file, gold_label: photo?.label };
+    return attachDraftValidation({ ...it, image_id: photo?.image_id, photo: photo?.file, gold_label: photo?.label });
   });
+  const invalid = drafts.filter((d: { validation_ok: boolean }) => !d.validation_ok);
+  if (invalid.length) {
+    console.warn(`${feature}: ${invalid.length} draft(s) failed validation and will be routed to Review`);
+  }
   return { drafts, usage: res.usage, response_id: res.id, text: res.text };
 }
 
@@ -296,7 +307,7 @@ async function runSplit(kind: "tune" | "holdout", feature: string, idsFile: stri
     usages.push(res.usage);
   }
   const ms = Date.now() - started;
-  const gold: GoldLabel[] = photos.map((p) => ({ image_id: p.image_id, label: p.label }));
+  const gold: GoldLabel[] = photos.map((p) => ({ image_id: p.image_id, label: p.label, all_labels: p.all_labels }));
   const predictions: Prediction[] = drafts
     .filter((d) => d.image_id && d.category)
     .map((d) => ({ image_id: d.image_id, predicted_label: String(d.category) }));
@@ -320,7 +331,123 @@ async function runSplit(kind: "tune" | "holdout", feature: string, idsFile: stri
   printSpend(ctx.ledger, kind, usages);
   console.log(`${kind} score ${formatScore(report)}`);
   console.log(`${kind} misses ${report.misses.length}: ${report.misses.map((m) => `${m.image_id} gold=${m.label} pred=${m.predicted_label}`).join("; ") || "(none)"}`);
+  if (report.anyCorrectHits.length) {
+    console.log(`${kind} any-correct secondary hits ${report.anyCorrectHits.length}: ${report.anyCorrectHits.map((h) => `${h.image_id} gold=${h.label} pred=${h.predicted_label} all_labels=${h.all_labels.join("|")}`).join("; ")}`);
+  }
   return { ctx, drafts, report, usages, photos };
+}
+
+
+async function draftDamageBatch(
+  ctx: LiveCtx,
+  batch: PhotoRow[],
+  maxOutputTokens: number,
+): Promise<{ drafts: any[]; usage: Usage; response_id: string }> {
+  spendGuard(ctx.ledger);
+  const urls = await Promise.all(batch.map((p) => photoToDataUrl(p.file)));
+  const list = batch.map((p, i) => `${i}: ${p.image_id} (${p.file})`).join("\n");
+  const input = [
+    {
+      role: "user",
+      content: [
+        {
+          type: "input_text",
+          text: `Classify room damage for each photo. photo_index is the 0-based order below. Do not assign a household item type.\nPhotos:\n${list}`,
+        },
+        ...urls.map((image_url) => ({ type: "input_image", image_url })),
+      ],
+    },
+  ];
+  const req: EmberRequest = {
+    feature: "room_damage_draft",
+    promptFile: DAMAGE_PROMPT,
+    input,
+    reasoningEffort: "minimal",
+    jsonSchema: roomDamageSchema as unknown as { name: string; schema: object },
+    maxOutputTokens,
+  };
+  const res = await ctx.client.respond(req);
+  const parsed = parseJsonObject(res.text);
+  if (!parsed || !Array.isArray(parsed.rooms)) throw new Error("room_damage_draft: response JSON missing rooms array");
+  const drafts = parsed.rooms.map((it: any, i: number) => {
+    const photo = batch[typeof it.photo_index === "number" && batch[it.photo_index] ? it.photo_index : i];
+    const v = validateRoomDamageDraft(it);
+    return {
+      ...it,
+      image_id: photo?.image_id,
+      photo: photo?.file,
+      gold_label: photo?.label,
+      validation_ok: v.ok,
+      validation_errors: v.errors,
+      needs_review: v.needs_review,
+      review_reason: v.review_reason,
+    };
+  });
+  const invalid = drafts.filter((d: { validation_ok: boolean }) => !d.validation_ok);
+  if (invalid.length) console.warn(`room_damage_draft: ${invalid.length} draft(s) failed validation and will be routed to Review`);
+  return { drafts, usage: res.usage, response_id: res.id };
+}
+
+async function cmdDamage() {
+  const settings = readSettings();
+  const prior = new Ledger(settings.ledgerPath);
+  const spent = prior.totalUsd();
+  const measuredPrior = prior.entries().reduce((s, e) => {
+    return s + measuredCost({
+      input_tokens: e.input_tokens,
+      cached_tokens: e.cached_tokens,
+      output_tokens: e.output_tokens,
+      reasoning_tokens: e.reasoning_tokens,
+    });
+  }, 0);
+  console.log(`damage precheck: ledger_floor_usd=${spent.toFixed(6)} measured_usd_from_usage=${measuredPrior.toFixed(6)}`);
+  if (spent >= 1 || measuredPrior >= 1) {
+    console.log("damage skipped: spend is not under $1 (tiny-spend gate)");
+    return;
+  }
+  const ctx = makeClient();
+  const manifest = loadManifest();
+  const photos = photosFor(loadIds(DAMAGE_FILE), manifest);
+  const batches = chunks(photos, PHOTOS_PER_REQUEST);
+  console.log(`damage: ${photos.length} photos in ${batches.length} batches, allowed types: ${DAMAGE_TYPES.join(", ")}`);
+  const drafts: any[] = [];
+  const usages: Usage[] = [];
+  const started = Date.now();
+  for (let i = 0; i < batches.length; i++) {
+    spendGuard(ctx.ledger);
+    console.log(`damage batch ${i + 1}/${batches.length} (${batches[i].length} photos)`);
+    const res = await draftDamageBatch(ctx, batches[i], 1500);
+    const last = ctx.ledger.entries().at(-1);
+    if (last?.usage_missing) throw new Error(`damage: usage_missing on batch ${i + 1}; stopping.`);
+    if (last?.send_failed) throw new Error(`damage: send_failed on batch ${i + 1}; stopping.`);
+    drafts.push(...res.drafts);
+    usages.push(res.usage);
+  }
+  const ms = Date.now() - started;
+  const gold: GoldLabel[] = photos.map((p) => ({ image_id: p.image_id, label: p.label, all_labels: p.all_labels }));
+  const predictions: Prediction[] = drafts
+    .filter((d) => d.image_id && d.damage_type)
+    .map((d) => ({ image_id: d.image_id, predicted_label: String(d.damage_type) }));
+  const report = scoreItemLabels(gold, predictions);
+  const measured = usages.reduce((s, u) => s + measuredCost(u), 0);
+  const out = {
+    kind: "room_damage",
+    model: EMBER_MODEL,
+    note: "Room-damage-type score on the 32 photos in data/splits/room-damage.txt. This is not item-type accuracy. The schema has no household item category, so a burnt kitchen is not forced into a type such as Oven.",
+    photos: photos.length,
+    batches: batches.length,
+    ms,
+    items_per_minute: photos.length / (ms / 60_000),
+    usage_totals: usageTotals(usages),
+    measured_usd_from_usage: measured,
+    ledger_floor_usd: ctx.ledger.totalUsd(),
+    score: report,
+    drafts,
+  };
+  writeJson(`${RUNS}/damage.json`, out);
+  printSpend(ctx.ledger, "damage", usages);
+  console.log(`damage score ${formatScore(report)}`);
+  console.log(`damage misses ${report.misses.length}: ${report.misses.map((m) => `${m.image_id} gold=${m.label} pred=${m.predicted_label}`).join("; ") || "(none)"}`);
 }
 
 async function cmdTune() {
@@ -405,45 +532,7 @@ const PACK_TOOLS = [
   { type: "function", name: "write_room_summary", description: "Write the room summary and finish.", parameters: { type: "object", additionalProperties: false, required: ["room", "summary"], properties: { room: { type: "string" }, summary: { type: "string" } } } },
 ];
 
-type Box = { box_id: string; size: string; fragile: boolean; items: string[] };
-
-function execPackTool(name: string, args: any, items: any[], boxes: Box[], flags: any[], finished: { done: boolean; summary?: string }): string {
-  if (name === "list_items") {
-    const room = args.room;
-    const rows = items.filter((i) => !room || i.room === room || true);
-    return JSON.stringify(rows.map((i) => ({ id: i.id, category: i.category, fragile: i.fragile, electronics: i.electronics, room: i.room, serial_number: i.serial_number })));
-  }
-  if (name === "create_box") {
-    if (boxes.some((b) => b.box_id === args.box_id)) return "rejected: box already exists";
-    boxes.push({ box_id: args.box_id, size: args.size, fragile: Boolean(args.fragile), items: [] });
-    return `box ${args.box_id} created`;
-  }
-  if (name === "assign_item_to_box") {
-    const item = items.find((i) => i.id === args.item_id);
-    if (!item) return `rejected: unknown item ${args.item_id}`;
-    const box = boxes.find((b) => b.box_id === args.box_id);
-    if (!box) return `rejected: unknown box ${args.box_id}`;
-    if (boxes.some((b) => b.items.includes(args.item_id))) return "rejected: item is already in a box (one item, one box)";
-    if (item.fragile && !box.fragile) return "rejected: fragile item must go in a box marked fragile";
-    if (box.items.length >= 12) return "rejected: box is at the 12-item cap";
-    box.items.push(args.item_id);
-    return `${item.category} in ${args.box_id}`;
-  }
-  if (name === "flag_missing_info") {
-    flags.push({ item_id: args.item_id, field: args.field });
-    return `flagged ${args.item_id} missing ${args.field}`;
-  }
-  if (name === "request_photo") {
-    flags.push({ item_id: args.item_id, request_photo: args.reason });
-    return `requested photo for ${args.item_id}`;
-  }
-  if (name === "write_room_summary") {
-    finished.done = true;
-    finished.summary = args.summary;
-    return "summary recorded (boxes still need a person to approve)";
-  }
-  return `rejected: unknown tool ${name}`;
-}
+type Box = PackBox;
 
 function extractToolCalls(json: any): { call_id: string; name: string; arguments: any }[] {
   const out: { call_id: string; name: string; arguments: any }[] = [];
@@ -466,7 +555,7 @@ function extractToolCalls(json: any): { call_id: string; name: string; arguments
   return out;
 }
 
-async function cmdPack() {
+async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
   const tunePath = `${RUNS}/tune.json`;
   if (!existsSync(tunePath)) throw new Error("run the tune command first");
   const tune = JSON.parse(readFileSync(tunePath, "utf8"));
@@ -477,8 +566,9 @@ async function cmdPack() {
       : [],
   );
   // Pack only drafts that did not lose a Feature B disagreement. They remain drafts until a person approves.
-  const packable = (tune.drafts as any[])
-    .filter((d) => !disagreements.has(d.image_id))
+  const validated = (tune.drafts as any[]).map((d) => attachDraftValidation(d));
+  const packable = validated
+    .filter((d) => !disagreements.has(d.image_id) && isPackableDraft(d))
     .slice(0, 8)
     .map((d, i) => ({
       id: `item-${String(i + 1).padStart(3, "0")}`,
@@ -497,13 +587,34 @@ async function cmdPack() {
   const finished = { done: false, summary: "" };
   const log: any[] = [];
   const usages: Usage[] = [];
+  let startingNote = "";
+  if (scenario === "resume" || scenario === "fill-open") {
+    // Fair resume-pack: a non-fragile box already holds some assigned items.
+    // The validator must reject re-assigning those items, or putting a fragile
+    // item in this non-fragile box. We do not script a fake rejection.
+    const already = packable.filter((i) => !i.fragile).slice(0, 2);
+    if (already.length < 2 || !packable.some((i) => i.fragile)) {
+      throw new Error("pack resume: need at least two non-fragile items and one fragile item");
+    }
+    boxes.push({ box_id: "box-standard-1", size: "large", fragile: false, items: already.map((i) => i.id) });
+    if (scenario === "fill-open") {
+      startingNote = `This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: ${already.map((i) => i.id).join(", ")}. Prefer filling the already-open box before creating a new one, which is how a crew works when one carton is already open. The tool checker will reject any move that breaks the packing rules (one item per box; a fragile item must not go in a non-fragile box). If a tool rejects a move, repair and continue.`;
+    } else {
+      startingNote = `This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: ${already.map((i) => i.id).join(", ")}. Do not assign those items again. Use the existing box when the rules allow. Create a new box only when the rules require it (a fragile item must not go in a non-fragile box).`;
+    }
+    console.log(`pack-${scenario} starting state: box-standard-1 already holds ${already.map((i) => i.id).join(", ")}`);
+  }
+  const promptText =
+    scenario === "resume" || scenario === "fill-open"
+      ? `${startingNote}\nContinue packing these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every remaining item in exactly one box. Fragile items go in fragile boxes. If a tool rejects a move, repair and continue. Finish with write_room_summary.`
+      : `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every item in exactly one box. Fragile items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`;
   let input: any[] = [
     {
       role: "user",
       content: [
         {
           type: "input_text",
-          text: `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every item in exactly one box. Fragile items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`,
+          text: promptText,
         },
       ],
     },
@@ -557,17 +668,26 @@ async function cmdPack() {
       },
     ];
   }
-  writeJson(`${RUNS}/pack.json`, {
+  const rejections = log.filter((l) => String(l.result || "").startsWith("rejected"));
+  const repaired = rejections.map((r) => {
+    const later = log.filter((l) => l.turn > r.turn && l.tool === r.tool);
+    return { rejected: r, later_same_tool: later.length };
+  });
+  const outPath = scenario === "fresh" ? `${RUNS}/pack.json` : `${RUNS}/pack-${scenario}.json`;
+  writeJson(outPath, {
     model: EMBER_MODEL,
+    scenario,
     items: packable,
     boxes,
     flags,
     finished,
     log,
+    rejections,
+    startingNote: startingNote || null,
     note: "Boxes are not final until a person approves them.",
   });
-  printSpend(ctx.ledger, "pack", usages);
-  console.log(`pack turns=${log.length} boxes=${boxes.length} finished=${finished.done} rejections=${log.filter((l) => String(l.result || "").startsWith("rejected")).length}`);
+  printSpend(ctx.ledger, scenario === "fresh" ? "pack" : `pack-${scenario}`, usages);
+  console.log(`pack scenario=${scenario} turns=${log.length} boxes=${boxes.length} finished=${finished.done} rejections=${rejections.length} file=${outPath}`);
 }
 
 function cmdStatus() {
@@ -635,7 +755,10 @@ async function main() {
     if (cmd === "calibrate") await cmdCalibrate();
     else if (cmd === "tune") await cmdTune();
     else if (cmd === "selfcheck") await cmdSelfcheck();
-    else if (cmd === "pack") await cmdPack();
+    else if (cmd === "pack") await cmdPack("fresh");
+    else if (cmd === "pack-resume") await cmdPack("resume");
+    else if (cmd === "pack-fill-open") await cmdPack("fill-open");
+    else if (cmd === "damage") await cmdDamage();
     else if (cmd === "holdout") await cmdHoldout();
     else if (cmd === "status") cmdStatus();
     else {
