@@ -220,7 +220,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (!Array.isArray(ids)) return json(400, { error: "Body must be JSON: {\"ids\": [...], \"reviewToken\": \"...\"}" });
         return json(200, { approved: review!.approveListed(ids, fixture("run").items) });
       }
-      const bm = path.match(/^\/api\/pack\/box\/([A-Z]{2}-\d{2})\/approve$/);
+      const bm = path.match(/^\/api\/pack\/box\/([A-Za-z0-9_-]+)\/approve$/);
       if (bm && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;

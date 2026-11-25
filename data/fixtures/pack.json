@@ -1,98 +1,201 @@
 {
-  "mock": true,
-  "label": "MOCK fixture for UI testing. Derived from Open Images and Flickr CC BY 2.0 labels. Not Muse Ember output.",
+  "replay": true,
+  "mock": false,
+  "label": "REPLAY of the Nov 25, 2026 (CT) Gate 2 live pack-agent run (data/gate2-run/pack-results.json, scenario fresh). Boxes are not final until a person approves them. Not a live call. This run had 0 tool rejections.",
   "room": "Living room",
   "tool_log": [
     {
       "step": 1,
+      "turn": 0,
       "tool": "list_items",
       "args": {
         "room": "Living room"
       },
-      "result": "6 approved items",
+      "result": "[{\"id\":\"item-001\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null},{\"id\":\"item-002\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Livi",
       "check": "ok"
     },
     {
       "step": 2,
+      "turn": 1,
       "tool": "create_box",
       "args": {
-        "box_id": "LR-01",
-        "size": "medium",
-        "fragile": true
+        "box_id": "box-fragile-1",
+        "fragile": true,
+        "size": "large"
       },
-      "result": "box LR-01 created",
+      "result": "box box-fragile-1 created",
       "check": "ok"
     },
     {
       "step": 3,
-      "tool": "assign_item_to_box",
+      "turn": 1,
+      "tool": "create_box",
       "args": {
-        "item_id": "item-003",
-        "box_id": "LR-01"
+        "box_id": "box-standard-1",
+        "fragile": false,
+        "size": "large"
       },
-      "result": "Vase in LR-01",
+      "result": "box box-standard-1 created",
       "check": "ok"
     },
     {
       "step": 4,
-      "tool": "assign_item_to_box",
+      "turn": 1,
+      "tool": "flag_missing_info",
       "args": {
-        "item_id": "item-004",
-        "box_id": "LR-01"
+        "field": "serial_number",
+        "item_id": "item-004"
       },
-      "result": "Couch in LR-01",
+      "result": "flagged item-004 missing serial_number",
       "check": "ok"
     },
     {
       "step": 5,
-      "tool": "assign_item_to_box",
+      "turn": 1,
+      "tool": "flag_missing_info",
       "args": {
-        "item_id": "item-005",
-        "box_id": "LR-01"
+        "field": "serial_number",
+        "item_id": "item-007"
       },
-      "result": "Guitar in LR-01",
+      "result": "flagged item-007 missing serial_number",
       "check": "ok"
     },
     {
       "step": 6,
+      "turn": 2,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-003",
-        "box_id": "LR-02"
+        "item_id": "item-001",
+        "box_id": "box-standard-1"
       },
-      "result": "rejected",
-      "check": "rejected: item is already in LR-01 (one item, one box)"
+      "result": "Couch in box-standard-1",
+      "check": "ok"
     },
     {
       "step": 7,
-      "tool": "flag_missing_info",
+      "turn": 2,
+      "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-011",
-        "field": "serial_number"
+        "item_id": "item-002",
+        "box_id": "box-standard-1"
       },
-      "result": "flagged for a serial photo",
+      "result": "Couch in box-standard-1",
       "check": "ok"
     },
     {
       "step": 8,
+      "turn": 2,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-003",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Piano in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 9,
+      "turn": 2,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-004",
+        "box_id": "box-standard-1"
+      },
+      "result": "Computer keyboard in box-standard-1",
+      "check": "ok"
+    },
+    {
+      "step": 10,
+      "turn": 2,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-005",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Piano in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 11,
+      "turn": 2,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-006",
+        "box_id": "box-standard-1"
+      },
+      "result": "Houseplant in box-standard-1",
+      "check": "ok"
+    },
+    {
+      "step": 12,
+      "turn": 2,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-007",
+        "box_id": "box-standard-1"
+      },
+      "result": "Computer keyboard in box-standard-1",
+      "check": "ok"
+    },
+    {
+      "step": 13,
+      "turn": 2,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-008",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Guitar in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 14,
+      "turn": 3,
       "tool": "write_room_summary",
       "args": {
-        "room": "Living room"
+        "room": "Living room",
+        "summary": "Draft packing for Living room pending human approval. Box box-standard-1 (large, non-fragile): item-001 Couch, item-002 Couch, item-004 Computer keyboard, item-006 Houseplant, item-007 Computer keyboard. Box box-fragile-1 (large, fragile): item-003 Piano, item-005 Piano, item-008 Guitar. Electronics items item-004 and item-007 flagged missing serial_number. Every item assigned to exactly one box. Not final until approved by a person."
       },
-      "result": "MOCK summary text",
+      "result": "summary recorded (boxes still need a person to approve)",
       "check": "ok"
     }
   ],
   "boxes": [
     {
-      "box_id": "LR-01",
-      "size": "medium",
+      "box_id": "box-fragile-1",
+      "size": "large",
       "fragile": true,
       "items": [
         "item-003",
+        "item-005",
+        "item-008"
+      ]
+    },
+    {
+      "box_id": "box-standard-1",
+      "size": "large",
+      "fragile": false,
+      "items": [
+        "item-001",
+        "item-002",
         "item-004",
-        "item-005"
+        "item-006",
+        "item-007"
       ]
     }
-  ]
+  ],
+  "flags": [
+    {
+      "item_id": "item-004",
+      "field": "serial_number"
+    },
+    {
+      "item_id": "item-007",
+      "field": "serial_number"
+    }
+  ],
+  "finished": {
+    "done": true,
+    "summary": "Draft packing for Living room pending human approval. Box box-standard-1 (large, non-fragile): item-001 Couch, item-002 Couch, item-004 Computer keyboard, item-006 Houseplant, item-007 Computer keyboard. Box box-fragile-1 (large, fragile): item-003 Piano, item-005 Piano, item-008 Guitar. Electronics items item-004 and item-007 flagged missing serial_number. Every item assigned to exactly one box. Not final until approved by a person."
+  }
 }

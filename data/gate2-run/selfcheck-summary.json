@@ -1,0 +1,17 @@
+{
+  "model": "muse-ember-1.0",
+  "flagged": 15,
+  "checked": 15,
+  "disagreements": 1,
+  "disagreement_rows": [
+    {
+      "image_id": "7cf9458f30645774",
+      "pass1_category": "Oven",
+      "pass1_confidence": 0.35,
+      "pass2_category": "Kettle",
+      "pass2_confidence": 0.4,
+      "gold_label": "Kettle",
+      "review_reason": "Pass 1 and Pass 2 disagree; a person must check the photo"
+    }
+  ]
+}

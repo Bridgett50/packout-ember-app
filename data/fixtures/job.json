@@ -1,6 +1,6 @@
 {
-  "mock": true,
-  "label": "MOCK fixture for UI testing. Derived from Open Images and Flickr CC BY 2.0 labels. Not Muse Ember output.",
+  "mock": false,
+  "label": "REPLAY job photo layout for the Gate 2 demo (photos from photos/manifest.csv, tune and damaged-room ids only). Claim/contact fields stay fictional MOCK sample data in claim.json. Not a live call.",
   "job": {
     "name": "Demo job (MOCK)",
     "rooms": [
@@ -117,5 +117,6 @@
         ]
       }
     ]
-  }
+  },
+  "replay": true
 }

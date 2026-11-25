@@ -104,7 +104,7 @@ Feature A, bulk inventory:
 - Photos are resized to 512 px and sent 8 per request, as in Meta's photo recipe.
 - Ember returns one inventory line per photo through structured output (json_schema): description, category, brand, model, and serial (only when clearly visible), observed condition, damage notes, fragile, electronics, and high-value flags, and a confidence score. These fields already exist in PackOut's code.
 - Reasoning effort is "minimal" for drafts.
-- The system prompt is a fixed prefix, so it bills at the cached-input rate.
+- The system prompt is stored as a fixed prefix in `prompts/`. A same-prompt calibration retry on Nov 25 cached 756 of 775 input tokens (`data/gate2-run/ledger.csv`). The 118-photo holdout cached 372 of 39950 input tokens (0.93%) (`data/gate2-run/holdout-results.json`). Do not claim holdout calls bill at the cached-input rate from that figure.
 
 Feature B, self-check pass:
 - Lines with low confidence, a high-value flag, or a brand or serial claim go to a second Ember request with the single photo. That request must confirm or correct each field.

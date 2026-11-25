@@ -8,7 +8,7 @@ const UNIT_COST_RE = /\$\d+(?:\.\d+)?\s*(?:per\s+(?:item|photo|line|room|job|run
 const PHOTO_COUNT_RE = /(?:^|[^\d.])\b\d+(?:,\d{3})*\s+(?:CC\s+BY\s+2\.0\s+|Open\s+Images(?:\s+(?:Dataset\s+)?V7)?\s+|damaged[- ]room\s+|demo\s+|kept\s+|labeled\s+|holdout\s+|verified\s+|baseline\s+|added\s+|new\s+|total\s+)?photos?\b|\b\d+(?:,\d{3})*-photo\b/i;
 
 const PLACEHOLDER_RE = /\[(?:MEASURED|TARGET|TBD|TODO|GATE\s*2|PLACEHOLDER)[^\]]*\]/i;
-const SOURCE_PATH_RE = /(?:photos\/(?:manifest\.csv|license-check\.tsv|review-log\.tsv|reviewed\.txt|excluded\.txt|ATTRIBUTION\.md|flickr-owners\.tsv)|trace\/ledger\.jsonl|data\/(?:fixtures\/[a-z0-9_.-]+\.json|splits\/[a-z0-9_.-]+)|(?:server|checkers|scripts|tests)\/[a-z0-9_.-]+|RULES\.md|README\.md|live-run-checklist\.md|https?:\/\/\S+|commit\s+[0-9a-f]{7,40})/i;
+const SOURCE_PATH_RE = /(?:photos\/(?:manifest\.csv|license-check\.tsv|review-log\.tsv|reviewed\.txt|excluded\.txt|ATTRIBUTION\.md|flickr-owners\.tsv)|trace\/ledger\.jsonl|data\/(?:fixtures\/[a-z0-9_.-]+\.json|splits\/[a-z0-9_.-]+|gate2-run\/[a-z0-9_.-]+)|(?:server|checkers|scripts|tests)\/[a-z0-9_.-]+|RULES\.md|README\.md|live-run-checklist\.md|https?:\/\/\S+|commit\s+[0-9a-f]{7,40})/i;
 const BATCH_SETTING_RE = /\b\d+\s+(?:photos?\s+per\s+request|per\s+request)\b/i;
 
 // The demo script, live-run checklist and game plan are copied into docs/ so every

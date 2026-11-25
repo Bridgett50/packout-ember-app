@@ -1,0 +1,880 @@
+{
+  "kind": "tune_item_label",
+  "model": "muse-ember-1.0",
+  "scored_by": "server/score.ts",
+  "gold_source": "data/splits/tune.txt and photos/manifest.csv",
+  "note": "Tune-split score only. It is not the reported holdout score.",
+  "photos": 50,
+  "batches": 7,
+  "ms": 22027,
+  "items_per_minute": 136.19648613065783,
+  "usage_totals": {
+    "input_tokens": 17828,
+    "cached_tokens": 0,
+    "output_tokens": 6798,
+    "reasoning_tokens": 1673
+  },
+  "measured_usd_from_usage": 0.0051818,
+  "score": {
+    "n": 50,
+    "correct": 36,
+    "overall": 0.72,
+    "macro": 0.6354166666666667,
+    "perLabel": [
+      {
+        "label": "Bed",
+        "n": 4,
+        "correct": 3,
+        "accuracy": 0.75
+      },
+      {
+        "label": "Chair",
+        "n": 4,
+        "correct": 3,
+        "accuracy": 0.75
+      },
+      {
+        "label": "Chest of drawers",
+        "n": 4,
+        "correct": 0,
+        "accuracy": 0
+      },
+      {
+        "label": "Clock",
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1
+      },
+      {
+        "label": "Computer keyboard",
+        "n": 4,
+        "correct": 4,
+        "accuracy": 1
+      },
+      {
+        "label": "Couch",
+        "n": 2,
+        "correct": 1,
+        "accuracy": 0.5
+      },
+      {
+        "label": "Guitar",
+        "n": 6,
+        "correct": 6,
+        "accuracy": 1
+      },
+      {
+        "label": "Houseplant",
+        "n": 3,
+        "correct": 2,
+        "accuracy": 0.6666666666666666
+      },
+      {
+        "label": "Kettle",
+        "n": 1,
+        "correct": 0,
+        "accuracy": 0
+      },
+      {
+        "label": "Lamp",
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1
+      },
+      {
+        "label": "Microwave oven",
+        "n": 2,
+        "correct": 1,
+        "accuracy": 0.5
+      },
+      {
+        "label": "Piano",
+        "n": 7,
+        "correct": 7,
+        "accuracy": 1
+      },
+      {
+        "label": "Sofa bed",
+        "n": 2,
+        "correct": 0,
+        "accuracy": 0
+      },
+      {
+        "label": "Table",
+        "n": 2,
+        "correct": 0,
+        "accuracy": 0
+      },
+      {
+        "label": "Vase",
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1
+      },
+      {
+        "label": "Washing machine",
+        "n": 3,
+        "correct": 3,
+        "accuracy": 1
+      }
+    ],
+    "misses": [
+      {
+        "image_id": "e916dd0b766b2f40",
+        "label": "Sofa bed",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "571e87b93aecab33",
+        "label": "Chair",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "2973a8567ac40ef6",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "15f0965b63397a40",
+        "label": "Chest of drawers",
+        "predicted_label": "Bed"
+      },
+      {
+        "image_id": "50c91362e9bc580f",
+        "label": "Bed",
+        "predicted_label": "Pillow"
+      },
+      {
+        "image_id": "5063ad3b52a8e931",
+        "label": "Chest of drawers",
+        "predicted_label": "Washing machine"
+      },
+      {
+        "image_id": "fcecb8614f1b8c70",
+        "label": "Microwave oven",
+        "predicted_label": "Oven"
+      },
+      {
+        "image_id": "06df78346e1d333e",
+        "label": "Chest of drawers",
+        "predicted_label": "Cabinetry"
+      },
+      {
+        "image_id": "7cf9458f30645774",
+        "label": "Kettle",
+        "predicted_label": "Oven"
+      },
+      {
+        "image_id": "04f2a253534fd099",
+        "label": "Table",
+        "predicted_label": "Computer keyboard"
+      },
+      {
+        "image_id": "9864b21f8c09959f",
+        "label": "Couch",
+        "predicted_label": "Sofa bed"
+      },
+      {
+        "image_id": "cb03eca4f09ca633",
+        "label": "Sofa bed",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "2e3ff32cd2fe4db9",
+        "label": "Houseplant",
+        "predicted_label": "Couch"
+      },
+      {
+        "image_id": "05a6196f3a7edae2",
+        "label": "Table",
+        "predicted_label": "Houseplant"
+      }
+    ],
+    "missingPredictions": [],
+    "anyCorrect": 39,
+    "anyCorrectOverall": 0.78,
+    "anyCorrectHits": [
+      {
+        "image_id": "571e87b93aecab33",
+        "label": "Chair",
+        "predicted_label": "Couch",
+        "all_labels": [
+          "Chair",
+          "Couch",
+          "Houseplant",
+          "Lamp"
+        ]
+      },
+      {
+        "image_id": "50c91362e9bc580f",
+        "label": "Bed",
+        "predicted_label": "Pillow",
+        "all_labels": [
+          "Bed",
+          "Pillow"
+        ]
+      },
+      {
+        "image_id": "fcecb8614f1b8c70",
+        "label": "Microwave oven",
+        "predicted_label": "Oven",
+        "all_labels": [
+          "Microwave oven",
+          "Oven"
+        ]
+      }
+    ]
+  },
+  "predictions": [
+    {
+      "image_id": "e916dd0b766b2f40",
+      "photo": "photos/openimages/e916dd0b766b2f40.jpg",
+      "gold_label": "Sofa bed",
+      "predicted_label": "Couch",
+      "category": "Couch",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "571e87b93aecab33",
+      "photo": "photos/openimages/571e87b93aecab33.jpg",
+      "gold_label": "Chair",
+      "predicted_label": "Couch",
+      "category": "Couch",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "83067e4e0f3c7806",
+      "photo": "photos/openimages/83067e4e0f3c7806.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.8,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "cfbd0ea8d3acc635",
+      "photo": "photos/openimages/cfbd0ea8d3acc635.jpg",
+      "gold_label": "Computer keyboard",
+      "predicted_label": "Computer keyboard",
+      "category": "Computer keyboard",
+      "damage_type": null,
+      "confidence": 0.98,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "3f0f89141fe0a900",
+      "photo": "photos/openimages/3f0f89141fe0a900.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "326c062e0b66f5af",
+      "photo": "photos/openimages/326c062e0b66f5af.jpg",
+      "gold_label": "Houseplant",
+      "predicted_label": "Houseplant",
+      "category": "Houseplant",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "defb4911c2df3880",
+      "photo": "photos/openimages/defb4911c2df3880.jpg",
+      "gold_label": "Computer keyboard",
+      "predicted_label": "Computer keyboard",
+      "category": "Computer keyboard",
+      "damage_type": null,
+      "confidence": 0.98,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "a78dfda338e4df0f",
+      "photo": "photos/openimages/a78dfda338e4df0f.jpg",
+      "gold_label": "Guitar",
+      "predicted_label": "Guitar",
+      "category": "Guitar",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "cf5a7db2da4df56c",
+      "photo": "photos/openimages/cf5a7db2da4df56c.jpg",
+      "gold_label": "Computer keyboard",
+      "predicted_label": "Computer keyboard",
+      "category": "Computer keyboard",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "3133ea389286d3ec",
+      "photo": "photos/openimages/3133ea389286d3ec.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "82ec287514404742",
+      "photo": "photos/openimages/82ec287514404742.jpg",
+      "gold_label": "Computer keyboard",
+      "predicted_label": "Computer keyboard",
+      "category": "Computer keyboard",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "83c3960da869d8c8",
+      "photo": "photos/openimages/83c3960da869d8c8.jpg",
+      "gold_label": "Guitar",
+      "predicted_label": "Guitar",
+      "category": "Guitar",
+      "damage_type": null,
+      "confidence": 0.98,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "2973a8567ac40ef6",
+      "photo": "photos/openimages/2973a8567ac40ef6.jpg",
+      "gold_label": "Chest of drawers",
+      "predicted_label": "Cabinetry",
+      "category": "Cabinetry",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "2b64b976ad4eb667",
+      "photo": "photos/openimages/2b64b976ad4eb667.jpg",
+      "gold_label": "Vase",
+      "predicted_label": "Vase",
+      "category": "Vase",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "6c582f286b611dbb",
+      "photo": "photos/openimages/6c582f286b611dbb.jpg",
+      "gold_label": "Bed",
+      "predicted_label": "Bed",
+      "category": "Bed",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "80a17b76041f644e",
+      "photo": "photos/openimages/80a17b76041f644e.jpg",
+      "gold_label": "Washing machine",
+      "predicted_label": "Washing machine",
+      "category": "Washing machine",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "15f0965b63397a40",
+      "photo": "photos/openimages/15f0965b63397a40.jpg",
+      "gold_label": "Chest of drawers",
+      "predicted_label": "Bed",
+      "category": "Bed",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "50c91362e9bc580f",
+      "photo": "photos/openimages/50c91362e9bc580f.jpg",
+      "gold_label": "Bed",
+      "predicted_label": "Pillow",
+      "category": "Pillow",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "0d0883e0e0436553",
+      "photo": "photos/openimages/0d0883e0e0436553.jpg",
+      "gold_label": "Houseplant",
+      "predicted_label": "Houseplant",
+      "category": "Houseplant",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "5063ad3b52a8e931",
+      "photo": "photos/openimages/5063ad3b52a8e931.jpg",
+      "gold_label": "Chest of drawers",
+      "predicted_label": "Washing machine",
+      "category": "Washing machine",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "9d6f24839bf2d5d6",
+      "photo": "photos/openimages/9d6f24839bf2d5d6.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "fcecb8614f1b8c70",
+      "photo": "photos/openimages/fcecb8614f1b8c70.jpg",
+      "gold_label": "Microwave oven",
+      "predicted_label": "Oven",
+      "category": "Oven",
+      "damage_type": null,
+      "confidence": 0.98,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "74c9a0c1ab44e47f",
+      "photo": "photos/openimages/74c9a0c1ab44e47f.jpg",
+      "gold_label": "Bed",
+      "predicted_label": "Bed",
+      "category": "Bed",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "06df78346e1d333e",
+      "photo": "photos/openimages/06df78346e1d333e.jpg",
+      "gold_label": "Chest of drawers",
+      "predicted_label": "Cabinetry",
+      "category": "Cabinetry",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "17822ef8bada01c6",
+      "photo": "photos/openimages/17822ef8bada01c6.jpg",
+      "gold_label": "Clock",
+      "predicted_label": "Clock",
+      "category": "Clock",
+      "damage_type": null,
+      "confidence": 0.98,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "1c638bccdd166c99",
+      "photo": "photos/openimages/1c638bccdd166c99.jpg",
+      "gold_label": "Microwave oven",
+      "predicted_label": "Microwave oven",
+      "category": "Microwave oven",
+      "damage_type": null,
+      "confidence": 0.97,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "7cf9458f30645774",
+      "photo": "photos/openimages/7cf9458f30645774.jpg",
+      "gold_label": "Kettle",
+      "predicted_label": "Oven",
+      "category": "Oven",
+      "damage_type": null,
+      "confidence": 0.35,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "65edcf161fdaa5d3",
+      "photo": "photos/openimages/65edcf161fdaa5d3.jpg",
+      "gold_label": "Guitar",
+      "predicted_label": "Guitar",
+      "category": "Guitar",
+      "damage_type": null,
+      "confidence": 0.96,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "5ea13fbbd1a1474f",
+      "photo": "photos/openimages/5ea13fbbd1a1474f.jpg",
+      "gold_label": "Chair",
+      "predicted_label": "Chair",
+      "category": "Chair",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "94c33fbd56f8ec2a",
+      "photo": "photos/openimages/94c33fbd56f8ec2a.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.94,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "0f29a2812d951d97",
+      "photo": "photos/openimages/0f29a2812d951d97.jpg",
+      "gold_label": "Couch",
+      "predicted_label": "Couch",
+      "category": "Couch",
+      "damage_type": null,
+      "confidence": 0.96,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "70c56fae91ec8584",
+      "photo": "photos/openimages/70c56fae91ec8584.jpg",
+      "gold_label": "Guitar",
+      "predicted_label": "Guitar",
+      "category": "Guitar",
+      "damage_type": null,
+      "confidence": 0.96,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "45d25f290b3eff63",
+      "photo": "photos/openimages/45d25f290b3eff63.jpg",
+      "gold_label": "Chair",
+      "predicted_label": "Chair",
+      "category": "Chair",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "115ca6aa3522da5a",
+      "photo": "photos/openimages/115ca6aa3522da5a.jpg",
+      "gold_label": "Chair",
+      "predicted_label": "Chair",
+      "category": "Chair",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "5807f929da225781",
+      "photo": "photos/openimages/5807f929da225781.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "745ecce261f9f46f",
+      "photo": "photos/openimages/745ecce261f9f46f.jpg",
+      "gold_label": "Piano",
+      "predicted_label": "Piano",
+      "category": "Piano",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "3da0da4fe8e8b981",
+      "photo": "photos/openimages/3da0da4fe8e8b981.jpg",
+      "gold_label": "Washing machine",
+      "predicted_label": "Washing machine",
+      "category": "Washing machine",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "04f2a253534fd099",
+      "photo": "photos/openimages/04f2a253534fd099.jpg",
+      "gold_label": "Table",
+      "predicted_label": "Computer keyboard",
+      "category": "Computer keyboard",
+      "damage_type": null,
+      "confidence": 0.7,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "0dc95bb47db93514",
+      "photo": "photos/openimages/0dc95bb47db93514.jpg",
+      "gold_label": "Guitar",
+      "predicted_label": "Guitar",
+      "category": "Guitar",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "9fbfc457317811cf",
+      "photo": "photos/openimages/9fbfc457317811cf.jpg",
+      "gold_label": "Lamp",
+      "predicted_label": "Lamp",
+      "category": "Lamp",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "9864b21f8c09959f",
+      "photo": "photos/openimages/9864b21f8c09959f.jpg",
+      "gold_label": "Couch",
+      "predicted_label": "Sofa bed",
+      "category": "Sofa bed",
+      "damage_type": null,
+      "confidence": 0.85,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "2e91f0a16c5b3555",
+      "photo": "photos/openimages/2e91f0a16c5b3555.jpg",
+      "gold_label": "Clock",
+      "predicted_label": "Clock",
+      "category": "Clock",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "c65bef1decbceb5b",
+      "photo": "photos/openimages/c65bef1decbceb5b.jpg",
+      "gold_label": "Lamp",
+      "predicted_label": "Lamp",
+      "category": "Lamp",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "8a2a44b291ef8582",
+      "photo": "photos/openimages/8a2a44b291ef8582.jpg",
+      "gold_label": "Guitar",
+      "predicted_label": "Guitar",
+      "category": "Guitar",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "ace2ac95d203f172",
+      "photo": "photos/openimages/ace2ac95d203f172.jpg",
+      "gold_label": "Washing machine",
+      "predicted_label": "Washing machine",
+      "category": "Washing machine",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "cb03eca4f09ca633",
+      "photo": "photos/openimages/cb03eca4f09ca633.jpg",
+      "gold_label": "Sofa bed",
+      "predicted_label": "Couch",
+      "category": "Couch",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "3bbc38b3beafe343",
+      "photo": "photos/openimages/3bbc38b3beafe343.jpg",
+      "gold_label": "Bed",
+      "predicted_label": "Bed",
+      "category": "Bed",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "0c9b2fa4f623f229",
+      "photo": "photos/openimages/0c9b2fa4f623f229.jpg",
+      "gold_label": "Vase",
+      "predicted_label": "Vase",
+      "category": "Vase",
+      "damage_type": null,
+      "confidence": 0.85,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "2e3ff32cd2fe4db9",
+      "photo": "photos/openimages/2e3ff32cd2fe4db9.jpg",
+      "gold_label": "Houseplant",
+      "predicted_label": "Couch",
+      "category": "Couch",
+      "damage_type": null,
+      "confidence": 0.95,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    },
+    {
+      "image_id": "05a6196f3a7edae2",
+      "photo": "photos/openimages/05a6196f3a7edae2.jpg",
+      "gold_label": "Table",
+      "predicted_label": "Houseplant",
+      "category": "Houseplant",
+      "damage_type": null,
+      "confidence": 0.9,
+      "validation_ok": null,
+      "needs_review": null,
+      "review_reason": null,
+      "identifiable_household_item": null
+    }
+  ]
+}

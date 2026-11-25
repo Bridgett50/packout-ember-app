@@ -1,4 +1,4 @@
-// Holdout scoring: overall, per-label, and macro (per-label-averaged) accuracy. No live calls.
+// Holdout scoring: overall, per-label, macro, and secondary any-correct-label. No live calls.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scoreItemLabels } from "../server/score.ts";
@@ -16,6 +16,9 @@ test("perfect predictions score 1 overall and 1 macro", () => {
   assert.equal(report.correct, 2);
   assert.equal(report.overall, 1);
   assert.equal(report.macro, 1);
+  assert.equal(report.anyCorrect, 2);
+  assert.equal(report.anyCorrectOverall, 1);
+  assert.deepEqual(report.anyCorrectHits, []);
   assert.deepEqual(report.misses, []);
   assert.deepEqual(report.missingPredictions, []);
   assert.deepEqual(report.perLabel, [
@@ -38,6 +41,8 @@ test("overall can hide a missed rare label that macro reports", () => {
   assert.equal(report.correct, 9);
   assert.equal(report.overall, 0.9);
   assert.equal(report.macro, 0.5);
+  assert.equal(report.anyCorrect, 9);
+  assert.equal(report.anyCorrectOverall, 0.9);
   assert.deepEqual(report.perLabel, [
     { label: "Kettle", n: 1, correct: 0, accuracy: 0 },
     { label: "Piano", n: 9, correct: 9, accuracy: 1 },
@@ -58,6 +63,8 @@ test("a missing prediction counts as incorrect and extra predictions are ignored
   assert.equal(report.correct, 1);
   assert.equal(report.overall, 1 / 3);
   assert.equal(report.macro, (0.5 + 0) / 2);
+  assert.equal(report.anyCorrect, 1);
+  assert.equal(report.anyCorrectOverall, 1 / 3);
   assert.deepEqual(report.missingPredictions, ["b", "c"]);
   assert.deepEqual(report.misses, [
     { image_id: "b", label: "Chair", predicted_label: null },
@@ -75,5 +82,42 @@ test("empty gold scores 0 overall and 0 macro", () => {
   assert.equal(report.correct, 0);
   assert.equal(report.overall, 0);
   assert.equal(report.macro, 0);
+  assert.equal(report.anyCorrect, 0);
+  assert.equal(report.anyCorrectOverall, 0);
   assert.deepEqual(report.perLabel, []);
+});
+
+test("a secondary all_labels hit does not change the primary headline score", () => {
+  const gold = [
+    { image_id: "bed-guitar", label: "Bed", all_labels: ["Bed", "Guitar"] },
+    { image_id: "chair", label: "Chair", all_labels: ["Chair"] },
+  ];
+  const report = scoreItemLabels(gold, [
+    { image_id: "bed-guitar", predicted_label: "Guitar" },
+    { image_id: "chair", predicted_label: "Chair" },
+  ]);
+  assert.equal(report.correct, 1);
+  assert.equal(report.overall, 0.5);
+  assert.equal(report.anyCorrect, 2);
+  assert.equal(report.anyCorrectOverall, 1);
+  assert.deepEqual(report.misses, [{ image_id: "bed-guitar", label: "Bed", predicted_label: "Guitar" }]);
+  assert.deepEqual(report.anyCorrectHits, [
+    {
+      image_id: "bed-guitar",
+      label: "Bed",
+      predicted_label: "Guitar",
+      all_labels: ["Bed", "Guitar"],
+    },
+  ]);
+});
+
+test("a prediction that is not in all_labels is a miss on both scores", () => {
+  const gold = [{ image_id: "a", label: "Chest of drawers", all_labels: ["Chest of drawers"] }];
+  const report = scoreItemLabels(gold, [{ image_id: "a", predicted_label: "Cabinetry" }]);
+  assert.equal(report.correct, 0);
+  assert.equal(report.anyCorrect, 0);
+  assert.deepEqual(report.anyCorrectHits, []);
+  assert.deepEqual(report.misses, [
+    { image_id: "a", label: "Chest of drawers", predicted_label: "Cabinetry" },
+  ]);
 });

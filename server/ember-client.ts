@@ -63,7 +63,7 @@ export class EmberClient {
 
     const body: Record<string, unknown> = {
       model: EMBER_MODEL,
-      instructions: promptText, // fixed prefix so repeated calls can bill at the cached-input rate
+      instructions: promptText, // stable prompt-file prefix; claim a cache hit only when usage.cached_tokens is measured
       input, // rebuilt object only, never the original
       reasoning: { effort: req.reasoningEffort },
       max_output_tokens: req.maxOutputTokens,
