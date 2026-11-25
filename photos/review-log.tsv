@@ -679,3 +679,42 @@ d062647d2587e3a0	drop	R6 visual review drop (people/text/outdoor/food/animals/ov
 1805054643	drop	damaged-room R6 visual review drop (people/text/outdoor/exterior/unusable)
 4955639867	drop	damaged-room R6 visual review drop (people/text/outdoor/exterior/unusable)
 4429929513	drop	damaged-room R6 visual review drop (people/text/outdoor/exterior/unusable)
+# Round 14 (after 5d4f55c), late evening Nov 24, 2026 CT: full-size re-review of all 38 damaged-room keeps. Latest verdict for an id is the one that counts.
+2851513807	keep	Round 14 full-size re-review: relabeled Fire damage -> Water damage; drying fans on stair carpet; water cleanup, not fire
+8087037016	keep	Round 14 full-size re-review: label confirmed (Water damage); wet debris on a room floor; water damage confirmed
+8305411748	keep	Round 14 full-size re-review: label confirmed (Flood damage); wet stained parquet from a basement flood; flood damage confirmed
+6379729531	keep	Round 14 full-size re-review: label confirmed (Flood damage); standing water at the bottom of a stairwell; flood damage confirmed
+8304364831	keep	Round 14 full-size re-review: label confirmed (Flood damage); wet stained parquet from the same basement flood series; flood damage confirmed
+8304365121	keep	Round 14 full-size re-review: label confirmed (Flood damage); wet stained parquet from the same basement flood series; flood damage confirmed
+8305412478	keep	Round 14 full-size re-review: label confirmed (Flood damage); wet stained parquet from the same basement flood series; flood damage confirmed
+9862474443	keep	Round 14 full-size re-review: relabeled Flood damage -> Water damage; basement drying fans and stripped drywall; water cleanup, not standing flood water
+3676105866	keep	Round 14 full-size re-review: label confirmed (Flood damage); standing water in a long corridor; flood damage confirmed
+2385642067	keep	Round 14 full-size re-review: label confirmed (Flood damage); living-room flooring pulled during remediation; flood label kept
+165971739	keep	Round 14 full-size re-review: label confirmed (Flood damage); silted, wrecked home kitchen; flood damage confirmed
+16141023699	drop	Round 14 full-size re-review: long-term abandoned/begrimed interior, not a post-loss home (full-size Round 14 re-review)
+16117412039	drop	Round 14 full-size re-review: long-term abandoned interior, not a post-loss home (full-size Round 14 re-review)
+3720159299	keep	Round 14 full-size re-review: label confirmed (Water damage); stained drop-ceiling tile; water damage confirmed
+197287527	keep	Round 14 full-size re-review: label confirmed (Water damage); blistered, stained ceiling finish; water damage confirmed
+1225448309	keep	Round 14 full-size re-review: label confirmed (Water damage); ring stain on a ceiling tile; water damage confirmed
+8050717751	keep	Round 14 full-size re-review: label confirmed (Fire damage); charred kitchen cabinets and soot; fire damage confirmed
+8050706591	keep	Round 14 full-size re-review: label confirmed (Fire damage); same burnt kitchen, wider view; fire damage confirmed
+4955639323	keep	Round 14 full-size re-review: label confirmed (Smoke damage); smoke-stained living-room walls and peeling ceiling (Fire 824); smoke damage confirmed
+4956230878	keep	Round 14 full-size re-review: relabeled Water damage -> Fire damage; charred bedroom ceiling joists visible; title is Fire 824
+378732546	keep	Round 14 full-size re-review: label confirmed (Water damage); stained wood floor; water damage confirmed
+19848478973	drop	Round 14 full-size re-review: long-term decay in an abandoned building, not a post-loss home (full-size Round 14 re-review)
+13262372505	keep	Round 14 full-size re-review: label confirmed (Fire damage); charred lounge with burnt joists and ash; fire damage confirmed
+14026976904	keep	Round 14 full-size re-review: label confirmed (Fire damage); charred roller skates in ash; fire damage confirmed
+54308265975	keep	Round 14 full-size re-review: label confirmed (Smoke damage); soot-stained walls being washed; smoke damage confirmed
+4312231215	keep	Round 14 full-size re-review: label confirmed (Water damage); moisture/mold in an opened wall cavity; water damage confirmed
+1805908410	keep	Round 14 full-size re-review: label confirmed (Water damage); opened framing during mold remediation; water damage confirmed
+1805938216	keep	Round 14 full-size re-review: label confirmed (Water damage); water-damaged drywall being repaired; water damage confirmed
+1805921382	keep	Round 14 full-size re-review: label confirmed (Water damage); opened wall and containment during water repairs; water damage confirmed
+49856975226	keep	Round 14 full-size re-review: label confirmed (Water damage); mold-stained ceiling after Katrina; visible water/mold damage confirmed
+49856432598	keep	Round 14 full-size re-review: label confirmed (Water damage); mold-stained bedroom walls after Katrina; visible water/mold damage confirmed
+47530219	keep	Round 14 full-size re-review: relabeled Flood damage -> Water damage; water staining on a wall; photographer title is Water Damage
+14036237386	keep	Round 14 full-size re-review: label confirmed (Water damage); wet carpet pulled back from a soaked floor; water damage confirmed
+16073755425	keep	Round 14 full-size re-review: label confirmed (Water damage); water-damaged floor at a bath entrance; water damage confirmed
+47482628	keep	Round 14 full-size re-review: label confirmed (Water damage); water-stained wood floor; water damage confirmed
+9102938402	keep	Round 14 full-size re-review: label confirmed (Water damage); stained, wet subfloor; water damage confirmed
+3759659365	keep	Round 14 full-size re-review: label confirmed (Water damage); water line at the baseboard and stained floor; water damage confirmed
+80846109	keep	Round 14 full-size re-review: label confirmed (Water damage); collapsed ceiling hole consistent with water damage; confirmed
