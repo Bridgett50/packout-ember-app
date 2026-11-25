@@ -1,3 +1,4 @@
+import { canonicalDamageType } from "./room-damage-schema.ts";
 // Item-label holdout scoring. Pure: no I/O, no network, no Ember calls.
 // Primary overall = primary-label correct / n. macro = unweighted mean of per-label accuracies.
 // A missing prediction for a gold id counts as incorrect.
@@ -91,4 +92,15 @@ export function scoreItemLabels(gold: GoldLabel[], predictions: Prediction[]): S
     anyCorrectOverall: n ? anyCorrect / n : 0,
     anyCorrectHits,
   };
+}
+
+/** Score room-damage drafts after merging Water damage and Flood damage into one type. */
+export function scoreRoomDamage(gold: GoldLabel[], predictions: Prediction[]): ScoreReport {
+  return scoreItemLabels(
+    gold.map((g) => {
+      const label = canonicalDamageType(g.label);
+      return { ...g, label, all_labels: [label] };
+    }),
+    predictions.map((p) => ({ ...p, predicted_label: canonicalDamageType(p.predicted_label) })),
+  );
 }

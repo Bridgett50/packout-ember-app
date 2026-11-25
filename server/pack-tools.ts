@@ -1,4 +1,23 @@
 // Deterministic pack-agent tool checks. Pure: no I/O, no Ember calls.
+// Large furniture is pad-wrapped and moved, not packed in a carton — standard packout practice.
+
+export const CARTON_FORBIDDEN_CATEGORIES = [
+  "Couch",
+  "Sofa bed",
+  "Bed",
+  "Piano",
+  "Table",
+  "Chest of drawers",
+  "Cabinetry",
+  "Refrigerator",
+  "Washing machine",
+  "Oven",
+] as const;
+
+export function isCartonForbidden(category: string): boolean {
+  return (CARTON_FORBIDDEN_CATEGORIES as readonly string[]).includes(category);
+}
+
 export type PackItem = {
   id: string;
   category: string;
@@ -17,6 +36,7 @@ export function execPackTool(
   boxes: PackBox[],
   flags: any[],
   finished: { done: boolean; summary?: string },
+  padWrapped: string[] = [],
 ): string {
   if (name === "list_items") {
     const room = args.room;
@@ -29,6 +49,9 @@ export function execPackTool(
         electronics: i.electronics,
         room: i.room,
         serial_number: i.serial_number,
+        carton_ok: !isCartonForbidden(i.category),
+        pad_wrapped: padWrapped.includes(i.id),
+        boxed: boxes.some((b) => b.items.includes(i.id)),
       })),
     );
   }
@@ -42,11 +65,26 @@ export function execPackTool(
     if (!item) return `rejected: unknown item ${args.item_id}`;
     const box = boxes.find((b) => b.box_id === args.box_id);
     if (!box) return `rejected: unknown box ${args.box_id}`;
+    if (isCartonForbidden(item.category)) {
+      return "rejected: large furniture is pad-wrapped and moved, not packed in a carton";
+    }
+    if (padWrapped.includes(args.item_id)) return "rejected: item is already pad-wrapped for move";
     if (boxes.some((b) => b.items.includes(args.item_id))) return "rejected: item is already in a box (one item, one box)";
     if (item.fragile && !box.fragile) return "rejected: fragile item must go in a box marked fragile";
     if (box.items.length >= 12) return "rejected: box is at the 12-item cap";
     box.items.push(args.item_id);
     return `${item.category} in ${args.box_id}`;
+  }
+  if (name === "pad_wrap_item") {
+    const item = items.find((i) => i.id === args.item_id);
+    if (!item) return `rejected: unknown item ${args.item_id}`;
+    if (!isCartonForbidden(item.category)) {
+      return "rejected: only large furniture is pad-wrapped; pack this item in a carton";
+    }
+    if (boxes.some((b) => b.items.includes(args.item_id))) return "rejected: item is already in a box (one item, one box)";
+    if (padWrapped.includes(args.item_id)) return "rejected: item is already pad-wrapped for move";
+    padWrapped.push(args.item_id);
+    return `${item.category} pad-wrapped for move (not boxed)`;
   }
   if (name === "flag_missing_info") {
     flags.push({ item_id: args.item_id, field: args.field });

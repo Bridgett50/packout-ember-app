@@ -1,0 +1,292 @@
+{
+  "model": "muse-ember-1.0",
+  "scenario": "practice",
+  "items": [
+    {
+      "id": "item-001",
+      "image_id": "9fbfc457317811cf",
+      "category": "Lamp",
+      "description": "Modern white pleated table lamp on black metal frame",
+      "fragile": true,
+      "electronics": true,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-002",
+      "image_id": "c65bef1decbceb5b",
+      "category": "Lamp",
+      "description": "Table lamp with white domed shade and metal base, lit",
+      "fragile": true,
+      "electronics": true,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-003",
+      "image_id": "2b64b976ad4eb667",
+      "category": "Vase",
+      "description": "Clear glass vase with brown vertical stripe accents, shown against light background",
+      "fragile": true,
+      "electronics": false,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-004",
+      "image_id": "0c9b2fa4f623f229",
+      "category": "Vase",
+      "description": "Collection of ceramic pottery jugs and vases on table and shelves",
+      "fragile": true,
+      "electronics": false,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-005",
+      "image_id": "17822ef8bada01c6",
+      "category": "Clock",
+      "description": "Round wall clock with blue neon ring and quartz face",
+      "fragile": true,
+      "electronics": true,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-006",
+      "image_id": "2e91f0a16c5b3555",
+      "category": "Clock",
+      "description": "Round brass dial instrument mounted on wood, close-up on wall",
+      "fragile": true,
+      "electronics": false,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-007",
+      "image_id": "cfbd0ea8d3acc635",
+      "category": "Computer keyboard",
+      "description": "Close-up of a black computer keyboard showing function, number and letter keys with some non-English characters",
+      "fragile": false,
+      "electronics": true,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-008",
+      "image_id": "defb4911c2df3880",
+      "category": "Computer keyboard",
+      "description": "Close-up of a black computer keyboard showing Esc, function, letter and modifier keys",
+      "fragile": false,
+      "electronics": true,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": true
+    },
+    {
+      "id": "item-009",
+      "image_id": "e916dd0b766b2f40",
+      "category": "Couch",
+      "description": "Light blue sectional couch with orange, patterned, yellow and green pillows, next to a small white table and floor lamp",
+      "fragile": false,
+      "electronics": false,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": false
+    },
+    {
+      "id": "item-010",
+      "image_id": "83067e4e0f3c7806",
+      "category": "Piano",
+      "description": "Old dark wood keyboard musical instrument with visible keys, buttons and mechanical interior components, lid open",
+      "fragile": true,
+      "electronics": false,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": false
+    },
+    {
+      "id": "item-011",
+      "image_id": "6c582f286b611dbb",
+      "category": "Bed",
+      "description": "Bed with black upholstered headboard, grey sheets and two grey pillows against white wall",
+      "fragile": false,
+      "electronics": false,
+      "serial_number": null,
+      "room": "Living room",
+      "carton_ok": false
+    }
+  ],
+  "boxes": [
+    {
+      "box_id": "box-fragile-1",
+      "size": "medium",
+      "fragile": true,
+      "items": []
+    },
+    {
+      "box_id": "box-standard-1",
+      "size": "medium",
+      "fragile": false,
+      "items": []
+    }
+  ],
+  "padWrapped": [],
+  "flags": [
+    {
+      "item_id": "item-001",
+      "field": "serial_number"
+    },
+    {
+      "item_id": "item-002",
+      "field": "serial_number"
+    },
+    {
+      "item_id": "item-005",
+      "field": "serial_number"
+    },
+    {
+      "item_id": "item-007",
+      "field": "serial_number"
+    },
+    {
+      "item_id": "item-008",
+      "field": "serial_number"
+    }
+  ],
+  "finished": {
+    "done": false,
+    "summary": ""
+  },
+  "log": [
+    {
+      "turn": 0,
+      "tool": "list_items",
+      "args": {
+        "room": "Living room"
+      },
+      "result": "[{\"id\":\"item-001\",\"category\":\"Lamp\",\"fragile\":true,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-002\",\"category\":\"Lamp\",\"fragile\":true,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-003\",\"category\":\"Vase\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-004\",\"category\":\"Vase\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-005\",\"category\":\"Clock\",\"fragile\":true,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-006\",\"category\":\"Clock\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-008\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-009\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":false,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-010\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":false,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-011\",\"category\":\"Bed\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":false,\"pad_wrapped\":false,\"boxed\":false}]"
+    },
+    {
+      "turn": 1,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-fragile-1",
+        "fragile": true,
+        "size": "medium"
+      },
+      "result": "box box-fragile-1 created"
+    },
+    {
+      "turn": 1,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-standard-1",
+        "fragile": false,
+        "size": "medium"
+      },
+      "result": "box box-standard-1 created"
+    },
+    {
+      "turn": 2,
+      "tool": "flag_missing_info",
+      "args": {
+        "item_id": "item-001",
+        "field": "serial_number"
+      },
+      "result": "flagged item-001 missing serial_number"
+    },
+    {
+      "turn": 2,
+      "tool": "flag_missing_info",
+      "args": {
+        "item_id": "item-002",
+        "field": "serial_number"
+      },
+      "result": "flagged item-002 missing serial_number"
+    },
+    {
+      "turn": 2,
+      "tool": "flag_missing_info",
+      "args": {
+        "item_id": "item-005",
+        "field": "serial_number"
+      },
+      "result": "flagged item-005 missing serial_number"
+    },
+    {
+      "turn": 2,
+      "tool": "flag_missing_info",
+      "args": {
+        "item_id": "item-007",
+        "field": "serial_number"
+      },
+      "result": "flagged item-007 missing serial_number"
+    },
+    {
+      "turn": 2,
+      "tool": "flag_missing_info",
+      "args": {
+        "item_id": "item-008",
+        "field": "serial_number"
+      },
+      "result": "flagged item-008 missing serial_number"
+    },
+    {
+      "turn": 2,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-fragile-1",
+        "fragile": true,
+        "size": "medium"
+      },
+      "result": "rejected: box already exists"
+    },
+    {
+      "turn": 2,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-standard-1",
+        "fragile": false,
+        "size": "medium"
+      },
+      "result": "rejected: box already exists"
+    },
+    {
+      "turn": 3,
+      "text": "Boxes are ready and missing serials flagged — now assigning the carton items and pad-wrapping the large furniture.",
+      "note": "no tool calls parsed"
+    }
+  ],
+  "rejections": [
+    {
+      "turn": 2,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-fragile-1",
+        "fragile": true,
+        "size": "medium"
+      },
+      "result": "rejected: box already exists"
+    },
+    {
+      "turn": 2,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-standard-1",
+        "fragile": false,
+        "size": "medium"
+      },
+      "result": "rejected: box already exists"
+    }
+  ],
+  "startingNote": null,
+  "note": "Boxes are not final until a person approves them. Large furniture is pad-wrapped and moved, not boxed."
+}

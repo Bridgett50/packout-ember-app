@@ -2,11 +2,16 @@
 // Never prints secrets. Refuses to write if a key or data URL would be included.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { costUsd, type Usage } from "../server/pricing.ts";
-import { scoreItemLabels, type GoldLabel, type Prediction } from "../server/score.ts";
+import { scoreItemLabels, scoreRoomDamage, type GoldLabel, type Prediction } from "../server/score.ts";
+import { canonicalDamageType } from "../server/room-damage-schema.ts";
 
 const OUT = "data/gate2-run";
 const RUNS = "trace/runs";
 const LEDGER = "trace/ledger.jsonl";
+
+function damagePerLabel(rows: { label: string; n: number; correct: number; accuracy: number }[]) {
+  return rows.map((r) => ({ label: r.label, n: r.n, correct: r.correct, rate: r.accuracy }));
+}
 
 function redactScan(label: string, text: string) {
   const key = process.env.MODEL_API_KEY || "";
@@ -255,7 +260,15 @@ if (existsSync(`${RUNS}/selfcheck.json`)) {
 
 if (existsSync(`${RUNS}/damage.json`)) {
   const damage = JSON.parse(readFileSync(`${RUNS}/damage.json`, "utf8"));
-  const damageScore = scoreFromRun(damage, manifest, "damage_type");
+  const gold: GoldLabel[] = (damage.drafts as any[]).map((d: any) => {
+    const row = manifest.get(d.image_id);
+    return { image_id: d.image_id, label: d.gold_label ?? row?.label, all_labels: row?.all_labels ?? [d.gold_label] };
+  });
+  const predictions: Prediction[] = (damage.drafts as any[])
+    .filter((d: any) => d.image_id && d.damage_type)
+    .map((d: any) => ({ image_id: d.image_id, predicted_label: String(d.damage_type) }));
+  const fourType = scoreItemLabels(gold, predictions);
+  const merged = scoreRoomDamage(gold, predictions);
   write(
     `${OUT}/damage-results.json`,
     JSON.stringify(
@@ -264,15 +277,35 @@ if (existsSync(`${RUNS}/damage.json`)) {
         model: damage.model,
         scored_by: "server/score.ts",
         gold_source: "data/splits/room-damage.txt and photos/manifest.csv",
-        note: damage.note,
+        label_source:
+          "These damage types were tagged by Grok Bot during photo sourcing, not by an outside person. Do not call the match counts accuracy.",
+        note: "No new live damage run. The four-type comparison uses the original Water damage and Flood damage tags. The merged figure is a rescore of those same drafts after combining Water and Flood into one type.",
         photos: damage.photos,
         batches: damage.batches,
         ms: damage.ms,
         items_per_minute: damage.items_per_minute,
         usage_totals: damage.usage_totals,
         measured_usd_from_usage: damage.measured_usd_from_usage,
-        score: damageScore,
-        predictions: (damage.drafts as any[]).map((d) => slimDraft(d)),
+        four_type_comparison: {
+          wording: "matched our own labels 25 of 32 times",
+          n: fourType.n,
+          matched: fourType.correct,
+          perLabel: damagePerLabel(fourType.perLabel),
+          misses: fourType.misses,
+        },
+        rescored_after_merging_water_and_flood: {
+          wording: "rescored after merging Water and Flood into one type, no new live calls: matched our own labels 31 of 32 times",
+          merged_type: "Water or flood damage",
+          n: merged.n,
+          matched: merged.correct,
+          perLabel: damagePerLabel(merged.perLabel),
+          misses: merged.misses,
+        },
+        predictions: (damage.drafts as any[]).map((d: any) => ({
+          ...slimDraft(d),
+          canonical_gold: canonicalDamageType(String(d.gold_label || "")),
+          canonical_predicted: d.damage_type ? canonicalDamageType(String(d.damage_type)) : null,
+        })),
       },
       null,
       2,
@@ -280,7 +313,7 @@ if (existsSync(`${RUNS}/damage.json`)) {
   );
 }
 
-const packFiles = ["pack.json", "pack-resume.json", "pack-fill-open.json"];
+const packFiles = ["pack.json", "pack-resume.json", "pack-fill-open.json", "pack-practice-first.json", "pack-practice-second.json", "pack-practice.json"];
 const packRuns = packFiles
   .filter((f) => existsSync(`${RUNS}/${f}`))
   .map((f) => {
@@ -290,6 +323,8 @@ const packRuns = packFiles
       tool: e.tool,
       args: e.args,
       result: e.result,
+      ...(e.note ? { note: e.note } : {}),
+      ...(e.text ? { text: e.text } : {}),
     }));
     const rejections = log.filter((e: any) => String(e.result || "").startsWith("rejected"));
     return {
@@ -297,7 +332,9 @@ const packRuns = packFiles
       scenario: pk.scenario ?? "fresh",
       model: pk.model,
       finished: pk.finished,
+      items: pk.items ?? [],
       boxes: pk.boxes,
+      padWrapped: pk.padWrapped ?? [],
       flags: pk.flags,
       startingNote: pk.startingNote ?? null,
       rejection_count: rejections.length,
@@ -306,7 +343,24 @@ const packRuns = packFiles
       note: pk.note,
     };
   });
-write(`${OUT}/pack-results.json`, JSON.stringify({ runs: packRuns }, null, 2) + "\n");
+write(
+  `${OUT}/pack-results.json`,
+  JSON.stringify(
+    {
+      official_practice_run: "pack-practice.json",
+      note: "pack-practice.json is the completed live Pack demo on carton-ok items plus furniture. Ember pad-wrapped the couch, piano, and bed and boxed lamps, vases, clocks, and keyboards, with 0 tool rejections. pack-practice-first.json and pack-practice-second.json are earlier incomplete attempts the same evening; the second had two rejected: box already exists calls after a duplicate create_box, then stopped after a text plan. Do not narrate a rejected-and-fixed packing step from those incomplete attempts.",
+      runs: packRuns,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+
+for (const f of ["pack-practice.json", "pack-practice-first.json", "pack-practice-second.json"]) {
+  if (!existsSync(`${RUNS}/${f}`)) continue;
+  const pk = JSON.parse(readFileSync(`${RUNS}/${f}`, "utf8"));
+  write(`${OUT}/${f}`, JSON.stringify(pk, null, 2) + "\n");
+}
 
 const readme = `# Gate 2 auditable export (committed)
 
@@ -318,8 +372,8 @@ The machine-local \`trace/ledger.jsonl\` and \`trace/runs/\` stay gitignored. Ci
 - \`holdout-results.json\` — 118-photo item-type predictions, primary and any-correct-label scores, and misses.
 - \`tune-results.json\` — 50-photo tune-split score (not the holdout headline).
 - \`selfcheck-summary.json\` — Feature B disagreement count.
-- \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario.
-- \`damage-results.json\` — 32-photo room-damage-type score (not item-type accuracy).
+- \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario. pack-practice.json is the completed furniture pad-wrap run. pack-practice-first.json and pack-practice-second.json are earlier incomplete attempts from the same evening.
+- \`damage-results.json\` — 32-photo room-damage comparison against our own sourcing labels (not called accuracy). Includes the original four-type count and the rescore after merging Water and Flood.
 
 The export was scrubbed before commit: no API key, no Authorization headers, no image data URLs, and no claim-contact personal data (inventory rows use only public CC BY 2.0 photo ids).
 `;

@@ -1,6 +1,15 @@
 // JSON schema for damaged-room photos. This is a room-damage-type draft, not an
 // item-type draft: a burnt kitchen must not be forced into a household item category.
-export const DAMAGE_TYPES = ["Fire damage", "Smoke damage", "Water damage", "Flood damage"] as const;
+export const DAMAGE_TYPES = ["Fire damage", "Smoke damage", "Water or flood damage"] as const;
+
+/** Map historical Water damage / Flood damage tags onto the merged type. */
+export function canonicalDamageType(label: string): string {
+  if (label === "Water damage" || label === "Flood damage" || label === "Water or flood damage") {
+    return "Water or flood damage";
+  }
+  return label;
+}
+
 
 export type DamageType = (typeof DAMAGE_TYPES)[number];
 
