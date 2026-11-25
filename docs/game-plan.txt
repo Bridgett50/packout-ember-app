@@ -20,7 +20,7 @@ Source: https://cerebralvalley.ai/e/muse-ember-hackathon/details
 - Submit at https://cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit by Dec 2, 9:00 PM ET.
 - The entry is solo, one project per person. Muse Code is "encouraged but not required."
 
-The judging criteria, word for word:
+The judging criteria and prize descriptions, word for word from the event page's Official Rules (https://cerebralvalley.ai/e/muse-ember-hackathon/details, opened Nov 24, 2026):
 - Technicality: how difficult the Project is to recreate, whether it involves technicality beyond the average hackathon project, and how much was built in a short time.
 - Creativity: how creative the Project is and whether it is something new.
 - Demo: whether the demo is impressive, well-engineered and working.
@@ -166,8 +166,8 @@ Public demo safety:
 7. Demo photos and the honest measurements
 
 - No client photos are used: no the client claim photos, no names, no addresses. Demo photos come from openly licensed household-item photo sets that carry human-made labels, such as Open Images. The license and attribution list are confirmed at Gate 1 and committed to the repo.
-- Holdout test: target 200 labeled photos (prioritize sourcing toward the 200-photo holdout first; 206 verified CC BY 2.0 photos—168 Open Images V7 plus 38 damaged-room—are in packout-ember/photos/manifest.csv). If fewer licensed photos are ready at run time, use the true smaller number. The app's category answers are scored against the human labels, and the real measured accuracy goes in the README and the video with a public Misses list.
-- Scale run: target 2,000 open-license photos through the full pipeline. If fewer licensed photos are ready by Sun Nov 29, the run and script use the true smaller number. The measured items per minute, total cost, and cost per item (from Muse's returned usage numbers, not the ledger reservation floor) go into the video and the README.
+- Holdout test: [TARGET 200-photo] holdout of labeled photos (prioritize sourcing toward that holdout first; 206 verified CC BY 2.0 photos—168 Open Images V7 plus 38 damaged-room—are in packout-ember/photos/manifest.csv). If fewer licensed photos are ready at run time, use the true smaller number. The app's category answers are scored against the human labels, and the real measured accuracy goes in the README and the video with a public Misses list.
+- Scale run: [TARGET 2,000-photo] scale run of open-license photos through the full pipeline. If fewer licensed photos are ready by Sun Nov 29, the run and script use the true smaller number. The measured items per minute, total cost, and cost per item (from Muse's returned usage numbers, not the ledger reservation floor) go into the video and the README.
 
 8. Credit budget ($10 cap; plan figures are our math from Meta's published prices)
 
@@ -178,7 +178,7 @@ Meta's Ember prices (Standard mode, requests under 200K input tokens):
 
 Our planning figures (not measured results; real per-item cost in the video and README comes from the usage numbers Muse returns, not the ledger reservation floor):
 - Per photo, assumed 400 input and 150 output tokens: about $0.000115 per photo (`tests/core.test.ts`, Meta published rates in `RULES.md`), so about $0.23 real spend for a [TARGET 2,000-photo] run. Note: at the uncalibrated Gate 1 reservation floor (IMAGE_TOKENS_MAX=2,000, SAFETY_FACTOR=1.5), a [TARGET 2,000-photo] run could show ~$0.80 in the ledger (over the $0.50 planned cap) vs ~$0.23 real, so plan the scale run's budget check after Call #1/#2 calibration without ever lowering the reservation below the largest real per-photo token count seen plus safety margin.
-- Pack agent, assumed 20 tool-call turns per room at 3,000 input and 500 output tokens per turn: about $0.011 per room.
+- Pack agent, assumed 20 tool-call turns per room at 3,000 input and 500 output tokens per turn: about $0.011 per room (`tests/core.test.ts`, Meta published rates in `RULES.md`).
 
 Spend envelope:
 - Development and tests: $2.00
@@ -242,7 +242,7 @@ The gates, with target times in CT:
 - Thu Nov 26, Thanksgiving: no messages or questions to Bridgett. Agents may keep working quietly.
 - Fri Nov 27: features A, B, and C, the Review queue, the trace ledger, and Gate 1.
 - Sat Nov 28: the Pack agent (feature D) and the spreadsheet adapter (feature E).
-- Sun Nov 29: holdout run (target 200), scale run (target 2,000 or true licensed count ready by Sun Nov 29), Replay mode, and Gate 2 at feature freeze.
+- Sun Nov 29: holdout run ([TARGET 200-photo]), scale run ([TARGET 2,000-photo] or true licensed count ready by Sun Nov 29), Replay mode, and Gate 2 at feature freeze.
 - Mon Nov 30: README, the trace export, and the demo recorded and edited.
 - Tue Dec 1:
   - Gate 3 reviews and fixes
