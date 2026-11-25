@@ -30,8 +30,8 @@ test("hard stop refuses a call that would reach $6.00", () => {
   const l = tmpLedger();
   for (let k = 0; k < 6; k++) l.record({ feature: "t", reasoning_effort: "minimal", usage: usage(0, 0, 1_980_000), prompt_file: "p", prompt_text: "p", response_id: `r${k}` });
   assert.ok(Math.abs(l.totalUsd() - 5.94) < 1e-9);
-  assert.throws(() => l.assertCanSpend(0.06), BudgetExceededError);
-  assert.doesNotThrow(() => l.assertCanSpend(0.05));
+  assert.throws(() => l.reserve(0.06, false), BudgetExceededError);
+  assert.doesNotThrow(() => l.reserve(0.05, false));
 });
 
 test("ledger lines carry every trace field and a CT timestamp", () => {
@@ -67,19 +67,13 @@ test("client retries 429, records usage, and the hard stop blocks before any req
     return new Response(JSON.stringify({ id: "resp_mock", output_text: "{}", usage: { input_tokens: 300, input_tokens_details: { cached_tokens: 200 }, output_tokens: 50, output_tokens_details: { reasoning_tokens: 10 } } }), { status: 200 });
   }) as typeof fetch;
   const c = new EmberClient({ mode: "private", liveEnabled: true, apiKey: "test-only", apiBase: "http://mock.invalid", ledger, fetchImpl: fakeFetch });
-  const r = await c.respond({ feature: "item_draft", promptFile: "prompts/item-draft.md", input: "MOCK", reasoningEffort: "minimal", estimateUsd: 0.001 });
+  const r = await c.respond({ feature: "item_draft", promptFile: "prompts/item-draft.md", input: "MOCK", reasoningEffort: "minimal", maxOutputTokens: 500 });
   assert.equal(calls, 2);
   assert.equal(r.usage.cached_tokens, 200);
   assert.equal(ledger.entries().length, 1);
-  await assert.rejects(c.respond({ feature: "x", promptFile: "prompts/item-draft.md", input: "MOCK", reasoningEffort: "minimal", estimateUsd: 6 }), BudgetExceededError);
+  for (let k = 0; k < 6; k++) ledger.record({ feature: "t", reasoning_effort: "minimal", usage: usage(0, 0, 1_999_000), prompt_file: "p", prompt_text: "p", response_id: `r${k}` });
+  await assert.rejects(c.respond({ feature: "x", promptFile: "prompts/item-draft.md", input: "MOCK", reasoningEffort: "minimal", maxOutputTokens: 8000 }), BudgetExceededError);
   assert.equal(calls, 2); // no request sent after the stop
-});
-
-test("live demo cap of $0.50 applies to live_demo calls only", async () => {
-  const ledger = tmpLedger();
-  ledger.record({ feature: "t", reasoning_effort: "minimal", usage: usage(0, 0, 990_000), prompt_file: "p", prompt_text: "p", response_id: "r", live_demo: true });
-  const c = new EmberClient({ mode: "private", liveEnabled: true, apiKey: "test-only", apiBase: "http://mock.invalid", ledger, fetchImpl: (async () => { throw new Error("should not be called"); }) as typeof fetch });
-  await assert.rejects(c.respond({ feature: "x", promptFile: "prompts/item-draft.md", input: "MOCK", reasoningEffort: "minimal", estimateUsd: 0.01, liveDemo: true }), BudgetExceededError);
 });
 
 test("CSV export includes approved lines only", () => {

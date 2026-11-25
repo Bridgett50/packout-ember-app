@@ -20,7 +20,7 @@ export function handle(method: string, url: string): { status: number; type: str
   const path = url.split("?")[0];
   const json = (status: number, data: unknown) => ({ status, type: "application/json", body: JSON.stringify(data) });
   if (path === "/api/status") return json(200, {
-    mode: settings.mode, liveEnabled: settings.mode === "private" && settings.liveEnabled, model: EMBER_MODEL,
+    mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,
     hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
   });
   if (path === "/api/job") return json(200, fixture("job"));
@@ -43,7 +43,7 @@ export function handle(method: string, url: string): { status: number; type: str
   }
   if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace") });
   if (path.startsWith("/api/live/")) {
-    if (settings.mode !== "private") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
+    if (settings.mode === "replay") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
     return json(503, { error: "Live calls are not wired in Gate 1." });
   }
   // Static: photos/ and web/dist/ only (server/static.ts). Traversal, dotfiles, and anything else get 404.

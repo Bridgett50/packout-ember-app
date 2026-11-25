@@ -3,16 +3,19 @@ export const EMBER_MODEL = "muse-ember-1.0";
 export const DEFAULT_API_BASE = "https://api.meta.ai/v1";
 // Project hard stop: no new Ember call once the ledger reaches this total (event cap is $10).
 export const HARD_STOP_USD = 6.0;
-// Separate cap for passcode-protected Live mode on a public deployment.
+// Separate cap for every call made by a public, passcode-protected Live-demo deployment (APP_MODE=live-demo).
 export const LIVE_DEMO_CAP_USD = 0.5;
+// Every request sends max_output_tokens; no request may ask for more than this.
+export const MAX_OUTPUT_TOKENS_LIMIT = 8_000;
 // Photos are resized to 512 px and sent 8 per request (Meta photo recipe).
 export const PHOTOS_PER_REQUEST = 8;
 export const PHOTO_MAX_PX = 512;
 
-export type AppMode = "replay" | "private";
+// replay: recorded data only, no live client. private: the owner machine. live-demo: public deployment, passcode, $0.50 cap.
+export type AppMode = "replay" | "private" | "live-demo";
 
 export function readSettings(env: Record<string, string | undefined> = process.env) {
-  const mode: AppMode = env.APP_MODE === "private" ? "private" : "replay";
+  const mode: AppMode = env.APP_MODE === "private" ? "private" : env.APP_MODE === "live-demo" ? "live-demo" : "replay";
   return {
     mode,
     liveEnabled: env.EMBER_LIVE_ENABLED === "yes",

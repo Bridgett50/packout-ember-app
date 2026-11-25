@@ -1,8 +1,8 @@
-// Token and cost trace. One JSON line per live Ember call. Enforces the hard stop.
+// Token and cost trace. One JSON line per live Ember call. Enforces the hard stop with reservations.
 import { appendFileSync, existsSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { createHash } from "node:crypto";
-import { HARD_STOP_USD, EMBER_MODEL } from "./config.ts";
+import { HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { costUsd, type Usage } from "./pricing.ts";
 
 export interface LedgerEntry extends Usage {
@@ -11,6 +11,8 @@ export interface LedgerEntry extends Usage {
   model: string;
   reasoning_effort: string;
   cost_usd: number;
+  max_output_tokens?: number;
+  reserved_usd?: number;
   prompt_file: string;
   prompt_sha256: string;
   response_id: string;
@@ -19,12 +21,20 @@ export interface LedgerEntry extends Usage {
 
 export class BudgetExceededError extends Error {}
 
+export interface Reservation { id: number; usd: number; liveDemo: boolean }
+
+// One Ledger per process. The server builds exactly one; reservations live in memory, so two requests
+// in flight at once cannot both pass the check. Running several processes on one ledger is not supported.
 export class Ledger {
   path: string;
   hardStopUsd: number;
-  constructor(path: string, hardStopUsd = HARD_STOP_USD) {
+  liveDemoCapUsd: number;
+  private pending = new Map<number, Reservation>();
+  private nextId = 1;
+  constructor(path: string, hardStopUsd = HARD_STOP_USD, liveDemoCapUsd = LIVE_DEMO_CAP_USD) {
     this.path = path;
     this.hardStopUsd = hardStopUsd;
+    this.liveDemoCapUsd = liveDemoCapUsd;
   }
   entries(): LedgerEntry[] {
     if (!existsSync(this.path)) return [];
@@ -33,14 +43,37 @@ export class Ledger {
   totalUsd(filter?: (e: LedgerEntry) => boolean): number {
     return this.entries().filter(filter ?? (() => true)).reduce((s, e) => s + e.cost_usd, 0);
   }
-  // Called BEFORE every live request. Refuses if the estimate would cross the cap.
-  assertCanSpend(estimateUsd: number, capUsd = this.hardStopUsd, filter?: (e: LedgerEntry) => boolean) {
-    const spent = this.totalUsd(filter);
-    if (spent + estimateUsd >= capUsd) {
-      throw new BudgetExceededError(`Hard stop: spent $${spent.toFixed(4)} + estimate $${estimateUsd.toFixed(4)} reaches the $${capUsd.toFixed(2)} cap. No call made.`);
-    }
+  pendingUsd(liveDemoOnly = false): number {
+    let s = 0;
+    for (const r of this.pending.values()) if (!liveDemoOnly || r.liveDemo) s += r.usd;
+    return s;
   }
-  record(args: { feature: string; reasoning_effort: string; usage: Usage; prompt_file: string; prompt_text: string; response_id: string; live_demo?: boolean; now?: Date }): LedgerEntry {
+  // Called BEFORE every live request, synchronously, so concurrent calls are serialized here.
+  // Refuses a missing, zero, negative, or non-finite worst-case cost, and any call whose worst case
+  // does not fit in what is left under the $6.00 hard stop (and the $0.50 cap in live-demo mode).
+  reserve(worstCaseUsd: number, liveDemo: boolean): Reservation {
+    if (typeof worstCaseUsd !== "number" || !Number.isFinite(worstCaseUsd) || worstCaseUsd <= 0) {
+      throw new BudgetExceededError(`Refused: the worst-case estimate must be a positive number (got ${worstCaseUsd}). No call made.`);
+    }
+    const spent = this.totalUsd() + this.pendingUsd();
+    if (spent + worstCaseUsd >= this.hardStopUsd) {
+      throw new BudgetExceededError(`Hard stop: spent and reserved $${spent.toFixed(4)} + worst case $${worstCaseUsd.toFixed(4)} reaches the $${this.hardStopUsd.toFixed(2)} cap. No call made.`);
+    }
+    if (liveDemo) {
+      const demo = this.totalUsd((e) => Boolean(e.live_demo)) + this.pendingUsd(true);
+      if (demo + worstCaseUsd >= this.liveDemoCapUsd) {
+        throw new BudgetExceededError(`Live-demo cap: spent and reserved $${demo.toFixed(4)} + worst case $${worstCaseUsd.toFixed(4)} reaches the $${this.liveDemoCapUsd.toFixed(2)} cap. No call made.`);
+      }
+    }
+    const r = { id: this.nextId++, usd: worstCaseUsd, liveDemo };
+    this.pending.set(r.id, r);
+    return r;
+  }
+  // Releases a reservation when no response came back (the request failed before Ember answered).
+  release(r: Reservation) {
+    this.pending.delete(r.id);
+  }
+  record(args: { feature: string; reasoning_effort: string; usage: Usage; prompt_file: string; prompt_text: string; response_id: string; live_demo?: boolean; max_output_tokens?: number; reservation?: Reservation; now?: Date }): LedgerEntry {
     const entry: LedgerEntry = {
       time: centralIso(args.now ?? new Date()),
       feature: args.feature,
@@ -48,6 +81,8 @@ export class Ledger {
       reasoning_effort: args.reasoning_effort,
       ...args.usage,
       cost_usd: costUsd(args.usage),
+      ...(args.max_output_tokens ? { max_output_tokens: args.max_output_tokens } : {}),
+      ...(args.reservation ? { reserved_usd: args.reservation.usd } : {}),
       prompt_file: args.prompt_file,
       prompt_sha256: createHash("sha256").update(args.prompt_text).digest("hex"),
       response_id: args.response_id,
@@ -55,6 +90,7 @@ export class Ledger {
     };
     mkdirSync(dirname(this.path), { recursive: true });
     appendFileSync(this.path, JSON.stringify(entry) + "\n");
+    if (args.reservation) this.pending.delete(args.reservation.id);
     return entry;
   }
 }

@@ -20,3 +20,32 @@ export function costUsd(u: Usage): number {
   const usd = (uncached * tier.input + cached * tier.cached + u.output_tokens * tier.output) / 1_000_000;
   return Math.round(usd * 1e9) / 1e9;
 }
+
+// Worst-case cost of one request BEFORE it is sent: every input token billed uncached, and the full
+// max_output_tokens billed as output, at the tier the input size selects. Used by the hard stop.
+export function worstCaseUsd(estimatedInputTokens: number, maxOutputTokens: number): number {
+  if (!Number.isFinite(estimatedInputTokens) || estimatedInputTokens <= 0) throw new RangeError("estimated input tokens must be a positive number");
+  if (!Number.isInteger(maxOutputTokens) || maxOutputTokens <= 0) throw new RangeError("max_output_tokens must be a positive integer");
+  const tier = estimatedInputTokens > LONG_CONTEXT_THRESHOLD ? PRICES.longContext : PRICES.standard;
+  return Math.ceil(((estimatedInputTokens * tier.input + maxOutputTokens * tier.output) / 1_000_000) * 1e9) / 1e9;
+}
+
+// Conservative input-token estimate for a request. ASSUMPTION to confirm on the first live call:
+// about 1 token per 3 characters of text, and at most IMAGE_TOKENS_MAX per 512 px image, times SAFETY_FACTOR.
+export const IMAGE_TOKENS_MAX = 2_000;
+export const SAFETY_FACTOR = 1.5;
+export function estimateInputTokens(instructions: string, input: unknown): number {
+  let chars = instructions.length;
+  let images = 0;
+  const walk = (v: unknown) => {
+    if (typeof v === "string") { chars += v.length; return; }
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      if (o.type === "input_image") { images++; return; } // image data is billed as image tokens, not text
+      Object.values(o).forEach(walk);
+    }
+  };
+  walk(input);
+  return Math.ceil((chars / 3 + images * IMAGE_TOKENS_MAX) * SAFETY_FACTOR) + 1;
+}

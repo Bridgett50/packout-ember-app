@@ -8,7 +8,7 @@ Source plan: "PackOut Muse Ember Winning Game Plan," Nov 24, 2026 (owner's Drive
 
 R1. Ember only. Every AI function in this product calls `muse-ember-1.0` through the Meta Model API (`https://api.meta.ai/v1`). The repo contains no other model ID, AI SDK, or AI gateway. Checker: `check-models`.
 
-R2. Spend cap. The project's own ledger stops new calls at $6.00 total, which leaves $4.00 of the $10 event cap untouched. Public Live mode has its own $0.50 cap. Checkers: `check-ledger` and the unit tests.
+R2. Spend cap. The project's own ledger stops new calls at $6.00 total, which leaves $4.00 of the $10 event cap untouched. Before any request is sent, the client computes a positive worst-case cost (estimated input tokens, all uncached, plus the request's hard `max_output_tokens`, which every request sends) and reserves it in the ledger; the call is refused unless that worst case fits under the cap after counting spend and other reservations, so two calls in flight cannot both pass. A public deployment runs in `APP_MODE=live-demo`, which tags every call and applies a separate $0.50 cap; a request cannot opt out. Checkers: `check-ledger` and the unit tests.
 
 R3. No live calls before credits and Gate 1. Until the owner's Go for live calls, the real ledger has zero entries, `EMBER_LIVE_ENABLED` defaults to `no`, and fixtures are labeled MOCK. Checker: `check-ledger`.
 
