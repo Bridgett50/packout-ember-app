@@ -22,6 +22,11 @@ if (!exists("photos/manifest.csv")) {
     if (!/^https:\/\/www\.flickr\.com\//.test(r[idx.landing_url] || "")) problems.push(`manifest row ${row}: landing_url missing`);
     if (!exists(r[idx.file])) problems.push(`manifest row ${row}: file ${r[idx.file]} not found`);
     if (attribution && !attribution.includes(r[idx.image_id])) problems.push(`ATTRIBUTION.md does not credit ${r[idx.image_id]}`);
+    // R16: the credit line for this photo must name the photographer.
+    const creditLine = attribution.split("\n").find((line) => line.includes(r[idx.image_id])) || "";
+    if (attribution && r[idx.author] && creditLine && !creditLine.includes(r[idx.author])) {
+      problems.push(`ATTRIBUTION.md does not name the photographer (${r[idx.author]}) for ${r[idx.image_id]}`);
+    }
     files.add(r[idx.file]);
   });
   // Each photo's Flickr landing page must have shown CC BY 2.0 when checked (photos/license-check.tsv).
