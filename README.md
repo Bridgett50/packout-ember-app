@@ -1,15 +1,22 @@
 # PackOut Ember
 
-PackOut Ember is being built for the Muse Ember Hackathon (Cerebral Valley and Meta, Nov 23 to Dec 2, 2026). After a fire or flood, it turns thousands of room photos into a reviewed, boxed contents inventory. Every AI step runs on Muse Ember (`muse-ember-1.0`) through the Meta Model API, and a person approves every line.
+**Scaffold only. As of Nov 24, 2026, 6:16 PM CT, this repo makes no Muse Ember calls and has no working AI feature.** Every inventory line, confidence score, box, tool log, and trace row on screen is MOCK fixture data (`data/fixtures/*.json`, labeled `mock: true`), made from Open Images labels, not model output. The live run path and the pack agent are not built yet; they come in Gate 2, after credits land and the owner approves live calls.
 
-## Status: Gate 1 (scaffold), Nov 24, 2026
+PackOut Ember is being built for the Muse Ember Hackathon (Cerebral Valley and Meta, Nov 23 to Dec 2, 2026). The goal: after a fire or flood, turn thousands of room photos into a reviewed, boxed contents inventory, with every AI step on Muse Ember (`muse-ember-1.0`) through the Meta Model API and a person approving every line and box.
 
-- **No Muse Ember call has been made yet.** Credits had not landed. Every number on screen comes from MOCK fixtures (`data/fixtures/*.json`, labeled `mock: true`).
-- The six screens are in place and run on MOCK data: Job, Run, Review, Pack, Export, and Trace.
-- The Ember client (Responses API, structured output, reasoning effort, 429 backoff) is written and unit-tested against a mocked fetch.
-- Every live call writes one line to the token and cost trace (`trace/ledger.jsonl`). A hard stop at $6.00 total and a $0.50 Live-demo cap refuse the call before any request is sent.
-- Replay mode is the default. In replay mode the live client cannot be created.
+## Status: Gate 1 (scaffold), Nov 24, 2026 (CT)
+
+What exists now:
+
+- The six screens, running on MOCK data: Job, Run, Review, Pack, Export, and Trace.
+- Review lists every line before it can be approved, and there is no "approve all". Pack has a per-box approval. Export holds approved lines only.
+- The Ember client (Responses API, structured output, reasoning effort, 429 backoff), unit-tested against a mocked fetch only. It has never called the real API.
+- The spend guard. Every request must send `max_output_tokens`. Before sending, the client reserves a positive worst-case cost (estimated input tokens plus that output limit) and refuses the call unless it fits under the $6.00 hard stop. A public `live-demo` deployment also has a $0.50 cap. The input-token estimate and the usage shape are assumptions to confirm on the first live call.
+- The token and cost trace (`trace/ledger.jsonl`): one line per live call. It has zero lines today.
+- Replay mode is the default. In replay mode the live client cannot be created. The server serves files only from `photos/` and `web/dist/`.
 - The demo set is 194 Open Images V7 photos. Each is listed as CC BY 2.0 in Open Images, and on Nov 24, 2026 each one's Flickr page also showed CC BY 2.0 (`photos/license-check.tsv`). Every photo is credited in `photos/ATTRIBUTION.md`. Every kept photo was looked at on a contact sheet (`photos/reviewed.txt`); photos showing people or body parts, food or drink, animals, vehicles, gambling, screens or signs with text, or off-topic places were removed, with reasons in `photos/excluded.txt`. No client photos are used.
+
+What does not exist yet: any Muse Ember output, the live run, the pack agent, the spreadsheet adapter, a deployment, and the demo video.
 
 ## Rules
 
@@ -21,7 +28,7 @@ npm run check
 
 ## Run it
 
-Node 23.6 or newer runs the TypeScript server directly.
+Node 22.18 or newer runs the TypeScript server and tests directly (tested on Node 22.18.0 and 24.22.1).
 
 ```
 npm install
@@ -30,12 +37,12 @@ npm run build     # builds the web app into web/dist
 npm start         # http://localhost:8787 in replay mode
 ```
 
-Live calls need all of these: `APP_MODE=private`, `EMBER_LIVE_ENABLED=yes`, and `MODEL_API_KEY` in a local `.env` file, which is never committed. These stay off until the owner approves live calls.
+Live calls need all of these: `APP_MODE=private` (or `live-demo` plus `LIVE_PASSCODE` for a public deployment), `EMBER_LIVE_ENABLED=yes`, and `MODEL_API_KEY` in a local `.env` file, which is never committed. These stay off until the owner approves live calls.
 
 ## What existed before Nov 23, 2026, and what was built during the hackathon
 
 - **Before:** the owner's private PackOut field app. It covers inventory capture, a human review queue, and PDF/CSV reports, and was built in Lovable. This repository does not include its code, history, database, or keys. The inventory fields used here match that app's existing item schema.
-- **During the hackathon (from Nov 24, 2026):** everything in this repository.
+- **During the hackathon (from Nov 24, 2026, CT):** everything in this repository.
 
 ## Layout
 

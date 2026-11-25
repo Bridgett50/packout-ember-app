@@ -6,13 +6,13 @@ export default function Run() {
   return (
     <section>
       <h2>Run</h2>
-      <p className="muted">Photos go to muse-ember-1.0 {data.batch_size} per request at 512 px. Counters below are MOCK until the first live run.</p>
+      <p className="muted">MOCK. No photo has been sent to Muse Ember, and the live run path is not built yet. These drafts are fixture data made from Open Images labels, not model output. The planned run sends photos to muse-ember-1.0, {data.batch_size} per request at 512 px.</p>
       <div className="stats">
         <div><b>{data.items.length}</b><span>drafts (MOCK)</span></div>
-        <div><b>{review}</b><span>waiting for a person</span></div>
-        <div><b>{data.photos_total}</b><span>photos in job</span></div>
+        <div><b>{review}</b><span>need a closer look (MOCK)</span></div>
+        <div><b>{data.photos_total}</b><span>photos in demo set</span></div>
       </div>
-      <ul className="list">{data.items.map((i: any) => <li key={i.id}><img src={`/${i.photo}`} alt="" /><span>{i.description}</span><span className="muted">{i.room} · conf {i.confidence}</span></li>)}</ul>
+      <ul className="list">{data.items.map((i: any) => <li key={i.id}><img src={`/${i.photo}`} alt="" /><span>{i.description}</span><span className="muted">{i.room} · conf {i.confidence} (MOCK) · {i.status}</span></li>)}</ul>
     </section>
   );
 }
