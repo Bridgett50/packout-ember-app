@@ -58,7 +58,7 @@ What the winners have in common (general patterns in our own words):
 
 Name: PackOut Ember.
 
-One line: after a fire or flood, PackOut Ember turns a licensed room-photo pool (202 photos in photos/manifest.csv today, toward a [TARGET 2,000-photo] scale run) into a reviewed, boxed, adjuster-ready contents inventory for pennies per home. Muse Ember does every AI step, and a person approves every line.
+One line: after a fire or flood, PackOut Ember turns a licensed room-photo pool (200 photos in photos/manifest.csv today, toward a [TARGET 2,000-photo] scale run) into a reviewed, boxed, adjuster-ready contents inventory for pennies per home. Muse Ember does every AI step, and a person approves every line.
 
 Why it fits Ember:
 - Meta's own Muse Ember page says the model is built for "work across large collections: run the same task over thousands of images, files, or records."
@@ -166,8 +166,8 @@ Public demo safety:
 7. Demo photos and the honest measurements
 
 - No client photos are used: no the client claim photos, no names, no addresses. Demo photos come from openly licensed household-item photo sets that carry human-made labels, such as Open Images. The license and attribution list are confirmed at Gate 1 and committed to the repo.
-- Holdout test: [TARGET 200-photo] item-label holdout (a sourcing target). The frozen split is 118 Open Images photos with human-verified labels in data/splits/holdout.txt; those ids are never used for prompt tuning or the 50-photo run (the complement is data/splits/tune.txt). Damaged-room photos are scored separately as a room-damage-type set (data/splits/room-damage.txt) and are not counted in the item-label holdout. 202 verified CC BY 2.0 photos (168 Open Images V7 plus 34 damaged-room) are in packout-ember/photos/manifest.csv. The true holdout size is the count in data/splits/holdout.txt. The app's category answers are scored against the human labels, and the real measured accuracy goes in the README and the video with a public Misses list.
-- Scale run: [TARGET 2,000-photo] scale run of open-license photos through the full pipeline. The true licensed count is 202 photos in packout-ember/photos/manifest.csv; if that is still the ready count by Sun Nov 29, the run and script use 202, not 2,000. The measured items per minute, total cost, and cost per item (from Muse's returned usage numbers, not the ledger reservation floor) go into the video and the README.
+- Holdout test: [TARGET 200-photo] item-label holdout (a sourcing target). The frozen split is 118 Open Images photos with human-verified labels in data/splits/holdout.txt, cut by a deterministic stratified rule (documented in that file's header) so every label with two or more photos appears in both holdout and data/splits/tune.txt; tune stays 50, and holdout ids are never used for prompt tuning or the 50-photo run. Damaged-room photos are scored separately as a room-damage-type set (data/splits/room-damage.txt) and are not counted in the item-label holdout. 200 verified CC BY 2.0 photos (168 Open Images V7 plus 32 damaged-room) are in packout-ember/photos/manifest.csv. The true holdout size is the count in data/splits/holdout.txt. The app's category answers are scored against the human labels as overall, per-label, and macro (per-label-averaged) accuracy, and the real measured figures go in the README and the video with a public Misses list.
+- Scale run: [TARGET 2,000-photo] scale run of open-license photos through the full pipeline. The true licensed count is 200 photos in packout-ember/photos/manifest.csv; if that is still the ready count by Sun Nov 29, the run and script use 200, not 2,000. The measured items per minute, total cost, and cost per item (from Muse's returned usage numbers, not the ledger reservation floor) go into the video and the README.
 
 8. Credit budget ($10 cap; plan figures are our math from Meta's published prices)
 
@@ -242,7 +242,7 @@ The gates, with target times in CT:
 - Thu Nov 26, Thanksgiving: no messages or questions to Bridgett. Agents may keep working quietly.
 - Fri Nov 27: features A, B, and C, the Review queue, the trace ledger, and Gate 1.
 - Sat Nov 28: the Pack agent (feature D) and the spreadsheet adapter (feature E).
-- Sun Nov 29: holdout run (true size is the count in data/splits/holdout.txt; [TARGET 200-photo] remains a sourcing target), scale run ([TARGET 2,000-photo] or the true licensed count of 202 in packout-ember/photos/manifest.csv), Replay mode, and Gate 2 at feature freeze.
+- Sun Nov 29: holdout run (true size is the count in data/splits/holdout.txt; [TARGET 200-photo] remains a sourcing target), scale run ([TARGET 2,000-photo] or the true licensed count of 200 in packout-ember/photos/manifest.csv), Replay mode, and Gate 2 at feature freeze.
 - Mon Nov 30: README, the trace export, and the demo recorded and edited.
 - Tue Dec 1:
   - Gate 3 reviews and fixes
@@ -257,7 +257,7 @@ The gates, with target times in CT:
 12. Demo video plan (target 2:50)
 
 - 0:00 to 0:12, hook. A real-looking room of contents after a loss. The line: "Every item in this house has to be photographed and listed before it's moved. I built PackOut Ember during this hackathon with AI coding help. Inside the app, every AI step runs on Muse Ember."
-- 0:12 to 0:45, scale. [TARGET 2,000 photos] (or the true licensed count of 202 in photos/manifest.csv, if that is still the ready count by Sun Nov 29) dropped in. Live counters for items done, items per minute, and dollars spent (from Muse's returned usage numbers). The measured total is said out loud.
+- 0:12 to 0:45, scale. [TARGET 2,000 photos] (or the true licensed count of 200 in photos/manifest.csv, if that is still the ready count by Sun Nov 29) dropped in. Live counters for items done, items per minute, and dollars spent (from Muse's returned usage numbers). The measured total is said out loud.
 - 0:45 to 1:10, trust. The Review queue. A wrong brand is caught by the self-check pass, and a person fixes it in one tap. "Nothing is final until a person approves it."
 - 1:10 to 1:40, agent. "Pack this room." The tool calls stream on screen. A code check rejects a fragile item in an overweight box, and Ember re-packs it. Missing serials are flagged.
 - 1:40 to 2:05, coding. A carrier spreadsheet is uploaded. Ember writes the mapping, the validator catches a bad column, Ember repairs it, and the export opens.

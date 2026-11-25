@@ -1,5 +1,6 @@
 // Frozen holdout/tune split: no overlap, Open Images only, holdout ids stay out of run/tune scripts. Read-only.
 import { repoFiles, read, exists, report, TEXT_EXT } from "./lib.mjs";
+import { buildItemLabelSplit, openImagesRows, TUNE_SIZE } from "../scripts/holdout-split.mjs";
 
 const problems = [];
 const loadIds = (file) => {
@@ -60,6 +61,33 @@ if (holdout && tune) {
     }
     for (const id of oi) {
       if (!holdSet.has(id) && !tuneSet.has(id)) problems.push(`Open Images photo ${id} is in the manifest but in neither holdout.txt nor tune.txt`);
+    }
+    // Rebuild from the documented rule and require a byte-for-byte id match (order included).
+    let expected;
+    try {
+      expected = buildItemLabelSplit(openImagesRows(read("photos/manifest.csv")), TUNE_SIZE);
+    } catch (err) {
+      problems.push(`holdout split rebuild failed: ${err.message || err}`);
+    }
+    if (expected) {
+      const same = (a, b, name) => {
+        if (a.length !== b.length) {
+          problems.push(`${name} has ${a.length} ids but the documented rule rebuilds ${b.length}`);
+          return;
+        }
+        for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) problems.push(`${name} does not match the documented rule (first difference at ${a[i]} vs ${b[i]})`);
+      };
+      same(holdout, expected.holdout, "data/splits/holdout.txt");
+      same(tune, expected.tune, "data/splits/tune.txt");
+    }
+    const labelOf = new Map();
+    const oiRows = openImagesRows(read("photos/manifest.csv"));
+    for (const r of oiRows) labelOf.set(r.image_id, r.label);
+    const counts = new Map();
+    for (const r of oiRows) counts.set(r.label, (counts.get(r.label) || 0) + 1);
+    const holdLabels = new Set(holdout.map((id) => labelOf.get(id)).filter(Boolean));
+    for (const [label, n] of counts) {
+      if (n >= 2 && !holdLabels.has(label)) problems.push(`multi-photo label ${label} (${n} photos) is missing from the holdout`);
     }
     for (const id of damaged) {
       if (holdSet.has(id) || tuneSet.has(id)) problems.push(`damaged-room photo ${id} must not be in the item-label holdout or tune split`);
