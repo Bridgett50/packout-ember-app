@@ -67,7 +67,7 @@
       "step": 7,
       "tool": "flag_missing_info",
       "args": {
-        "item_id": "item-008",
+        "item_id": "item-004",
         "field": "serial_number"
       },
       "result": "flagged for a serial photo",

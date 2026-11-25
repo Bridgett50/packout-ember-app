@@ -2,7 +2,7 @@
   "mock": true,
   "label": "MOCK fixture for UI testing. Derived from Open Images human labels. Not Muse Ember output.",
   "batch_size": 8,
-  "photos_total": 132,
+  "photos_total": 102,
   "items": [
     {
       "id": "item-001",
@@ -139,25 +139,6 @@
     },
     {
       "id": "item-008",
-      "photo": "photos/openimages/48942b0a3a3665e8.jpg",
-      "room": "Living room",
-      "description": "MOCK draft: lamp",
-      "category": "Lamp",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": true,
-      "electronics": true,
-      "high_value": false,
-      "confidence": 0.87,
-      "needs_review": false,
-      "review_reason": null,
-      "status": "draft"
-    },
-    {
-      "id": "item-009",
       "photo": "photos/openimages/1c638bccdd166c99.jpg",
       "room": "Kitchen",
       "description": "MOCK draft: microwave oven",
@@ -176,7 +157,7 @@
       "status": "draft"
     },
     {
-      "id": "item-010",
+      "id": "item-009",
       "photo": "photos/openimages/08d19c47425abccb.jpg",
       "room": "Living room",
       "description": "MOCK draft: piano",
@@ -195,26 +176,7 @@
       "status": "draft"
     },
     {
-      "id": "item-011",
-      "photo": "photos/openimages/5ba6c3d6b98cb93f.jpg",
-      "room": "Office",
-      "description": "MOCK draft: printer",
-      "category": "Printer",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": true,
-      "high_value": false,
-      "confidence": 0.72,
-      "needs_review": false,
-      "review_reason": null,
-      "status": "draft"
-    },
-    {
-      "id": "item-012",
+      "id": "item-010",
       "photo": "photos/openimages/50e978e23c0308bf.jpg",
       "room": "Living room",
       "description": "MOCK draft: sofa bed",
@@ -233,7 +195,7 @@
       "status": "draft"
     },
     {
-      "id": "item-013",
+      "id": "item-011",
       "photo": "photos/openimages/0c9b2fa4f623f229.jpg",
       "room": "Living room",
       "description": "MOCK draft: vase",
@@ -252,7 +214,7 @@
       "status": "draft"
     },
     {
-      "id": "item-014",
+      "id": "item-012",
       "photo": "photos/openimages/03d459ae21e00e9a.jpg",
       "room": "Laundry",
       "description": "MOCK draft: washing machine",
@@ -271,7 +233,7 @@
       "status": "draft"
     },
     {
-      "id": "item-015",
+      "id": "item-013",
       "photo": "photos/openimages/06e011fbb8d24f19.jpg",
       "room": "Office",
       "description": "MOCK draft: chair",
@@ -290,45 +252,7 @@
       "status": "draft"
     },
     {
-      "id": "item-016",
-      "photo": "photos/openimages/0447d80c8ce6fa36.jpg",
-      "room": "Living room",
-      "description": "MOCK draft: clock",
-      "category": "Clock",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": true,
-      "electronics": false,
-      "high_value": false,
-      "confidence": 0.72,
-      "needs_review": false,
-      "review_reason": null,
-      "status": "draft"
-    },
-    {
-      "id": "item-017",
-      "photo": "photos/openimages/2c9c2d81fff100a2.jpg",
-      "room": "Office",
-      "description": "MOCK draft: computer keyboard",
-      "category": "Computer keyboard",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": true,
-      "high_value": false,
-      "confidence": 0.6,
-      "needs_review": true,
-      "review_reason": "Low confidence",
-      "status": "draft"
-    },
-    {
-      "id": "item-018",
+      "id": "item-014",
       "photo": "photos/openimages/0f29a2812d951d97.jpg",
       "room": "Living room",
       "description": "MOCK draft: couch",
@@ -347,7 +271,7 @@
       "status": "draft"
     },
     {
-      "id": "item-019",
+      "id": "item-015",
       "photo": "photos/openimages/0dc95bb47db93514.jpg",
       "room": "Living room",
       "description": "MOCK draft: guitar",
@@ -366,26 +290,7 @@
       "status": "draft"
     },
     {
-      "id": "item-020",
-      "photo": "photos/openimages/060091417ccafbcf.jpg",
-      "room": "Living room",
-      "description": "MOCK draft: houseplant",
-      "category": "Houseplant",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": false,
-      "high_value": false,
-      "confidence": 0.99,
-      "needs_review": false,
-      "review_reason": null,
-      "status": "draft"
-    },
-    {
-      "id": "item-021",
+      "id": "item-016",
       "photo": "photos/openimages/66dcab823ea72a7c.jpg",
       "room": "Living room",
       "description": "MOCK draft: lamp",
@@ -404,7 +309,7 @@
       "status": "draft"
     },
     {
-      "id": "item-022",
+      "id": "item-017",
       "photo": "photos/openimages/2523ac25dfbfa2f8.jpg",
       "room": "Kitchen",
       "description": "MOCK draft: microwave oven",
@@ -423,7 +328,7 @@
       "status": "draft"
     },
     {
-      "id": "item-023",
+      "id": "item-018",
       "photo": "photos/openimages/258d4b14b0a13e52.jpg",
       "room": "Kitchen",
       "description": "MOCK draft: oven",
@@ -442,7 +347,7 @@
       "status": "draft"
     },
     {
-      "id": "item-024",
+      "id": "item-019",
       "photo": "photos/openimages/0e160088b30f6234.jpg",
       "room": "Living room",
       "description": "MOCK draft: piano",
@@ -461,7 +366,7 @@
       "status": "draft"
     },
     {
-      "id": "item-025",
+      "id": "item-020",
       "photo": "photos/openimages/4d2ebf08668fc217.jpg",
       "room": "Living room",
       "description": "MOCK draft: pillow",
@@ -480,7 +385,7 @@
       "status": "draft"
     },
     {
-      "id": "item-026",
+      "id": "item-021",
       "photo": "photos/openimages/72aca4c6b3b6443d.jpg",
       "room": "Living room",
       "description": "MOCK draft: sofa bed",
@@ -499,26 +404,7 @@
       "status": "draft"
     },
     {
-      "id": "item-027",
-      "photo": "photos/openimages/8f9d070358325f77.jpg",
-      "room": "Office",
-      "description": "MOCK draft: stool",
-      "category": "Stool",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": false,
-      "high_value": false,
-      "confidence": 0.89,
-      "needs_review": false,
-      "review_reason": null,
-      "status": "draft"
-    },
-    {
-      "id": "item-028",
+      "id": "item-022",
       "photo": "photos/openimages/04f2a253534fd099.jpg",
       "room": "Office",
       "description": "MOCK draft: table",
@@ -537,7 +423,7 @@
       "status": "draft"
     },
     {
-      "id": "item-029",
+      "id": "item-023",
       "photo": "photos/openimages/3243876480654953.jpg",
       "room": "Laundry",
       "description": "MOCK draft: washing machine",
@@ -556,26 +442,7 @@
       "status": "draft"
     },
     {
-      "id": "item-030",
-      "photo": "photos/openimages/15e9f230f8f0609f.jpg",
-      "room": "Bedroom",
-      "description": "MOCK draft: bed",
-      "category": "Bed",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": false,
-      "high_value": false,
-      "confidence": 0.66,
-      "needs_review": true,
-      "review_reason": "Low confidence",
-      "status": "draft"
-    },
-    {
-      "id": "item-031",
+      "id": "item-024",
       "photo": "photos/openimages/15f0965b63397a40.jpg",
       "room": "Bedroom",
       "description": "MOCK draft: chest of drawers",
@@ -594,7 +461,7 @@
       "status": "draft"
     },
     {
-      "id": "item-032",
+      "id": "item-025",
       "photo": "photos/openimages/17822ef8bada01c6.jpg",
       "room": "Living room",
       "description": "MOCK draft: clock",
@@ -613,7 +480,7 @@
       "status": "draft"
     },
     {
-      "id": "item-033",
+      "id": "item-026",
       "photo": "photos/openimages/44615bece0a97866.jpg",
       "room": "Office",
       "description": "MOCK draft: computer keyboard",
@@ -632,7 +499,7 @@
       "status": "draft"
     },
     {
-      "id": "item-034",
+      "id": "item-027",
       "photo": "photos/openimages/0eedb1a0d3b8ddae.jpg",
       "room": "Living room",
       "description": "MOCK draft: guitar",
@@ -651,7 +518,7 @@
       "status": "draft"
     },
     {
-      "id": "item-035",
+      "id": "item-028",
       "photo": "photos/openimages/0867ed7b739f753a.jpg",
       "room": "Living room",
       "description": "MOCK draft: houseplant",
@@ -670,26 +537,7 @@
       "status": "draft"
     },
     {
-      "id": "item-036",
-      "photo": "photos/openimages/1b8b495f818a78f2.jpg",
-      "room": "Kitchen",
-      "description": "MOCK draft: kettle",
-      "category": "Kettle",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": true,
-      "high_value": false,
-      "confidence": 0.59,
-      "needs_review": true,
-      "review_reason": "Low confidence",
-      "status": "draft"
-    },
-    {
-      "id": "item-037",
+      "id": "item-029",
       "photo": "photos/openimages/3692c7b2c4697ed9.jpg",
       "room": "Kitchen",
       "description": "MOCK draft: microwave oven",
@@ -708,7 +556,7 @@
       "status": "draft"
     },
     {
-      "id": "item-038",
+      "id": "item-030",
       "photo": "photos/openimages/1a52dc1f1350e3eb.jpg",
       "room": "Living room",
       "description": "MOCK draft: piano",
@@ -727,7 +575,7 @@
       "status": "draft"
     },
     {
-      "id": "item-039",
+      "id": "item-031",
       "photo": "photos/openimages/93121159f9779350.jpg",
       "room": "Office",
       "description": "MOCK draft: printer",
@@ -746,26 +594,7 @@
       "status": "draft"
     },
     {
-      "id": "item-040",
-      "photo": "photos/openimages/83aae7915aabcbd8.jpg",
-      "room": "Living room",
-      "description": "MOCK draft: sofa bed",
-      "category": "Sofa bed",
-      "brand": null,
-      "model": null,
-      "serial_number": null,
-      "condition_observed": "MOCK: not assessed",
-      "damage_notes": null,
-      "fragile": false,
-      "electronics": false,
-      "high_value": false,
-      "confidence": 0.95,
-      "needs_review": false,
-      "review_reason": null,
-      "status": "draft"
-    },
-    {
-      "id": "item-041",
+      "id": "item-032",
       "photo": "photos/openimages/05a6196f3a7edae2.jpg",
       "room": "Office",
       "description": "MOCK draft: table",
@@ -784,7 +613,7 @@
       "status": "draft"
     },
     {
-      "id": "item-042",
+      "id": "item-033",
       "photo": "photos/openimages/1beff2cde64b62ab.jpg",
       "room": "Living room",
       "description": "MOCK draft: vase",
@@ -803,7 +632,7 @@
       "status": "draft"
     },
     {
-      "id": "item-043",
+      "id": "item-034",
       "photo": "photos/openimages/32ad9a324aeedcef.jpg",
       "room": "Laundry",
       "description": "MOCK draft: washing machine",
@@ -822,7 +651,7 @@
       "status": "draft"
     },
     {
-      "id": "item-044",
+      "id": "item-035",
       "photo": "photos/openimages/18c8303c966a5ac6.jpg",
       "room": "Bedroom",
       "description": "MOCK draft: bed",
@@ -841,7 +670,7 @@
       "status": "draft"
     },
     {
-      "id": "item-045",
+      "id": "item-036",
       "photo": "photos/openimages/0dd09cf15ce15412.jpg",
       "room": "Office",
       "description": "MOCK draft: chair",
@@ -860,7 +689,7 @@
       "status": "draft"
     },
     {
-      "id": "item-046",
+      "id": "item-037",
       "photo": "photos/openimages/1b64e9b0d9679064.jpg",
       "room": "Living room",
       "description": "MOCK draft: clock",
@@ -879,7 +708,7 @@
       "status": "draft"
     },
     {
-      "id": "item-047",
+      "id": "item-038",
       "photo": "photos/openimages/4948a8d435d70f7d.jpg",
       "room": "Office",
       "description": "MOCK draft: computer keyboard",
@@ -898,11 +727,68 @@
       "status": "draft"
     },
     {
-      "id": "item-048",
-      "photo": "photos/openimages/0fe6ff19ef840721.jpg",
+      "id": "item-039",
+      "photo": "photos/openimages/089f5f735de590ef.jpg",
       "room": "Living room",
-      "description": "MOCK draft: guitar",
-      "category": "Guitar",
+      "description": "MOCK draft: houseplant",
+      "category": "Houseplant",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": false,
+      "high_value": false,
+      "confidence": 0.56,
+      "needs_review": true,
+      "review_reason": "Low confidence",
+      "status": "draft"
+    },
+    {
+      "id": "item-040",
+      "photo": "photos/openimages/553144e7947c8314.jpg",
+      "room": "Kitchen",
+      "description": "MOCK draft: kettle",
+      "category": "Kettle",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": true,
+      "high_value": false,
+      "confidence": 0.59,
+      "needs_review": true,
+      "review_reason": "Low confidence",
+      "status": "draft"
+    },
+    {
+      "id": "item-041",
+      "photo": "photos/openimages/924d4695abfca81a.jpg",
+      "room": "Living room",
+      "description": "MOCK draft: lamp",
+      "category": "Lamp",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": true,
+      "electronics": true,
+      "high_value": false,
+      "confidence": 0.64,
+      "needs_review": true,
+      "review_reason": "Low confidence",
+      "status": "draft"
+    },
+    {
+      "id": "item-042",
+      "photo": "photos/openimages/1cd5479e1fc89343.jpg",
+      "room": "Living room",
+      "description": "MOCK draft: piano",
+      "category": "Piano",
       "brand": null,
       "model": null,
       "serial_number": null,
@@ -914,6 +800,120 @@
       "confidence": 0.83,
       "needs_review": true,
       "review_reason": "High-value item: a person confirms every field",
+      "status": "draft"
+    },
+    {
+      "id": "item-043",
+      "photo": "photos/openimages/873875bcc2e76868.jpg",
+      "room": "Living room",
+      "description": "MOCK draft: pillow",
+      "category": "Pillow",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": false,
+      "high_value": false,
+      "confidence": 0.85,
+      "needs_review": false,
+      "review_reason": null,
+      "status": "draft"
+    },
+    {
+      "id": "item-044",
+      "photo": "photos/openimages/9913bc3a5ffdd64b.jpg",
+      "room": "Living room",
+      "description": "MOCK draft: sofa bed",
+      "category": "Sofa bed",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": false,
+      "high_value": false,
+      "confidence": 0.63,
+      "needs_review": true,
+      "review_reason": "Low confidence",
+      "status": "draft"
+    },
+    {
+      "id": "item-045",
+      "photo": "photos/openimages/084d79827d3d15d3.jpg",
+      "room": "Office",
+      "description": "MOCK draft: table",
+      "category": "Table",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": false,
+      "high_value": false,
+      "confidence": 0.98,
+      "needs_review": false,
+      "review_reason": null,
+      "status": "draft"
+    },
+    {
+      "id": "item-046",
+      "photo": "photos/openimages/29a533ddc9a19a46.jpg",
+      "room": "Living room",
+      "description": "MOCK draft: vase",
+      "category": "Vase",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": true,
+      "electronics": false,
+      "high_value": false,
+      "confidence": 0.74,
+      "needs_review": false,
+      "review_reason": null,
+      "status": "draft"
+    },
+    {
+      "id": "item-047",
+      "photo": "photos/openimages/3d332e34175d8fb4.jpg",
+      "room": "Laundry",
+      "description": "MOCK draft: washing machine",
+      "category": "Washing machine",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": true,
+      "high_value": false,
+      "confidence": 0.96,
+      "needs_review": false,
+      "review_reason": null,
+      "status": "draft"
+    },
+    {
+      "id": "item-048",
+      "photo": "photos/openimages/1f07d7d2f3db7c7e.jpg",
+      "room": "Bedroom",
+      "description": "MOCK draft: chest of drawers",
+      "category": "Chest of drawers",
+      "brand": null,
+      "model": null,
+      "serial_number": null,
+      "condition_observed": "MOCK: not assessed",
+      "damage_notes": null,
+      "fragile": false,
+      "electronics": false,
+      "high_value": false,
+      "confidence": 0.69,
+      "needs_review": true,
+      "review_reason": "Low confidence",
       "status": "draft"
     }
   ]

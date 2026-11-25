@@ -1,5 +1,6 @@
 # Full-size visual review, Nov 24, 2026, CT. Format: image_id<TAB>verdict<TAB>reason
 # Covers every photo that was in the 194-photo set at 1ef2dc9. Verdict is keep or drop.
+# Round 4 (after 35df420): dropped the union of reviewer-named frames and any remaining keep that failed the tightened R6 rule on a full-size re-review.
 0a6bc386b28f2aac	drop	drink bottle and cups on the side table (full-size review)
 caa59ce4f210e906	drop	SERENDIPITY signs; magazine cover showing a person (reviewer-named)
 45577cf10f4eac50	keep	meets narrowed home-contents policy
@@ -13,12 +14,12 @@ d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 05aaa74d02f762d1	keep	meets narrowed home-contents policy
 00d962525f1ea4e7	keep	meets narrowed home-contents policy
 0cc863049519f490	drop	engraved personal dedication on the teapot (full-size review)
-48942b0a3a3665e8	keep	meets narrowed home-contents policy
+48942b0a3a3665e8	drop	watermark (reviewer-named)
 1c638bccdd166c99	keep	meets narrowed home-contents policy
 10c183f776fe5e73	drop	food jars and bottles in the open cabinets (reviewer-named)
 08d19c47425abccb	keep	meets narrowed home-contents policy
 0f8c04a91af8c42a	drop	decorative butterflies (animal pattern) on the pillow (full-size review)
-5ba6c3d6b98cb93f	keep	meets narrowed home-contents policy
+5ba6c3d6b98cb93f	drop	printed papers (reviewer-named)
 04f2044207c1bff1	drop	milk and a food package in the fridge; also a toy car on top (reviewer-named)
 50e978e23c0308bf	keep	meets narrowed home-contents policy
 73c4177f9fa2af3c	drop	painted animals and a person on the stools (reviewer-named)
@@ -28,11 +29,11 @@ d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 1229d5e203956ac6	drop	vehicle visible through the window (reviewer-named)
 06e011fbb8d24f19	keep	meets narrowed home-contents policy
 0faf733d08b38efa	drop	date watermark 03/24/2010 (full-size review)
-0447d80c8ce6fa36	keep	meets narrowed home-contents policy
-2c9c2d81fff100a2	keep	meets narrowed home-contents policy
+0447d80c8ce6fa36	drop	leg / body part (reviewer-named)
+2c9c2d81fff100a2	drop	watermark (reviewer-named)
 0f29a2812d951d97	keep	meets narrowed home-contents policy
 0dc95bb47db93514	keep	meets narrowed home-contents policy
-060091417ccafbcf	keep	meets narrowed home-contents policy
+060091417ccafbcf	drop	flowers in a vase with liquid (full-size review)
 0e5613a5e521f5c5	drop	poster of cartoon people with text; framed photos of people (reviewer-named)
 66dcab823ea72a7c	keep	meets narrowed home-contents policy
 2523ac25dfbfa2f8	keep	meets narrowed home-contents policy
@@ -42,11 +43,11 @@ d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 8930cd57e7f4e6a1	drop	Mailings box text and handwriting on packing tape (full-size review)
 48306abd61592488	drop	signage with readable text beside the fridge (reviewer-named)
 72aca4c6b3b6443d	keep	meets narrowed home-contents policy
-8f9d070358325f77	keep	meets narrowed home-contents policy
+8f9d070358325f77	drop	hang tag text (reviewer-named)
 04f2a253534fd099	keep	meets narrowed home-contents policy
 0d06df53671a61c4	drop	painted figures of people on pottery (reviewer-named)
 3243876480654953	keep	meets narrowed home-contents policy
-15e9f230f8f0609f	keep	meets narrowed home-contents policy
+15e9f230f8f0609f	drop	framed wall hanging that may contain text or figures; too unclear to verify (full-size review; when in doubt, drop)
 0bef695c9183119a	drop	handwritten personal text on the quilt (full-size review)
 15f0965b63397a40	keep	meets narrowed home-contents policy
 17822ef8bada01c6	keep	meets narrowed home-contents policy
@@ -54,7 +55,7 @@ d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 296e2701210a2cab	drop	picture of a raccoon (animal) on the wall (full-size review)
 0eedb1a0d3b8ddae	keep	meets narrowed home-contents policy
 0867ed7b739f753a	keep	meets narrowed home-contents policy
-1b8b495f818a78f2	keep	meets narrowed home-contents policy
+1b8b495f818a78f2	drop	painted dragons (reviewer-named)
 891eb3db70a678e8	drop	magazine with a photo of a person and readable text (reviewer-named)
 3692c7b2c4697ed9	keep	meets narrowed home-contents policy
 ba87b8458e637186	drop	fruit bowl (food) on the counter (reviewer-named)
@@ -62,7 +63,7 @@ ba87b8458e637186	drop	fruit bowl (food) on the counter (reviewer-named)
 71f5556efb79e111	drop	date watermark 07/25/2009 (full-size review)
 93121159f9779350	keep	meets narrowed home-contents policy
 9e21c7896cb36b7a	drop	corona watermark or caption text (full-size review)
-83aae7915aabcbd8	keep	meets narrowed home-contents policy
+83aae7915aabcbd8	drop	books and printed papers (media covers / paper documents) (full-size review)
 05a6196f3a7edae2	keep	meets narrowed home-contents policy
 1beff2cde64b62ab	keep	meets narrowed home-contents policy
 32ad9a324aeedcef	keep	meets narrowed home-contents policy
@@ -72,7 +73,7 @@ ba87b8458e637186	drop	fruit bowl (food) on the counter (reviewer-named)
 1b64e9b0d9679064	keep	meets narrowed home-contents policy
 4948a8d435d70f7d	keep	meets narrowed home-contents policy
 3b1d6bb240a0ae42	drop	decorative chicken on the pillow (full-size review)
-0fe6ff19ef840721	keep	meets narrowed home-contents policy
+0fe6ff19ef840721	drop	signatures (reviewer-named)
 089f5f735de590ef	keep	meets narrowed home-contents policy
 553144e7947c8314	keep	meets narrowed home-contents policy
 924d4695abfca81a	keep	meets narrowed home-contents policy
@@ -90,7 +91,7 @@ a527d5cb19600ada	drop	champagne bottle and glasses (drink) on the counter (revie
 1f07d7d2f3db7c7e	keep	meets narrowed home-contents policy
 1cc968372ac03d88	keep	meets narrowed home-contents policy
 507d5beadbfbb1b4	drop	readable asset/ID sticker DE14 2007 (full-size review)
-5d33f7a889146ca5	keep	meets narrowed home-contents policy
+5d33f7a889146ca5	drop	fruit/food (reviewer-named)
 12f351c0d464d69a	keep	meets narrowed home-contents policy
 0d0883e0e0436553	keep	meets narrowed home-contents policy
 67bad60ec0f7af00	keep	meets narrowed home-contents policy
@@ -98,23 +99,23 @@ a527d5cb19600ada	drop	champagne bottle and glasses (drink) on the counter (revie
 9bea36757c0e50c4	drop	whiteboard with handwriting (reviewer-named)
 216489e992cce2b6	keep	meets narrowed home-contents policy
 c37752154e1c0523	drop	decorative bird on the pillow (full-size review)
-b210e18e68337dd4	keep	meets narrowed home-contents policy
-c32bcf75b004e27d	keep	meets narrowed home-contents policy
+b210e18e68337dd4	drop	product packaging marketing text on the filament spool (full-size review)
+c32bcf75b004e27d	drop	jars (reviewer-named)
 a45ae0f7162c07eb	keep	meets narrowed home-contents policy
 10fb73ee47a33a83	keep	meets narrowed home-contents policy
 2b64b976ad4eb667	keep	meets narrowed home-contents policy
 3da0da4fe8e8b981	keep	meets narrowed home-contents policy
-2ac96d4eed4e33c8	keep	meets narrowed home-contents policy
+2ac96d4eed4e33c8	drop	overlay arrows (reviewer-named)
 115ca6aa3522da5a	keep	meets narrowed home-contents policy
 260802f47131158f	drop	OK banner text; toy car (reviewer-named)
 289082c48549ab9d	keep	meets narrowed home-contents policy
 749bd801be2b5be7	keep	meets narrowed home-contents policy
 6ecf5f28c5b386f1	keep	meets narrowed home-contents policy
-1ea846336daf0cdb	keep	meets narrowed home-contents policy
+1ea846336daf0cdb	drop	bust/figure (reviewer-named)
 0d47b1892ac1cf8a	drop	display card with text in front of the bonsai (full-size review)
 7cf9458f30645774	keep	meets narrowed home-contents policy
 c3fd5f3c65c29839	keep	meets narrowed home-contents policy
-9d7cb855ed6b711d	keep	meets narrowed home-contents policy
+9d7cb855ed6b711d	drop	jars/food (reviewer-named)
 3133ea389286d3ec	keep	meets narrowed home-contents policy
 eaf093324f219b70	drop	embroidered animals on the pillows (reviewer-named)
 be21359ab8a5c419	drop	real person in the background (full-size review)
@@ -125,32 +126,32 @@ cb03eca4f09ca633	keep	meets narrowed home-contents policy
 4d6551838dab6f2b	drop	price stickers on the machines (reviewer-named)
 31c5a21d1d2fb132	keep	meets narrowed home-contents policy
 12e4c0ed71c75b87	keep	meets narrowed home-contents policy
-2623415850b406cf	keep	meets narrowed home-contents policy
+2623415850b406cf	drop	food in cups and a labeled jar (full-size review)
 2e91f0a16c5b3555	keep	meets narrowed home-contents policy
 74fe00dcf307c42e	keep	meets narrowed home-contents policy
 9864b21f8c09959f	keep	meets narrowed home-contents policy
-270ddc1b90c7c8bb	keep	meets narrowed home-contents policy
+270ddc1b90c7c8bb	drop	DVD titles/covers (reviewer-named)
 133667cd04b760e7	drop	figurine of a person; display card with text (reviewer-named)
-825bb1e7a2f9c598	keep	meets narrowed home-contents policy
+825bb1e7a2f9c598	drop	painted strawberries (reviewer-named)
 c65bef1decbceb5b	keep	meets narrowed home-contents policy
 b10730442db3217a	keep	meets narrowed home-contents policy
 3272419aac29a2b4	keep	meets narrowed home-contents policy
 c4837e76d6ce7946	drop	papers and documents with readable text behind the scanner (full-size review)
 e916dd0b766b2f40	keep	meets narrowed home-contents policy
 18e8b39f23696a5f	drop	bicycle (vehicle) (reviewer-named)
-4ae2277dc53355d6	keep	meets narrowed home-contents policy
-542aa386198e04f9	keep	meets narrowed home-contents policy
+4ae2277dc53355d6	drop	flowers in a vase with liquid (reviewer-named)
+542aa386198e04f9	drop	product packaging marketing text (reviewer-named)
 38f481601bac0d4a	drop	drink bottle on the bed (full-size review)
 1654c86093ada840	drop	computer screens that are on (reviewer-named)
 2973a8567ac40ef6	keep	meets narrowed home-contents policy
 305b6520c1c6458b	drop	decorative giraffe pattern behind the clocks (full-size review)
 82ec287514404742	keep	meets narrowed home-contents policy
 9d848059d846a9f2	keep	meets narrowed home-contents policy
-29de4e35add89b69	keep	meets narrowed home-contents policy
-1aec4e6ce9d69ff0	keep	meets narrowed home-contents policy
+29de4e35add89b69	drop	butterfly/birds decoration (reviewer-named)
+1aec4e6ce9d69ff0	drop	hang tag on the plant (full-size review)
 8f5244eec98887a6	drop	engraved readable text on the kettle (full-size review)
 c90603701b0371a9	keep	meets narrowed home-contents policy
-34276eec5c84b8e3	keep	meets narrowed home-contents policy
+34276eec5c84b8e3	drop	monitor on (reviewer-named)
 e3338cdb2d22d30a	drop	printer screen that is on (reviewer-named)
 1ad333a66420128c	keep	meets narrowed home-contents policy
 61250918d5d7c7e5	keep	meets narrowed home-contents policy
@@ -166,16 +167,16 @@ c6bbe756d89aaacf	keep	meets narrowed home-contents policy
 b74e6caff7b0229a	drop	plaque with a person's face and text (full-size review)
 dd524cdb2e8652cf	drop	papers posted on the door (full-size review)
 3f0f89141fe0a900	keep	meets narrowed home-contents policy
-e63c4f1cf135149a	keep	meets narrowed home-contents policy
-76bb7a292e6cda6a	keep	meets narrowed home-contents policy
+e63c4f1cf135149a	drop	printer pages / paper documents (reviewer-named)
+76bb7a292e6cda6a	drop	flowers in a vase with liquid (reviewer-named)
 5ba65f801a71d6b7	drop	MACHINES 5/6 KG sign and numbered machine signs (reviewer-named)
 3bbc38b3beafe343	keep	meets narrowed home-contents policy
-1fe8d1c4f4853599	keep	meets narrowed home-contents policy
+1fe8d1c4f4853599	drop	flowers in a vase with liquid (full-size review)
 3d93458d9b114321	keep	meets narrowed home-contents policy
 640bc6dff7a52ecc	drop	framed portrait of a person in the background (full-size review)
 98f25c64461ba4a2	keep	meets narrowed home-contents policy
 cb1abb0fc94b341a	keep	meets narrowed home-contents policy
-3d07d9176f4ba2ac	keep	meets narrowed home-contents policy
+3d07d9176f4ba2ac	drop	books and media covers visible in the next room (full-size review)
 1d6468e90f600660	keep	meets narrowed home-contents policy
 c9a24142bba5a82b	keep	meets narrowed home-contents policy
 de5c50f8027f7701	drop	SPECIAL sign; bottles on a shelf (reviewer-named)
@@ -185,12 +186,12 @@ de5c50f8027f7701	drop	SPECIAL sign; bottles on a shelf (reviewer-named)
 3fb5e100e9962553	drop	price tags hanging from the lamps (reviewer-named)
 2830555fb925b7cd	keep	meets narrowed home-contents policy
 3dd40beb8e7f03b9	drop	water jugs (drink in containers) (reviewer-named)
-757d492ef9ba0392	keep	meets narrowed home-contents policy
+757d492ef9ba0392	drop	magazine (reviewer-named)
 a3196fa577444985	drop	watermark text across the image (reviewer-named)
 d6aeabaa3367dcaa	keep	meets narrowed home-contents policy
 3e361c9142b7ec65	keep	meets narrowed home-contents policy
 1d8766876ad7362a	keep	meets narrowed home-contents policy
 fcecb8614f1b8c70	keep	meets narrowed home-contents policy
 8134ecd11b86ef75	drop	animal figurine as the handle (reviewer-named)
-963ec50903210aad	keep	meets narrowed home-contents policy
+963ec50903210aad	drop	product packaging marketing text (reviewer-named)
 44e6ff6555a759f3	keep	meets narrowed home-contents policy
