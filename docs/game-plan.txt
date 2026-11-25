@@ -10,7 +10,7 @@ Revised Tuesday, November 24, 2026, 9:35 PM CT: Bridgett said GO on SEVEN hackat
 - Submissions are due Wednesday, December 2, 2026, 8:00 PM CT (9:00 PM ET). Our target is to submit by 12:00 PM CT that day. Judging runs Dec 3 to 6. Winners are announced Dec 7.
 - This plan replaces the hackathon parts of the Nov 23 Rev7 to Rev9 PackOut documents. They grew into a full market-launch plan (41 screens, 35 launch tests, government and lender buyers), and every outside review failed them. A judge sees none of that. This plan covers only what wins this hackathon. The launch planning stays in the Rev9 Docs for later.
 
-2. The official rules (copied from the event page's Official Rules, opened Nov 24, 2026)
+2. The official rules (summarized from the Official Rules, opened Nov 24, 2026, with directly quoted phrases shown in quotation marks)
 
 Source: https://cerebralvalley.ai/e/muse-ember-hackathon/details
 
@@ -20,11 +20,11 @@ Source: https://cerebralvalley.ai/e/muse-ember-hackathon/details
 - Submit at https://cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit by Dec 2, 9:00 PM ET.
 - The entry is solo, one project per person. Muse Code is "encouraged but not required."
 
-The judging criteria lines are quoted from the event page's Official Rules; the tie-break and prize lines are summarized in our own words (https://cerebralvalley.ai/e/muse-ember-hackathon/details, opened Nov 24, 2026):
+The four criteria lines and the two prize descriptions in quotation marks are quoted from the Official Rules; the tie-break sentence and the "two prizes ($2,500 each)" sentence are our own summaries (https://cerebralvalley.ai/e/muse-ember-hackathon/details, opened Nov 24, 2026):
 - Technicality: how difficult the Project is to recreate, whether it involves technicality beyond the average hackathon project, and how much was built in a short time.
 - Creativity: how creative the Project is and whether it is something new.
 - Demo: whether the demo is impressive, well-engineered and working.
-- Potential: whether the Project points toward new uses of Muse Ember's coding, tool-calling and agentic capabilities.
+- Potential: whether the Project points toward new uses of Muse Ember’s coding, tool-calling and agentic capabilities.
 - Ties are broken by the higher Technicality score, then by a majority vote of the judges.
 
 There are two prizes ($2,500 each), and one project can win both:
