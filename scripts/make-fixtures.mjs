@@ -7,6 +7,11 @@ import { createHash } from "node:crypto";
 const rows = readFileSync("photos/manifest.csv", "utf8").trim().split("\n").map(parse);
 const H = Object.fromEntries(rows[0].map((h, i) => [h, i]));
 const photos = rows.slice(1).map((r) => ({ file: r[H.file], image_id: r[H.image_id], label: r[H.label] }));
+const tuneIds = new Set(readFileSync("data/splits/tune.txt", "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")));
+const tunePhotos = photos.filter((p) => tuneIds.has(p.image_id));
+const damagedPhotos = photos.filter((p) => p.file.startsWith("photos/damaged/"));
+// MOCK UI pool: Open Images only from the tune split (never holdout). Damaged-room photos are a separate room-damage-type set, not in the item-label holdout.
+const fixturePhotos = [...tunePhotos, ...damagedPhotos];
 
 const ROOMS = {
   Kitchen: ["Refrigerator", "Oven", "Microwave oven", "Toaster", "Kettle", "Blender", "Coffeemaker", "Teapot", "Mug", "Cabinetry", "Wine glass"],
@@ -25,11 +30,11 @@ const MOCK = { mock: true, label: "MOCK fixture for UI testing. Derived from Ope
 
 mkdirSync("data/fixtures", { recursive: true });
 const rooms = Object.keys(ROOMS).concat("Other");
-writeFileSync("data/fixtures/job.json", JSON.stringify({ ...MOCK, job: { name: "Demo job (MOCK)", rooms: rooms.map((r) => ({ name: r, photos: photos.filter((p) => roomOf(p.label) === r).map((p) => p.file) })).filter((r) => r.photos.length) } }, null, 2) + "\n");
+writeFileSync("data/fixtures/job.json", JSON.stringify({ ...MOCK, job: { name: "Demo job (MOCK)", rooms: rooms.map((r) => ({ name: r, photos: fixturePhotos.filter((p) => roomOf(p.label) === r).map((p) => p.file) })).filter((r) => r.photos.length) } }, null, 2) + "\n");
 
 const samplePhotos = [
-  ...photos.filter((p) => !p.file.startsWith("photos/damaged/")).slice(0, 40),
-  ...photos.filter((p) => p.file.startsWith("photos/damaged/")).slice(0, 8),
+  ...tunePhotos.slice(0, 40),
+  ...damagedPhotos.slice(0, 8),
 ];
 const items = samplePhotos.map((p, i) => {
   const confidence = Math.round(mockConfidence(p.image_id) * 100) / 100;

@@ -30,7 +30,7 @@
         "item_id": "item-004",
         "box_id": "LR-01"
       },
-      "result": "Couch in LR-01",
+      "result": "Piano in LR-01",
       "check": "ok"
     },
     {
@@ -40,7 +40,7 @@
         "item_id": "item-005",
         "box_id": "LR-01"
       },
-      "result": "Guitar in LR-01",
+      "result": "Couch in LR-01",
       "check": "ok"
     },
     {
@@ -50,7 +50,7 @@
         "item_id": "item-006",
         "box_id": "LR-01"
       },
-      "result": "Houseplant in LR-01",
+      "result": "Guitar in LR-01",
       "check": "ok"
     },
     {
