@@ -1,7 +1,8 @@
 // PackOut Ember API server. Default mode is replay: it serves recorded/MOCK data and cannot call Muse Ember.
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
-import { join, normalize, extname } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, extname } from "node:path";
+import { resolveStatic } from "./static.ts";
 import { readSettings, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
@@ -45,12 +46,12 @@ export function handle(method: string, url: string): { status: number; type: str
     if (settings.mode !== "private") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
     return json(503, { error: "Live calls are not wired in Gate 1." });
   }
-  // Static: photos and the built web app.
-  const rel = path.startsWith("/photos/") ? path.slice(1) : join("web/dist", path === "/" ? "index.html" : path.slice(1));
-  const file = normalize(join(ROOT, rel));
-  if (file.startsWith(ROOT) && existsSync(file) && statSync(file).isFile()) return { status: 200, type: TYPES[extname(file)] ?? "application/octet-stream", body: readFileSync(file) };
-  const index = join(ROOT, "web/dist/index.html");
-  if (!path.startsWith("/api/") && existsSync(index)) return { status: 200, type: "text/html", body: readFileSync(index) };
+  // Static: photos/ and web/dist/ only (server/static.ts). Traversal, dotfiles, and anything else get 404.
+  const file = resolveStatic(path, ROOT);
+  if (file) return { status: 200, type: TYPES[extname(file)] ?? "application/octet-stream", body: readFileSync(file) };
+  // Single-page app fallback only for plain page paths (no dots, no encoded characters, not /api or /photos).
+  const index = resolveStatic("/index.html", ROOT);
+  if (index && /^\/[a-z0-9/_-]*$/i.test(path) && !path.startsWith("/api/") && !path.startsWith("/photos/")) return { status: 200, type: "text/html", body: readFileSync(index) };
   return json(404, { error: "not found" });
 }
 
