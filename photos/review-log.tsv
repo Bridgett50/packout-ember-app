@@ -1,6 +1,7 @@
 # Full-size visual review, Nov 24, 2026, CT. Format: image_id<TAB>verdict<TAB>reason
 # Covers every photo that was in the 194-photo set at 1ef2dc9. Verdict is keep or drop.
 # Round 5 (after a6ae417): dropped the union of reviewer-named frames (blocking and borderline), then swept remaining keeps at full size for added borders/rounded-corner frames/vignettes (plus a programmatic corner/edge check), plant tags/stakes/labels, and any visible paper including in the background or through windows.
+# Round 6 (after 63adf48): dropped 289082c48549ab9d (added vignette, darker corners/edges), the only remaining reviewer finding.
 0a6bc386b28f2aac	drop	drink bottle and cups on the side table (full-size review)
 caa59ce4f210e906	drop	SERENDIPITY signs; magazine cover showing a person (reviewer-named)
 45577cf10f4eac50	keep	meets narrowed home-contents policy
@@ -108,7 +109,7 @@ a45ae0f7162c07eb	keep	meets narrowed home-contents policy
 2ac96d4eed4e33c8	drop	overlay arrows (reviewer-named)
 115ca6aa3522da5a	keep	meets narrowed home-contents policy
 260802f47131158f	drop	OK banner text; toy car (reviewer-named)
-289082c48549ab9d	keep	meets narrowed home-contents policy
+289082c48549ab9d	drop	added vignette, darker corners/edges (reviewer-named)
 749bd801be2b5be7	keep	meets narrowed home-contents policy
 6ecf5f28c5b386f1	drop	pot vs vase unclear (reviewer-named, borderline)
 1ea846336daf0cdb	drop	bust/figure (reviewer-named)

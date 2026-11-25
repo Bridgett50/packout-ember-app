@@ -2,7 +2,7 @@
   "mock": true,
   "label": "MOCK fixture for UI testing. Derived from Open Images human labels. Not Muse Ember output.",
   "batch_size": 8,
-  "photos_total": 95,
+  "photos_total": 94,
   "items": [
     {
       "id": "item-001",

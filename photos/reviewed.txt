@@ -1,4 +1,4 @@
-# Photos looked at at full size and kept (Gate 1 visual review 5, Nov 24, 2026, CT, by Grok Bot). The sourcing script picks only from this list.
+# Photos looked at at full size and kept (Gate 1 visual review 6, Nov 24, 2026, CT, by Grok Bot). The sourcing script picks only from this list.
 45577cf10f4eac50
 02d3d8579d152a67
 06df78346e1d333e
@@ -54,7 +54,6 @@ a45ae0f7162c07eb
 2b64b976ad4eb667
 3da0da4fe8e8b981
 115ca6aa3522da5a
-289082c48549ab9d
 749bd801be2b5be7
 7cf9458f30645774
 c3fd5f3c65c29839
