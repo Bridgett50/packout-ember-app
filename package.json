@@ -5,7 +5,7 @@
   "type": "module",
   "description": "PackOut Ember: contents packout inventory on Muse Ember (muse-ember-1.0). Hackathon build.",
   "license": "MIT",
-  "engines": { "node": ">=23.6" },
+  "engines": { "node": ">=22.18" },
   "scripts": {
     "dev:server": "node server/server.ts",
     "dev:web": "vite --config web/vite.config.ts",
