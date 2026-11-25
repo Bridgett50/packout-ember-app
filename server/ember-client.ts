@@ -68,7 +68,7 @@ export class EmberClient {
       reasoning: { effort: req.reasoningEffort },
       max_output_tokens: req.maxOutputTokens,
     };
-    if (req.jsonSchema) body.text = { format: { type: "json_schema", name: req.jsonSchema.name, schema: req.jsonSchema.schema, strict: true } };
+    if (req.jsonSchema) body.text = { format: { type: "json_schema", name: req.jsonSchema.name, schema: req.jsonSchema.schema, strict: false } };
     if (req.tools && req.tools.length) body.tools = req.tools;
 
     let sent = false;
@@ -154,7 +154,11 @@ export class EmberClient {
       onBeforeSend();
       const res = await f(url, { method: "POST", headers: { Authorization: `Bearer ${this.o.apiKey}`, "Content-Type": "application/json" }, body: payload });
       if (res.status !== 429 || attempt >= max) {
-        if (!res.ok) throw new Error(`Muse Ember request failed: HTTP ${res.status}`);
+        if (!res.ok) {
+          const raw = await res.text().catch(() => "");
+          const snippet = redactSecret(raw, this.o.apiKey).slice(0, 2000);
+          throw new Error(`Muse Ember request failed: HTTP ${res.status}${snippet ? `: ${snippet}` : ""}`);
+        }
         return await res.json();
       }
       const retryAfter = Number(res.headers.get("retry-after")) * 1000 || 0;

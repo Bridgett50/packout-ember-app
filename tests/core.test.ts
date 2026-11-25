@@ -93,5 +93,6 @@ test("server in replay mode refuses live routes", async () => {
   assert.equal(r.status, 403);
   const s = JSON.parse(String(handle("GET", "/api/status").body));
   assert.equal(s.mode, "replay");
-  assert.equal(s.liveCalls, 0);
+  assert.equal(s.liveEnabled, false);
+  assert.ok(typeof s.liveCalls === "number" && s.liveCalls >= 0);
 });

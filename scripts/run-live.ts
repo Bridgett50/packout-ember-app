@@ -199,10 +199,15 @@ async function draftBatch(
   const list = batch.map((p, i) => `${i}: ${p.image_id} (${p.file})`).join("\n");
   const input = [
     {
-      type: "input_text",
-      text: `Draft one inventory line per photo. photo_index is the 0-based order below.\nAllowed categories: ${ITEM_CATEGORIES.join(", ")}.\nPhotos:\n${list}`,
+      role: "user",
+      content: [
+        {
+          type: "input_text",
+          text: `Draft one inventory line per photo. photo_index is the 0-based order below.\nAllowed categories: ${ITEM_CATEGORIES.join(", ")}.\nPhotos:\n${list}`,
+        },
+        ...urls.map((image_url) => ({ type: "input_image", image_url })),
+      ],
     },
-    ...urls.map((image_url) => ({ type: "input_image", image_url })),
   ];
   const req: EmberRequest = {
     feature,
@@ -494,8 +499,13 @@ async function cmdPack() {
   const usages: Usage[] = [];
   let input: any[] = [
     {
-      type: "input_text",
-      text: `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every item in exactly one box. Fragile items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`,
+      role: "user",
+      content: [
+        {
+          type: "input_text",
+          text: `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every item in exactly one box. Fragile items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`,
+        },
+      ],
     },
   ];
   for (let turn = 0; turn < 12 && !finished.done; turn++) {
@@ -539,8 +549,12 @@ async function cmdPack() {
     }
     input = [
       ...input,
-      { type: "input_text", text: `Assistant tool request (turn ${turn}): ${res.text}` },
-      { type: "input_text", text: `Tool results (deterministic checks applied):\n${results.join("\n")}` },
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: `Tool results (deterministic checks applied):\n${results.join("\n")}` },
+        ],
+      },
     ];
   }
   writeJson(`${RUNS}/pack.json`, {

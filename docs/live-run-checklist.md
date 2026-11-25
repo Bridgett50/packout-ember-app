@@ -1,6 +1,6 @@
 # Gate 2 Live-Run Checklist — First Real `muse-ember-1.0` Calls
 
-**Status:** Prep only (Gate 1 is active: `checkers/gate.json` has `"liveCallsAllowed": false`, `trace/ledger.jsonl` has 0 entries, `$0.00` spent). **Do NOT execute live calls until credits land (expected Wed Nov 25, 2026) and Bridgett says Go.**
+**Status:** Gate 2 executed Wed Nov 25, 2026 (CT), after owner Go at 1:31 PM CT. `checkers/gate.json` has `"liveCallsAllowed": true`. Local `trace/ledger.jsonl` (gitignored) has 44 rows: measured usage $0.021023320, reservation floor $0.089223002, usage_missing 0, usage_suspect 0, send_failed 1. Item-label holdout (`data/splits/holdout.txt`, scored by `server/score.ts`): 97/118 correct, overall 0.8220338983050848, macro 0.7952380952380952. The 200-photo scale run is not yet run (scheduled Sun Nov 29). Hard stop remains $6.00; do not start the scale run until that date.
 
 ---
 
