@@ -28,7 +28,7 @@ npm run check
 
 ## Run it
 
-Node 22.18 or newer runs the TypeScript server and tests directly (tested on Node 22.18.0 and 24.22.1).
+Node 22.18 or newer is required (`package.json` engines) and runs the TypeScript server and tests directly.
 
 ```
 npm install

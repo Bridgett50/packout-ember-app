@@ -18,7 +18,7 @@ export default function App() {
     <div className="app">
       <header>
         <strong>PackOut Ember</strong>
-        <span className="pill">{status ? `${status.mode === "replay" ? "Replay mode" : "Private mode"} · ${status.model}` : "…"}</span>
+        <span className="pill">{status ? `${status.mode === "replay" ? "Replay mode" : status.mode === "live-demo" ? "Live demo mode" : "Private mode"} · ${status.model}` : "…"}</span>
         {status && <span className="pill">Spent ${status.spentUsd.toFixed(4)} of ${status.hardStopUsd.toFixed(2)} stop</span>}
       </header>
       <div className="banner">MOCK data for layout testing. No Muse Ember call has been made yet.</div>
