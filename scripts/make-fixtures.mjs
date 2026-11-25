@@ -1,5 +1,5 @@
 // Builds MOCK fixtures for the Job, Run, Review, Pack, Export, and Trace screens from photos/manifest.csv. Deterministic. No AI calls. (data/fixtures/claim.json for Customer & Claim is hand-written MOCK data and is not touched here.)
-// Every value here is either copied from the Open Images human label or a fixed mock value.
+// Every value here is either copied from the Open Images / Flickr CC BY 2.0 label or a fixed mock value.
 // Nothing in these files is Muse Ember output, and the screens label them MOCK.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -14,28 +14,34 @@ const ROOMS = {
   Bedroom: ["Bed", "Nightstand", "Chest of drawers"],
   Office: ["Laptop", "Computer monitor", "Computer keyboard", "Printer", "Desk", "Chair", "Stool", "Table"],
   Laundry: ["Washing machine"],
+  "Affected rooms": ["Fire damage", "Smoke damage", "Flood damage", "Water damage"],
 };
 const ELECTRONICS = new Set(["Television", "Laptop", "Computer monitor", "Computer keyboard", "Printer", "Microwave oven", "Refrigerator", "Oven", "Toaster", "Kettle", "Blender", "Coffeemaker", "Washing machine", "Ceiling fan", "Lamp"]);
 const FRAGILE = new Set(["Vase", "Mirror", "Picture frame", "Wine glass", "Mug", "Teapot", "Lamp", "Television", "Computer monitor", "Clock"]);
 const HIGH_VALUE = new Set(["Piano", "Television", "Laptop", "Guitar", "Refrigerator"]);
 const roomOf = (label) => Object.entries(ROOMS).find(([, l]) => l.includes(label))?.[0] ?? "Other";
 const mockConfidence = (id) => 0.55 + (parseInt(createHash("sha256").update(id).digest("hex").slice(0, 4), 16) % 45) / 100;
-const MOCK = { mock: true, label: "MOCK fixture for UI testing. Derived from Open Images human labels. Not Muse Ember output." };
+const MOCK = { mock: true, label: "MOCK fixture for UI testing. Derived from Open Images and Flickr CC BY 2.0 labels. Not Muse Ember output." };
 
 mkdirSync("data/fixtures", { recursive: true });
 const rooms = Object.keys(ROOMS).concat("Other");
 writeFileSync("data/fixtures/job.json", JSON.stringify({ ...MOCK, job: { name: "Demo job (MOCK)", rooms: rooms.map((r) => ({ name: r, photos: photos.filter((p) => roomOf(p.label) === r).map((p) => p.file) })).filter((r) => r.photos.length) } }, null, 2) + "\n");
 
-const items = photos.slice(0, 48).map((p, i) => {
+const samplePhotos = [
+  ...photos.filter((p) => !p.file.startsWith("photos/damaged/")).slice(0, 40),
+  ...photos.filter((p) => p.file.startsWith("photos/damaged/")).slice(0, 8),
+];
+const items = samplePhotos.map((p, i) => {
   const confidence = Math.round(mockConfidence(p.image_id) * 100) / 100;
   const high_value = HIGH_VALUE.has(p.label);
+  const isDamaged = p.file.startsWith("photos/damaged/");
   return {
     id: `item-${String(i + 1).padStart(3, "0")}`, photo: p.file, room: roomOf(p.label),
     description: `MOCK draft: ${p.label.toLowerCase()}`, category: p.label, brand: null, model: null, serial_number: null,
-    condition_observed: "MOCK: not assessed", damage_notes: null,
+    condition_observed: isDamaged ? `MOCK: ${p.label.toLowerCase()} visible` : "MOCK: not assessed", damage_notes: isDamaged ? `MOCK: ${p.label.toLowerCase()} sample frame` : null,
     fragile: FRAGILE.has(p.label), electronics: ELECTRONICS.has(p.label), high_value, confidence,
-    needs_review: confidence < 0.7 || high_value,
-    review_reason: high_value ? "High-value item: a person confirms every field" : confidence < 0.7 ? "Low confidence" : null,
+    needs_review: confidence < 0.7 || high_value || isDamaged,
+    review_reason: high_value ? "High-value item: a person confirms every field" : isDamaged ? "Damaged-room sample: a person checks condition" : confidence < 0.7 ? "Low confidence" : null,
     status: "draft",
   };
 });

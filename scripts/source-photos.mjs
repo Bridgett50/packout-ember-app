@@ -1,4 +1,5 @@
-// Builds the open-license demo photo set from Open Images V7 (validation split).
+// Builds the open-license demo photo set from Open Images V7 (validation split), while preserving any
+// verified CC BY 2.0 damaged-room rows already recorded in photos/manifest.csv under photos/damaged/.
 // No client photos. Each image's own license field must be CC BY 2.0; author and source are recorded.
 // Usage: node scripts/source-photos.mjs <open-images-metadata-dir> [count=200]
 // Full-size downloads go to RAW_DIR (default ../oi-raw, outside the repo); only resized copies enter photos/.
@@ -86,22 +87,47 @@ for (const p of picked) {
   const file = `photos/openimages/${p.img}.jpg`;
   if (!existsSync(raw)) execFileSync("curl", ["-sSfL", "-o", raw, `https://s3.amazonaws.com/open-images-dataset/validation/${p.img}.jpg`]);
   if (!existsSync(file)) execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", raw, "-vf", "scale='if(gt(iw,ih),512,-2)':'if(gt(iw,ih),-2,512)'", "-q:v", "4", file]);
-  out.push({ file, image_id: p.img, label: p.primary, all_labels: p.names.join("|"), license_url: p.m[H.License], author: p.m[H.Author], author_profile_url: p.m[H.AuthorProfileURL], landing_url: p.m[H.OriginalLandingURL], title: p.m[H.Title], source_dataset: "Open Images V7 validation (human-verified image-level labels, CC BY 4.0 annotations by Google LLC)" });
+  out.push({ file, image_id: p.img, label: p.primary, all_labels: p.names.join("|"), license_url: p.m[H.License], author: decodeEntities(p.m[H.Author]), author_profile_url: p.m[H.AuthorProfileURL], landing_url: p.m[H.OriginalLandingURL], title: decodeEntities(p.m[H.Title]), source_dataset: "Open Images V7 validation (human-verified image-level labels, CC BY 4.0 annotations by Google LLC)" });
 }
+
+// Preserve verified damaged-room rows already recorded in photos/manifest.csv under photos/damaged/.
 const cols = ["file", "image_id", "label", "all_labels", "license_url", "author", "author_profile_url", "landing_url", "title", "source_dataset"];
-writeFileSync("photos/manifest.csv", [cols.join(","), ...out.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n");
+const damagedOut = [];
+if (existsSync("photos/manifest.csv")) {
+  const existing = readFileSync("photos/manifest.csv", "utf8").split("\n").filter(Boolean).map(parse);
+  const EH = Object.fromEntries(existing[0].map((h, i) => [h, i]));
+  for (const r of existing.slice(1)) {
+    if ((r[EH.file] || "").startsWith("photos/damaged/")) {
+      const row = Object.fromEntries(cols.map((c) => [c, decodeEntities(r[EH[c]] || "")]));
+      if (existsSync(row.file) && (!reviewed || reviewed.has(row.image_id)) && !excluded.has(row.image_id)) {
+        damagedOut.push(row);
+      }
+    }
+  }
+}
+
+const allOut = [...out, ...damagedOut];
+writeFileSync("photos/manifest.csv", [cols.join(","), ...allOut.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n");
 writeFileSync("photos/ATTRIBUTION.md", [
   "# Photo attribution",
   "",
-  "These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). The set is for a home-contents inventory. Photo curation was screened at full size by Grok Bot as a dev-time tool (see photos/review-log.tsv); Muse Ember is the only model used in the product/run path. A photo is excluded if it shows any of: real people or body parts (photos of people, and posters, portraits, magazine covers, or plaques that show a person, count as people); food or drink as the subject or visible in containers; flowers in water or vases with liquid (potted plants in soil may stay); live animals, or a picture of an animal; vehicles, real or toy (cars, bikes); readable personal or sign text (handwriting, notes, whiteboards, signs, price stickers, watermarks, posters with words, screens that are on, engraved inscriptions, gift cards, posted papers, hang tags, plant tags, stakes, or labels, product packaging marketing text, any paper documents (including in the background or seen through windows), and media covers or titles); image overlays of any kind (including added borders, rounded-corner frames, and vignettes); decorative animal or person patterns, and figurines, on household objects (painted animals or people on pottery, embroidered animals, stuffed-animal toys, towel animals). Floral and geometric patterns may stay. Brand names, model numbers, and control labels on appliances and equipment, maker's marks on furniture, and keyboard legends are allowed. Reasons for exclusions are in photos/excluded.txt. Images whose Flickr page did not show CC BY 2.0 when checked are also excluded (photos/license-check.tsv). No client photos are used anywhere in this project.",
+  `This repo holds ${allOut.length} CC BY 2.0 demo photos: ${out.length} Open Images Dataset V7 validation photos and ${damagedOut.length} Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (\`muse-ember-1.0\`) is the only model used in the product/run path. No client photos are used anywhere in this project.`,
   "",
-  "Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html",
+  "Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).",
   "",
-  ...out.map((r) => `- ${r.image_id}: "${r.title || "untitled"}" by ${r.author}, ${r.landing_url}, CC BY 2.0. Label: ${r.label}.`),
+  ...allOut.map((r) => `- ${r.image_id}: "${r.title || "untitled"}" by ${r.author}, ${r.landing_url}, CC BY 2.0. Label: ${r.label}. (${r.file})`),
   "",
 ].join("\n"));
-console.log(`picked ${out.length} photos across ${new Set(out.map((r) => r.label)).size} classes`);
+console.log(`picked ${out.length} Open Images + ${damagedOut.length} damaged-room photos (${allOut.length} total)`);
 
+function decodeEntities(v = "") {
+  return String(v)
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;|&#x0*27;/gi, "'");
+}
 function q(v = "") { v = String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
 function parse(line) {
   const o = []; let c = ""; let s = false;
