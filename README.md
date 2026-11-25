@@ -8,7 +8,7 @@ PackOut Ember is being built for the Muse Ember Hackathon (Cerebral Valley and M
 
 What exists now:
 
-- The six screens, running on MOCK data: Job, Run, Review, Pack, Export, and Trace.
+- Six screens, running on MOCK data: Job, Run, Review, Pack, Export, and Trace. A seventh screen, Customer & Claim (fictional MOCK sample data, plus a read-only claim header on every screen), was approved on Nov 24, 2026, 9:35 PM CT and is not built yet.
 - Review lists every line and requires it to render before it can be approved, and there is no "approve all". The Review screen keeps its session token and acks each row once; it does not reload the list (or mint a new token) on every click. Pack has a per-box approval (and both pack approval and Confirm export require the session review token). Export holds approved lines only and requires an explicit "Confirm export" human step before CSV download. Viewport-level shown-ack (confirming a line was actually in the viewport, not only rendered in the document) is deferred to Gate 2. Honest limit: the server cannot prove a human looked at a line. A script in its own session can load the review, send a shown-ack for each line, and approve them. Cross-site attacks are blocked (HttpOnly SameSite=Lax session cookie, required application/json Content-Type, and a per-session review token). New review sessions are capped at 20 per socket remote address per minute. X-Forwarded-For and X-Real-IP are honored only when TRUST_PROXY is explicitly set, and then the rightmost untrusted hop is used. A session that has any shown-acks or approvals is never evicted while an idle, unreviewed session exists.
 - The Ember client (Responses API, structured output, reasoning effort, 429 backoff), unit-tested against a mocked fetch only. It has never called the real API.
 - The spend guard. Every request must send `max_output_tokens`. Before sending, the client reserves a positive worst-case cost (estimated input tokens plus that output limit) and refuses the call unless it fits under the $6.00 hard stop. A public `live-demo` deployment also has a $0.50 cap. Every image is decoded with `sharp` and re-encoded to a fresh baseline JPEG (fit inside 512×512, metadata stripped, single frame) before reserve(); only that data URL is estimated and sent, never the original bytes. `jsonSchema` UTF-8 bytes are included in the estimate, and a schema larger than 16 KB is refused before reserve(). Recorded cost is always `max(reservation, computed)`; implausibly low usage is flagged `usage_suspect`. The input-token estimate and the usage shape are assumptions to confirm on the first live call.
@@ -47,7 +47,7 @@ Live calls need all of these: `APP_MODE=private` (or `live-demo` plus `LIVE_PASS
 ## Layout
 
 - `server/`: the Ember client, trace ledger, pricing, config, replay API, and CSV export.
-- `web/`: the six-screen React app.
+- `web/`: the React app (six screens built; the seventh, Customer & Claim, is planned).
 - `prompts/`: the fixed system prompts. Their hashes are recorded in the trace.
 - `photos/`: the CC BY 2.0 demo photos, manifest, attribution, and visual-review exclusions.
 - `scripts/`: photo sourcing and MOCK fixture generation.
