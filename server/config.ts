@@ -8,6 +8,8 @@ export const DEFAULT_API_BASE = "https://api.meta.ai/v1";
 export const HARD_STOP_USD = 6.0;
 // Separate cap for every call made by a public, passcode-protected Live-demo deployment (APP_MODE=live-demo).
 export const LIVE_DEMO_CAP_USD = 0.5;
+// Operator alert (not a hard stop): warn and halt further planned batches at this total, well under $6.
+export const SPEND_ALERT_USD = 5.0;
 // Every request sends max_output_tokens; no request may ask for more than this.
 export const MAX_OUTPUT_TOKENS_LIMIT = 8_000;
 // Photos are resized to 512 px and sent 8 per request (Meta photo recipe).

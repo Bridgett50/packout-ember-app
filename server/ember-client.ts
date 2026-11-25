@@ -14,6 +14,7 @@ export interface EmberRequest {
   reasoningEffort: "minimal" | "low" | "medium" | "high" | "max";
   jsonSchema?: { name: string; schema: object };
   maxOutputTokens: number; // sent as max_output_tokens on every request; caps output (and reasoning) tokens
+  tools?: { type: "function"; name: string; description: string; parameters: object }[];
 }
 
 export interface EmberClientOptions {
@@ -45,7 +46,7 @@ export class EmberClient {
     this.o = o;
   }
 
-  async respond(req: EmberRequest): Promise<{ id: string; text: string; usage: Usage }> {
+  async respond(req: EmberRequest): Promise<{ id: string; text: string; usage: Usage; raw: unknown }> {
     const { ledger } = this.o;
     const liveDemo = this.o.mode === "live-demo";
     if (!Number.isInteger(req.maxOutputTokens) || req.maxOutputTokens <= 0 || req.maxOutputTokens > MAX_OUTPUT_TOKENS_LIMIT) {
@@ -68,6 +69,7 @@ export class EmberClient {
       max_output_tokens: req.maxOutputTokens,
     };
     if (req.jsonSchema) body.text = { format: { type: "json_schema", name: req.jsonSchema.name, schema: req.jsonSchema.schema, strict: true } };
+    if (req.tools && req.tools.length) body.tools = req.tools;
 
     let sent = false;
     let json: any;
@@ -91,7 +93,7 @@ export class EmberClient {
           reservation,
           cost_usd_override: reservation.usd,
           send_failed: true,
-          error: e instanceof Error ? e.message : String(e),
+          error: redactSecret(e instanceof Error ? e.message : String(e), this.o.apiKey),
         });
       }
       throw e;
@@ -140,7 +142,7 @@ export class EmberClient {
       ...(usageValid ? {} : { usage_missing: true }),
       ...(usageSuspect ? { usage_suspect: true } : {}),
     });
-    return { id: json?.id ?? "unknown", text: extractText(json), usage };
+    return { id: json?.id ?? "unknown", text: extractText(json), usage, raw: json };
   }
 
   // Retry 429 with exponential backoff and jitter, honoring Retry-After (Meta rate-limit guidance).
@@ -160,6 +162,12 @@ export class EmberClient {
       delay *= 2;
     }
   }
+}
+
+function redactSecret(s: string, key?: string): string {
+  let out = s.replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]");
+  if (key) out = out.split(key).join("[REDACTED]");
+  return out;
 }
 
 function extractText(json: any): string {
