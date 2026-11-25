@@ -3,6 +3,7 @@
 # Round 5 (after a6ae417): dropped the union of reviewer-named frames (blocking and borderline), then swept remaining keeps at full size for added borders/rounded-corner frames/vignettes (plus a programmatic corner/edge check), plant tags/stakes/labels, and any visible paper including in the background or through windows.
 # Round 6 (after 63adf48): dropped 289082c48549ab9d (added vignette, darker corners/edges), the only remaining reviewer finding.
 # Round 7 (after 6fbf3e0): dropped 4d2ebf08668fc217 (grenade design on pillow); 0faf733d08b38efa and 71f5556efb79e111 were already dropped in earlier rounds; swept remaining frames for date stamps (0 found).
+# Round 8 (after 5c44f75): dropped 03d459ae21e00e9a (blurry washer). Kept count is 92, from the 194-photo set at 1ef2dc9, reduced across review rounds.
 0a6bc386b28f2aac	drop	drink bottle and cups on the side table (full-size review)
 caa59ce4f210e906	drop	SERENDIPITY signs; magazine cover showing a person (reviewer-named)
 45577cf10f4eac50	keep	meets narrowed home-contents policy
@@ -27,7 +28,7 @@ d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 73c4177f9fa2af3c	drop	painted animals and a person on the stools (reviewer-named)
 03d9eaadefad5eaf	drop	EXIT sign; framed pictures on the wall (reviewer-named)
 0c9b2fa4f623f229	keep	meets narrowed home-contents policy
-03d459ae21e00e9a	keep	meets narrowed home-contents policy
+03d459ae21e00e9a	drop	blurry washer (outside-review leftover C9)
 1229d5e203956ac6	drop	vehicle visible through the window (reviewer-named)
 06e011fbb8d24f19	keep	meets narrowed home-contents policy
 0faf733d08b38efa	drop	date watermark 03/24/2010 (full-size review)

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { costUsd, worstCaseUsd, estimateInputTokens, decodeDataImageDimensions, rebuildInput, InvalidInputError, PRICES, USAGE_SUSPECT_INPUT_FACTOR } from "../server/pricing.ts";
+import { costUsd, worstCaseUsd, estimateInputTokens, decodeDataImageDimensions, rebuildInput, InvalidInputError, PRICES, USAGE_SUSPECT_INPUT_FACTOR, SAFETY_FACTOR } from "../server/pricing.ts";
 import { Ledger, BudgetExceededError } from "../server/ledger.ts";
 import { EmberClient, LiveCallsDisabledError } from "../server/ember-client.ts";
 import { readSettings, assertLiveDemoStorage, listenAddress } from "../server/config.ts";
@@ -331,4 +331,18 @@ test("B3: the server listen address uses HOST (default 0.0.0.0) and PORT (defaul
   assert.deepEqual(listenAddress({}), { host: "0.0.0.0", port: 8787 });
   assert.deepEqual(listenAddress({ HOST: "127.0.0.1", PORT: "9000" }), { host: "127.0.0.1", port: 9000 });
   assert.throws(() => listenAddress({ PORT: "0" }), /Invalid PORT/);
+});
+
+test("C6: input-token estimate uses UTF-8 byte length, so rare Unicode is not under-counted", () => {
+  const ascii = "a".repeat(10_000);
+  const rare = "\u{1F600}".repeat(10_000); // 10,000 4-byte emoji (40 KB), JS string length 20,000
+  assert.equal(Buffer.byteLength(ascii, "utf8"), 10_000);
+  assert.equal(Buffer.byteLength(rare, "utf8"), 40_000);
+  assert.equal(rare.length, 20_000);
+  const estAscii = estimateInputTokens("", ascii);
+  const estRare = estimateInputTokens("", rare);
+  const fromBytes = (n: number) => Math.ceil((n / 3) * SAFETY_FACTOR) + 1;
+  assert.equal(estAscii, fromBytes(10_000));
+  assert.equal(estRare, fromBytes(40_000));
+  assert.ok(estRare > fromBytes(rare.length)); // byte length is more conservative than JS string length
 });

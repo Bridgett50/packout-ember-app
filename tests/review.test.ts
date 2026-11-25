@@ -132,3 +132,54 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.equal(handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
   assert.equal(String(handle("GET", "/api/export.csv", "", { cookie: cookieA }).body).trim().split("\n").length, 3);
 });
+
+test("C1: sessions are created only on GET /api/review; 1000 cookieless /api/status calls do not evict an active session", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json" };
+
+  const statusNoCookie = handle("GET", "/api/status");
+  assert.equal(statusNoCookie.status, 200);
+  assert.equal(statusNoCookie.headers?.["Set-Cookie"], undefined);
+
+  const rev = handle("GET", "/api/review");
+  const cookie = rev.headers!["Set-Cookie"].split(";")[0];
+  const token = JSON.parse(String(rev.body)).reviewToken;
+  const hdr = { ...JSON_HDR, cookie };
+  const first = JSON.parse(String(rev.body)).items[0];
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: first.id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${first.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+
+  for (let i = 0; i < 1000; i++) {
+    const r = handle("GET", "/api/status");
+    assert.equal(r.status, 200);
+    assert.equal(r.headers?.["Set-Cookie"], undefined);
+  }
+
+  const run = JSON.parse(String(handle("GET", "/api/run", "", { cookie }).body));
+  assert.equal(run.items.find((i: any) => i.id === first.id).status, "approved");
+  const again = handle("GET", "/api/review", "", { cookie });
+  assert.equal(JSON.parse(String(again.body)).reviewToken, token);
+  assert.equal(again.headers?.["Set-Cookie"], undefined);
+});
+
+test("C8: GET /api/review keeps the same review token; a second approve with the original token does not 403/409", async () => {
+  const { handle } = await import("../server/server.ts");
+  const first = handle("GET", "/api/review");
+  const cookie = first.headers!["Set-Cookie"].split(";")[0];
+  const token = JSON.parse(String(first.body)).reviewToken;
+  const items = JSON.parse(String(first.body)).items.filter((i: any) => !i.needs_review);
+  const hdr = { "content-type": "application/json", cookie };
+
+  const second = handle("GET", "/api/review", "", { cookie });
+  assert.equal(JSON.parse(String(second.body)).reviewToken, token);
+  assert.equal(second.headers?.["Set-Cookie"], undefined);
+
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: items[0].id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: items[1].id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${items[0].id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+  // Fast second click on the same line, and an approve of another line, both keep the original token.
+  assert.equal(handle("POST", `/api/review/${items[0].id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${items[1].id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+  const third = handle("GET", "/api/review", "", { cookie });
+  assert.equal(JSON.parse(String(third.body)).reviewToken, token);
+});

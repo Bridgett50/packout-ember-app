@@ -305,30 +305,35 @@ function parseJpeg(buf: Buffer): { width: number; height: number } | null {
   return maxDims(frames);
 }
 
-function countRebuilt(input: RebuiltInput): { chars: number; images: number } {
-  let chars = 0;
+function utf8Bytes(s: string): number {
+  return Buffer.byteLength(s, "utf8");
+}
+
+function countRebuilt(input: RebuiltInput): { bytes: number; images: number } {
+  let bytes = 0;
   let images = 0;
   const visit = (p: RebuiltPart) => {
-    if (p.type === "input_text") chars += p.text.length;
+    if (p.type === "input_text") bytes += utf8Bytes(p.text);
     else images++;
   };
   if (typeof input === "string") {
-    chars += input.length;
+    bytes += utf8Bytes(input);
   } else {
     for (const item of input) {
       if ("type" in item) visit(item);
       else for (const p of item.content) visit(p);
     }
   }
-  return { chars, images };
+  return { bytes, images };
 }
 
 // Conservative input-token estimate for a request. ASSUMPTION to confirm on the first live call:
-// about 1 token per 3 characters of text, and at most IMAGE_TOKENS_MAX per 512 px image, times SAFETY_FACTOR.
+// about 1 token per 3 UTF-8 bytes of text (safer than JS string length for rare Unicode), and at most
+// IMAGE_TOKENS_MAX per 512 px image, times SAFETY_FACTOR.
 export const IMAGE_TOKENS_MAX = 2_000;
 export const SAFETY_FACTOR = 1.5;
 export function estimateInputTokens(instructions: string, input: unknown): number {
   const rebuilt = rebuildInput(input);
-  const { chars, images } = countRebuilt(rebuilt);
-  return Math.ceil(((instructions.length + chars) / 3 + images * IMAGE_TOKENS_MAX) * SAFETY_FACTOR) + 1;
+  const { bytes, images } = countRebuilt(rebuilt);
+  return Math.ceil(((utf8Bytes(instructions) + bytes) / 3 + images * IMAGE_TOKENS_MAX) * SAFETY_FACTOR) + 1;
 }

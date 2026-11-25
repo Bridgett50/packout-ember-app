@@ -21,11 +21,12 @@ export class ReviewState {
   getReviewToken(): string | null { return this.reviewToken; }
   isExportConfirmed(): boolean { return this.exportConfirmed; }
 
-  // Called on GET /api/review: records listed lines and issues a session review token,
-  // but does NOT mark lines as shown until the client posts a shown-ack after rendering each line.
+  // Called on GET /api/review: records listed lines and issues a session review token once.
+  // Later GETs keep the same token so the Review screen can approve without a reload rotating it.
+  // Lines are not marked shown until the client posts a shown-ack after rendering each line.
   markListed(items: DraftItem[]): string {
     for (const i of items) this.offeredItems.add(i.id);
-    this.reviewToken = randomBytes(16).toString("hex");
+    if (!this.reviewToken) this.reviewToken = randomBytes(16).toString("hex");
     return this.reviewToken;
   }
 

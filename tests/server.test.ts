@@ -66,3 +66,22 @@ test("findings 2-3: cross-platform path separator and CRLF normalizers handle Wi
   assert.equal(toPosixPath("photos\\openimages\\45577cf10f4eac50.jpg"), "photos/openimages/45577cf10f4eac50.jpg");
   assert.equal(stripCr("id,file\r\n45577cf10f4eac50,photos/openimages/45577cf10f4eac50.jpg\r\n"), "id,file\n45577cf10f4eac50,photos/openimages/45577cf10f4eac50.jpg\n");
 });
+
+test("C10: a colon in any path segment (NTFS ::$DATA) is refused", () => {
+  const root = mkdtempSync(join(tmpdir(), "pe-ads-"));
+  mkdirSync(join(root, "photos"));
+  writeFileSync(join(root, "photos", "ok.jpg"), "x");
+  assert.ok(resolveStatic("/photos/ok.jpg", root));
+  assert.equal(resolveStatic("/photos/ok.jpg::$DATA", root), null);
+  assert.equal(resolveStatic("/photos/ok.jpg::$DATA/../../ok.jpg", root), null);
+  assert.equal(resolveStatic("/photos/ok.jpg%3A%3A%24DATA", root), null);
+});
+
+test("C10: server returns 404 for ::$DATA photo requests", async () => {
+  const { handle } = await import("../server/server.ts");
+  const job = JSON.parse(String(handle("GET", "/api/job").body));
+  const photo = job.job.rooms[0].photos[0];
+  assert.equal(handle("GET", `/${photo}`).status, 200);
+  assert.equal(handle("GET", `/${photo}::$DATA`).status, 404);
+  assert.equal(handle("GET", `/${photo}%3A%3A%24DATA`).status, 404);
+});

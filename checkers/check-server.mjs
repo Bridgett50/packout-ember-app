@@ -22,7 +22,7 @@ const { handle } = await import(new URL("../server/server.ts", import.meta.url).
 const SECRETS = /"name": "packout-ember"|EMBER_LIVE_ENABLED|MODEL_API_KEY|\[core\]|BEGIN [A-Z ]*PRIVATE KEY/;
 const ATTACKS = ["/photos/../package.json", "/photos/%2e%2e/package.json", "/photos/..%2fpackage.json", "/photos/%252e%252e/package.json",
   "/%2e%2e/package.json", "/.env", "/.env.example", "/photos/.env", "/photos/../.env.example", "/.git/config", "/photos/%2e%2e/.git/config",
-  "/server/server.ts", "/photos/../server/static.ts", "/web/dist/../../package.json"];
+  "/server/server.ts", "/photos/../server/static.ts", "/web/dist/../../package.json", "/photos/openimages/ok.jpg::$DATA", "/photos/openimages/ok.jpg%3A%3A%24DATA"];
 for (const a of ATTACKS) {
   const r = handle("GET", a);
   if (r.status !== 404 || SECRETS.test(String(r.body))) problems.push(`GET ${a} returned ${r.status} (expected 404 with no repo content) (R15)`);

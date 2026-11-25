@@ -11,10 +11,10 @@ export function resolveStatic(urlPath: string, root: string): string | null {
   } catch {
     return null; // malformed percent-encoding
   }
-  if (p.includes("\0") || p.includes("\\")) return null;
+  if (p.includes("\0") || p.includes("\\") || p.includes(":")) return null;
   const parts = p.split("/").filter(Boolean);
-  // No "..", no ".", and no dotfiles such as .env, .git, or .env.local, anywhere in the path.
-  if (parts.some((s) => s.startsWith("."))) return null;
+  // No "..", no ".", no colon (NTFS ::$DATA streams), and no dotfiles such as .env, .git, or .env.local, anywhere in the path.
+  if (parts.some((seg) => seg.startsWith(".") || seg.includes(":"))) return null;
   let baseRel: string;
   let rest: string[];
   if (parts[0] === "photos") { baseRel = "photos"; rest = parts.slice(1); }

@@ -49,14 +49,28 @@ function parseSessionId(headers: HeaderMap): string | null {
   return null;
 }
 
-function getOrCreateSession(headers: HeaderMap): { review: ReviewState; setCookie?: string } {
+// LRU: move a used session to the back so evictions drop the oldest unused one.
+function touchSession(sid: string): ReviewState | undefined {
+  const review = sessions.get(sid);
+  if (!review) return undefined;
+  sessions.delete(sid);
+  sessions.set(sid, review);
+  return review;
+}
+
+function lookupSession(headers: HeaderMap): ReviewState | null {
   const existing = parseSessionId(headers);
-  if (existing) return { review: sessions.get(existing)! };
-  const sid = randomBytes(16).toString("hex");
+  if (!existing) return null;
+  return touchSession(existing) ?? null;
+}
+
+// Sessions are created only on GET /api/review. Other /api routes never create one.
+function createSession(): { review: ReviewState; setCookie: string } {
   if (sessions.size >= MAX_SESSIONS) {
     const oldest = sessions.keys().next().value;
     if (oldest) sessions.delete(oldest);
   }
+  const sid = randomBytes(16).toString("hex");
   const review = new ReviewState();
   sessions.set(sid, review);
   return { review, setCookie: `pe_session=${sid}; Path=/; HttpOnly; SameSite=Lax` };
@@ -68,7 +82,15 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
   const path = url.split("?")[0];
 
   if (path.startsWith("/api/")) {
-    const { review, setCookie } = getOrCreateSession(headers);
+    let review = lookupSession(headers);
+    let setCookie: string | undefined;
+    // Only GET /api/review may create a session (and set the cookie). Other routes never do.
+    if (!review && path === "/api/review" && method === "GET") {
+      const created = createSession();
+      review = created.review;
+      setCookie = created.setCookie;
+    }
+    const state = review ?? new ReviewState();
     const outHeaders: Record<string, string> | undefined = setCookie ? { "Set-Cookie": setCookie } : undefined;
     const json = (status: number, data: unknown): HandleResult => ({
       status,
@@ -102,22 +124,22 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/job") return json(200, fixture("job"));
     if (path === "/api/run") {
       const run = fixture("run");
-      run.items = run.items.map((i: any) => ({ ...i, status: review.status(i.id, i.status) }));
+      run.items = run.items.map((i: any) => ({ ...i, status: state.status(i.id, i.status) }));
       return json(200, run);
     }
 
     // Review lists every drafted line and issues a per-session reviewToken; lines require shown-ack before approval.
     if (path === "/api/review" && method === "GET") {
       const run = fixture("run");
-      const reviewToken = review.markListed(run.items);
-      run.items = run.items.map((i: any) => ({ ...i, status: review.status(i.id, i.status) }));
+      const reviewToken = review!.markListed(run.items);
+      run.items = run.items.map((i: any) => ({ ...i, status: review!.status(i.id, i.status) }));
       return json(200, { ...run, reviewToken });
     }
 
     const checkReviewToken = (): HandleResult | null => {
-      const expected = review.getReviewToken();
+      const expected = review?.getReviewToken();
       const provided = typeof parsedBody.reviewToken === "string" ? parsedBody.reviewToken : headerValue(headers, "x-review-token");
-      if (!expected || !provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
+      if (!review || !expected || !provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
       return null;
     };
 
@@ -126,37 +148,37 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
         if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
-        review.ackShown(parsedBody.id);
+        review!.ackShown(parsedBody.id);
         return json(200, { id: parsedBody.id, shown: true });
       }
       const m = path.match(/^\/api\/review\/(item-\d+)\/(approve|reject)$/);
       if (m && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        review.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
-        return json(200, { id: m[1], status: review.status(m[1]) });
+        review!.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
+        return json(200, { id: m[1], status: review!.status(m[1]) });
       }
       if (path === "/api/review/approve-listed" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
         const ids = parsedBody.ids;
         if (!Array.isArray(ids)) return json(400, { error: "Body must be JSON: {\"ids\": [...], \"reviewToken\": \"...\"}" });
-        return json(200, { approved: review.approveListed(ids, fixture("run").items) });
+        return json(200, { approved: review!.approveListed(ids, fixture("run").items) });
       }
       const bm = path.match(/^\/api\/pack\/box\/([A-Z]{2}-\d{2})\/approve$/);
       if (bm && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        review.approveBox(fixture("pack").boxes.find((b: any) => b.box_id === bm[1]));
-        return json(200, { box_id: bm[1], status: review.boxStatus(bm[1]) });
+        review!.approveBox(fixture("pack").boxes.find((b: any) => b.box_id === bm[1]));
+        return json(200, { box_id: bm[1], status: review!.boxStatus(bm[1]) });
       }
       if (path === "/api/export/confirm" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
         const run = fixture("run");
         const pack = fixture("pack");
-        review.confirmExport(run.items);
-        return json(200, { ...review.exportStats(run.items, pack.boxes), reviewToken: review.getReviewToken() });
+        review!.confirmExport(run.items);
+        return json(200, { ...review!.exportStats(run.items, pack.boxes), reviewToken: review!.getReviewToken() });
       }
     } catch (e) {
       if (e instanceof ApprovalError) return json(409, { error: e.message });
@@ -165,22 +187,22 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     if (path === "/api/pack" && method === "GET") {
       const pack = fixture("pack");
-      review.markBoxesShown(pack.boxes);
+      state.markBoxesShown(pack.boxes);
       const items = new Map(fixture("run").items.map((i: any) => [i.id, i]));
-      pack.boxes = pack.boxes.map((b: any) => ({ ...b, status: review.boxStatus(b.box_id), lines: b.items.map((id: string) => ({ id, description: (items.get(id) as any)?.description, status: review.status(id) })) }));
-      return json(200, { ...pack, reviewToken: review.getReviewToken() });
+      pack.boxes = pack.boxes.map((b: any) => ({ ...b, status: state.boxStatus(b.box_id), lines: b.items.map((id: string) => ({ id, description: (items.get(id) as any)?.description, status: state.status(id) })) }));
+      return json(200, { ...pack, reviewToken: state.getReviewToken() });
     }
     if (path === "/api/export" && method === "GET") {
-      return json(200, { ...review.exportStats(fixture("run").items, fixture("pack").boxes), reviewToken: review.getReviewToken() });
+      return json(200, { ...state.exportStats(fixture("run").items, fixture("pack").boxes), reviewToken: state.getReviewToken() });
     }
     if (path === "/api/export.csv" && method === "GET") {
-      if (!review.isExportConfirmed()) {
+      if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading CSV." });
       }
       return {
         status: 200,
         type: "text/csv",
-        body: toCsv(review.exportRows<any>(fixture("run").items, fixture("pack").boxes)),
+        body: toCsv(state.exportRows<any>(fixture("run").items, fixture("pack").boxes)),
         ...(outHeaders ? { headers: outHeaders } : {}),
       };
     }
