@@ -1,6 +1,6 @@
 # Photo attribution
 
-These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). The set is for a home-contents inventory. As of Nov 24, 2026, CT, it has 102 photos. A person looked at every kept frame at full size (see photos/review-log.tsv). A photo is excluded if it shows any of: real people or body parts (photos of people, and posters, portraits, magazine covers, or plaques that show a person, count as people); food or drink as the subject or visible in containers; flowers in water or vases with liquid (potted plants in soil may stay); live animals, or a picture of an animal; vehicles, real or toy (cars, bikes); readable personal or sign text (handwriting, notes, whiteboards, signs, price stickers, watermarks, posters with words, screens that are on, engraved inscriptions, gift cards, posted papers, hang tags, product packaging marketing text, any paper documents, and media covers or titles); image overlays of any kind; decorative animal or person patterns, and figurines, on household objects (painted animals or people on pottery, embroidered animals, stuffed-animal toys, towel animals). Floral and geometric patterns may stay. Brand names, model numbers, and control labels on appliances and equipment, maker's marks on furniture, and keyboard legends are allowed. Reasons for exclusions are in photos/excluded.txt. Images whose Flickr page did not show CC BY 2.0 when checked are also excluded (photos/license-check.tsv). No client photos are used anywhere in this project.
+These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). The set is for a home-contents inventory. As of Nov 24, 2026, CT, it has 95 photos. A person looked at every kept frame at full size (see photos/review-log.tsv). A photo is excluded if it shows any of: real people or body parts (photos of people, and posters, portraits, magazine covers, or plaques that show a person, count as people); food or drink as the subject or visible in containers; flowers in water or vases with liquid (potted plants in soil may stay); live animals, or a picture of an animal; vehicles, real or toy (cars, bikes); readable personal or sign text (handwriting, notes, whiteboards, signs, price stickers, watermarks, posters with words, screens that are on, engraved inscriptions, gift cards, posted papers, hang tags, plant tags, stakes, or labels, product packaging marketing text, any paper documents (including in the background or seen through windows), and media covers or titles); image overlays of any kind (including added borders, rounded-corner frames, and vignettes); decorative animal or person patterns, and figurines, on household objects (painted animals or people on pottery, embroidered animals, stuffed-animal toys, towel animals). Floral and geometric patterns may stay. Brand names, model numbers, and control labels on appliances and equipment, maker's marks on furniture, and keyboard legends are allowed. Reasons for exclusions are in photos/excluded.txt. Images whose Flickr page did not show CC BY 2.0 when checked are also excluded (photos/license-check.tsv). No client photos are used anywhere in this project.
 
 Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
 
@@ -8,7 +8,6 @@ Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
 - 02d3d8579d152a67: "Charles and Ray Eames Exhitbit" by Tracy Hunter, https://www.flickr.com/photos/tracyhunter/21478594763, CC BY 2.0. Label: Chair.
 - 06df78346e1d333e: "Wood furniture" by Anugerah Jati, https://www.flickr.com/photos/indonesia-furniture/9476704985, CC BY 2.0. Label: Chest of drawers.
 - 0651ced5fb5f7a21: "Dinning area" by jgagnon, https://www.flickr.com/photos/jgagnon/8701308063, CC BY 2.0. Label: Couch.
-- 4a05a4f0b4914657: "Sample suite layout at the Ülker Sports Arena" by David Jones, https://www.flickr.com/photos/davidcjones/5862419127, CC BY 2.0. Label: Desk.
 - 05aaa74d02f762d1: "Electric Guitar" by eurok, https://www.flickr.com/photos/21025851@N00/2169185956, CC BY 2.0. Label: Guitar.
 - 00d962525f1ea4e7: "normal_1319463631.547224" by no prev, https://www.flickr.com/photos/noprev/6276108767, CC BY 2.0. Label: Houseplant.
 - 1c638bccdd166c99: "Microwave UX Design" by David French, https://www.flickr.com/photos/thedonquixotic/16814556933, CC BY 2.0. Label: Microwave oven.
@@ -33,16 +32,13 @@ Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
 - 0eedb1a0d3b8ddae: "DSC_0207" by steve lodefink, https://www.flickr.com/photos/lodefink/4806460169, CC BY 2.0. Label: Guitar.
 - 0867ed7b739f753a: "部屋のサボテンからツノがニョキニョキ生えてきた。" by bizmac, https://www.flickr.com/photos/bizmac/5953713008, CC BY 2.0. Label: Houseplant.
 - 3692c7b2c4697ed9: "Rental" by Ben Andrews, https://www.flickr.com/photos/bandrews/16269340471, CC BY 2.0. Label: Microwave oven.
-- 1a52dc1f1350e3eb: "Bästa att flytta!" by erik forsberg, https://www.flickr.com/photos/hepp/5335112621, CC BY 2.0. Label: Piano.
 - 93121159f9779350: "Printer" by husin.sani, https://www.flickr.com/photos/9009139@N08/971460930, CC BY 2.0. Label: Printer.
 - 05a6196f3a7edae2: "Untitled" by LinaMon, https://www.flickr.com/photos/linamon/2975037705, CC BY 2.0. Label: Table.
 - 1beff2cde64b62ab: "CIMG6089" by PRCC88, https://www.flickr.com/photos/54998581@N08/5246617962, CC BY 2.0. Label: Vase.
-- 32ad9a324aeedcef: "Waschmaschine mit Lochkarten-Steuerung" by andreas_fischler, https://www.flickr.com/photos/fischler/1559345847, CC BY 2.0. Label: Washing machine.
 - 18c8303c966a5ac6: "Kalahari Linen Pillow Covers" by Didriks, https://www.flickr.com/photos/dinnerseries/14272501960, CC BY 2.0. Label: Bed.
 - 0dd09cf15ce15412: "sit on me" by EvelynGiggles, https://www.flickr.com/photos/evelynishere/3642041101, CC BY 2.0. Label: Chair.
 - 1b64e9b0d9679064: "time card stamper" by mari, https://www.flickr.com/photos/birdies-perch/407497009, CC BY 2.0. Label: Clock.
 - 4948a8d435d70f7d: "Page Up - Page Down" by dkpto, https://www.flickr.com/photos/dkpto/2827671260, CC BY 2.0. Label: Computer keyboard.
-- 089f5f735de590ef: "Agave victoriae reginae (Royal agave)" by Isabelle Acatauassú Alves Almeida, https://www.flickr.com/photos/96386958@N07/16013474401, CC BY 2.0. Label: Houseplant.
 - 553144e7947c8314: "Teapot" by Jeremy Keith, https://www.flickr.com/photos/adactio/225392589/, CC BY 2.0. Label: Kettle.
 - 924d4695abfca81a: "Lamps" by Jun Seita, https://www.flickr.com/photos/jseita/15962569326, CC BY 2.0. Label: Lamp.
 - 1cd5479e1fc89343: "ARP-2600" by Ethan Hein, https://www.flickr.com/photos/ethanhein/2315299616, CC BY 2.0. Label: Piano.
@@ -65,7 +61,6 @@ Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
 - 115ca6aa3522da5a: "@bjorn's" by ruben van eijk, https://www.flickr.com/photos/073/3177600926, CC BY 2.0. Label: Chair.
 - 289082c48549ab9d: "Es hora" by Luz Adriana Villa, https://www.flickr.com/photos/luchilu/15330324384, CC BY 2.0. Label: Clock.
 - 749bd801be2b5be7: "Mmmmmmm" by Shawn Rossi, https://www.flickr.com/photos/shawnzlea/2249111402, CC BY 2.0. Label: Computer keyboard.
-- 6ecf5f28c5b386f1: "Jamie's Couch" by Matthew Clark, https://www.flickr.com/photos/mjc/52180089, CC BY 2.0. Label: Couch.
 - 7cf9458f30645774: "new mixer!" by agirlnamednee, https://www.flickr.com/photos/28072695@N03/4407383303/, CC BY 2.0. Label: Kettle.
 - c3fd5f3c65c29839: "Halleport market find" by Yabby, https://www.flickr.com/photos/yabby/239355144, CC BY 2.0. Label: Lamp.
 - 3133ea389286d3ec: "ちょっと触ってきた。Prophet-6。" by Kazuhisa OTSUBO, https://www.flickr.com/photos/cytech/19371051022, CC BY 2.0. Label: Piano.
@@ -97,12 +92,10 @@ Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
 - 98f25c64461ba4a2: "just_keys-wallpaper-2048x1152" by downloadsource.fr, https://www.flickr.com/photos/downloadsourcefr/14962166353, CC BY 2.0. Label: Computer keyboard.
 - cb1abb0fc94b341a: "Sofa Nr. 3" by Erich Ferdinand, https://www.flickr.com/photos/erix/2653797190, CC BY 2.0. Label: Couch.
 - 1d6468e90f600660: "Aloe-Vera-aka-Crocodiles-Tongue" by Phalinn Ooi, https://www.flickr.com/photos/phalinn/325284679, CC BY 2.0. Label: Houseplant.
-- c9a24142bba5a82b: "Today's best yard sale find! Old English Tea kettle." by J. Money, https://www.flickr.com/photos/jmoneyyyyyy/7758934236, CC BY 2.0. Label: Kettle.
 - 7cd3726cefd5dcc3: "DSCF3261a" by SantaRosa OLD SKOOL, https://www.flickr.com/photos/santarosa/2963119800, CC BY 2.0. Label: Vase.
 - 80a17b76041f644e: "Vešeraj  express laundry  EUNEXT Beograd" by jwalsh, https://www.flickr.com/photos/jwalsh_/2547917821, CC BY 2.0. Label: Washing machine.
 - 2830555fb925b7cd: "cozy little corner" by Erich Ferdinand, https://www.flickr.com/photos/erix/7677087262, CC BY 2.0. Label: Chair.
 - d6aeabaa3367dcaa: "Living Area" by jdeeringdavis, https://www.flickr.com/photos/hayesandjenn/4728474200, CC BY 2.0. Label: Couch.
-- 3e361c9142b7ec65: "Untitled" by Gilgongo, https://www.flickr.com/photos/gilgongo/3113710505, CC BY 2.0. Label: Guitar.
 - 1d8766876ad7362a: "Image001" by N B, https://www.flickr.com/photos/blunt1/415038768, CC BY 2.0. Label: Houseplant.
 - fcecb8614f1b8c70: "Miele H 6760" by Stiftelsen Elektronikkbransjen, https://www.flickr.com/photos/elektronikkbransjen/10669145365, CC BY 2.0. Label: Microwave oven.
 - 44e6ff6555a759f3: "Art Déco" by Michela Simoncini, https://www.flickr.com/photos/comunicati/3059058725, CC BY 2.0. Label: Bed.

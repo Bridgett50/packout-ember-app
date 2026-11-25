@@ -1,6 +1,6 @@
 # Full-size visual review, Nov 24, 2026, CT. Format: image_id<TAB>verdict<TAB>reason
 # Covers every photo that was in the 194-photo set at 1ef2dc9. Verdict is keep or drop.
-# Round 4 (after 35df420): dropped the union of reviewer-named frames and any remaining keep that failed the tightened R6 rule on a full-size re-review.
+# Round 5 (after a6ae417): dropped the union of reviewer-named frames (blocking and borderline), then swept remaining keeps at full size for added borders/rounded-corner frames/vignettes (plus a programmatic corner/edge check), plant tags/stakes/labels, and any visible paper including in the background or through windows.
 0a6bc386b28f2aac	drop	drink bottle and cups on the side table (full-size review)
 caa59ce4f210e906	drop	SERENDIPITY signs; magazine cover showing a person (reviewer-named)
 45577cf10f4eac50	keep	meets narrowed home-contents policy
@@ -10,7 +10,7 @@ caa59ce4f210e906	drop	SERENDIPITY signs; magazine cover showing a person (review
 d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 1735d6aa0d62cb00	drop	printed note with readable text on the keyboard (reviewer-named)
 0651ced5fb5f7a21	keep	meets narrowed home-contents policy
-4a05a4f0b4914657	keep	meets narrowed home-contents policy
+4a05a4f0b4914657	drop	bin mark (reviewer-named, borderline)
 05aaa74d02f762d1	keep	meets narrowed home-contents policy
 00d962525f1ea4e7	keep	meets narrowed home-contents policy
 0cc863049519f490	drop	engraved personal dedication on the teapot (full-size review)
@@ -59,14 +59,14 @@ d39ad8f98ceb04ee	drop	coffee visible in the carafe (drink) (reviewer-named)
 891eb3db70a678e8	drop	magazine with a photo of a person and readable text (reviewer-named)
 3692c7b2c4697ed9	keep	meets narrowed home-contents policy
 ba87b8458e637186	drop	fruit bowl (food) on the counter (reviewer-named)
-1a52dc1f1350e3eb	keep	meets narrowed home-contents policy
+1a52dc1f1350e3eb	drop	superimposed rounded white/cream frame overlay (reviewer-named)
 71f5556efb79e111	drop	date watermark 07/25/2009 (full-size review)
 93121159f9779350	keep	meets narrowed home-contents policy
 9e21c7896cb36b7a	drop	corona watermark or caption text (full-size review)
 83aae7915aabcbd8	drop	books and printed papers (media covers / paper documents) (full-size review)
 05a6196f3a7edae2	keep	meets narrowed home-contents policy
 1beff2cde64b62ab	keep	meets narrowed home-contents policy
-32ad9a324aeedcef	keep	meets narrowed home-contents policy
+32ad9a324aeedcef	drop	worn sticker (reviewer-named, borderline)
 18c8303c966a5ac6	keep	meets narrowed home-contents policy
 0dd09cf15ce15412	keep	meets narrowed home-contents policy
 19349d4334093e00	drop	stuffed-animal figurine on the toy shelf (full-size review)
@@ -74,7 +74,7 @@ ba87b8458e637186	drop	fruit bowl (food) on the counter (reviewer-named)
 4948a8d435d70f7d	keep	meets narrowed home-contents policy
 3b1d6bb240a0ae42	drop	decorative chicken on the pillow (full-size review)
 0fe6ff19ef840721	drop	signatures (reviewer-named)
-089f5f735de590ef	keep	meets narrowed home-contents policy
+089f5f735de590ef	drop	plant ID tag (reviewer-named)
 553144e7947c8314	keep	meets narrowed home-contents policy
 924d4695abfca81a	keep	meets narrowed home-contents policy
 72629128427cf83c	drop	food packaging visible beside the microwave (reviewer-named)
@@ -110,7 +110,7 @@ a45ae0f7162c07eb	keep	meets narrowed home-contents policy
 260802f47131158f	drop	OK banner text; toy car (reviewer-named)
 289082c48549ab9d	keep	meets narrowed home-contents policy
 749bd801be2b5be7	keep	meets narrowed home-contents policy
-6ecf5f28c5b386f1	keep	meets narrowed home-contents policy
+6ecf5f28c5b386f1	drop	pot vs vase unclear (reviewer-named, borderline)
 1ea846336daf0cdb	drop	bust/figure (reviewer-named)
 0d47b1892ac1cf8a	drop	display card with text in front of the bonsai (full-size review)
 7cf9458f30645774	keep	meets narrowed home-contents policy
@@ -178,7 +178,7 @@ e63c4f1cf135149a	drop	printer pages / paper documents (reviewer-named)
 cb1abb0fc94b341a	keep	meets narrowed home-contents policy
 3d07d9176f4ba2ac	drop	books and media covers visible in the next room (full-size review)
 1d6468e90f600660	keep	meets narrowed home-contents policy
-c9a24142bba5a82b	keep	meets narrowed home-contents policy
+c9a24142bba5a82b	drop	superimposed dark vignette rounded border overlay (reviewer-named)
 de5c50f8027f7701	drop	SPECIAL sign; bottles on a shelf (reviewer-named)
 4109e714b7a44c21	drop	handwriting on the piano keys (full-size review)
 7cd3726cefd5dcc3	keep	meets narrowed home-contents policy
@@ -189,7 +189,7 @@ de5c50f8027f7701	drop	SPECIAL sign; bottles on a shelf (reviewer-named)
 757d492ef9ba0392	drop	magazine (reviewer-named)
 a3196fa577444985	drop	watermark text across the image (reviewer-named)
 d6aeabaa3367dcaa	keep	meets narrowed home-contents policy
-3e361c9142b7ec65	keep	meets narrowed home-contents policy
+3e361c9142b7ec65	drop	paper documents through a window (reviewer-named)
 1d8766876ad7362a	keep	meets narrowed home-contents policy
 fcecb8614f1b8c70	keep	meets narrowed home-contents policy
 8134ecd11b86ef75	drop	animal figurine as the handle (reviewer-named)

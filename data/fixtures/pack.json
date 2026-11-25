@@ -37,7 +37,7 @@
       "step": 4,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-006",
+        "item_id": "item-005",
         "box_id": "LR-01"
       },
       "result": "Guitar in LR-01",
@@ -47,7 +47,7 @@
       "step": 5,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-007",
+        "item_id": "item-006",
         "box_id": "LR-01"
       },
       "result": "Houseplant in LR-01",
@@ -90,8 +90,8 @@
       "fragile": true,
       "items": [
         "item-004",
-        "item-006",
-        "item-007"
+        "item-005",
+        "item-006"
       ]
     }
   ]
