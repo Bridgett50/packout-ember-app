@@ -15,20 +15,34 @@ const [metaDir, countArg] = process.argv.slice(2);
 if (!metaDir) throw new Error("usage: node scripts/source-photos.mjs <metadata-dir> [count]");
 const COUNT = Number(countArg || 200);
 const LICENSE = "https://creativecommons.org/licenses/by/2.0/";
-const HOUSEHOLD = ["Chair", "Table", "Couch", "Bed", "Lamp", "Television", "Microwave oven", "Refrigerator", "Oven", "Toaster",
-  "Laptop", "Computer monitor", "Computer keyboard", "Bookcase", "Vase", "Mug", "Coffee table", "Clock", "Picture frame", "Mirror",
-  "Pillow", "Teapot", "Piano", "Guitar", "Washing machine", "Ceiling fan", "Wine glass", "Kettle", "Blender", "Coffeemaker",
+// Household contents a packout crew inventories. Gate 1 review: drink vessels (mugs, wine glasses, teapots), screens
+// (TVs, monitors, laptops) and mirrors were dropped as primary classes because their photos often showed drinks,
+// readable screen text, people on screens, or car mirrors.
+const HOUSEHOLD = ["Chair", "Table", "Couch", "Bed", "Lamp", "Microwave oven", "Refrigerator", "Oven", "Toaster",
+  "Computer keyboard", "Bookcase", "Vase", "Coffee table", "Clock", "Picture frame",
+  "Pillow", "Piano", "Guitar", "Washing machine", "Ceiling fan", "Kettle", "Blender", "Coffeemaker",
   "Printer", "Desk", "Chest of drawers", "Nightstand", "Houseplant", "Sofa bed", "Stool", "Cabinetry"];
-// Off-topic or personal content is excluded: people, food, animals, vehicles, screens with text.
-const PEOPLE = ["Person", "Man", "Woman", "Boy", "Girl", "Human face", "Human head", "Human body", "Human hand", "Human", "Face",
-  "Smile", "Hair", "Clothing", "Crowd", "Team", "Event", "Fashion", "Food", "Dish", "Cuisine", "Recipe", "Ingredient", "Animal",
-  "Dog", "Cat", "Mammal", "Carnivore", "Vehicle", "Car", "Land vehicle", "Text", "Font", "Screenshot", "Poster", "Drink", "Alcohol"];
+// Off-topic or personal content is excluded by any human-verified label: people and body parts, food and drink,
+// animals, vehicles and car parts, gambling, toys, and screens or signs with text.
+const EXCLUDE_LABELS = ["Person", "Man", "Woman", "Boy", "Girl", "Human", "Face", "Smile", "Hair", "Clothing", "Crowd", "Team",
+  "Event", "Fashion", "Selfie", "Portrait", "Human face", "Human head", "Human body", "Human hand", "Human arm", "Human leg",
+  "Human foot", "Human ear", "Human eye", "Human mouth", "Human nose", "Human hair", "Human skin", "Leg", "Arm", "Finger", "Foot",
+  "Food", "Dish", "Cuisine", "Recipe", "Ingredient", "Drink", "Alcohol", "Alcoholic beverage", "Distilled beverage", "Liqueur",
+  "Wine", "Wine bottle", "Wine glass", "Beer", "Cocktail", "Champagne", "Juice", "Tea", "Coffee cup", "Teacup", "Cup", "Mug",
+  "Saucer", "Drinkware", "Barware", "Stemware", "Glass", "Bottle", "Glass bottle", "Egg", "Meat", "Ham", "Pork", "Fruit",
+  "Vegetable", "Produce", "Snack", "Baked goods", "Dessert", "Cake", "Bread", "Cheese", "Breakfast", "Brunch", "Lunch", "Dinner",
+  "Meal", "Fast food", "Junk food", "Plate", "Bowl", "Tableware", "Serveware",
+  "Animal", "Pet", "Dog", "Dog breed", "Cat", "Mammal", "Carnivore", "Bird", "Fish", "Horse",
+  "Vehicle", "Car", "Land vehicle", "Auto part", "Automotive mirror", "Automotive side-view mirror", "Rear-view mirror",
+  "Gambling", "Casino", "Poker", "Card game", "Toy", "Stuffed toy", "Teddy bear",
+  "Text", "Font", "Screenshot", "Poster", "Signage", "Banner", "Advertising", "Logo", "Website", "Web page", "Software",
+  "Computer program", "Operating system", "Display device", "Mobile phone", "Telephone", "Television", "Computer monitor", "Laptop"];
 
 const csv = (f) => readFileSync(join(metaDir, f), "utf8").split("\n").filter(Boolean).map(parse);
 const classes = new Map(csv("oidv7-class-descriptions.csv").slice(1).map(([id, name]) => [id, name]));
 const nameToId = new Map([...classes].map(([id, n]) => [n, id]));
 const wanted = new Map(HOUSEHOLD.filter((n) => nameToId.has(n)).map((n) => [nameToId.get(n), n]));
-const peopleIds = new Set(PEOPLE.map((n) => nameToId.get(n)).filter(Boolean));
+const peopleIds = new Set(EXCLUDE_LABELS.map((n) => nameToId.get(n)).filter(Boolean));
 
 const positives = new Map(); // ImageID -> Set(household names)
 const hasPeople = new Set();
@@ -43,10 +57,12 @@ const meta = new Map(rows.slice(1).map((r) => [r[H.ImageID], r]));
 
 // Eligible: human-verified household label, no people labels, CC BY 2.0, no rotation. Round-robin by class, sorted by ID.
 const excluded = new Set(existsSync("photos/excluded.txt") ? readFileSync("photos/excluded.txt", "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")[0]) : []);
+// photos/reviewed.txt, when present, lists the photos that were looked at on contact sheets and kept. Only those can be picked.
+const reviewed = existsSync("photos/reviewed.txt") ? new Set(readFileSync("photos/reviewed.txt", "utf8").split("\n").filter((l) => l && !l.startsWith("#"))) : null;
 const byClass = new Map();
 for (const [img, names] of [...positives].sort(([a], [b]) => a.localeCompare(b))) {
   const m = meta.get(img);
-  if (!m || excluded.has(img) || hasPeople.has(img) || m[H.License] !== LICENSE || (m[H.Rotation] && m[H.Rotation] !== "0" && m[H.Rotation] !== "0.0")) continue;
+  if (!m || excluded.has(img) || (reviewed && !reviewed.has(img)) || hasPeople.has(img) || m[H.License] !== LICENSE || (m[H.Rotation] && m[H.Rotation] !== "0" && m[H.Rotation] !== "0.0")) continue;
   const primary = [...names].sort()[0];
   if (!byClass.has(primary)) byClass.set(primary, []);
   byClass.get(primary).push({ img, names: [...names].sort(), m });
@@ -77,7 +93,7 @@ writeFileSync("photos/manifest.csv", [cols.join(","), ...out.map((r) => cols.map
 writeFileSync("photos/ATTRIBUTION.md", [
   "# Photo attribution",
   "",
-  "These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). Images with people, food, or screen-text content were excluded, along with any image whose Flickr page did not show CC BY 2.0 when checked (see photos/excluded.txt and photos/license-check.tsv). No client photos are used anywhere in this project.",
+  "These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). Images with people or body parts, food or drink, animals, vehicles, gambling, toys, or screens and signs with text were excluded by label and by a person looking at every photo, along with any image whose Flickr page did not show CC BY 2.0 when checked (see photos/excluded.txt and photos/license-check.tsv). No client photos are used anywhere in this project.",
   "",
   "Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html",
   "",

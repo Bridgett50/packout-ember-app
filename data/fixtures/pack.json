@@ -47,7 +47,7 @@
       "step": 5,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-010",
+        "item_id": "item-009",
         "box_id": "LR-01"
       },
       "result": "Couch in LR-01",
@@ -67,7 +67,7 @@
       "step": 7,
       "tool": "flag_missing_info",
       "args": {
-        "item_id": "item-015",
+        "item_id": "item-014",
         "field": "serial_number"
       },
       "result": "flagged for a serial photo",

@@ -68,3 +68,149 @@ b6b94c404f5492ab	food
 c7b633ae7ac4a3f3	Flickr page did not show CC BY 2.0 on Nov 24, 2026
 bfa65e0e57804889	people
 dc747e1d542bf243	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+02400d99c2eaf5cc	Gate 1 reviewer finding (Nov 24, 2026): drink (juice)
+159f1e673e2b5dd7	Gate 1 reviewer finding (Nov 24, 2026): TV showing people
+14dab1085d21f94a	Gate 1 reviewer finding (Nov 24, 2026): monitor with readable text
+0421a6e230527185	Gate 1 reviewer finding (Nov 24, 2026): screen with readable OS text
+4e0277825c80fed8	Gate 1 reviewer finding (Nov 24, 2026): monitor with readable text
+330cc7e286c669d7	Gate 1 reviewer finding (Nov 24, 2026): monitor with readable software text
+6e2ea48a2474adf1	Gate 1 reviewer finding (Nov 24, 2026): TV with readable text
+12e6fbba563aa075	Gate 1 reviewer finding (Nov 24, 2026): laptop screen with text; off-topic title
+43f2a4b7197637ff	Gate 1 reviewer finding (Nov 24, 2026): drink (wine)
+60c5d71f33765ee3	Gate 1 reviewer finding (Nov 24, 2026): drink (tea)
+419e1902dcac2d77	Gate 1 reviewer finding (Nov 24, 2026): food (ham plate)
+b6132916cd76b1b2	Gate 1 reviewer finding (Nov 24, 2026): food (eggs)
+566c52c5dbe43c4a	Gate 1 reviewer finding (Nov 24, 2026): fridge full of food
+7c485a7dfe958934	Gate 1 reviewer finding (Nov 24, 2026): TV/exhibit with people or text
+1f5cf6e96f0e0690	Gate 1 reviewer finding (Nov 24, 2026): exhibit screen with text
+58f48187d94f8419	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+4a987796c9c03037	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+701eaffd38f3bdcf	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+1ec33b9fea3903fe	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+98f0adafbc43f18e	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+3617eba9c32a97c6	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+a7b31e5f2ca9a02f	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+32c96483781b6d69	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+81ca268adfe2e10f	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+77417de4dd2f42b0	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+791d14fc54af3cc3	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+bbb60c5612dec65e	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+c0b3eb409dcf1eae	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+d0dd806989582fe0	Gate 1 visual review 2 (Nov 24, 2026): drink (glass of milk)
+36dc138cd25d2224	Gate 1 visual review 2 (Nov 24, 2026): off-topic (opera house)
+154bb12ff0554141	Gate 1 visual review 2 (Nov 24, 2026): food in oven
+1a9c8dd776481df7	Gate 1 visual review 2 (Nov 24, 2026): readable magazine text
+04b5017f1384f197	Gate 1 visual review 2 (Nov 24, 2026): food packages
+003775320f1d6937	Gate 1 visual review 2 (Nov 24, 2026): casino table
+5339d7acea25b7ed	Gate 1 visual review 2 (Nov 24, 2026): pantry of food
+590f63eb87ae3901	Gate 1 visual review 2 (Nov 24, 2026): lobby sign text
+00f695485d605b32	Gate 1 visual review 2 (Nov 24, 2026): off-topic (outdoor resort)
+36fb4da1df30f769	Gate 1 visual review 2 (Nov 24, 2026): dog
+4d3e89a376ccad29	Gate 1 visual review 2 (Nov 24, 2026): touchscreen with icons
+019d4676e353ac67	Gate 1 visual review 2 (Nov 24, 2026): dice (gambling, off-topic)
+07bb1574590ad7fd	Gate 1 visual review 2 (Nov 24, 2026): off-topic commercial room
+097d056ffa82fced	Gate 1 visual review 2 (Nov 24, 2026): clock tower (off-topic)
+0541fb11de1df8de	Gate 1 visual review 2 (Nov 24, 2026): photo collage
+1f2dc2f1001d56d7	Gate 1 visual review 2 (Nov 24, 2026): food in oven
+43d99b3a8c95a41d	Gate 1 visual review 2 (Nov 24, 2026): pillow with readable text
+5b502a4afe4ef80a	Gate 1 visual review 2 (Nov 24, 2026): mug (drink)
+0b730c49ccf74eae	Gate 1 visual review 2 (Nov 24, 2026): food (baked goods)
+024f0e5cc2e7b405	Gate 1 visual review 2 (Nov 24, 2026): restaurant table
+17e05469444c8e0a	Gate 1 visual review 2 (Nov 24, 2026): watermark text
+0b6227bb06345402	Gate 1 visual review 2 (Nov 24, 2026): bowl of food
+13bdc517adfdff2b	Gate 1 visual review 2 (Nov 24, 2026): car
+2060c72e6db79c09	Gate 1 visual review 2 (Nov 24, 2026): museum display
+13ae232e3bf907fd	Gate 1 visual review 2 (Nov 24, 2026): poker table
+0bc7015328a7f447	Gate 1 visual review 2 (Nov 24, 2026): laboratory (off-topic)
+4c12b0b56d0064e0	Gate 1 visual review 2 (Nov 24, 2026): book with photos
+274b93016f1073da	Gate 1 visual review 2 (Nov 24, 2026): reflection may show a person
+0471711ee51561d9	Gate 1 visual review 2 (Nov 24, 2026): laboratory (off-topic)
+1888aa8f2a6fc780	Gate 1 visual review 2 (Nov 24, 2026): screen in frame
+37052661d85d40b2	Gate 1 visual review 2 (Nov 24, 2026): collage with captions
+6142a6f0fdcaf904	Gate 1 visual review 2 (Nov 24, 2026): food in oven
+7d3843042a58db94	Gate 1 visual review 2 (Nov 24, 2026): submarine (off-topic)
+7994409a0c97cfd1	Gate 1 visual review 2 (Nov 24, 2026): industrial racks (off-topic)
+04d23234a24acc99	Gate 1 visual review 2 (Nov 24, 2026): outdoor pavilion (off-topic)
+0caaa7f7222c219f	Gate 1 visual review 2 (Nov 24, 2026): campsite (off-topic)
+6531488f89ab9d87	Gate 1 visual review 2 (Nov 24, 2026): dog
+091af8d4a3c6c6f1	Gate 1 visual review 2 (Nov 24, 2026): plates of food
+852609e054a409d8	Gate 1 visual review 2 (Nov 24, 2026): watermark text
+8558b8939a61623a	Gate 1 visual review 2 (Nov 24, 2026): fridge of food
+2ed000d799794d71	Gate 1 visual review 2 (Nov 24, 2026): cat
+8da3d7c3edb36065	Gate 1 visual review 2 (Nov 24, 2026): wine bottles
+8eba4019d7c399e1	Gate 1 visual review 2 (Nov 24, 2026): store drinks cooler with sign
+0565bcccb1266f62	Gate 1 visual review 2 (Nov 24, 2026): knives (off-topic)
+2b65ea9e19e131c5	Gate 1 visual review 2 (Nov 24, 2026): clock tower (off-topic)
+ab3cd8eaf400369b	Gate 1 visual review 2 (Nov 24, 2026): cat
+b2dece2afbf1627f	Gate 1 visual review 2 (Nov 24, 2026): printed photo of a face
+0589f27075c07288	Gate 1 visual review 2 (Nov 24, 2026): workshop (off-topic)
+6c2e8fe4349f9928	Gate 1 visual review 2 (Nov 24, 2026): face-shaped vases
+34c78dcff8d7d21c	Gate 1 visual review 2 (Nov 24, 2026): possible baby in bassinet
+2adab7f7f79ae40a	Gate 1 visual review 2 (Nov 24, 2026): face sticker
+0fc1771518abb67c	Gate 1 visual review 2 (Nov 24, 2026): outdoor garden (off-topic)
+9fc1e1791fad1e46	Gate 1 visual review 2 (Nov 24, 2026): painting of food
+05a149770e1013f1	Gate 1 visual review 2 (Nov 24, 2026): person
+6efe986d0a3a4026	Gate 1 visual review 2 (Nov 24, 2026): painted figures
+118848e695bad762	Gate 1 visual review 2 (Nov 24, 2026): resort pool with people
+df93b3d1140c8b89	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+b74d085a68232a3f	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+f1081dacf83a79d0	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+c61fbb3b55f656be	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+1519e58e67084d02	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+1780fbb555087b69	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+c1e50af415b8cee3	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+dd0e17a806e3829c	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+daded832e3ae26b5	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+39f51578022219ef	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+e28339ea57d1e17c	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+46b1fba6cdacb44d	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+e4f92e02163fcba8	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+f696fb6d5b3fcce6	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+faa0453ecfeb8ade	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+a10ea74b5eb3c47d	Gate 1 visual review 2 (Nov 24, 2026): food in fridge
+0623368731dd66aa	Gate 1 visual review 2 (Nov 24, 2026): workshop (off-topic)
+06845739ca91dd3e	Gate 1 visual review 2 (Nov 24, 2026): people
+06b6a2d257aaa097	Gate 1 visual review 2 (Nov 24, 2026): coins (off-topic)
+115ef722923602a8	Gate 1 visual review 2 (Nov 24, 2026): building exterior (off-topic)
+f7d1825ebf2f3c16	Gate 1 visual review 2 (Nov 24, 2026): dog
+1347925c9c5e401d	Gate 1 visual review 2 (Nov 24, 2026): bar or restaurant
+8cb74f2517f0a7ae	Gate 1 visual review 2 (Nov 24, 2026): commercial coffee station with cups
+d0a6df63ac479c52	Gate 1 visual review 2 (Nov 24, 2026): vending machine with food and drink
+0a9d91c48fec004a	Gate 1 visual review 2 (Nov 24, 2026): flower close-up (off-topic)
+3785dffe69cc9a37	Gate 1 visual review 2 (Nov 24, 2026): public clock (off-topic)
+1a65ac537f92de02	Gate 1 visual review 2 (Nov 24, 2026): outdoor garden urn (off-topic)
+fa04ae54a6903d5c	Gate 1 visual review 2 (Nov 24, 2026): drinks and food in fridge
+0b3445eeb72b3803	Gate 1 visual review 2 (Nov 24, 2026): classroom or cafeteria (off-topic)
+7315d2828ee3b420	Gate 1 visual review 2 (Nov 24, 2026): event table (off-topic)
+189e5551c6c593ec	Gate 1 visual review 2 (Nov 24, 2026): bar with people
+9c56d526fd608f18	Gate 1 visual review 2 (Nov 24, 2026): person
+0b83e754be780735	Gate 1 visual review 2 (Nov 24, 2026): crowd of people
+3eeea61d9adf15e4	Gate 1 visual review 2 (Nov 24, 2026): medical chamber (off-topic)
+1b150af36d87a735	Gate 1 visual review 2 (Nov 24, 2026): beach with people
+ceb70e14842006be	Gate 1 visual review 2 (Nov 24, 2026): office lobby with screens
+1b5c620731c9bc7e	Gate 1 visual review 2 (Nov 24, 2026): outdoor arches (off-topic)
+46c1dceab4ead969	Gate 1 visual review 2 (Nov 24, 2026): sheet music text
+0ba679b400f1ea31	Gate 1 visual review 2 (Nov 24, 2026): vehicle interior
+0cca1d9b9d055a7a	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0f1b59c94d60658c	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+3f65d9a5db068b25	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+1fd97b32298d03ae	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+409019c958741906	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+227baf99c9e2c2b8	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+0bca43c8afa39c75	Gate 1 visual review 2 (Nov 24, 2026): food
+0fe036c8ee34fb29	Gate 1 visual review 2 (Nov 24, 2026): holiday table with candles, possible person
+110ef380970bf085	Gate 1 visual review 2 (Nov 24, 2026): food
+1bde6aa77c1a45fb	Gate 1 visual review 2 (Nov 24, 2026): hearing room with people
+1369d845cd4129c1	Gate 1 visual review 2 (Nov 24, 2026): casino chips
+ba203a90803733a4	Gate 1 visual review 2 (Nov 24, 2026): museum pottery display (off-topic)
+4ac4470ccfa2f142	Gate 1 visual review 2 (Nov 24, 2026): sheet music text
+13f5b9cca4a92e68	Gate 1 visual review 2 (Nov 24, 2026): vehicle
+4319a313fae699f9	Gate 1 visual review 2 (Nov 24, 2026): watermark text
+141e44df42f4d07d	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+5020fb7460c234c8	Flickr page did not show CC BY 2.0 on Nov 24, 2026
+163d826dbf6d1de5	Gate 1 visual review 2 (Nov 24, 2026): food
+189a9911f39e9afd	Gate 1 visual review 2 (Nov 24, 2026): event table (off-topic)
+19d14cd8dc17adc0	Gate 1 visual review 2 (Nov 24, 2026): food
+cca5946517b5d72e	Gate 1 visual review 2 (Nov 24, 2026): food
+51da239e2fc5d489	Gate 1 visual review 2 (Nov 24, 2026): hands (body parts)
+29def08271143710	Gate 1 visual review 2 (Nov 24, 2026): diner with sign text (off-topic)

@@ -9,7 +9,7 @@ PackOut Ember is being built for the Muse Ember Hackathon (Cerebral Valley and M
 - The Ember client (Responses API, structured output, reasoning effort, 429 backoff) is written and unit-tested against a mocked fetch.
 - Every live call writes one line to the token and cost trace (`trace/ledger.jsonl`). A hard stop at $6.00 total and a $0.50 Live-demo cap refuse the call before any request is sent.
 - Replay mode is the default. In replay mode the live client cannot be created.
-- The demo photos are 200 Open Images V7 photos. Each is listed as CC BY 2.0 in Open Images, and on Nov 24, 2026 each one's Flickr page also showed CC BY 2.0 (`photos/license-check.tsv`). Every photo is credited in `photos/ATTRIBUTION.md`. Photos showing people, food, screens with text, or failed license checks were excluded (`photos/excluded.txt`). No client photos are used.
+- The demo set is 194 Open Images V7 photos. Each is listed as CC BY 2.0 in Open Images, and on Nov 24, 2026 each one's Flickr page also showed CC BY 2.0 (`photos/license-check.tsv`). Every photo is credited in `photos/ATTRIBUTION.md`. Every kept photo was looked at on a contact sheet (`photos/reviewed.txt`); photos showing people or body parts, food or drink, animals, vehicles, gambling, screens or signs with text, or off-topic places were removed, with reasons in `photos/excluded.txt`. No client photos are used.
 
 ## Rules
 
