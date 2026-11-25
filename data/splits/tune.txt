@@ -1,7 +1,18 @@
-# Frozen tune / first-run split. One Open Images image_id per line.
-# The first 50 ids when Open Images image_ids are sorted by SHA-256(image_id).
-# These may be used for prompt tuning and the 50-photo run. Do not use data/splits/holdout.txt for those.
-# Created Nov 24, 2026, CT.
+# Deterministic stratified item-label split. One Open Images image_id per line.
+# Rule (rebuilds exactly; implemented in scripts/holdout-split.mjs as buildItemLabelSplit):
+# 1. Use only Open Images photos from photos/manifest.csv (exclude photos/damaged/).
+# 2. Group by the manifest label field. Within each label, sort image_ids by SHA-256(image_id) hex (UTF-8), then by image_id.
+# 3. Labels with one photo go entirely to holdout (a singleton cannot appear in both sets).
+# 4. Labels with n >= 2 each get k tune photos, k in [1, n-1], with k summing to 50:
+#    a. Let m be the number of such labels and C = sum (n_i - 2) the number of photos that can go either way after reserving one per set.
+#    b. R = 50 - m extra tune seats.
+#    c. For each label, extra_i = floor((n_i - 2) * R / C) using integer arithmetic (0 if C is 0).
+#    d. Remainder for label i is ((n_i - 2) * R) modulo C (0 if C is 0). Award the leftover S = R - sum(extra_i) seats to the S labels with the largest remainder; ties break by label string ascending (UTF-8).
+#    e. k_i = 1 + extra_i, plus 1 if awarded a leftover seat.
+# 5. For each multi-photo label, the first k_i ids in the step-2 order go to tune; the rest go to holdout.
+# 6. These id lists are sorted by SHA-256(image_id) hex, then image_id.
+# These ids may be used for prompt tuning and the 50-photo run. Do not use data/splits/holdout.txt for those. Tune size is 50.
+# Created Nov 25, 2026, CT.
 e916dd0b766b2f40
 571e87b93aecab33
 83067e4e0f3c7806
@@ -14,18 +25,14 @@ cf5a7db2da4df56c
 3133ea389286d3ec
 82ec287514404742
 83c3960da869d8c8
-93121159f9779350
 2973a8567ac40ef6
 2b64b976ad4eb667
-caede041e92b55c7
 6c582f286b611dbb
-a350fd1b187d4244
 80a17b76041f644e
 15f0965b63397a40
 50c91362e9bc580f
 0d0883e0e0436553
 5063ad3b52a8e931
-873875bcc2e76868
 9d6f24839bf2d5d6
 fcecb8614f1b8c70
 74c9a0c1ab44e47f
@@ -36,19 +43,23 @@ fcecb8614f1b8c70
 65edcf161fdaa5d3
 5ea13fbbd1a1474f
 94c33fbd56f8ec2a
-bfe4e92a6abafe46
 0f29a2812d951d97
-74fe00dcf307c42e
 70c56fae91ec8584
 45d25f290b3eff63
-67bad60ec0f7af00
 115ca6aa3522da5a
 5807f929da225781
 745ecce261f9f46f
 3da0da4fe8e8b981
-08d19c47425abccb
-553144e7947c8314
 04f2a253534fd099
 0dc95bb47db93514
-45577cf10f4eac50
 9fbfc457317811cf
+9864b21f8c09959f
+2e91f0a16c5b3555
+c65bef1decbceb5b
+8a2a44b291ef8582
+ace2ac95d203f172
+cb03eca4f09ca633
+3bbc38b3beafe343
+0c9b2fa4f623f229
+2e3ff32cd2fe4db9
+05a6196f3a7edae2

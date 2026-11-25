@@ -7,10 +7,7 @@
       {
         "name": "Kitchen",
         "photos": [
-          "photos/openimages/45577cf10f4eac50.jpg",
           "photos/openimages/1c638bccdd166c99.jpg",
-          "photos/openimages/553144e7947c8314.jpg",
-          "photos/openimages/67bad60ec0f7af00.jpg",
           "photos/openimages/7cf9458f30645774.jpg",
           "photos/openimages/fcecb8614f1b8c70.jpg"
         ]
@@ -18,25 +15,30 @@
       {
         "name": "Living room",
         "photos": [
-          "photos/openimages/08d19c47425abccb.jpg",
+          "photos/openimages/0c9b2fa4f623f229.jpg",
           "photos/openimages/0f29a2812d951d97.jpg",
           "photos/openimages/0dc95bb47db93514.jpg",
           "photos/openimages/17822ef8bada01c6.jpg",
-          "photos/openimages/873875bcc2e76868.jpg",
           "photos/openimages/0d0883e0e0436553.jpg",
           "photos/openimages/9fbfc457317811cf.jpg",
           "photos/openimages/2b64b976ad4eb667.jpg",
           "photos/openimages/3133ea389286d3ec.jpg",
+          "photos/openimages/cb03eca4f09ca633.jpg",
+          "photos/openimages/2e91f0a16c5b3555.jpg",
+          "photos/openimages/9864b21f8c09959f.jpg",
+          "photos/openimages/c65bef1decbceb5b.jpg",
           "photos/openimages/e916dd0b766b2f40.jpg",
           "photos/openimages/3f0f89141fe0a900.jpg",
           "photos/openimages/5807f929da225781.jpg",
           "photos/openimages/65edcf161fdaa5d3.jpg",
           "photos/openimages/745ecce261f9f46f.jpg",
           "photos/openimages/70c56fae91ec8584.jpg",
+          "photos/openimages/2e3ff32cd2fe4db9.jpg",
           "photos/openimages/83067e4e0f3c7806.jpg",
           "photos/openimages/83c3960da869d8c8.jpg",
           "photos/openimages/94c33fbd56f8ec2a.jpg",
           "photos/openimages/326c062e0b66f5af.jpg",
+          "photos/openimages/8a2a44b291ef8582.jpg",
           "photos/openimages/9d6f24839bf2d5d6.jpg",
           "photos/openimages/a78dfda338e4df0f.jpg"
         ]
@@ -47,6 +49,7 @@
           "photos/openimages/06df78346e1d333e.jpg",
           "photos/openimages/15f0965b63397a40.jpg",
           "photos/openimages/2973a8567ac40ef6.jpg",
+          "photos/openimages/3bbc38b3beafe343.jpg",
           "photos/openimages/50c91362e9bc580f.jpg",
           "photos/openimages/5063ad3b52a8e931.jpg",
           "photos/openimages/6c582f286b611dbb.jpg",
@@ -57,13 +60,9 @@
         "name": "Office",
         "photos": [
           "photos/openimages/04f2a253534fd099.jpg",
-          "photos/openimages/93121159f9779350.jpg",
+          "photos/openimages/05a6196f3a7edae2.jpg",
           "photos/openimages/115ca6aa3522da5a.jpg",
-          "photos/openimages/74fe00dcf307c42e.jpg",
           "photos/openimages/82ec287514404742.jpg",
-          "photos/openimages/a350fd1b187d4244.jpg",
-          "photos/openimages/bfe4e92a6abafe46.jpg",
-          "photos/openimages/caede041e92b55c7.jpg",
           "photos/openimages/cf5a7db2da4df56c.jpg",
           "photos/openimages/cfbd0ea8d3acc635.jpg",
           "photos/openimages/defb4911c2df3880.jpg",
@@ -76,7 +75,8 @@
         "name": "Laundry",
         "photos": [
           "photos/openimages/3da0da4fe8e8b981.jpg",
-          "photos/openimages/80a17b76041f644e.jpg"
+          "photos/openimages/80a17b76041f644e.jpg",
+          "photos/openimages/ace2ac95d203f172.jpg"
         ]
       },
       {
@@ -96,8 +96,6 @@
           "photos/damaged/3720159299.jpg",
           "photos/damaged/197287527.jpg",
           "photos/damaged/1225448309.jpg",
-          "photos/damaged/8050717751.jpg",
-          "photos/damaged/8050706591.jpg",
           "photos/damaged/4955639323.jpg",
           "photos/damaged/4956230878.jpg",
           "photos/damaged/378732546.jpg",

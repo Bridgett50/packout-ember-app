@@ -63,8 +63,8 @@ test("finding 12: dot-segments in parent folders above allowed root are allowed,
 });
 
 test("findings 2-3: cross-platform path separator and CRLF normalizers handle Windows inputs", () => {
-  assert.equal(toPosixPath("photos\\openimages\\45577cf10f4eac50.jpg"), "photos/openimages/45577cf10f4eac50.jpg");
-  assert.equal(stripCr("id,file\r\n45577cf10f4eac50,photos/openimages/45577cf10f4eac50.jpg\r\n"), "id,file\n45577cf10f4eac50,photos/openimages/45577cf10f4eac50.jpg\n");
+  assert.equal(toPosixPath("photos\\openimages\\e916dd0b766b2f40.jpg"), "photos/openimages/e916dd0b766b2f40.jpg");
+  assert.equal(stripCr("id,file\r\ne916dd0b766b2f40,photos/openimages/e916dd0b766b2f40.jpg\r\n"), "id,file\ne916dd0b766b2f40,photos/openimages/e916dd0b766b2f40.jpg\n");
 });
 
 test("C10: a colon in any path segment (NTFS ::$DATA) is refused", () => {

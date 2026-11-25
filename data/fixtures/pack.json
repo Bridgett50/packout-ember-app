@@ -27,17 +27,17 @@
       "step": 3,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-004",
+        "item_id": "item-003",
         "box_id": "LR-01"
       },
-      "result": "Piano in LR-01",
+      "result": "Vase in LR-01",
       "check": "ok"
     },
     {
       "step": 4,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-005",
+        "item_id": "item-004",
         "box_id": "LR-01"
       },
       "result": "Couch in LR-01",
@@ -47,7 +47,7 @@
       "step": 5,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-006",
+        "item_id": "item-005",
         "box_id": "LR-01"
       },
       "result": "Guitar in LR-01",
@@ -57,7 +57,7 @@
       "step": 6,
       "tool": "assign_item_to_box",
       "args": {
-        "item_id": "item-004",
+        "item_id": "item-003",
         "box_id": "LR-02"
       },
       "result": "rejected",
@@ -67,7 +67,7 @@
       "step": 7,
       "tool": "flag_missing_info",
       "args": {
-        "item_id": "item-004",
+        "item_id": "item-011",
         "field": "serial_number"
       },
       "result": "flagged for a serial photo",
@@ -89,9 +89,9 @@
       "size": "medium",
       "fragile": true,
       "items": [
+        "item-003",
         "item-004",
-        "item-005",
-        "item-006"
+        "item-005"
       ]
     }
   ]

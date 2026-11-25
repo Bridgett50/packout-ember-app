@@ -1,6 +1,6 @@
 # Photo attribution
 
-This repo holds 202 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 34 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
+This repo holds 200 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 32 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
 
 Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).
 
@@ -186,8 +186,6 @@ Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigure
 - 3720159299: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/3720159299, CC BY 2.0. Label: Water damage. (photos/damaged/3720159299.jpg)
 - 197287527: "Ceiling" by Bart Everson, https://www.flickr.com/photos/editor/197287527, CC BY 2.0. Label: Water damage. (photos/damaged/197287527.jpg)
 - 1225448309: "Water damage to ceiling on 4th floor" by Wendt Commons, https://www.flickr.com/photos/wendt-library/1225448309, CC BY 2.0. Label: Water damage. (photos/damaged/1225448309.jpg)
-- 8050717751: "Fire damaged kitchen" by perthhdproductions, https://www.flickr.com/photos/perthhdproductions/8050717751/, CC BY 2.0. Label: Fire damage. (photos/damaged/8050717751.jpg)
-- 8050706591: "Burnt out abandoned kitchen, Troon Court Bentley | Smoke/fir… | Flickr" by perthhdproductions, https://www.flickr.com/photos/perthhdproductions/8050706591/, CC BY 2.0. Label: Fire damage. (photos/damaged/8050706591.jpg)
 - 4955639323: "Fire 824 - Living room" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4955639323/, CC BY 2.0. Label: Smoke damage. (photos/damaged/4955639323.jpg)
 - 4956230878: "Fire 824 - Rt. side bedroom ceiling" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4956230878/, CC BY 2.0. Label: Fire damage. (photos/damaged/4956230878.jpg)
 - 378732546: "household archaeology" by liz west, https://www.flickr.com/photos/calliope/378732546/, CC BY 2.0. Label: Water damage. (photos/damaged/378732546.jpg)
