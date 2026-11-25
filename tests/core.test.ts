@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { costUsd } from "../server/pricing.ts";
 import { Ledger, BudgetExceededError, centralIso } from "../server/ledger.ts";
 import { EmberClient, LiveCallsDisabledError } from "../server/ember-client.ts";
-import { readSettings, HARD_STOP_USD, LIVE_DEMO_CAP_USD } from "../server/config.ts";
+import { readSettings, HARD_STOP_USD, LIVE_DEMO_CAP_USD, SPEND_ALERT_USD } from "../server/config.ts";
 import { toCsv } from "../server/export.ts";
 
 const tmpLedger = () => new Ledger(join(mkdtempSync(join(tmpdir(), "pe-")), "ledger.jsonl"));
@@ -25,6 +25,7 @@ test("cost math uses Meta's published Ember rates", () => {
 test("caps are $6.00 project and $0.50 live demo", () => {
   assert.equal(HARD_STOP_USD, 6);
   assert.equal(LIVE_DEMO_CAP_USD, 0.5);
+  assert.equal(SPEND_ALERT_USD, 5);
 });
 
 test("hard stop refuses a call that would reach $6.00", () => {

@@ -25,6 +25,7 @@ if (total > 6) problems.push(`ledger total $${total.toFixed(4)} exceeds the $6.0
 const cfg = read("server/config.ts");
 if (!/HARD_STOP_USD\s*=\s*6(\.0+)?\b/.test(cfg)) problems.push("server/config.ts HARD_STOP_USD is not 6.00");
 if (!/LIVE_DEMO_CAP_USD\s*=\s*0\.5\b/.test(cfg)) problems.push("server/config.ts LIVE_DEMO_CAP_USD is not 0.50");
+if (!/SPEND_ALERT_USD\s*=\s*5(\.0+)?\b/.test(cfg)) problems.push("server/config.ts SPEND_ALERT_USD is not 5.00");
 if (!/EMBER_MODEL\s*=\s*"muse-ember-1\.0"/.test(cfg)) problems.push("server/config.ts EMBER_MODEL is not muse-ember-1.0");
 const envEx = read(".env.example");
 if (!/^EMBER_LIVE_ENABLED=no$/m.test(envEx)) problems.push(".env.example must default EMBER_LIVE_ENABLED=no");

@@ -1,0 +1,638 @@
+// Live muse-ember-1.0 runner for calibration, the tune-split 50-photo run, Feature B self-check,
+// Feature D pack agent, Feature F ledger summary, and the item-label holdout.
+// Never prints secrets. No scale run. $6 hard stop and $5 spend alert enforced.
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import sharp from "sharp";
+import { EmberClient, LiveCallsDisabledError, type EmberRequest } from "../server/ember-client.ts";
+import { Ledger, BudgetExceededError } from "../server/ledger.ts";
+import { costUsd, type Usage } from "../server/pricing.ts";
+import {
+  readSettings,
+  EMBER_MODEL,
+  DEFAULT_API_BASE,
+  HARD_STOP_USD,
+  LIVE_DEMO_CAP_USD,
+  SPEND_ALERT_USD,
+  PHOTO_MAX_PX,
+  PHOTOS_PER_REQUEST,
+  MAX_OUTPUT_TOKENS_LIMIT,
+} from "../server/config.ts";
+import { itemDraftSchema, ITEM_CATEGORIES } from "../server/item-schema.ts";
+import { scoreItemLabels, type GoldLabel, type Prediction, type ScoreReport } from "../server/score.ts";
+
+const ROOT = process.cwd();
+const TUNE_FILE = "data/splits/tune.txt";
+const HOLDOUT_FILE = "data/splits/holdout.txt";
+const MANIFEST = "photos/manifest.csv";
+const ITEM_PROMPT = "prompts/item-draft.md";
+const PACK_PROMPT = "prompts/pack-agent.md";
+const RUNS = "trace/runs";
+const EXPORTS = "trace/exports";
+
+function redact(s: string): string {
+  const key = process.env.MODEL_API_KEY || "";
+  let out = s.replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]");
+  if (key) out = out.split(key).join("[REDACTED]");
+  return out;
+}
+
+function loadIds(file: string): string[] {
+  return readFileSync(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+}
+
+function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) {
+      if (c === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") {
+      out.push(cur);
+      cur = "";
+    } else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+type PhotoRow = { image_id: string; file: string; label: string };
+
+function loadManifest(): Map<string, PhotoRow> {
+  const lines = readFileSync(MANIFEST, "utf8").trim().split("\n");
+  const header = parseCsvLine(lines[0]);
+  const iId = header.indexOf("image_id");
+  const iFile = header.indexOf("file");
+  const iLabel = header.indexOf("label");
+  const map = new Map<string, PhotoRow>();
+  for (const line of lines.slice(1)) {
+    const r = parseCsvLine(line);
+    map.set(r[iId], { image_id: r[iId], file: r[iFile], label: r[iLabel] });
+  }
+  return map;
+}
+
+function photosFor(ids: string[], manifest: Map<string, PhotoRow>): PhotoRow[] {
+  return ids.map((id) => {
+    const row = manifest.get(id);
+    if (!row) throw new Error(`id ${id} is not in ${MANIFEST}`);
+    return row;
+  });
+}
+
+async function photoToDataUrl(file: string): Promise<string> {
+  const buf = await sharp(readFileSync(file))
+    .rotate()
+    .resize({ width: PHOTO_MAX_PX, height: PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 85 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${buf.toString("base64")}`;
+}
+
+function chunks<T>(arr: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+}
+
+function parseJsonObject(text: string): any {
+  const trimmed = text.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start >= 0 && end > start) return JSON.parse(trimmed.slice(start, end + 1));
+    throw new Error("response was not valid JSON");
+  }
+}
+
+function measuredCost(u: Usage): number {
+  return costUsd(u);
+}
+
+function writeJson(path: string, value: unknown) {
+  mkdirSync(path.slice(0, path.lastIndexOf("/")), { recursive: true });
+  writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
+}
+
+function usageTotals(usages: Usage[]) {
+  return usages.reduce(
+    (s, u) => ({
+      input_tokens: s.input_tokens + u.input_tokens,
+      cached_tokens: s.cached_tokens + u.cached_tokens,
+      output_tokens: s.output_tokens + u.output_tokens,
+      reasoning_tokens: s.reasoning_tokens + u.reasoning_tokens,
+    }),
+    { input_tokens: 0, cached_tokens: 0, output_tokens: 0, reasoning_tokens: 0 },
+  );
+}
+
+type LiveCtx = { client: EmberClient; ledger: Ledger };
+
+function makeClient(): LiveCtx {
+  const settings = readSettings();
+  if (settings.apiBase !== DEFAULT_API_BASE) {
+    throw new Error(`Refused: MODEL_API_BASE must be ${DEFAULT_API_BASE} (got a different base).`);
+  }
+  if (EMBER_MODEL !== "muse-ember-1.0") throw new Error("Refused: EMBER_MODEL must equal muse-ember-1.0");
+  if (settings.mode !== "private") {
+    throw new LiveCallsDisabledError(`APP_MODE must be private for owner live runs (got ${settings.mode}).`);
+  }
+  if (!settings.liveEnabled) throw new LiveCallsDisabledError("EMBER_LIVE_ENABLED is not 'yes'.");
+  if (!settings.hasKey) throw new LiveCallsDisabledError("MODEL_API_KEY is not set in the process environment.");
+  const ledger = new Ledger(settings.ledgerPath);
+  const client = new EmberClient({
+    mode: settings.mode,
+    liveEnabled: settings.liveEnabled,
+    apiKey: process.env.MODEL_API_KEY,
+    apiBase: settings.apiBase,
+    ledger,
+  });
+  return { client, ledger };
+}
+
+function spendGuard(ledger: Ledger, nextWorst?: number) {
+  const spent = ledger.totalUsd();
+  const pending = ledger.pendingUsd();
+  const total = spent + pending + (nextWorst ?? 0);
+  if (total >= HARD_STOP_USD) {
+    throw new BudgetExceededError(`Hard stop: ledger $${spent.toFixed(4)} + pending would reach $${HARD_STOP_USD.toFixed(2)}.`);
+  }
+  if (total >= SPEND_ALERT_USD) {
+    throw new BudgetExceededError(`Spend alert: ledger $${spent.toFixed(4)} would reach the $${SPEND_ALERT_USD.toFixed(2)} alert. Stopping planned batches.`);
+  }
+}
+
+function printSpend(ledger: Ledger, label: string, usages?: Usage[]) {
+  const reserved = ledger.totalUsd();
+  const measured = usages ? usages.reduce((s, u) => s + measuredCost(u), 0) : undefined;
+  const parts = [`${label}: ledger_floor_usd=${reserved.toFixed(6)} (reservation floor, not the video unit cost)`];
+  if (measured !== undefined) parts.push(`measured_usd_from_usage=${measured.toFixed(6)} (Meta published rates on returned usage)`);
+  if (usages) {
+    const t = usageTotals(usages);
+    parts.push(`tokens input=${t.input_tokens} cached=${t.cached_tokens} output=${t.output_tokens} reasoning=${t.reasoning_tokens}`);
+  }
+  console.log(parts.join(" | "));
+}
+
+function formatScore(report: ScoreReport): string {
+  const per = report.perLabel.map((r) => `${r.label} ${r.correct}/${r.n} (${r.accuracy})`).join("; ");
+  return `n=${report.n} correct=${report.correct} overall=${report.overall} macro=${report.macro} per-label: ${per}`;
+}
+
+async function draftBatch(
+  ctx: LiveCtx,
+  feature: string,
+  batch: PhotoRow[],
+  maxOutputTokens: number,
+): Promise<{ drafts: any[]; usage: Usage; response_id: string; text: string }> {
+  spendGuard(ctx.ledger);
+  const urls = await Promise.all(batch.map((p) => photoToDataUrl(p.file)));
+  const list = batch.map((p, i) => `${i}: ${p.image_id} (${p.file})`).join("\n");
+  const input = [
+    {
+      type: "input_text",
+      text: `Draft one inventory line per photo. photo_index is the 0-based order below.\nAllowed categories: ${ITEM_CATEGORIES.join(", ")}.\nPhotos:\n${list}`,
+    },
+    ...urls.map((image_url) => ({ type: "input_image", image_url })),
+  ];
+  const req: EmberRequest = {
+    feature,
+    promptFile: ITEM_PROMPT,
+    input,
+    reasoningEffort: "minimal",
+    jsonSchema: itemDraftSchema as unknown as { name: string; schema: object },
+    maxOutputTokens,
+  };
+  const res = await ctx.client.respond(req);
+  const parsed = parseJsonObject(res.text);
+  if (!parsed || !Array.isArray(parsed.items)) throw new Error(`${feature}: response JSON missing items array`);
+  if (parsed.items.length !== batch.length) {
+    console.warn(`${feature}: expected ${batch.length} items, got ${parsed.items.length}`);
+  }
+  const drafts = parsed.items.map((it: any, i: number) => {
+    const photo = batch[typeof it.photo_index === "number" && batch[it.photo_index] ? it.photo_index : i];
+    return { ...it, image_id: photo?.image_id, photo: photo?.file, gold_label: photo?.label };
+  });
+  return { drafts, usage: res.usage, response_id: res.id, text: res.text };
+}
+
+async function cmdCalibrate() {
+  const ctx = makeClient();
+  const manifest = loadManifest();
+  const tune = photosFor(loadIds(TUNE_FILE), manifest);
+  const photo = tune[0];
+  if (!photo) throw new Error("tune.txt is empty");
+  console.log(`calibrate: model=${EMBER_MODEL} base=${DEFAULT_API_BASE} photo=${photo.file} maxOutputTokens=500 effort=minimal`);
+  const start = Date.now();
+  const first = await draftBatch(ctx, "calibrate_item_draft", [photo], 500);
+  const mid = Date.now();
+  const second = await draftBatch(ctx, "calibrate_cache_check", [photo], 500);
+  const end = Date.now();
+  const usages = [first.usage, second.usage];
+  const out = {
+    model: EMBER_MODEL,
+    api_base: DEFAULT_API_BASE,
+    photo: photo.file,
+    image_id: photo.image_id,
+    gold_label: photo.label,
+    call1: {
+      response_id: first.response_id,
+      usage: first.usage,
+      measured_usd: measuredCost(first.usage),
+      draft: first.drafts[0] ?? null,
+      ms: mid - start,
+    },
+    call2: {
+      response_id: second.response_id,
+      usage: second.usage,
+      measured_usd: measuredCost(second.usage),
+      cached_tokens: second.usage.cached_tokens,
+      draft: second.drafts[0] ?? null,
+      ms: end - mid,
+    },
+    usage_missing: false,
+    cache_hit: second.usage.cached_tokens > 0,
+  };
+  writeJson(`${RUNS}/calibrate.json`, out);
+  printSpend(ctx.ledger, "calibrate", usages);
+  console.log(`calibrate cache_hit=${out.cache_hit} call2_cached_tokens=${second.usage.cached_tokens}`);
+  console.log(`calibrate call1 draft category=${first.drafts[0]?.category} gold=${photo.label}`);
+}
+
+async function runSplit(kind: "tune" | "holdout", feature: string, idsFile: string, maxOutputTokens: number) {
+  const ctx = makeClient();
+  const manifest = loadManifest();
+  const photos = photosFor(loadIds(idsFile), manifest);
+  if (kind === "tune" && photos.length !== 50) console.warn(`tune expected 50 photos, got ${photos.length}`);
+  const batches = chunks(photos, PHOTOS_PER_REQUEST);
+  console.log(`${kind}: ${photos.length} photos in ${batches.length} batches of up to ${PHOTOS_PER_REQUEST}, maxOutputTokens=${maxOutputTokens}`);
+  const drafts: any[] = [];
+  const usages: Usage[] = [];
+  const started = Date.now();
+  for (let i = 0; i < batches.length; i++) {
+    spendGuard(ctx.ledger);
+    const batch = batches[i];
+    console.log(`${kind} batch ${i + 1}/${batches.length} (${batch.length} photos)`);
+    const res = await draftBatch(ctx, feature, batch, maxOutputTokens);
+    const entries = ctx.ledger.entries();
+    const last = entries[entries.length - 1];
+    if (last?.usage_missing) throw new Error(`${kind}: usage_missing on batch ${i + 1}; stopping.`);
+    if (last?.send_failed) throw new Error(`${kind}: send_failed on batch ${i + 1}; stopping.`);
+    drafts.push(...res.drafts);
+    usages.push(res.usage);
+  }
+  const ms = Date.now() - started;
+  const gold: GoldLabel[] = photos.map((p) => ({ image_id: p.image_id, label: p.label }));
+  const predictions: Prediction[] = drafts
+    .filter((d) => d.image_id && d.category)
+    .map((d) => ({ image_id: d.image_id, predicted_label: String(d.category) }));
+  const report = scoreItemLabels(gold, predictions);
+  const measured = usages.reduce((s, u) => s + measuredCost(u), 0);
+  const out = {
+    kind,
+    model: EMBER_MODEL,
+    photos: photos.length,
+    batches: batches.length,
+    maxOutputTokens,
+    ms,
+    items_per_minute: photos.length / (ms / 60_000),
+    usage_totals: usageTotals(usages),
+    measured_usd_from_usage: measured,
+    ledger_floor_usd: ctx.ledger.totalUsd(),
+    score: report,
+    drafts,
+  };
+  writeJson(`${kind === "tune" ? `${RUNS}/tune.json` : `${RUNS}/holdout.json`}`, out);
+  printSpend(ctx.ledger, kind, usages);
+  console.log(`${kind} score ${formatScore(report)}`);
+  console.log(`${kind} misses ${report.misses.length}: ${report.misses.map((m) => `${m.image_id} gold=${m.label} pred=${m.predicted_label}`).join("; ") || "(none)"}`);
+  return { ctx, drafts, report, usages, photos };
+}
+
+async function cmdTune() {
+  await runSplit("tune", "tune_item_draft", TUNE_FILE, 2000);
+}
+
+async function cmdHoldout() {
+  const settings = readSettings();
+  const ledger = new Ledger(settings.ledgerPath);
+  const spent = ledger.totalUsd();
+  const measuredPrior = ledger.entries().reduce((s, e) => {
+    const u = {
+      input_tokens: e.input_tokens,
+      cached_tokens: e.cached_tokens,
+      output_tokens: e.output_tokens,
+      reasoning_tokens: e.reasoning_tokens,
+    };
+    return s + measuredCost(u);
+  }, 0);
+  console.log(`holdout precheck: ledger_floor_usd=${spent.toFixed(6)} measured_usd_from_usage=${measuredPrior.toFixed(6)}`);
+  if (spent >= 3 || measuredPrior >= 3) {
+    console.log("holdout skipped: spend is not under $3");
+    return;
+  }
+  await runSplit("holdout", "holdout_item_draft", HOLDOUT_FILE, 2000);
+}
+
+async function cmdSelfcheck() {
+  const tunePath = `${RUNS}/tune.json`;
+  if (!existsSync(tunePath)) throw new Error("run the tune command first");
+  const tune = JSON.parse(readFileSync(tunePath, "utf8"));
+  const ctx = makeClient();
+  const manifest = loadManifest();
+  const flagged = (tune.drafts as any[]).filter(
+    (d) => d.confidence < 0.8 || d.high_value === true || d.brand || d.serial_number,
+  );
+  console.log(`selfcheck: ${flagged.length} of ${tune.drafts.length} tune drafts flagged for Feature B`);
+  const usages: Usage[] = [];
+  const results: any[] = [];
+  for (const draft of flagged) {
+    spendGuard(ctx.ledger);
+    const row = manifest.get(draft.image_id);
+    if (!row) throw new Error(`selfcheck: ${draft.image_id} not in manifest`);
+    const res = await draftBatch(ctx, "item_selfcheck", [row], 500);
+    const pass2 = res.drafts[0];
+    const disagree =
+      pass2 &&
+      (pass2.category !== draft.category ||
+        pass2.brand !== draft.brand ||
+        pass2.model !== draft.model ||
+        pass2.serial_number !== draft.serial_number);
+    results.push({
+      image_id: draft.image_id,
+      pass1: draft,
+      pass2,
+      disagree: Boolean(disagree),
+      needs_review: true,
+      review_reason: disagree
+        ? "Pass 1 and Pass 2 disagree; a person must check the photo"
+        : draft.high_value
+          ? "High-value item: a person confirms every field"
+          : draft.confidence < 0.8
+            ? "Low confidence"
+            : "Brand or serial claimed: a person confirms",
+    });
+    usages.push(res.usage);
+    const last = ctx.ledger.entries().at(-1);
+    if (last?.usage_missing || last?.send_failed) throw new Error("selfcheck: usage_missing or send_failed; stopping.");
+  }
+  writeJson(`${RUNS}/selfcheck.json`, { model: EMBER_MODEL, flagged: flagged.length, results });
+  printSpend(ctx.ledger, "selfcheck", usages);
+  console.log(`selfcheck disagreements=${results.filter((r) => r.disagree).length} of ${results.length}`);
+}
+
+// Feature D: tool-calling pack agent over one living-room-like slice of tune drafts.
+const PACK_TOOLS = [
+  { type: "function", name: "list_items", description: "List items in a room.", parameters: { type: "object", additionalProperties: false, required: ["room"], properties: { room: { type: "string" } } } },
+  { type: "function", name: "create_box", description: "Create a box.", parameters: { type: "object", additionalProperties: false, required: ["box_id", "size", "fragile"], properties: { box_id: { type: "string" }, size: { type: "string", enum: ["small", "medium", "large"] }, fragile: { type: "boolean" } } } },
+  { type: "function", name: "assign_item_to_box", description: "Assign one item to one box.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "box_id"], properties: { item_id: { type: "string" }, box_id: { type: "string" } } } },
+  { type: "function", name: "flag_missing_info", description: "Flag a missing field on an item.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "field"], properties: { item_id: { type: "string" }, field: { type: "string" } } } },
+  { type: "function", name: "request_photo", description: "Request an additional photo.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "reason"], properties: { item_id: { type: "string" }, reason: { type: "string" } } } },
+  { type: "function", name: "write_room_summary", description: "Write the room summary and finish.", parameters: { type: "object", additionalProperties: false, required: ["room", "summary"], properties: { room: { type: "string" }, summary: { type: "string" } } } },
+];
+
+type Box = { box_id: string; size: string; fragile: boolean; items: string[] };
+
+function execPackTool(name: string, args: any, items: any[], boxes: Box[], flags: any[], finished: { done: boolean; summary?: string }): string {
+  if (name === "list_items") {
+    const room = args.room;
+    const rows = items.filter((i) => !room || i.room === room || true);
+    return JSON.stringify(rows.map((i) => ({ id: i.id, category: i.category, fragile: i.fragile, electronics: i.electronics, room: i.room, serial_number: i.serial_number })));
+  }
+  if (name === "create_box") {
+    if (boxes.some((b) => b.box_id === args.box_id)) return "rejected: box already exists";
+    boxes.push({ box_id: args.box_id, size: args.size, fragile: Boolean(args.fragile), items: [] });
+    return `box ${args.box_id} created`;
+  }
+  if (name === "assign_item_to_box") {
+    const item = items.find((i) => i.id === args.item_id);
+    if (!item) return `rejected: unknown item ${args.item_id}`;
+    const box = boxes.find((b) => b.box_id === args.box_id);
+    if (!box) return `rejected: unknown box ${args.box_id}`;
+    if (boxes.some((b) => b.items.includes(args.item_id))) return "rejected: item is already in a box (one item, one box)";
+    if (item.fragile && !box.fragile) return "rejected: fragile item must go in a box marked fragile";
+    if (box.items.length >= 12) return "rejected: box is at the 12-item cap";
+    box.items.push(args.item_id);
+    return `${item.category} in ${args.box_id}`;
+  }
+  if (name === "flag_missing_info") {
+    flags.push({ item_id: args.item_id, field: args.field });
+    return `flagged ${args.item_id} missing ${args.field}`;
+  }
+  if (name === "request_photo") {
+    flags.push({ item_id: args.item_id, request_photo: args.reason });
+    return `requested photo for ${args.item_id}`;
+  }
+  if (name === "write_room_summary") {
+    finished.done = true;
+    finished.summary = args.summary;
+    return "summary recorded (boxes still need a person to approve)";
+  }
+  return `rejected: unknown tool ${name}`;
+}
+
+function extractToolCalls(json: any): { call_id: string; name: string; arguments: any }[] {
+  const out: { call_id: string; name: string; arguments: any }[] = [];
+  const walk = (node: any) => {
+    if (!node || typeof node !== "object") return;
+    const typ = node.type;
+    if (typ === "function_call" || typ === "tool_call" || typ === "custom_tool_call") {
+      const name = node.name || node.function?.name;
+      const raw = node.arguments ?? node.function?.arguments ?? "{}";
+      let args = raw;
+      if (typeof raw === "string") {
+        try { args = JSON.parse(raw); } catch { args = {}; }
+      }
+      out.push({ call_id: String(node.call_id || node.id || `${name}-${out.length}`), name: String(name || ""), arguments: args });
+    }
+    if (Array.isArray(node)) node.forEach(walk);
+    else Object.values(node).forEach(walk);
+  };
+  walk(json);
+  return out;
+}
+
+async function cmdPack() {
+  const tunePath = `${RUNS}/tune.json`;
+  if (!existsSync(tunePath)) throw new Error("run the tune command first");
+  const tune = JSON.parse(readFileSync(tunePath, "utf8"));
+  const selfPath = `${RUNS}/selfcheck.json`;
+  const disagreements = new Set(
+    existsSync(selfPath)
+      ? (JSON.parse(readFileSync(selfPath, "utf8")).results || []).filter((r: any) => r.disagree).map((r: any) => r.image_id)
+      : [],
+  );
+  // Pack only drafts that did not lose a Feature B disagreement. They remain drafts until a person approves.
+  const packable = (tune.drafts as any[])
+    .filter((d) => !disagreements.has(d.image_id))
+    .slice(0, 8)
+    .map((d, i) => ({
+      id: `item-${String(i + 1).padStart(3, "0")}`,
+      image_id: d.image_id,
+      category: d.category,
+      description: d.description,
+      fragile: Boolean(d.fragile),
+      electronics: Boolean(d.electronics),
+      serial_number: d.serial_number,
+      room: "Living room",
+    }));
+  if (packable.length < 2) throw new Error("not enough drafts to run the pack agent");
+  const ctx = makeClient();
+  const boxes: Box[] = [];
+  const flags: any[] = [];
+  const finished = { done: false, summary: "" };
+  const log: any[] = [];
+  const usages: Usage[] = [];
+  let input: any[] = [
+    {
+      type: "input_text",
+      text: `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every item in exactly one box. Fragile items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`,
+    },
+  ];
+  for (let turn = 0; turn < 12 && !finished.done; turn++) {
+    spendGuard(ctx.ledger);
+    const req: EmberRequest = {
+      feature: "pack_agent",
+      promptFile: PACK_PROMPT,
+      input,
+      reasoningEffort: "low",
+      maxOutputTokens: 800,
+      tools: PACK_TOOLS,
+    };
+    const res = await ctx.client.respond(req);
+    usages.push(res.usage);
+    const last = ctx.ledger.entries().at(-1);
+    if (last?.usage_missing || last?.send_failed) throw new Error("pack: usage_missing or send_failed; stopping.");
+    let calls: { call_id: string; name: string; arguments: any }[] = extractToolCalls((res as { raw?: unknown }).raw);
+    if (calls.length === 0) {
+      try {
+        const parsed = parseJsonObject(res.text || "{}");
+        if (Array.isArray(parsed)) {
+          calls = parsed.map((c, i) => ({ call_id: `t${turn}-${i}`, name: c.name || c.tool, arguments: c.arguments || c.args || {} }));
+        } else if (parsed && parsed.tool) {
+          calls = [{ call_id: `t${turn}-0`, name: parsed.tool, arguments: parsed.args || parsed.arguments || {} }];
+        } else if (parsed && Array.isArray(parsed.calls)) {
+          calls = parsed.calls.map((c: any, i: number) => ({ call_id: `t${turn}-${i}`, name: c.name || c.tool, arguments: c.arguments || c.args || {} }));
+        }
+      } catch {
+        calls = [];
+      }
+    }
+    if (calls.length === 0) {
+      log.push({ turn, text: res.text, note: "no tool calls parsed" });
+      break;
+    }
+    const results: string[] = [];
+    for (const c of calls) {
+      const result = execPackTool(c.name, c.arguments, packable, boxes, flags, finished);
+      log.push({ turn, tool: c.name, args: c.arguments, result });
+      results.push(`${c.name} ${JSON.stringify(c.arguments)} -> ${result}`);
+    }
+    input = [
+      ...input,
+      { type: "input_text", text: `Assistant tool request (turn ${turn}): ${res.text}` },
+      { type: "input_text", text: `Tool results (deterministic checks applied):\n${results.join("\n")}` },
+    ];
+  }
+  writeJson(`${RUNS}/pack.json`, {
+    model: EMBER_MODEL,
+    items: packable,
+    boxes,
+    flags,
+    finished,
+    log,
+    note: "Boxes are not final until a person approves them.",
+  });
+  printSpend(ctx.ledger, "pack", usages);
+  console.log(`pack turns=${log.length} boxes=${boxes.length} finished=${finished.done} rejections=${log.filter((l) => String(l.result || "").startsWith("rejected")).length}`);
+}
+
+function cmdStatus() {
+  const settings = readSettings();
+  const ledger = new Ledger(settings.ledgerPath);
+  const entries = ledger.entries();
+  const usages: Usage[] = entries.map((e) => ({
+    input_tokens: e.input_tokens,
+    cached_tokens: e.cached_tokens,
+    output_tokens: e.output_tokens,
+    reasoning_tokens: e.reasoning_tokens,
+  }));
+  const measured = usages.reduce((s, u) => s + measuredCost(u), 0);
+  const flags = {
+    usage_missing: entries.filter((e) => e.usage_missing).length,
+    usage_suspect: entries.filter((e) => e.usage_suspect).length,
+    send_failed: entries.filter((e) => e.send_failed).length,
+  };
+  mkdirSync(EXPORTS, { recursive: true });
+  const header = "time,feature,model,reasoning_effort,input_tokens,cached_tokens,output_tokens,reasoning_tokens,cost_usd,reserved_usd,prompt_file,prompt_sha256,response_id,usage_missing,usage_suspect,send_failed";
+  const rows = entries.map((e) =>
+    [
+      e.time,
+      e.feature,
+      e.model,
+      e.reasoning_effort,
+      e.input_tokens,
+      e.cached_tokens,
+      e.output_tokens,
+      e.reasoning_tokens,
+      e.cost_usd,
+      e.reserved_usd ?? "",
+      e.prompt_file,
+      e.prompt_sha256,
+      e.response_id,
+      e.usage_missing ? 1 : 0,
+      e.usage_suspect ? 1 : 0,
+      e.send_failed ? 1 : 0,
+    ].join(","),
+  );
+  writeFileSync(`${EXPORTS}/ledger.csv`, header + "\n" + rows.join("\n") + "\n");
+  const summary = {
+    model: EMBER_MODEL,
+    api_base: DEFAULT_API_BASE,
+    calls: entries.length,
+    ledger_floor_usd: ledger.totalUsd(),
+    measured_usd_from_usage: measured,
+    hard_stop_usd: HARD_STOP_USD,
+    spend_alert_usd: SPEND_ALERT_USD,
+    live_demo_cap_usd: LIVE_DEMO_CAP_USD,
+    flags,
+    features: Object.fromEntries(
+      [...new Set(entries.map((e) => e.feature))].map((f) => [f, entries.filter((e) => e.feature === f).length]),
+    ),
+  };
+  writeJson(`${EXPORTS}/summary.json`, summary);
+  printSpend(ledger, "status", usages);
+  console.log(`status calls=${entries.length} flags=${JSON.stringify(flags)} export=${EXPORTS}/ledger.csv`);
+  if (entries.some((e) => e.model !== EMBER_MODEL)) throw new Error("status: a ledger row is not muse-ember-1.0");
+}
+
+async function main() {
+  const cmd = process.argv[2] || "status";
+  try {
+    if (cmd === "calibrate") await cmdCalibrate();
+    else if (cmd === "tune") await cmdTune();
+    else if (cmd === "selfcheck") await cmdSelfcheck();
+    else if (cmd === "pack") await cmdPack();
+    else if (cmd === "holdout") await cmdHoldout();
+    else if (cmd === "status") cmdStatus();
+    else {
+      console.error(`unknown command ${cmd}`);
+      process.exitCode = 2;
+    }
+  } catch (e) {
+    const msg = redact(e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+    console.error(msg);
+    process.exitCode = 1;
+  }
+}
+
+await main();

@@ -16,6 +16,8 @@ coverage/
 # Real spend ledger stays local until the trace export step
 trace/ledger.jsonl
 trace/live-*.jsonl
+trace/runs/
+trace/exports/
 
 # Raw downloads (only resized, attributed photos are committed)
 photos/raw/
