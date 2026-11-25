@@ -176,6 +176,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
     });
     if (path === "/api/job") return json(200, fixture("job"));
+    if (path === "/api/claim") return json(200, fixture("claim"));
     if (path === "/api/run") {
       const run = fixture("run");
       run.items = run.items.map((i: any) => ({ ...i, status: state.status(i.id, i.status) }));

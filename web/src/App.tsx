@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useData } from "./useData.ts";
 import Job from "./screens/Job.tsx";
+import CustomerClaim from "./screens/CustomerClaim.tsx";
 import Run from "./screens/Run.tsx";
 import Review from "./screens/Review.tsx";
 import Pack from "./screens/Pack.tsx";
 import Export from "./screens/Export.tsx";
 import Trace from "./screens/Trace.tsx";
+import ClaimHeader from "./components/ClaimHeader.tsx";
 import {
   BrandMark,
   IconActivity,
@@ -15,13 +17,15 @@ import {
   IconHome,
   IconShield,
   IconSpark,
+  IconUser,
 } from "./components/Icons.tsx";
 
-const SCREENS = { "Job": Job, "Run": Run, "Review": Review, "Pack": Pack, "Export": Export, "Trace": Trace } as const;
+const SCREENS = { "Job": Job, "Customer & Claim": CustomerClaim, "Run": Run, "Review": Review, "Pack": Pack, "Export": Export, "Trace": Trace } as const;
 type Name = keyof typeof SCREENS;
 
 const STEPS: { name: Name; sub: string; Icon: typeof IconHome }[] = [
   { name: "Job", sub: "Rooms & photos", Icon: IconHome },
+  { name: "Customer & Claim", sub: "Insured, claim & crew", Icon: IconUser },
   { name: "Run", sub: "Draft items", Icon: IconSpark },
   { name: "Review", sub: "Human sign-off", Icon: IconCheckCircle },
   { name: "Pack", sub: "Box & approve", Icon: IconBox },
@@ -135,6 +139,7 @@ export default function App() {
         </nav>
 
         <main className="content">
+          <ClaimHeader />
           <Screen />
         </main>
       </div>

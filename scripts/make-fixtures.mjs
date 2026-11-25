@@ -1,4 +1,4 @@
-// Builds MOCK fixtures for the six screens from photos/manifest.csv. Deterministic. No AI calls.
+// Builds MOCK fixtures for the Job, Run, Review, Pack, Export, and Trace screens from photos/manifest.csv. Deterministic. No AI calls. (data/fixtures/claim.json for Customer & Claim is hand-written MOCK data and is not touched here.)
 // Every value here is either copied from the Open Images human label or a fixed mock value.
 // Nothing in these files is Muse Ember output, and the screens label them MOCK.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";

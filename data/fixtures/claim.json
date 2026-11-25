@@ -1,0 +1,50 @@
+{
+  "mock": true,
+  "label": "MOCK fixture for UI testing. Every name, number, phone, email, and address here is fictional (555-01xx phones, example.com emails, a made-up street). No real client, insured, claim, or policy.",
+  "status_options": ["active", "on hold", "completed", "archived"],
+  "job": {
+    "status": "active",
+    "company": "Harbor Lane Restoration (MOCK)",
+    "project_manager": "Dana Whitfield (MOCK)",
+    "field_lead": "Marcus Oyelaran (MOCK)",
+    "crew": ["Priya Castellanos (MOCK)", "Theo Lindqvist (MOCK)", "Rosa Nakamura (MOCK)"],
+    "rules_profile": "Residential contents, standard (MOCK)"
+  },
+  "customer": {
+    "insured_name": "Jordan Ellery (MOCK)",
+    "phone": "(555) 010-0142",
+    "email": "jordan.ellery@example.com",
+    "co_insured": "Casey Ellery (MOCK)",
+    "loss_address": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)",
+    "return_address": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)"
+  },
+  "claim": {
+    "claim_number": "MOCK-CLM-2026-000417",
+    "policy_number": "MOCK-POL-88-1024",
+    "date_of_loss": "2026-11-09",
+    "type_of_loss": "Fire (kitchen)",
+    "carrier": "Example Mutual Insurance (MOCK)",
+    "carrier_portal_reference": "MOCK-PORTAL-55821",
+    "mortgage_payee": "Sample Home Lending (MOCK)",
+    "invoice_total_to_bill": "Contents packout total, tax included (MOCK)"
+  },
+  "adjuster": {
+    "name": "Avery Quinlan (MOCK)",
+    "email": "avery.quinlan@example.com",
+    "phone": "(555) 010-0188"
+  },
+  "schedule": {
+    "packout_start": "2026-11-16",
+    "packback_target": "2027-01-18",
+    "storage": "Climate-controlled vault, Bay 3 (MOCK)",
+    "rooms_in_scope": ["Kitchen", "Living room", "Bedroom", "Office", "Laundry"],
+    "rooms_excluded": ["Garage", "Attic"],
+    "client_instructions": [
+      { "title": "Family photos", "body": "Pack all framed family photos together and label them for the insured. (MOCK)", "severity": "warning" },
+      { "title": "Gate code", "body": "Side gate is unlocked during work hours. (MOCK)", "severity": "info" }
+    ],
+    "work_authorization_status": "Pending signature",
+    "direct_pay_status": "Requested, awaiting carrier reply"
+  },
+  "new_fields": ["customer.phone", "claim.policy_number", "claim.date_of_loss", "claim.type_of_loss", "adjuster.phone"]
+}

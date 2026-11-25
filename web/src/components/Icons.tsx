@@ -90,3 +90,23 @@ export function IconSearch(p: IconProps) {
 export function IconShield(p: IconProps) {
   return <Svg {...p}><path d="M12 3 4.5 6v6c0 4.8 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.7 7.5-9.5V6L12 3Z" /><path d="m9.5 12 1.8 1.8 3.5-3.8" /></Svg>;
 }
+
+export function IconUser(p: IconProps) {
+  return <Svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></Svg>;
+}
+
+export function IconClipboard(p: IconProps) {
+  return <Svg {...p}><rect x="5" y="4.5" width="14" height="16.5" rx="2" /><path d="M9 4.5V3.5h6v1M9 10h6M9 14h6M9 18h3" /></Svg>;
+}
+
+export function IconBriefcase(p: IconProps) {
+  return <Svg {...p}><rect x="3.5" y="7" width="17" height="12.5" rx="2" /><path d="M9 7V5.5h6V7M3.5 12.5h17" /></Svg>;
+}
+
+export function IconCalendar(p: IconProps) {
+  return <Svg {...p}><rect x="4" y="5.5" width="16" height="15" rx="2" /><path d="M8 3.5v4M16 3.5v4M4 10h16" /></Svg>;
+}
+
+export function IconUsers(p: IconProps) {
+  return <Svg {...p}><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.9-3 3.3-4.8 6.5-4.8s5.6 1.8 6.5 4.8" /><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.9c1.7.7 2.9 2.4 3.5 4.6" /></Svg>;
+}

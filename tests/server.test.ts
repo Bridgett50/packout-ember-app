@@ -85,3 +85,19 @@ test("C10: server returns 404 for ::$DATA photo requests", async () => {
   assert.equal(handle("GET", `/${photo}::$DATA`).status, 404);
   assert.equal(handle("GET", `/${photo}%3A%3A%24DATA`).status, 404);
 });
+
+test("R10/R6: GET /api/claim serves the MOCK Customer & Claim fixture with fictional contact data and no ACV or depreciation", async () => {
+  const { handle } = await import("../server/server.ts");
+  const r = handle("GET", "/api/claim");
+  assert.equal(r.status, 200);
+  const c = JSON.parse(String(r.body));
+  assert.equal(c.mock, true);
+  assert.match(c.label, /MOCK/);
+  assert.deepEqual(c.status_options, ["active", "on hold", "completed", "archived"]);
+  assert.ok(c.status_options.includes(c.job.status));
+  for (const p of [c.customer.phone, c.adjuster.phone]) assert.match(p, /^\(555\) 010-01\d\d$/);
+  for (const e of [c.customer.email, c.adjuster.email]) assert.match(e, /@example\.com$/);
+  assert.match(c.claim.claim_number, /^MOCK-/);
+  assert.match(c.claim.policy_number, /^MOCK-/);
+  assert.doesNotMatch(String(r.body), /actual[_ ]cash|\bacv\b|depreciation|Beverly|Ingram/i);
+});
