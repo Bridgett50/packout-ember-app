@@ -1,98 +1,212 @@
 # Photo attribution
 
-These demo photos come from the Open Images Dataset V7 (validation split). Open Images states that its images are listed as having a CC BY 2.0 license and asks users to verify each image's license; this repo keeps only images whose own license field is CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Images were resized to 512 px on the long edge; no other changes. Labels are Open Images human-verified image-level labels (annotations CC BY 4.0, Google LLC). The set is for a home-contents inventory. As of Nov 24, 2026, CT, it has 92 photos. Every kept frame was screened at full size during dev-time curation (see photos/review-log.tsv) using Grok Bot as a dev-time tool; Muse Ember is the only model used in the product/run path. A photo is excluded if it shows any of: real people or body parts (photos of people, and posters, portraits, magazine covers, or plaques that show a person, count as people); food or drink as the subject or visible in containers; flowers in water or vases with liquid (potted plants in soil may stay); live animals, or a picture of an animal; vehicles, real or toy (cars, bikes); readable personal or sign text (handwriting, notes, whiteboards, signs, price stickers, watermarks, posters with words, screens that are on, engraved inscriptions, gift cards, posted papers, hang tags, plant tags, stakes, or labels, product packaging marketing text, any paper documents (including in the background or seen through windows), and media covers or titles); image overlays of any kind (including added borders, rounded-corner frames, and vignettes); decorative animal or person patterns, and figurines, on household objects (painted animals or people on pottery, embroidered animals, stuffed-animal toys, towel animals). Floral and geometric patterns may stay. Brand names, model numbers, and control labels on appliances and equipment, maker's marks on furniture, and keyboard legends are allowed. Reasons for exclusions are in photos/excluded.txt. Images whose Flickr page did not show CC BY 2.0 when checked are also excluded (photos/license-check.tsv). No client photos are used anywhere in this project.
+This repo holds 206 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 38 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
 
-Source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html
+Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).
 
-- 45577cf10f4eac50: "DSC02461a" by Sam Churchill, https://www.flickr.com/photos/samchurchill/15863977505, CC BY 2.0. Label: Cabinetry.
-- 02d3d8579d152a67: "Charles and Ray Eames Exhitbit" by Tracy Hunter, https://www.flickr.com/photos/tracyhunter/21478594763, CC BY 2.0. Label: Chair.
-- 06df78346e1d333e: "Wood furniture" by Anugerah Jati, https://www.flickr.com/photos/indonesia-furniture/9476704985, CC BY 2.0. Label: Chest of drawers.
-- 0651ced5fb5f7a21: "Dinning area" by jgagnon, https://www.flickr.com/photos/jgagnon/8701308063, CC BY 2.0. Label: Couch.
-- 05aaa74d02f762d1: "Electric Guitar" by eurok, https://www.flickr.com/photos/21025851@N00/2169185956, CC BY 2.0. Label: Guitar.
-- 00d962525f1ea4e7: "normal_1319463631.547224" by no prev, https://www.flickr.com/photos/noprev/6276108767, CC BY 2.0. Label: Houseplant.
-- 1c638bccdd166c99: "Microwave UX Design" by David French, https://www.flickr.com/photos/thedonquixotic/16814556933, CC BY 2.0. Label: Microwave oven.
-- 08d19c47425abccb: "Sticky Keys" by Alan Levine, https://www.flickr.com/photos/cogdog/16898226575, CC BY 2.0. Label: Piano.
-- 50e978e23c0308bf: "1B, Bay window, adult children's bedroom, Sherwood Forest Court" by Deb Nystrom, https://www.flickr.com/photos/stella12/12932970774, CC BY 2.0. Label: Sofa bed.
-- 0c9b2fa4f623f229: "Old Sturbridge Village" by Carol, https://www.flickr.com/photos/puresugar/7732640476, CC BY 2.0. Label: Vase.
-- 06e011fbb8d24f19: "Cherchez l'intru" by *pascal*, https://www.flickr.com/photos/pascal-blachier/201886963, CC BY 2.0. Label: Chair.
-- 0f29a2812d951d97: "Street Furniture" by Fraser Smith, https://www.flickr.com/photos/frasshanghai/20679219800, CC BY 2.0. Label: Couch.
-- 0dc95bb47db93514: "26th TSGA Jamboree - 06" by brad_bechtel, https://www.flickr.com/photos/wellvis/4435812856, CC BY 2.0. Label: Guitar.
-- 66dcab823ea72a7c: "_MG_2255" by Lucas Young, https://www.flickr.com/photos/101318719@N08/10072274416, CC BY 2.0. Label: Lamp.
-- 2523ac25dfbfa2f8: "IMG_2003" by Design Build Love, https://www.flickr.com/photos/59265321@N03/5701698231, CC BY 2.0. Label: Microwave oven.
-- 258d4b14b0a13e52: "Both Options" by Lauren, https://www.flickr.com/photos/laurgasms/6939826084/, CC BY 2.0. Label: Oven.
-- 0e160088b30f6234: "2013-05-09_15-20-56_789" by aaron mccammon, https://www.flickr.com/photos/aaronmcc/8723194371, CC BY 2.0. Label: Piano.
-- 72aca4c6b3b6443d: "sofa" by María Marín, https://www.flickr.com/photos/mariadelao2011/5512026139, CC BY 2.0. Label: Sofa bed.
-- 04f2a253534fd099: "Old-school word processing" by Gavin  Llewellyn, https://www.flickr.com/photos/gavinjllewellyn/8587099403, CC BY 2.0. Label: Table.
-- 3243876480654953: "DSC_0066" by lynch_m_j, https://www.flickr.com/photos/mjlynch/8006013362, CC BY 2.0. Label: Washing machine.
-- 15f0965b63397a40: "La chambre d'esthétique De Stijl (Villa Cavrois, Croix)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/20059027984, CC BY 2.0. Label: Chest of drawers.
-- 17822ef8bada01c6: "13:11:14" by Edward Webb, https://www.flickr.com/photos/crazyeddie/1464829212, CC BY 2.0. Label: Clock.
-- 44615bece0a97866: "新しい無線マウス" by Koji Horaguchi, https://www.flickr.com/photos/horaguchi/3361793375, CC BY 2.0. Label: Computer keyboard.
-- 0eedb1a0d3b8ddae: "DSC_0207" by steve lodefink, https://www.flickr.com/photos/lodefink/4806460169, CC BY 2.0. Label: Guitar.
-- 0867ed7b739f753a: "部屋のサボテンからツノがニョキニョキ生えてきた。" by bizmac, https://www.flickr.com/photos/bizmac/5953713008, CC BY 2.0. Label: Houseplant.
-- 3692c7b2c4697ed9: "Rental" by Ben Andrews, https://www.flickr.com/photos/bandrews/16269340471, CC BY 2.0. Label: Microwave oven.
-- 93121159f9779350: "Printer" by husin.sani, https://www.flickr.com/photos/9009139@N08/971460930, CC BY 2.0. Label: Printer.
-- 05a6196f3a7edae2: "Untitled" by LinaMon, https://www.flickr.com/photos/linamon/2975037705, CC BY 2.0. Label: Table.
-- 1beff2cde64b62ab: "CIMG6089" by PRCC88, https://www.flickr.com/photos/54998581@N08/5246617962, CC BY 2.0. Label: Vase.
-- 18c8303c966a5ac6: "Kalahari Linen Pillow Covers" by Didriks, https://www.flickr.com/photos/dinnerseries/14272501960, CC BY 2.0. Label: Bed.
-- 0dd09cf15ce15412: "sit on me" by EvelynGiggles, https://www.flickr.com/photos/evelynishere/3642041101, CC BY 2.0. Label: Chair.
-- 1b64e9b0d9679064: "time card stamper" by mari, https://www.flickr.com/photos/birdies-perch/407497009, CC BY 2.0. Label: Clock.
-- 4948a8d435d70f7d: "Page Up - Page Down" by dkpto, https://www.flickr.com/photos/dkpto/2827671260, CC BY 2.0. Label: Computer keyboard.
-- 553144e7947c8314: "Teapot" by Jeremy Keith, https://www.flickr.com/photos/adactio/225392589/, CC BY 2.0. Label: Kettle.
-- 924d4695abfca81a: "Lamps" by Jun Seita, https://www.flickr.com/photos/jseita/15962569326, CC BY 2.0. Label: Lamp.
-- 1cd5479e1fc89343: "ARP-2600" by Ethan Hein, https://www.flickr.com/photos/ethanhein/2315299616, CC BY 2.0. Label: Piano.
-- 873875bcc2e76868: "Inn at the Park" by ShellVacationsHospitality, https://www.flickr.com/photos/28685147@N04/6711255573, CC BY 2.0. Label: Pillow.
-- 9913bc3a5ffdd64b: "IKEA STHLM" by Joakim Jardenberg, https://www.flickr.com/photos/jocke66/456776348, CC BY 2.0. Label: Sofa bed.
-- 084d79827d3d15d3: "Popsicle Bridge" by mechnine, https://www.flickr.com/photos/mechnine/5445048330, CC BY 2.0. Label: Table.
-- 29a533ddc9a19a46: "Vase art nouveau (Musée de l'île-de-France)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/21574331225, CC BY 2.0. Label: Vase.
-- 3d332e34175d8fb4: "Cleveland-Allerton Hotel (OHPTC)" by Ohio Redevelopment Projects - ODSA, https://www.flickr.com/photos/63837784@N08/6893011553, CC BY 2.0. Label: Washing machine.
-- 1f07d7d2f3db7c7e: "Pair of Camphorwood Cabinets" by KaDeWeGirl, https://www.flickr.com/photos/kadewegirl/3306945421, CC BY 2.0. Label: Chest of drawers.
-- 1cc968372ac03d88: "Tiempo pasado (color)" by Relampague, https://www.flickr.com/photos/relampague/4868939429/, CC BY 2.0. Label: Clock.
-- 12f351c0d464d69a: "Geige" by Daniel Timm, https://www.flickr.com/photos/maxilution/15303284953, CC BY 2.0. Label: Guitar.
-- 0d0883e0e0436553: "National Bonsai & Penjing Museum" by William Neuheisel, https://www.flickr.com/photos/wneuheisel/15730143342, CC BY 2.0. Label: Houseplant.
-- 67bad60ec0f7af00: "copper kettle" by sammydavisdog, https://www.flickr.com/photos/25559122@N06/4988243063, CC BY 2.0. Label: Kettle.
-- 9fbfc457317811cf: "lampara eclipse" by moonoa, https://www.flickr.com/photos/75393944@N03/8047167161, CC BY 2.0. Label: Lamp.
-- 216489e992cce2b6: "Accordion to Me..." by Orin Zebest, https://www.flickr.com/photos/orinrobertjohn/3369363243, CC BY 2.0. Label: Piano.
-- a45ae0f7162c07eb: "sofa" by kishisaka, https://www.flickr.com/photos/70681780@N00/3685357058, CC BY 2.0. Label: Sofa bed.
-- 10fb73ee47a33a83: "Moka Pot" by Bill Rice, https://www.flickr.com/photos/billrice/5904034582, CC BY 2.0. Label: Table.
-- 2b64b976ad4eb667: "Combination Vase" by Justin Kern, https://www.flickr.com/photos/justin_kern/7284667796/, CC BY 2.0. Label: Vase.
-- 3da0da4fe8e8b981: "Photo" by macbosse, https://www.flickr.com/photos/macbosse/15639516735, CC BY 2.0. Label: Washing machine.
-- 115ca6aa3522da5a: "@bjorn's" by ruben van eijk, https://www.flickr.com/photos/073/3177600926, CC BY 2.0. Label: Chair.
-- 749bd801be2b5be7: "Mmmmmmm" by Shawn Rossi, https://www.flickr.com/photos/shawnzlea/2249111402, CC BY 2.0. Label: Computer keyboard.
-- 7cf9458f30645774: "new mixer!" by agirlnamednee, https://www.flickr.com/photos/28072695@N03/4407383303/, CC BY 2.0. Label: Kettle.
-- c3fd5f3c65c29839: "Halleport market find" by Yabby, https://www.flickr.com/photos/yabby/239355144, CC BY 2.0. Label: Lamp.
-- 3133ea389286d3ec: "ちょっと触ってきた。Prophet-6。" by Kazuhisa OTSUBO, https://www.flickr.com/photos/cytech/19371051022, CC BY 2.0. Label: Piano.
-- cfa5389b9eeba8f1: "Our New Kenmore Side by side" by Garrette, https://www.flickr.com/photos/garrette/23396076, CC BY 2.0. Label: Refrigerator.
-- cb03eca4f09ca633: "For sale: Chesterfield four seater sofa" by Sebastiaan ter Burg, https://www.flickr.com/photos/ter-burg/14893463378, CC BY 2.0. Label: Sofa bed.
-- 13beffd1256dcb7b: "#studio #jumeirah #dubai #uae #dxb #mydubai #photography #lighting #camera #canon #nikon #hasselblad #horsemen #horsemanvcc #broncolor #scoro #generator #para88 #lightbar #softbox #movie #satellite #mobil #photoshoot #product #fashion #models" by George Shahda, https://www.flickr.com/photos/42063682@N06/18390693215, CC BY 2.0. Label: Table.
-- 31c5a21d1d2fb132: "Bandola llanera" by Cristóbal Alvarado Minic, https://www.flickr.com/photos/ctam/3380306253, CC BY 2.0. Label: Bed.
-- 12e4c0ed71c75b87: "tablechairs" by Kyle MacDonald, https://www.flickr.com/photos/kylemacdonald/71843031/, CC BY 2.0. Label: Chair.
-- 2e91f0a16c5b3555: "Sää" by Karri Huhtanen, https://www.flickr.com/photos/damork/4286026406, CC BY 2.0. Label: Clock.
-- 74fe00dcf307c42e: "Netbook" by Brandon Giesbrecht, https://www.flickr.com/photos/naturegeak/6146005190, CC BY 2.0. Label: Computer keyboard.
-- 9864b21f8c09959f: "EQ3 Crush Extended Chaise Lounge (x2) - $300 each" by Adam Dachis, https://www.flickr.com/photos/dachis/7696012010, CC BY 2.0. Label: Couch.
-- c65bef1decbceb5b: "26 June" by Carolyn Williams, https://www.flickr.com/photos/carolynwill/2757506625, CC BY 2.0. Label: Lamp.
-- b10730442db3217a: "DSC00117" by VFW National Home for Children, https://www.flickr.com/photos/vfwnationalhome/7003236191, CC BY 2.0. Label: Microwave oven.
-- 3272419aac29a2b4: "IMG_4369" by DenisHennessy, https://www.flickr.com/photos/dhennessy/4540019497, CC BY 2.0. Label: Piano.
-- e916dd0b766b2f40: "my crazy hotel room" by Rick Bradley, https://www.flickr.com/photos/rickbradley/4544545774, CC BY 2.0. Label: Sofa bed.
-- 2973a8567ac40ef6: "Actividades varias de la UPV" by Manuel, https://www.flickr.com/photos/martius/14265499791, CC BY 2.0. Label: Chest of drawers.
-- 82ec287514404742: "JKeyboard" by JuanKamilo, https://www.flickr.com/photos/60484182@N00/3330463411, CC BY 2.0. Label: Computer keyboard.
-- 9d848059d846a9f2: "DSC01197" by Richard Berg, https://www.flickr.com/photos/richardberg/9729141003, CC BY 2.0. Label: Couch.
-- c90603701b0371a9: "Burned Microwave" by Melinda, https://www.flickr.com/photos/melindarae/4255127797, CC BY 2.0. Label: Microwave oven.
-- 1ad333a66420128c: "Garage Workbench" by Steven and Sarah, https://www.flickr.com/photos/stevenandsarah/159090829, CC BY 2.0. Label: Table.
-- 61250918d5d7c7e5: "Large Drug Jar" by Scott Moore, https://www.flickr.com/photos/scottm/322171937/, CC BY 2.0. Label: Vase.
-- 56ba66c8050abfc3: "Rubbermaid HomeFree series closet system" by Rubbermaid Products, https://www.flickr.com/photos/rubbermaid/5093615278, CC BY 2.0. Label: Washing machine.
-- 1eddbeb71c160e03: "Design Blog Sociale - 3 July 2008 - Plastic Tube Chair by Rick Ivey" by SOCIALisBETTER, https://www.flickr.com/photos/27620885@N02/2634223296, CC BY 2.0. Label: Chair.
-- c6bbe756d89aaacf: "IMG_2664.JPG" by sylvar, https://www.flickr.com/photos/sylvar/5961454599, CC BY 2.0. Label: Couch.
-- 3070bed07f1a7adc: "Brüko &quot;Stumpy&quot; Prototype" by Lardy Fatboy, https://www.flickr.com/photos/125063549@N08/14401773560, CC BY 2.0. Label: Guitar.
-- 3f0f89141fe0a900: "Every time I touch you, I fall in love again !" by Nishanth Jois, https://www.flickr.com/photos/nishanthjois/4331442455, CC BY 2.0. Label: Piano.
-- 3bbc38b3beafe343: "Room at Activities Center Academia Sinica" by Khairil Yusof, https://www.flickr.com/photos/57634952@N00/2213960208, CC BY 2.0. Label: Bed.
-- 3d93458d9b114321: "SOLD: Oak 2-drawer file" by The Living Room, https://www.flickr.com/photos/thelivingroominkenmore/4336637884, CC BY 2.0. Label: Chest of drawers.
-- 98f25c64461ba4a2: "just_keys-wallpaper-2048x1152" by downloadsource.fr, https://www.flickr.com/photos/downloadsourcefr/14962166353, CC BY 2.0. Label: Computer keyboard.
-- cb1abb0fc94b341a: "Sofa Nr. 3" by Erich Ferdinand, https://www.flickr.com/photos/erix/2653797190, CC BY 2.0. Label: Couch.
-- 1d6468e90f600660: "Aloe-Vera-aka-Crocodiles-Tongue" by Phalinn Ooi, https://www.flickr.com/photos/phalinn/325284679, CC BY 2.0. Label: Houseplant.
-- 7cd3726cefd5dcc3: "DSCF3261a" by SantaRosa OLD SKOOL, https://www.flickr.com/photos/santarosa/2963119800, CC BY 2.0. Label: Vase.
-- 80a17b76041f644e: "Vešeraj  express laundry  EUNEXT Beograd" by jwalsh, https://www.flickr.com/photos/jwalsh_/2547917821, CC BY 2.0. Label: Washing machine.
-- 2830555fb925b7cd: "cozy little corner" by Erich Ferdinand, https://www.flickr.com/photos/erix/7677087262, CC BY 2.0. Label: Chair.
-- d6aeabaa3367dcaa: "Living Area" by jdeeringdavis, https://www.flickr.com/photos/hayesandjenn/4728474200, CC BY 2.0. Label: Couch.
-- 1d8766876ad7362a: "Image001" by N B, https://www.flickr.com/photos/blunt1/415038768, CC BY 2.0. Label: Houseplant.
-- fcecb8614f1b8c70: "Miele H 6760" by Stiftelsen Elektronikkbransjen, https://www.flickr.com/photos/elektronikkbransjen/10669145365, CC BY 2.0. Label: Microwave oven.
-- 44e6ff6555a759f3: "Art Déco" by Michela Simoncini, https://www.flickr.com/photos/comunicati/3059058725, CC BY 2.0. Label: Bed.
+- 45577cf10f4eac50: "DSC02461a" by Sam Churchill, https://www.flickr.com/photos/samchurchill/15863977505, CC BY 2.0. Label: Cabinetry. (photos/openimages/45577cf10f4eac50.jpg)
+- 02d3d8579d152a67: "Charles and Ray Eames Exhitbit" by Tracy Hunter, https://www.flickr.com/photos/tracyhunter/21478594763, CC BY 2.0. Label: Chair. (photos/openimages/02d3d8579d152a67.jpg)
+- 06df78346e1d333e: "Wood furniture" by Anugerah Jati, https://www.flickr.com/photos/indonesia-furniture/9476704985, CC BY 2.0. Label: Chest of drawers. (photos/openimages/06df78346e1d333e.jpg)
+- 0651ced5fb5f7a21: "Dinning area" by jgagnon, https://www.flickr.com/photos/jgagnon/8701308063, CC BY 2.0. Label: Couch. (photos/openimages/0651ced5fb5f7a21.jpg)
+- 05aaa74d02f762d1: "Electric Guitar" by eurok, https://www.flickr.com/photos/21025851@N00/2169185956, CC BY 2.0. Label: Guitar. (photos/openimages/05aaa74d02f762d1.jpg)
+- 00d962525f1ea4e7: "normal_1319463631.547224" by no prev, https://www.flickr.com/photos/noprev/6276108767, CC BY 2.0. Label: Houseplant. (photos/openimages/00d962525f1ea4e7.jpg)
+- 1c638bccdd166c99: "Microwave UX Design" by David French, https://www.flickr.com/photos/thedonquixotic/16814556933, CC BY 2.0. Label: Microwave oven. (photos/openimages/1c638bccdd166c99.jpg)
+- 08d19c47425abccb: "Sticky Keys" by Alan Levine, https://www.flickr.com/photos/cogdog/16898226575, CC BY 2.0. Label: Piano. (photos/openimages/08d19c47425abccb.jpg)
+- 50e978e23c0308bf: "1B, Bay window, adult children's bedroom, Sherwood Forest Court" by Deb Nystrom, https://www.flickr.com/photos/stella12/12932970774, CC BY 2.0. Label: Sofa bed. (photos/openimages/50e978e23c0308bf.jpg)
+- 0c9b2fa4f623f229: "Old Sturbridge Village" by Carol, https://www.flickr.com/photos/puresugar/7732640476, CC BY 2.0. Label: Vase. (photos/openimages/0c9b2fa4f623f229.jpg)
+- 06e011fbb8d24f19: "Cherchez l'intru" by *pascal*, https://www.flickr.com/photos/pascal-blachier/201886963, CC BY 2.0. Label: Chair. (photos/openimages/06e011fbb8d24f19.jpg)
+- 0f29a2812d951d97: "Street Furniture" by Fraser Smith, https://www.flickr.com/photos/frasshanghai/20679219800, CC BY 2.0. Label: Couch. (photos/openimages/0f29a2812d951d97.jpg)
+- 0dc95bb47db93514: "26th TSGA Jamboree - 06" by brad_bechtel, https://www.flickr.com/photos/wellvis/4435812856, CC BY 2.0. Label: Guitar. (photos/openimages/0dc95bb47db93514.jpg)
+- 66dcab823ea72a7c: "_MG_2255" by Lucas Young, https://www.flickr.com/photos/101318719@N08/10072274416, CC BY 2.0. Label: Lamp. (photos/openimages/66dcab823ea72a7c.jpg)
+- 2523ac25dfbfa2f8: "IMG_2003" by Design Build Love, https://www.flickr.com/photos/59265321@N03/5701698231, CC BY 2.0. Label: Microwave oven. (photos/openimages/2523ac25dfbfa2f8.jpg)
+- 258d4b14b0a13e52: "Both Options" by Lauren, https://www.flickr.com/photos/laurgasms/6939826084/, CC BY 2.0. Label: Oven. (photos/openimages/258d4b14b0a13e52.jpg)
+- 0e160088b30f6234: "2013-05-09_15-20-56_789" by aaron mccammon, https://www.flickr.com/photos/aaronmcc/8723194371, CC BY 2.0. Label: Piano. (photos/openimages/0e160088b30f6234.jpg)
+- 72aca4c6b3b6443d: "sofa" by María Marín, https://www.flickr.com/photos/mariadelao2011/5512026139, CC BY 2.0. Label: Sofa bed. (photos/openimages/72aca4c6b3b6443d.jpg)
+- 04f2a253534fd099: "Old-school word processing" by Gavin  Llewellyn, https://www.flickr.com/photos/gavinjllewellyn/8587099403, CC BY 2.0. Label: Table. (photos/openimages/04f2a253534fd099.jpg)
+- 3243876480654953: "DSC_0066" by lynch_m_j, https://www.flickr.com/photos/mjlynch/8006013362, CC BY 2.0. Label: Washing machine. (photos/openimages/3243876480654953.jpg)
+- 15f0965b63397a40: "La chambre d'esthétique De Stijl (Villa Cavrois, Croix)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/20059027984, CC BY 2.0. Label: Chest of drawers. (photos/openimages/15f0965b63397a40.jpg)
+- 17822ef8bada01c6: "13:11:14" by Edward Webb, https://www.flickr.com/photos/crazyeddie/1464829212, CC BY 2.0. Label: Clock. (photos/openimages/17822ef8bada01c6.jpg)
+- 44615bece0a97866: "新しい無線マウス" by Koji Horaguchi, https://www.flickr.com/photos/horaguchi/3361793375, CC BY 2.0. Label: Computer keyboard. (photos/openimages/44615bece0a97866.jpg)
+- 0eedb1a0d3b8ddae: "DSC_0207" by steve lodefink, https://www.flickr.com/photos/lodefink/4806460169, CC BY 2.0. Label: Guitar. (photos/openimages/0eedb1a0d3b8ddae.jpg)
+- 0867ed7b739f753a: "部屋のサボテンからツノがニョキニョキ生えてきた。" by bizmac, https://www.flickr.com/photos/bizmac/5953713008, CC BY 2.0. Label: Houseplant. (photos/openimages/0867ed7b739f753a.jpg)
+- 3692c7b2c4697ed9: "Rental" by Ben Andrews, https://www.flickr.com/photos/bandrews/16269340471, CC BY 2.0. Label: Microwave oven. (photos/openimages/3692c7b2c4697ed9.jpg)
+- 93121159f9779350: "Printer" by husin.sani, https://www.flickr.com/photos/9009139@N08/971460930, CC BY 2.0. Label: Printer. (photos/openimages/93121159f9779350.jpg)
+- 05a6196f3a7edae2: "Untitled" by LinaMon, https://www.flickr.com/photos/linamon/2975037705, CC BY 2.0. Label: Table. (photos/openimages/05a6196f3a7edae2.jpg)
+- 1beff2cde64b62ab: "CIMG6089" by PRCC88, https://www.flickr.com/photos/54998581@N08/5246617962, CC BY 2.0. Label: Vase. (photos/openimages/1beff2cde64b62ab.jpg)
+- 18c8303c966a5ac6: "Kalahari Linen Pillow Covers" by Didriks, https://www.flickr.com/photos/dinnerseries/14272501960, CC BY 2.0. Label: Bed. (photos/openimages/18c8303c966a5ac6.jpg)
+- 0dd09cf15ce15412: "sit on me" by EvelynGiggles, https://www.flickr.com/photos/evelynishere/3642041101, CC BY 2.0. Label: Chair. (photos/openimages/0dd09cf15ce15412.jpg)
+- 1b64e9b0d9679064: "time card stamper" by mari, https://www.flickr.com/photos/birdies-perch/407497009, CC BY 2.0. Label: Clock. (photos/openimages/1b64e9b0d9679064.jpg)
+- 4948a8d435d70f7d: "Page Up - Page Down" by dkpto, https://www.flickr.com/photos/dkpto/2827671260, CC BY 2.0. Label: Computer keyboard. (photos/openimages/4948a8d435d70f7d.jpg)
+- 553144e7947c8314: "Teapot" by Jeremy Keith, https://www.flickr.com/photos/adactio/225392589/, CC BY 2.0. Label: Kettle. (photos/openimages/553144e7947c8314.jpg)
+- 924d4695abfca81a: "Lamps" by Jun Seita, https://www.flickr.com/photos/jseita/15962569326, CC BY 2.0. Label: Lamp. (photos/openimages/924d4695abfca81a.jpg)
+- 1cd5479e1fc89343: "ARP-2600" by Ethan Hein, https://www.flickr.com/photos/ethanhein/2315299616, CC BY 2.0. Label: Piano. (photos/openimages/1cd5479e1fc89343.jpg)
+- 873875bcc2e76868: "Inn at the Park" by ShellVacationsHospitality, https://www.flickr.com/photos/28685147@N04/6711255573, CC BY 2.0. Label: Pillow. (photos/openimages/873875bcc2e76868.jpg)
+- 9913bc3a5ffdd64b: "IKEA STHLM" by Joakim Jardenberg, https://www.flickr.com/photos/jocke66/456776348, CC BY 2.0. Label: Sofa bed. (photos/openimages/9913bc3a5ffdd64b.jpg)
+- 084d79827d3d15d3: "Popsicle Bridge" by mechnine, https://www.flickr.com/photos/mechnine/5445048330, CC BY 2.0. Label: Table. (photos/openimages/084d79827d3d15d3.jpg)
+- 29a533ddc9a19a46: "Vase art nouveau (Musée de l'île-de-France)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/21574331225, CC BY 2.0. Label: Vase. (photos/openimages/29a533ddc9a19a46.jpg)
+- 3d332e34175d8fb4: "Cleveland-Allerton Hotel (OHPTC)" by Ohio Redevelopment Projects - ODSA, https://www.flickr.com/photos/63837784@N08/6893011553, CC BY 2.0. Label: Washing machine. (photos/openimages/3d332e34175d8fb4.jpg)
+- 1f07d7d2f3db7c7e: "Pair of Camphorwood Cabinets" by KaDeWeGirl, https://www.flickr.com/photos/kadewegirl/3306945421, CC BY 2.0. Label: Chest of drawers. (photos/openimages/1f07d7d2f3db7c7e.jpg)
+- 1cc968372ac03d88: "Tiempo pasado (color)" by Relampague, https://www.flickr.com/photos/relampague/4868939429/, CC BY 2.0. Label: Clock. (photos/openimages/1cc968372ac03d88.jpg)
+- 12f351c0d464d69a: "Geige" by Daniel Timm, https://www.flickr.com/photos/maxilution/15303284953, CC BY 2.0. Label: Guitar. (photos/openimages/12f351c0d464d69a.jpg)
+- 0d0883e0e0436553: "National Bonsai & Penjing Museum" by William Neuheisel, https://www.flickr.com/photos/wneuheisel/15730143342, CC BY 2.0. Label: Houseplant. (photos/openimages/0d0883e0e0436553.jpg)
+- 67bad60ec0f7af00: "copper kettle" by sammydavisdog, https://www.flickr.com/photos/25559122@N06/4988243063, CC BY 2.0. Label: Kettle. (photos/openimages/67bad60ec0f7af00.jpg)
+- 9fbfc457317811cf: "lampara eclipse" by moonoa, https://www.flickr.com/photos/75393944@N03/8047167161, CC BY 2.0. Label: Lamp. (photos/openimages/9fbfc457317811cf.jpg)
+- 216489e992cce2b6: "Accordion to Me..." by Orin Zebest, https://www.flickr.com/photos/orinrobertjohn/3369363243, CC BY 2.0. Label: Piano. (photos/openimages/216489e992cce2b6.jpg)
+- a45ae0f7162c07eb: "sofa" by kishisaka, https://www.flickr.com/photos/70681780@N00/3685357058, CC BY 2.0. Label: Sofa bed. (photos/openimages/a45ae0f7162c07eb.jpg)
+- 10fb73ee47a33a83: "Moka Pot" by Bill Rice, https://www.flickr.com/photos/billrice/5904034582, CC BY 2.0. Label: Table. (photos/openimages/10fb73ee47a33a83.jpg)
+- 2b64b976ad4eb667: "Combination Vase" by Justin Kern, https://www.flickr.com/photos/justin_kern/7284667796/, CC BY 2.0. Label: Vase. (photos/openimages/2b64b976ad4eb667.jpg)
+- 3da0da4fe8e8b981: "Photo" by macbosse, https://www.flickr.com/photos/macbosse/15639516735, CC BY 2.0. Label: Washing machine. (photos/openimages/3da0da4fe8e8b981.jpg)
+- 115ca6aa3522da5a: "@bjorn's" by ruben van eijk, https://www.flickr.com/photos/073/3177600926, CC BY 2.0. Label: Chair. (photos/openimages/115ca6aa3522da5a.jpg)
+- 749bd801be2b5be7: "Mmmmmmm" by Shawn Rossi, https://www.flickr.com/photos/shawnzlea/2249111402, CC BY 2.0. Label: Computer keyboard. (photos/openimages/749bd801be2b5be7.jpg)
+- 7cf9458f30645774: "new mixer!" by agirlnamednee, https://www.flickr.com/photos/28072695@N03/4407383303/, CC BY 2.0. Label: Kettle. (photos/openimages/7cf9458f30645774.jpg)
+- c3fd5f3c65c29839: "Halleport market find" by Yabby, https://www.flickr.com/photos/yabby/239355144, CC BY 2.0. Label: Lamp. (photos/openimages/c3fd5f3c65c29839.jpg)
+- 3133ea389286d3ec: "ちょっと触ってきた。Prophet-6。" by Kazuhisa OTSUBO, https://www.flickr.com/photos/cytech/19371051022, CC BY 2.0. Label: Piano. (photos/openimages/3133ea389286d3ec.jpg)
+- cfa5389b9eeba8f1: "Our New Kenmore Side by side" by Garrette, https://www.flickr.com/photos/garrette/23396076, CC BY 2.0. Label: Refrigerator. (photos/openimages/cfa5389b9eeba8f1.jpg)
+- cb03eca4f09ca633: "For sale: Chesterfield four seater sofa" by Sebastiaan ter Burg, https://www.flickr.com/photos/ter-burg/14893463378, CC BY 2.0. Label: Sofa bed. (photos/openimages/cb03eca4f09ca633.jpg)
+- 13beffd1256dcb7b: "#studio #jumeirah #dubai #uae #dxb #mydubai #photography #lighting #camera #canon #nikon #hasselblad #horsemen #horsemanvcc #broncolor #scoro #generator #para88 #lightbar #softbox #movie #satellite #mobil #photoshoot #product #fashion #models" by George Shahda, https://www.flickr.com/photos/42063682@N06/18390693215, CC BY 2.0. Label: Table. (photos/openimages/13beffd1256dcb7b.jpg)
+- 31c5a21d1d2fb132: "Bandola llanera" by Cristóbal Alvarado Minic, https://www.flickr.com/photos/ctam/3380306253, CC BY 2.0. Label: Bed. (photos/openimages/31c5a21d1d2fb132.jpg)
+- 12e4c0ed71c75b87: "tablechairs" by Kyle MacDonald, https://www.flickr.com/photos/kylemacdonald/71843031/, CC BY 2.0. Label: Chair. (photos/openimages/12e4c0ed71c75b87.jpg)
+- 2e91f0a16c5b3555: "Sää" by Karri Huhtanen, https://www.flickr.com/photos/damork/4286026406, CC BY 2.0. Label: Clock. (photos/openimages/2e91f0a16c5b3555.jpg)
+- 74fe00dcf307c42e: "Netbook" by Brandon Giesbrecht, https://www.flickr.com/photos/naturegeak/6146005190, CC BY 2.0. Label: Computer keyboard. (photos/openimages/74fe00dcf307c42e.jpg)
+- 9864b21f8c09959f: "EQ3 Crush Extended Chaise Lounge (x2) - $300 each" by Adam Dachis, https://www.flickr.com/photos/dachis/7696012010, CC BY 2.0. Label: Couch. (photos/openimages/9864b21f8c09959f.jpg)
+- c65bef1decbceb5b: "26 June" by Carolyn Williams, https://www.flickr.com/photos/carolynwill/2757506625, CC BY 2.0. Label: Lamp. (photos/openimages/c65bef1decbceb5b.jpg)
+- b10730442db3217a: "DSC00117" by VFW National Home for Children, https://www.flickr.com/photos/vfwnationalhome/7003236191, CC BY 2.0. Label: Microwave oven. (photos/openimages/b10730442db3217a.jpg)
+- 3272419aac29a2b4: "IMG_4369" by DenisHennessy, https://www.flickr.com/photos/dhennessy/4540019497, CC BY 2.0. Label: Piano. (photos/openimages/3272419aac29a2b4.jpg)
+- e916dd0b766b2f40: "my crazy hotel room" by Rick Bradley, https://www.flickr.com/photos/rickbradley/4544545774, CC BY 2.0. Label: Sofa bed. (photos/openimages/e916dd0b766b2f40.jpg)
+- 2973a8567ac40ef6: "Actividades varias de la UPV" by Manuel, https://www.flickr.com/photos/martius/14265499791, CC BY 2.0. Label: Chest of drawers. (photos/openimages/2973a8567ac40ef6.jpg)
+- 82ec287514404742: "JKeyboard" by JuanKamilo, https://www.flickr.com/photos/60484182@N00/3330463411, CC BY 2.0. Label: Computer keyboard. (photos/openimages/82ec287514404742.jpg)
+- 9d848059d846a9f2: "DSC01197" by Richard Berg, https://www.flickr.com/photos/richardberg/9729141003, CC BY 2.0. Label: Couch. (photos/openimages/9d848059d846a9f2.jpg)
+- c90603701b0371a9: "Burned Microwave" by Melinda, https://www.flickr.com/photos/melindarae/4255127797, CC BY 2.0. Label: Microwave oven. (photos/openimages/c90603701b0371a9.jpg)
+- 1ad333a66420128c: "Garage Workbench" by Steven and Sarah, https://www.flickr.com/photos/stevenandsarah/159090829, CC BY 2.0. Label: Table. (photos/openimages/1ad333a66420128c.jpg)
+- 61250918d5d7c7e5: "Large Drug Jar" by Scott Moore, https://www.flickr.com/photos/scottm/322171937/, CC BY 2.0. Label: Vase. (photos/openimages/61250918d5d7c7e5.jpg)
+- 56ba66c8050abfc3: "Rubbermaid HomeFree series closet system" by Rubbermaid Products, https://www.flickr.com/photos/rubbermaid/5093615278, CC BY 2.0. Label: Washing machine. (photos/openimages/56ba66c8050abfc3.jpg)
+- 1eddbeb71c160e03: "Design Blog Sociale - 3 July 2008 - Plastic Tube Chair by Rick Ivey" by SOCIALisBETTER, https://www.flickr.com/photos/27620885@N02/2634223296, CC BY 2.0. Label: Chair. (photos/openimages/1eddbeb71c160e03.jpg)
+- c6bbe756d89aaacf: "IMG_2664.JPG" by sylvar, https://www.flickr.com/photos/sylvar/5961454599, CC BY 2.0. Label: Couch. (photos/openimages/c6bbe756d89aaacf.jpg)
+- 3070bed07f1a7adc: "Brüko "Stumpy" Prototype" by Lardy Fatboy, https://www.flickr.com/photos/125063549@N08/14401773560, CC BY 2.0. Label: Guitar. (photos/openimages/3070bed07f1a7adc.jpg)
+- 3f0f89141fe0a900: "Every time I touch you, I fall in love again !" by Nishanth Jois, https://www.flickr.com/photos/nishanthjois/4331442455, CC BY 2.0. Label: Piano. (photos/openimages/3f0f89141fe0a900.jpg)
+- 3bbc38b3beafe343: "Room at Activities Center Academia Sinica" by Khairil Yusof, https://www.flickr.com/photos/57634952@N00/2213960208, CC BY 2.0. Label: Bed. (photos/openimages/3bbc38b3beafe343.jpg)
+- 3d93458d9b114321: "SOLD: Oak 2-drawer file" by The Living Room, https://www.flickr.com/photos/thelivingroominkenmore/4336637884, CC BY 2.0. Label: Chest of drawers. (photos/openimages/3d93458d9b114321.jpg)
+- 98f25c64461ba4a2: "just_keys-wallpaper-2048x1152" by downloadsource.fr, https://www.flickr.com/photos/downloadsourcefr/14962166353, CC BY 2.0. Label: Computer keyboard. (photos/openimages/98f25c64461ba4a2.jpg)
+- cb1abb0fc94b341a: "Sofa Nr. 3" by Erich Ferdinand, https://www.flickr.com/photos/erix/2653797190, CC BY 2.0. Label: Couch. (photos/openimages/cb1abb0fc94b341a.jpg)
+- 1d6468e90f600660: "Aloe-Vera-aka-Crocodiles-Tongue" by Phalinn Ooi, https://www.flickr.com/photos/phalinn/325284679, CC BY 2.0. Label: Houseplant. (photos/openimages/1d6468e90f600660.jpg)
+- 7cd3726cefd5dcc3: "DSCF3261a" by SantaRosa OLD SKOOL, https://www.flickr.com/photos/santarosa/2963119800, CC BY 2.0. Label: Vase. (photos/openimages/7cd3726cefd5dcc3.jpg)
+- 80a17b76041f644e: "Vešeraj  express laundry  EUNEXT Beograd" by jwalsh, https://www.flickr.com/photos/jwalsh_/2547917821, CC BY 2.0. Label: Washing machine. (photos/openimages/80a17b76041f644e.jpg)
+- 2830555fb925b7cd: "cozy little corner" by Erich Ferdinand, https://www.flickr.com/photos/erix/7677087262, CC BY 2.0. Label: Chair. (photos/openimages/2830555fb925b7cd.jpg)
+- d6aeabaa3367dcaa: "Living Area" by jdeeringdavis, https://www.flickr.com/photos/hayesandjenn/4728474200, CC BY 2.0. Label: Couch. (photos/openimages/d6aeabaa3367dcaa.jpg)
+- 1d8766876ad7362a: "Image001" by N B, https://www.flickr.com/photos/blunt1/415038768, CC BY 2.0. Label: Houseplant. (photos/openimages/1d8766876ad7362a.jpg)
+- fcecb8614f1b8c70: "Miele H 6760" by Stiftelsen Elektronikkbransjen, https://www.flickr.com/photos/elektronikkbransjen/10669145365, CC BY 2.0. Label: Microwave oven. (photos/openimages/fcecb8614f1b8c70.jpg)
+- 44e6ff6555a759f3: "Art Déco" by Michela Simoncini, https://www.flickr.com/photos/comunicati/3059058725, CC BY 2.0. Label: Bed. (photos/openimages/44e6ff6555a759f3.jpg)
+- a350fd1b187d4244: "Layout" by Amir Yalon, https://www.flickr.com/photos/yxejamir/3863772225, CC BY 2.0. Label: Computer keyboard. (photos/openimages/a350fd1b187d4244.jpg)
+- 41b47a112a05f195: "IMG_5989" by pickerington central softball, https://www.flickr.com/photos/7445797@N04/6047202199/, CC BY 2.0. Label: Guitar. (photos/openimages/41b47a112a05f195.jpg)
+- 5807f929da225781: "piano" by frontriver, https://www.flickr.com/photos/greensurvey/502090668, CC BY 2.0. Label: Piano. (photos/openimages/5807f929da225781.jpg)
+- ace2ac95d203f172: "IMG_2403.JPG" by sylvar, https://www.flickr.com/photos/sylvar/5751935285, CC BY 2.0. Label: Washing machine. (photos/openimages/ace2ac95d203f172.jpg)
+- 68e8e0f5c126fd1b: "Keys" by denvie balidoy, https://www.flickr.com/photos/denvie/4041542835, CC BY 2.0. Label: Piano. (photos/openimages/68e8e0f5c126fd1b.jpg)
+- 50c91362e9bc580f: "No fighting over the pillow" by Rev Stan, https://www.flickr.com/photos/revstan/4447545030, CC BY 2.0. Label: Bed. (photos/openimages/50c91362e9bc580f.jpg)
+- bfe4e92a6abafe46: "Macbook-Tastatur" by Björn Láczay, https://www.flickr.com/photos/dustpuppy/7604089730, CC BY 2.0. Label: Computer keyboard. (photos/openimages/bfe4e92a6abafe46.jpg)
+- 4e3f0daf8e5e2307: "Armoire en bambou (L'esprit Mingei, Musée du Quai Branly)" by Jean-Pierre Dalbéra, https://www.flickr.com/photos/dalbera/3036084010, CC BY 2.0. Label: Chest of drawers. (photos/openimages/4e3f0daf8e5e2307.jpg)
+- caede041e92b55c7: "Behold the untouched keyboard" by Robert, https://www.flickr.com/photos/jemimus/4906739233, CC BY 2.0. Label: Computer keyboard. (photos/openimages/caede041e92b55c7.jpg)
+- 65edcf161fdaa5d3: "Taylor, Acoustic Guitar" by Luke Lawreszuk, https://www.flickr.com/photos/luke-photography/13215638364, CC BY 2.0. Label: Guitar. (photos/openimages/65edcf161fdaa5d3.jpg)
+- 2250c417f8fdede6: "Pink Rosetta" by Dodo-Bird, https://www.flickr.com/photos/dodo-bird/4233805799, CC BY 2.0. Label: Houseplant. (photos/openimages/2250c417f8fdede6.jpg)
+- 6fd58d1393876837: "haggard keyboard" by Rinaldo Wurglitsch, https://www.flickr.com/photos/wurglitsch/5402015038, CC BY 2.0. Label: Piano. (photos/openimages/6fd58d1393876837.jpg)
+- 88f9b29c0b113b5e: "Karlovy Vary, Czech Republic" by Jirka Matousek, https://www.flickr.com/photos/jirka_matousek/8418971727, CC BY 2.0. Label: Vase. (photos/openimages/88f9b29c0b113b5e.jpg)
+- cabbf79c0a4e40e6: "Rappahannock River Valley National Wildlife Refuge" by US Fish and Wildlife Service - Recovery Act Team, https://www.flickr.com/photos/fws-recovery-act-projects/5164137805, CC BY 2.0. Label: Washing machine. (photos/openimages/cabbf79c0a4e40e6.jpg)
+- 97e230c056f95b45: "33/365" by Sarah Buckley, https://www.flickr.com/photos/17207222@N02/5413387613, CC BY 2.0. Label: Clock. (photos/openimages/97e230c056f95b45.jpg)
+- 6d02c3a4f0fbe7d1: "Memphis in May" by US Embassy Sweden, https://www.flickr.com/photos/usembsweden/8656774285, CC BY 2.0. Label: Guitar. (photos/openimages/6d02c3a4f0fbe7d1.jpg)
+- cf5a7db2da4df56c: "nocapslock" by zonderr, https://www.flickr.com/photos/14175729@N05/8511174878, CC BY 2.0. Label: Computer keyboard. (photos/openimages/cf5a7db2da4df56c.jpg)
+- 6dabc38dbc66624d: "Orpheum Mandolin" by themusicgrove, https://www.flickr.com/photos/65300004@N06/5975395199, CC BY 2.0. Label: Guitar. (photos/openimages/6dabc38dbc66624d.jpg)
+- 745ecce261f9f46f: "Texture: Piano 1" by Jeric Santiago, https://www.flickr.com/photos/dawgbyte77/3053001508, CC BY 2.0. Label: Piano. (photos/openimages/745ecce261f9f46f.jpg)
+- e3a41aa21875053e: "FINALLY #plumbed #mechamielazilla" by Simon Doggett, https://www.flickr.com/photos/simondee/6238099635, CC BY 2.0. Label: Washing machine. (photos/openimages/e3a41aa21875053e.jpg)
+- 3030fcc2b2c9e66c: "Petaluma Adobe State Historic Park" by flippinyank, https://www.flickr.com/photos/26326001@N08/10918668296, CC BY 2.0. Label: Chair. (photos/openimages/3030fcc2b2c9e66c.jpg)
+- cfbd0ea8d3acc635: "Vitronics XPM3m 820 Reflow Oven" by SparkFun Electronics, https://www.flickr.com/photos/sparkfun/16222925751, CC BY 2.0. Label: Computer keyboard. (photos/openimages/cfbd0ea8d3acc635.jpg)
+- 70c56fae91ec8584: "Fender Stratocaster, bridge and pickups" by Jonathan Aquino, https://www.flickr.com/photos/jonathanaquino/3397238855, CC BY 2.0. Label: Guitar. (photos/openimages/70c56fae91ec8584.jpg)
+- 5063ad3b52a8e931: "16-laundry" by Kristen Wheatley, https://www.flickr.com/photos/maine-homeseller/11294535816, CC BY 2.0. Label: Chest of drawers. (photos/openimages/5063ad3b52a8e931.jpg)
+- b819103d6933da36: "Bornholmerur" by Ma1974, https://www.flickr.com/photos/ma1974/442072730, CC BY 2.0. Label: Clock. (photos/openimages/b819103d6933da36.jpg)
+- 811bef6233f25e4b: "IMG_9569" by Daniil Ulanov, https://www.flickr.com/photos/matrixd/8648318486, CC BY 2.0. Label: Guitar. (photos/openimages/811bef6233f25e4b.jpg)
+- eaa9828fea069047: "Whoops..." by whatleydude, https://www.flickr.com/photos/whatleydude/3674470393/, CC BY 2.0. Label: Washing machine. (photos/openimages/eaa9828fea069047.jpg)
+- defb4911c2df3880: "Slut Keyboard prank" by Morten Skogly, https://www.flickr.com/photos/mskogly/151147943, CC BY 2.0. Label: Computer keyboard. (photos/openimages/defb4911c2df3880.jpg)
+- 2e3ff32cd2fe4db9: "IMG_0186" by Caz and Craig Makepeace, https://www.flickr.com/photos/teammakepeace/5243275759, CC BY 2.0. Label: Houseplant. (photos/openimages/2e3ff32cd2fe4db9.jpg)
+- 83067e4e0f3c7806: "Debain_10" by DTDohler, https://www.flickr.com/photos/dtdohler/2240133408, CC BY 2.0. Label: Piano. (photos/openimages/83067e4e0f3c7806.jpg)
+- 83c3960da869d8c8: "Crushed2" by Larry Jacobsen, https://www.flickr.com/photos/ljguitar/389896112, CC BY 2.0. Label: Guitar. (photos/openimages/83c3960da869d8c8.jpg)
+- 86291eee68f3b6f4: "guitarscape" by Luis de Bethencourt, https://www.flickr.com/photos/luisbg/2083442797, CC BY 2.0. Label: Guitar. (photos/openimages/86291eee68f3b6f4.jpg)
+- 598ce21cc779ff81: "IMG_6516" by garycaspelich, https://www.flickr.com/photos/60865163@N00/14684806001, CC BY 2.0. Label: Chest of drawers. (photos/openimages/598ce21cc779ff81.jpg)
+- 94c33fbd56f8ec2a: "ヤマハピアノ" by Yasuhiko Ito, https://www.flickr.com/photos/tranztec/3091358361, CC BY 2.0. Label: Piano. (photos/openimages/94c33fbd56f8ec2a.jpg)
+- 6c582f286b611dbb: "Bedroom (2)" by Daniel Milner, https://www.flickr.com/photos/hectorthebat/2331768482, CC BY 2.0. Label: Bed. (photos/openimages/6c582f286b611dbb.jpg)
+- 326c062e0b66f5af: "day three" by fishermansdaughter, https://www.flickr.com/photos/fishermansdaughter/3222292693, CC BY 2.0. Label: Houseplant. (photos/openimages/326c062e0b66f5af.jpg)
+- 9d6ecdd93b153afd: "Görlitz" by Kimberly Vardeman, https://www.flickr.com/photos/kimberlykv/20639030309, CC BY 2.0. Label: Piano. (photos/openimages/9d6ecdd93b153afd.jpg)
+- 8a2a44b291ef8582: "Takamine G Series EG440C" by Michael Neel, https://www.flickr.com/photos/scoregasm/4710093941, CC BY 2.0. Label: Guitar. (photos/openimages/8a2a44b291ef8582.jpg)
+- 9d6f24839bf2d5d6: "Limited Edition" by J B, https://www.flickr.com/photos/lobsterstew/3798924793, CC BY 2.0. Label: Piano. (photos/openimages/9d6f24839bf2d5d6.jpg)
+- 74c9a0c1ab44e47f: "Browallshof, ett bra hotell" by Jonas Nordström, https://www.flickr.com/photos/windyjonas/17363635246, CC BY 2.0. Label: Bed. (photos/openimages/74c9a0c1ab44e47f.jpg)
+- ab34671a51453297: "detail_487" by Leeds Piano Competition 2015, https://www.flickr.com/photos/124497826@N08/14121388525, CC BY 2.0. Label: Piano. (photos/openimages/ab34671a51453297.jpg)
+- ac5cc082416b1f29: "Pullovers" by Eduardo Otubo, https://www.flickr.com/photos/otubo/3802872488, CC BY 2.0. Label: Piano. (photos/openimages/ac5cc082416b1f29.jpg)
+- 45d25f290b3eff63: "work (chair)" by Jeffrey Schwartz, https://www.flickr.com/photos/jeffschwartz/47871000, CC BY 2.0. Label: Chair. (photos/openimages/45d25f290b3eff63.jpg)
+- 917be97d4553b0b9: "Oscar Schmidt Koa Ukulele (OU5)" by Massimo Barbieri, https://www.flickr.com/photos/massimobarbieri/177668730, CC BY 2.0. Label: Guitar. (photos/openimages/917be97d4553b0b9.jpg)
+- 7c3b876233adde13: "Untitled" by Zaldy Camerino, https://www.flickr.com/photos/donblimey/6267135593, CC BY 2.0. Label: Bed. (photos/openimages/7c3b876233adde13.jpg)
+- 48c09918a72118a1: "sits" by geir tønnessen, https://www.flickr.com/photos/nuddaladden/9858503753, CC BY 2.0. Label: Chair. (photos/openimages/48c09918a72118a1.jpg)
+- 48f051819927ee14: "1 Jan 2007 (50's fashion ?)" by wonderferret, https://www.flickr.com/photos/wonderferret/340557005, CC BY 2.0. Label: Chair. (photos/openimages/48f051819927ee14.jpg)
+- 3f26f78e96430d20: "黑骨芒" by bellergy2, https://www.flickr.com/photos/bellergy/4045851079, CC BY 2.0. Label: Houseplant. (photos/openimages/3f26f78e96430d20.jpg)
+- a78dfda338e4df0f: "blijft een geweldig lekker ding" by Marco Raaphorst, https://www.flickr.com/photos/raaphorst/11449236116, CC BY 2.0. Label: Guitar. (photos/openimages/a78dfda338e4df0f.jpg)
+- b2e3d40273f8da5b: "石 Fernandes FLG-70 VX" by yoppy, https://www.flickr.com/photos/spilt-milk/4060414038, CC BY 2.0. Label: Guitar. (photos/openimages/b2e3d40273f8da5b.jpg)
+- 8a01d74cbf72e782: "bed room2-before" by Tami Hills, https://www.flickr.com/photos/clutterbusters/2393478061, CC BY 2.0. Label: Bed. (photos/openimages/8a01d74cbf72e782.jpg)
+- d1aa33f5417da9a7: "Roland SH-5" by Mads Bødker, https://www.flickr.com/photos/boedker/93511604, CC BY 2.0. Label: Piano. (photos/openimages/d1aa33f5417da9a7.jpg)
+- 520b9c2ed1244b44: "Red Chair" by Chad Kainz, https://www.flickr.com/photos/smaedli/3271555084, CC BY 2.0. Label: Chair. (photos/openimages/520b9c2ed1244b44.jpg)
+- a23e5cf055323737: "Bajomesada" by Vivienda Digna, https://www.flickr.com/photos/fundacionsagradafamilia/5666313684, CC BY 2.0. Label: Chest of drawers. (photos/openimages/a23e5cf055323737.jpg)
+- c789860e81b0f2f9: "Lani" by Andy Nguyen, https://www.flickr.com/photos/bigburpsx3/4165501682, CC BY 2.0. Label: Guitar. (photos/openimages/c789860e81b0f2f9.jpg)
+- d6c3e0bdeae8d384: "Replica of late 15th-century clavicytherium" by Tim Walker, https://www.flickr.com/photos/timjoyfamily/2334324650, CC BY 2.0. Label: Piano. (photos/openimages/d6c3e0bdeae8d384.jpg)
+- ceda9adb4e88fc8e: "Lute" by Ching, https://www.flickr.com/photos/36302473@N03/8480509267, CC BY 2.0. Label: Guitar. (photos/openimages/ceda9adb4e88fc8e.jpg)
+- da182095a1a7c104: "Piano" by Sean MacEntee, https://www.flickr.com/photos/smemon/5918574392, CC BY 2.0. Label: Piano. (photos/openimages/da182095a1a7c104.jpg)
+- 571e87b93aecab33: "020 Chair and a Half" by Rodney, https://www.flickr.com/photos/rjhuttondfw/2849276810, CC BY 2.0. Label: Chair. (photos/openimages/571e87b93aecab33.jpg)
+- de75b186a53ac209: "Yamaha Motion Bass III Super Edition 1987" by Ray Larabie, https://www.flickr.com/photos/27117620@N06/6324786464, CC BY 2.0. Label: Guitar. (photos/openimages/de75b186a53ac209.jpg)
+- e409ffcb1268a606: "In the Land of No Tomorrow" by Garry Knight, https://www.flickr.com/photos/garryknight/20797378390, CC BY 2.0. Label: Piano. (photos/openimages/e409ffcb1268a606.jpg)
+- 9afab31afacbba12: "wardrobe revamp" by Sean MacEntee, https://www.flickr.com/photos/smemon/4951453299, CC BY 2.0. Label: Bed. (photos/openimages/9afab31afacbba12.jpg)
+- c8096c36b36d8f3b: "Dresser" by Jeremy T. Hetzel, https://www.flickr.com/photos/jthetzel/7807920818, CC BY 2.0. Label: Chest of drawers. (photos/openimages/c8096c36b36d8f3b.jpg)
+- 4a058b85ecb93098: "bonsai garden" by Micah Sheldon, https://www.flickr.com/photos/30709234@N02/5714642920, CC BY 2.0. Label: Houseplant. (photos/openimages/4a058b85ecb93098.jpg)
+- ea64670b316f8a66: "$150 - Yamaha Portable Grand DGX-205 (Picture 2 of 4)" by jenelleconner, https://www.flickr.com/photos/85720386@N03/7863869784, CC BY 2.0. Label: Piano. (photos/openimages/ea64670b316f8a66.jpg)
+- a359ca53d4609faa: "Belum Rainforest Resort Room 206" by wdominic, https://www.flickr.com/photos/ah-wong/2709289087, CC BY 2.0. Label: Bed. (photos/openimages/a359ca53d4609faa.jpg)
+- ce10b909451393b7: "DSC09482" by Dakil Auctioneers, https://www.flickr.com/photos/29694550@N06/14335008168, CC BY 2.0. Label: Chest of drawers. (photos/openimages/ce10b909451393b7.jpg)
+- a86c99772420c77e: "FDIC rooms are big!" by Joe Hall, https://www.flickr.com/photos/joebeone/5450156588, CC BY 2.0. Label: Bed. (photos/openimages/a86c99772420c77e.jpg)
+- 5ea13fbbd1a1474f: "IMG_7927" by M Nemoianu, https://www.flickr.com/photos/86757740@N00/5845638985/, CC BY 2.0. Label: Chair. (photos/openimages/5ea13fbbd1a1474f.jpg)
+- f60e235437422b5d: "Golden Keys" by Ron Bulovs, https://www.flickr.com/photos/ironink/11456839493, CC BY 2.0. Label: Piano. (photos/openimages/f60e235437422b5d.jpg)
+- a0f881141625f648: "Collectibles" by Cambodia4kids.org Beth Kanter, https://www.flickr.com/photos/cambodia4kidsorg/3605335896, CC BY 2.0. Label: Chest of drawers. (photos/openimages/a0f881141625f648.jpg)
+- e1dd4965674e5181: "IMG_5360" by baudman , https://www.flickr.com/photos/baudman/3454478865, CC BY 2.0. Label: Guitar. (photos/openimages/e1dd4965674e5181.jpg)
+- feb70e5c996fcb5e: "IMG_3568_3Kpx" by yeomanshaskell, https://www.flickr.com/photos/yeomanshaskell/6020598617, CC BY 2.0. Label: Chest of drawers. (photos/openimages/feb70e5c996fcb5e.jpg)
+- c2b9ea7fa6acb336: "Deluxe accomodations" by FairbanksMike, https://www.flickr.com/photos/fairbanksmike/7166426781, CC BY 2.0. Label: Bed. (photos/openimages/c2b9ea7fa6acb336.jpg)
+- ed897e3c646c618c: "Eight years later" by Laurie Avocado, https://www.flickr.com/photos/auntylaurie/14541634628, CC BY 2.0. Label: Chest of drawers. (photos/openimages/ed897e3c646c618c.jpg)
+- cbc8443a05cf29cc: "Mosquito net" by Malcolm Manners, https://www.flickr.com/photos/mmmavocado/5989290539, CC BY 2.0. Label: Bed. (photos/openimages/cbc8443a05cf29cc.jpg)
+- 2851513807: "Windy basement" by AMagill, https://www.flickr.com/photos/85473033@N00/2851513807, CC BY 2.0. Label: Fire damage. (photos/damaged/2851513807.jpg)
+- 8087037016: "1. sal" by Friborg Photography, https://www.flickr.com/photos/59108951@N07/8087037016, CC BY 2.0. Label: Water damage. (photos/damaged/8087037016.jpg)
+- 8305411748: "Basement Flooding - 1" by CarlosPacheco, https://www.flickr.com/photos/48678427@N06/8305411748, CC BY 2.0. Label: Flood damage. (photos/damaged/8305411748.jpg)
+- 6379729531: "Flooded basement" by carlpenergy, https://www.flickr.com/photos/70237334@N04/6379729531, CC BY 2.0. Label: Flood damage. (photos/damaged/6379729531.jpg)
+- 8304364831: "Basement Flooding - 4" by Carlos Pacheco, https://www.flickr.com/photos/carlos-pacheco/8304364831, CC BY 2.0. Label: Flood damage. (photos/damaged/8304364831.jpg)
+- 8304365121: "Basement Flooding - 5" by Carlos Pacheco, https://www.flickr.com/photos/carlos-pacheco/8304365121, CC BY 2.0. Label: Flood damage. (photos/damaged/8304365121.jpg)
+- 8305412478: "Basement Flooding - 3" by Carlos Pacheco, https://www.flickr.com/photos/carlos-pacheco/8305412478, CC BY 2.0. Label: Flood damage. (photos/damaged/8305412478.jpg)
+- 9862474443: "The state of my basement" by Andrew Magill, https://www.flickr.com/photos/amagill/9862474443, CC BY 2.0. Label: Flood damage. (photos/damaged/9862474443.jpg)
+- 3676105866: "flooded basement" by paphko, https://www.flickr.com/photos/paphko/3676105866, CC BY 2.0. Label: Flood damage. (photos/damaged/3676105866.jpg)
+- 2385642067: "379-living room during" by Tami Hills, https://www.flickr.com/photos/clutterbusters/2385642067, CC BY 2.0. Label: Flood damage. (photos/damaged/2385642067.jpg)
+- 165971739: "Kitchen" by Bart Everson, https://www.flickr.com/photos/editor/165971739, CC BY 2.0. Label: Flood damage. (photos/damaged/165971739.jpg)
+- 16141023699: "Begrimed Kitchen" by darkday, https://www.flickr.com/photos/drainrat/16141023699, CC BY 2.0. Label: Flood damage. (photos/damaged/16141023699.jpg)
+- 16117412039: "Mudna Mess" by darkday, https://www.flickr.com/photos/drainrat/16117412039, CC BY 2.0. Label: Flood damage. (photos/damaged/16117412039.jpg)
+- 3720159299: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/3720159299, CC BY 2.0. Label: Water damage. (photos/damaged/3720159299.jpg)
+- 197287527: "Ceiling" by Bart Everson, https://www.flickr.com/photos/editor/197287527, CC BY 2.0. Label: Water damage. (photos/damaged/197287527.jpg)
+- 1225448309: "Water damage to ceiling on 4th floor" by Wendt Commons, https://www.flickr.com/photos/wendt-library/1225448309, CC BY 2.0. Label: Water damage. (photos/damaged/1225448309.jpg)
+- 8050717751: "Fire damaged kitchen" by perthhdproductions, https://www.flickr.com/photos/perthhdproductions/8050717751/, CC BY 2.0. Label: Fire damage. (photos/damaged/8050717751.jpg)
+- 8050706591: "Burnt out abandoned kitchen, Troon Court Bentley | Smoke/fir… | Flickr" by perthhdproductions, https://www.flickr.com/photos/perthhdproductions/8050706591/, CC BY 2.0. Label: Fire damage. (photos/damaged/8050706591.jpg)
+- 4955639323: "Fire 824 - Living room" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4955639323/, CC BY 2.0. Label: Smoke damage. (photos/damaged/4955639323.jpg)
+- 4956230878: "Fire 824 - Rt. side bedroom ceiling" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4956230878/, CC BY 2.0. Label: Water damage. (photos/damaged/4956230878.jpg)
+- 378732546: "household archaeology" by liz west, https://www.flickr.com/photos/calliope/378732546/, CC BY 2.0. Label: Water damage. (photos/damaged/378732546.jpg)
+- 19848478973: "Abandoned Nursing Home | South Wales | Lee Russell | Flickr" by Outpost 51, https://www.flickr.com/photos/outpost51/19848478973/, CC BY 2.0. Label: Fire damage. (photos/damaged/19848478973.jpg)
+- 13262372505: "Burnt & Abandoned Lounge Room" by darkday, https://www.flickr.com/photos/drainrat/13262372505/, CC BY 2.0. Label: Fire damage. (photos/damaged/13262372505.jpg)
+- 14026976904: "Skate No More" by darkday, https://www.flickr.com/photos/drainrat/14026976904/, CC BY 2.0. Label: Fire damage. (photos/damaged/14026976904.jpg)
+- 54308265975: "Remedial fire smoke damage on walls and ceiling | Tenant set… | Flickr" by 666isMONEY ☮ ♥ & ☠, https://www.flickr.com/photos/666_is_money/54308265975/, CC BY 2.0. Label: Smoke damage. (photos/damaged/54308265975.jpg)
+- 4312231215: "This is the good side of the wall - the one with minimal d… | Flickr" by plymouths, https://www.flickr.com/photos/plymouths/4312231215/, CC BY 2.0. Label: Water damage. (photos/damaged/4312231215.jpg)
+- 1805908410: "Mold Remediation" by thirteenthbat, https://www.flickr.com/photos/awarmplace/1805908410/, CC BY 2.0. Label: Water damage. (photos/damaged/1805908410.jpg)
+- 1805938216: "Water Damage" by thirteenthbat, https://www.flickr.com/photos/awarmplace/1805938216/, CC BY 2.0. Label: Water damage. (photos/damaged/1805938216.jpg)
+- 1805921382: "Ceiling Replacement" by thirteenthbat, https://www.flickr.com/photos/awarmplace/1805921382/, CC BY 2.0. Label: Water damage. (photos/damaged/1805921382.jpg)
+- 49856975226: "Moldy Bedroom Carrollton New Orleans after Katrina" by Infrogmation of New Orleans, https://www.flickr.com/photos/infrogmation/49856975226/, CC BY 2.0. Label: Water damage. (photos/damaged/49856975226.jpg)
+- 49856432598: "Moldy Bedroom Carrollton New Orleans after Katrina" by Infrogmation of New Orleans, https://www.flickr.com/photos/infrogmation/49856432598/, CC BY 2.0. Label: Water damage. (photos/damaged/49856432598.jpg)
+- 47530219: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/47530219/, CC BY 2.0. Label: Flood damage. (photos/damaged/47530219.jpg)
+- 14036237386: "2014-02-27" by Josh Lee, https://www.flickr.com/photos/joshleejosh/14036237386/, CC BY 2.0. Label: Water damage. (photos/damaged/14036237386.jpg)
+- 16073755425: "Entrance to Master Bath" by Leslie Gottlieb, https://www.flickr.com/photos/lesliepear/16073755425/, CC BY 2.0. Label: Water damage. (photos/damaged/16073755425.jpg)
+- 47482628: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/47482628/, CC BY 2.0. Label: Water damage. (photos/damaged/47482628.jpg)
+- 9102938402: "cement floor and adhesive" by Jo Naylor, https://www.flickr.com/photos/pandora_6666/9102938402/, CC BY 2.0. Label: Water damage. (photos/damaged/9102938402.jpg)
+- 3759659365: "Water Damage 2009" by mrwynd, https://www.flickr.com/photos/mrwynd/3759659365/, CC BY 2.0. Label: Water damage. (photos/damaged/3759659365.jpg)
+- 80846109: "Theres a hole in my Ceiling dear lisa dear Lisa" by Les Chatfield, https://www.flickr.com/photos/elsie/80846109/, CC BY 2.0. Label: Water damage. (photos/damaged/80846109.jpg)

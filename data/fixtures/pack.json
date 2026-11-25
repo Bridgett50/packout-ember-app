@@ -1,6 +1,6 @@
 {
   "mock": true,
-  "label": "MOCK fixture for UI testing. Derived from Open Images human labels. Not Muse Ember output.",
+  "label": "MOCK fixture for UI testing. Derived from Open Images and Flickr CC BY 2.0 labels. Not Muse Ember output.",
   "room": "Living room",
   "tool_log": [
     {
