@@ -22,7 +22,7 @@ R7. Every number is reproducible. Any number in the README, the UI copy, or the 
 
 R8. No untested claims. The repo makes no HUBZone, WOSB, 8(a), or finalist claims. It never says "Xactimate-compatible" or "XactContents" unless the import test passed. It states no coverage or causation conclusion; a mold item is only flagged "possible resulting damage" for a person to decide. Checker: `check-claims`.
 
-R9. A person approves every line. No inventory line, box, or export becomes final without a human approval action in the UI. Reviewers check this.
+R9. A person approves every line and every box. No inventory line, box, or export becomes final without a human approval action in the UI. A line can be approved only after the Review screen has listed it; there is no "approve all". Confident lines are listed one by one and may be approved together only as that listed set; lines that need a closer look are approved one at a time. A box is final only after its own approval on Pack, once every line in it is approved. Export holds approved lines only. Checkers: `check-server` and the unit tests; reviewers also check this.
 
 R10. Six screens only: Job, Run, Review, Pack, Export, and Trace. Checker: `check-screens`.
 
@@ -33,6 +33,8 @@ R12. Honest history. The README separates what existed before Nov 23, 2026 (port
 R13. Times are in Central Time (CT) in human-facing docs. Owner-facing docs use no tables and show no public prices.
 
 R14. Trace completeness. Each live call writes one ledger line with: time, feature, model, reasoning effort, input, cached, output, and reasoning tokens, computed cost at Meta's published rates, prompt file and hash, and response ID. Checker: `check-ledger` validates the schema.
+
+R15. The server serves files only from `photos/` and the built web app (`web/dist/`). Paths are decoded once, resolved with realpath, and confined to those folders; `..`, encoded or double-encoded traversal, dotfiles such as `.env`, and symlinks that point outside are refused with 404. Checker: `check-server` and the unit tests.
 
 ## Published prices used for cost math (Meta pricing page, opened Nov 24, 2026)
 

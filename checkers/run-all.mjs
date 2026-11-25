@@ -1,6 +1,6 @@
 // Runs every checker in order and summarizes. Each checker is read-only (see check-readonly).
 import { spawnSync } from "node:child_process";
-const CHECKS = ["check-readonly", "check-secrets", "check-models", "check-photos", "check-claims", "check-ledger", "check-screens"];
+const CHECKS = ["check-readonly", "check-secrets", "check-models", "check-photos", "check-claims", "check-ledger", "check-screens", "check-server"];
 let failed = 0;
 for (const c of CHECKS) {
   console.log(`\n== ${c}`);
