@@ -1,0 +1,330 @@
+PackOut Muse Ember Winning Game Plan
+
+Written Tuesday, November 24, 2026, evening, Central Time (CT). Plan only. Nothing has been built, published, submitted, or sent. Repositories, Lovable, and the live PackOut app were read, not changed.
+
+Revised Tuesday, November 24, 2026, 9:35 PM CT: Bridgett said GO on SEVEN hackathon screens. The six built screens stay, and one new Customer & Claim screen is added, filled with fictional MOCK sample data. A read-only claim header must show on all seven screens. Everything else (e-sign, the throw-out check, the NFIP inventory and actual cash value, live customer and adjuster links, and pack-back) is launch scope, not hackathon scope. Outside input: the screen-map replies of Nov 24, 9:31 and 9:32 PM CT.
+
+1. Where things stand
+
+- Bridgett is approved for the Muse Ember Hackathon (Cerebral Valley approval email, Nov 24, 11:41 AM CT). Discord is connected. The Meta Model API account is set up with a card on file (Team ID on file in the CRM). The $10 credits form was submitted today. Cerebral Valley says credits are added in batches twice a day, about 9 AM and 2 PM CT, so they arrive Wednesday, Nov 25.
+- Submissions are due Wednesday, December 2, 2026, 8:00 PM CT (9:00 PM ET). Our target is to submit by 12:00 PM CT that day. Judging runs Dec 3 to 6. Winners are announced Dec 7.
+- This plan replaces the hackathon parts of the Nov 23 Rev7 to Rev9 PackOut documents. They grew into a full market-launch plan (41 screens, 35 launch tests, government and lender buyers), and every outside review failed them. A judge sees none of that. This plan covers only what wins this hackathon. The launch planning stays in the Rev9 Docs for later.
+
+2. The official rules (copied from the event page's Official Rules, opened Nov 24, 2026)
+
+Source: https://cerebralvalley.ai/e/muse-ember-hackathon/details
+
+- Every project's AI runs on Muse Ember (model muse-ember-1.0) through the Meta Model API. "Other AI models may not be used." Submissions that use other models, or that spend over $10 in total Meta Model API spend, are ineligible.
+- $10 hard cap. It covers all experimentation, testing, and the submitted project. No added funds and no second accounts.
+- Each submission needs a public GitHub repository link, a 3-minute demo video, and "a prompt/token trace as proof of Meta Muse Ember usage and amount spent."
+- Submit at https://cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit by Dec 2, 9:00 PM ET.
+- The entry is solo, one project per person. Muse Code is "encouraged but not required."
+
+The judging criteria, word for word:
+- Technicality: how difficult the Project is to recreate, whether it involves technicality beyond the average hackathon project, and how much was built in a short time.
+- Creativity: how creative the Project is and whether it is something new.
+- Demo: whether the demo is impressive, well-engineered and working.
+- Potential: whether the Project points toward new uses of Muse Ember's coding, tool-calling and agentic capabilities.
+- Ties are broken by the higher Technicality score, then by a majority vote of the judges.
+
+There are two prizes ($2,500 each), and one project can win both:
+- Best Frontier Build: "the most impressive, technically ambitious or unexpected project built with Muse Ember."
+- Scale the Real World: "solving a real, messy problem at a scale, speed, or unit cost that only works because of Ember."
+
+The judges are a "panel of Organizers selected judges." The event page names no judges (checked Nov 24). The hosts are Cerebral Valley and Meta. This plan names no judge, because none is published.
+
+3. Proven past winners and how they demoed
+
+Source: Meta's official winners post for the Meta Global AI Developer Hackathon (Oct 26 to Nov 4, 2026), https://dev.meta.ai/resources/blog/meet-the-winners-of-the-meta-global-ai-developer-hackathon. Video lengths were read from YouTube on Nov 24. All descriptions below summarize what each entry does and general design patterns in our own words only, with zero quotes from other teams' videos or write-ups.
+
+- Punchwalk (Startup track, 1st place; 2:53 in Nov 23 log; repo https://github.com/lucianobogo/punchwalk). Turns a construction walkthrough into a tracked punch list with visual evidence per item, trade routing, code/human review of uncertain claims, measured accuracy and cost, and a public URL. (On Nov 24 YouTube reported the video unavailable, so it was not re-watched.)
+- Gatekeeper (Indie, 2nd place; 2:50; repo https://github.com/lb2002/gatekeeper). Scans new npm packages for malware, states each model's job clearly, reports live measured counts alongside a public list of misses, and closes with open-source install steps.
+- ORCA (Startup, 3rd place; 3:00; repo https://github.com/IssueLab-Inc/ORCA). Detects clashes between building models, opens on a concrete workflow problem, shows measured clash counts and checked repairs in place, and ends on a closing summary.
+- BasementReady (Indie, 3rd place; 2:08; repo https://github.com/Dbar2/basement-ready). Screens whether a basement qualifies for a second unit, names each model's role in one sentence, states its real-world measurement limits plainly, and ends on a live try-it link.
+- oqed (Best agentic use-case; 2:48; repo https://github.com/IgnacioSearles/oqed). Optimizes C/C++ code through a checked loop where failed candidates are caught by deterministic checks and fed back to the model, and states honestly where deterministic algorithms remain stronger.
+- ControlAnything (Indie, 1st place; 2:12; repo https://github.com/Apolotary/controlanything). Controls real devices from a Quest 3 on live hardware and lists video chapters and every Meta model used in the YouTube description.
+
+What the winners have in common (general patterns in our own words):
+- They run roughly 2 to 3 minutes, and the working product is on screen within the first 20 seconds.
+- They open on one concrete operational situation rather than a slide pitch.
+- Model outputs are checked by deterministic code or a person, and the demo shows a caught mistake being repaired.
+- They report real measured numbers (counts, speed, and cost) rather than estimates.
+- They state plainly what the tool does not do.
+- They end on a live URL or simple install command.
+- They state each model's role clearly in a single sentence and in the video description.
+- We use screen capture with narration, burned-in captions, and either no music or a confirmed free-license track.
+
+4. The concept, sharpened for Muse Ember
+
+Name: PackOut Ember.
+
+One line: after a fire or flood, PackOut Ember turns thousands of room photos into a reviewed, boxed, adjuster-ready contents inventory for pennies per home. Muse Ember does every AI step, and a person approves every line.
+
+Why it fits Ember:
+- Meta's own Muse Ember page says the model is built for "work across large collections: run the same task over thousands of images, files, or records."
+- A contents packout is exactly that: every item in a home, photographed, described, grouped, boxed, and exported.
+- The unit cost is the story, which makes this a direct match for the "Scale the Real World" prize. Ember also runs a tool-calling packout agent and writes and repairs its own spreadsheet mapping, which covers the Potential criterion (coding, tool-calling, agentic).
+
+What is new in this entry, compared with the past winners and Meta's photo cookbook:
+- Captioning photos is Meta's own cookbook example, so captioning alone is not new. The new part is the loop around it:
+  - inventory lines that follow a schema
+  - a second Ember pass that checks the shaky lines
+  - a packing agent that uses real tools
+  - a spreadsheet adapter that Ember writes and code tests
+  - a live cost and trace ledger
+  - human sign-off
+
+5. The build: the smallest scope that wins
+
+Seven screens (revised Nov 24, 9:35 PM CT, Bridgett's GO):
+- Job: the rooms and a photo drop zone.
+- Customer & Claim: one full screen of customer, claim, adjuster, schedule and scope, and job header fields, filled with fictional MOCK sample data.
+- Run: the live counters.
+- Review queue.
+- Pack: the agent and its tool log.
+- Export: the spreadsheet adapter.
+- Trace: every call, its tokens, and its cost.
+
+A read-only claim header (insured, claim number, carrier, adjuster, job status) must show on all seven screens.
+
+Customer & Claim fields:
+- Customer: insured name, phone (NEW), email, co-insured, loss address, return address.
+- Claim: claim number, policy number (NEW), date of loss (NEW), type of loss (NEW), carrier, carrier claim-portal reference, mortgage or loss-draft payee, which invoice total to bill.
+- Adjuster: name, email, phone (NEW).
+- Schedule and scope: packout start, pack-back target, storage, rooms in scope, rooms excluded, client instructions, work authorization status, direct-pay status.
+- Job header: company, project manager, field lead, crew, rules profile.
+- Job status uses the Lovable app's four values: active, on hold, completed, archived.
+- NEW means the field is not stored in the Lovable app today. No actual cash value or depreciation fields.
+- Every value is fictional and labeled MOCK. No real client, insured, claim, or policy appears, ever.
+- The work authorization and direct-pay fields show a status only. Signing them is launch scope.
+
+Nothing else gets built. E-sign, the throw-out check, the NFIP inventory and actual cash value, live customer and adjuster links, and pack-back are launch scope (Rev9 Docs).
+
+Feature A, bulk inventory:
+- Photos are resized to 512 px and sent 8 per request, as in Meta's photo recipe.
+- Ember returns one inventory line per photo through structured output (json_schema): description, category, brand, model, and serial (only when clearly visible), observed condition, damage notes, fragile, electronics, and high-value flags, and a confidence score. These fields already exist in PackOut's code.
+- Reasoning effort is "minimal" for drafts.
+- The system prompt is a fixed prefix, so it bills at the cached-input rate.
+
+Feature B, self-check pass:
+- Lines with low confidence, a high-value flag, or a brand or serial claim go to a second Ember request with the single photo. That request must confirm or correct each field.
+- When the two passes disagree, the item goes to a person. The review queue shows why.
+
+Feature C, voice notes:
+- The crew's spoken note goes to Ember as audio input. Ember accepts audio, per Meta's model page.
+- The current PackOut transcription path (a non-Ember model through a third-party gateway) is removed, because other models are not allowed.
+
+Feature D, the Pack agent:
+- Ember runs a tool-calling loop over a room's approved items. Its tools are:
+  - list_items
+  - create_box
+  - assign_item_to_box
+  - flag_missing_info (for example an electronics item with no serial photo)
+  - request_photo
+  - write_room_summary
+- Code checks every tool call. Examples: no fragile item in an overweight box, and no item in two boxes. A failed check goes back to Ember with the reason.
+- The tool log shows on screen.
+
+Feature E, the spreadsheet adapter (Ember coding):
+- A user uploads a carrier's or adjuster's inventory spreadsheet layout.
+- Ember writes a column mapping in a small, safe mapping language (no free code runs).
+- A code validator fills the sheet from the approved inventory and checks it: required columns, number types, totals, and no blank required cells.
+- Errors go back to Ember to repair, up to three tries.
+- The export is a .xlsx file and a CSV, plus a PDF summary using PackOut's existing PDF code.
+- A third-party estimating-template name is used only if the official template is downloaded, opened, and an import test passes (RULES.md R8). Otherwise the demo uses a clearly labeled sample adjuster layout.
+
+Feature F, the trace and budget governor:
+- The server writes every Ember call to a trace file (JSON Lines) with:
+  - time (CT)
+  - feature
+  - model ID
+  - reasoning effort
+  - input, cached, output, and reasoning tokens
+  - computed cost at Meta's published rates
+  - the prompt file and its hash
+  - the response ID
+- The Trace screen and the repo's trace export come from this file. This is the required prompt/token trace.
+- A hard stop refuses new calls once the ledger reaches $6.00. That keeps $4.00 of the $10 as a safety margin.
+
+Public demo safety:
+- The public site runs in Replay mode. It plays back the recorded runs, so judges and visitors cannot spend the $10.
+- Live mode needs a passcode and has its own $0.50 cap.
+
+6. Architecture
+
+- New repository: Bridgett50/packout-ember, created private and made public only after Bridgett's Go. Bridgett50/packout is not used as the public repo, for three reasons:
+  - It is the live Lovable app.
+  - It is private.
+  - It has a tracked .env file. Its contents were not opened and are not printed here.
+- Code from Bridgett50/packout is ported in and declared in the README under "What existed before Nov 23 and what was built during the hackathon." Bridgett50/packout, the Lovable project, and packout.lovable.app stay untouched. No work happens in Bridgett50/second-seat-paypal.
+- Front end: React and TypeScript, porting PackOut's existing capture, review queue, and PDF report code.
+- Server: a small Node and TypeScript server. It calls Ember through the OpenAI-compatible endpoint (base URL https://api.meta.ai/v1, model muse-ember-1.0). The key lives only in the server environment.
+- Storage for the hackathon build: a local SQLite file and a photo folder. There is no Supabase dependency, so the public repo carries no live database.
+- Retries: 429 responses use exponential backoff with jitter, and the Retry-After header is honored, per Meta's rate-limit page.
+- Hosting the Replay site: Render free tier (her Render account is connected). It is deployed only after her Go.
+
+7. Demo photos and the honest measurements
+
+- No client photos are used: no the client claim photos, no names, no addresses. Demo photos come from openly licensed household-item photo sets that carry human-made labels, such as Open Images. The license and attribution list are confirmed at Gate 1 and committed to the repo.
+- Holdout test: target 200 labeled photos (prioritize sourcing toward the 200-photo holdout first; 206 verified CC BY 2.0 photos—168 Open Images V7 plus 38 damaged-room—are in packout-ember/photos/manifest.csv). If fewer licensed photos are ready at run time, use the true smaller number. The app's category answers are scored against the human labels, and the real measured accuracy goes in the README and the video with a public Misses list.
+- Scale run: target 2,000 open-license photos through the full pipeline. If fewer licensed photos are ready by Sun Nov 29, the run and script use the true smaller number. The measured items per minute, total cost, and cost per item (from Muse's returned usage numbers, not the ledger reservation floor) go into the video and the README.
+
+8. Credit budget ($10 cap; plan figures are our math from Meta's published prices)
+
+Meta's Ember prices (Standard mode, requests under 200K input tokens):
+- $0.10 per 1M input tokens
+- $0.004 per 1M cached input tokens
+- $0.50 per 1M output tokens
+
+Our planning figures (not measured results; real per-item cost in the video and README comes from the usage numbers Muse returns, not the ledger reservation floor):
+- Per photo, assumed 400 input and 150 output tokens: about $0.000115 per photo (`tests/core.test.ts`, Meta published rates in `RULES.md`), so about $0.23 real spend for a [TARGET 2,000-photo] run. Note: at the uncalibrated Gate 1 reservation floor (IMAGE_TOKENS_MAX=2,000, SAFETY_FACTOR=1.5), a [TARGET 2,000-photo] run could show ~$0.80 in the ledger (over the $0.50 planned cap) vs ~$0.23 real, so plan the scale run's budget check after Call #1/#2 calibration without ever lowering the reservation below the largest real per-photo token count seen plus safety margin.
+- Pack agent, assumed 20 tool-call turns per room at 3,000 input and 500 output tokens per turn: about $0.011 per room.
+
+Spend envelope:
+- Development and tests: $2.00
+- Holdout runs: $0.50
+- Scale run: $0.50
+- Agent and adapter runs: $1.00
+- Demo recording: $0.50
+- Planned total: $4.50
+- Hard stop in code: $6.00
+- Untouched reserve: $4.00
+
+Other cost controls:
+- A spend alert is set on the Meta Billing page at $5.00.
+- Every request stays far under 200K input tokens, so the long-context rate never applies.
+- No web search grounding is used, because it is billed per query.
+- Muse Code is not used, so build tooling does not spend Ember credits.
+
+9. The no-slop process
+
+The rule sheet comes first. Every checker reads it before every gate:
+- Ember only. A code search on every commit finds no other model ID or gateway (`checkers/check-models.mjs`).
+- The ledger total plus the Meta Billing page total stays at or under $6.00. The final Billing screenshot is reconciled against the trace.
+- Every number in the README or video comes from a run log in the repo.
+- No client photos, personal data, or secrets. A secret scan of the full git history passes before the repo goes public.
+- No claims beyond what was tested:
+  - no set-aside or contest-placement claims (RULES.md R8)
+  - no estimating-platform compatibility claim unless the import test passed (RULES.md R8)
+  - no coverage or causation conclusions (the mold rule from Nov 23 stands)
+- A person approves every inventory line, and nothing finalizes on its own.
+- The video is 3:00 or shorter, names muse-ember-1.0, and shows the trace.
+- The README's run steps work from a clean clone. The checker runs them.
+- The README says honestly what existed before Nov 23 and what was built during the window.
+- Originality and named attribution: never take anyone's words or work; zero quotes or copied lines from other teams' videos or write-ups; every kept photo has Flickr CC BY 2.0 verified and named photographer credit in photos/ATTRIBUTION.md.
+- No hallucinations: every claim, number, name, date, or fact traces to a real source (file:line, official doc URL, test output, or measured run log); anything not yet measured stays a visible placeholder like [MEASURED IN GATE 2]; AI item drafts stay labeled as drafts needing human approval.
+- Bridgett's Docs use no tables, all times are in CT, and there are no public prices.
+
+Checkers are read-only. They report and never edit. Nothing ships until every checker passes. An evidence report is saved to Drive at each gate.
+
+10. Independent double check by two read-only reviewers
+
+At each gate, two Cursor cloud agents review the work read-only. They are not used in the product or run path.
+
+Each one gets the rule sheet, this plan, the diff, and the run logs. Each returns PASS or FAIL with numbered findings. Findings are saved word for word to Drive and logged in the CRM. Fixes are made, and the review runs again until both say PASS.
+
+The gates, with target times in CT:
+- Gate 0, Wed Nov 25 by noon: this plan and the rule sheet.
+- Gate 1, Fri Nov 27, 6 PM: the Ember client, the trace ledger, the budget stop, the photo license check, and the first [TARGET 50-photo] run.
+- Gate 2, Sun Nov 29, 6 PM: feature freeze (features A to F), the holdout and scale runs, and Replay mode.
+- Gate 3, Tue Dec 1, noon: the demo video, the README, the trace export, and the secret scan.
+- Gate 4, Wed Dec 2, 10 AM: the final package check against the submission checklist.
+
+11. Build schedule (all CT; the bots do the work on the box with Cursor cloud agents)
+
+- Tue Nov 24, evening: plan delivered and waiting for Bridgett's Go.
+- Wed Nov 25:
+  - credits land
+  - Gate 0 review
+  - private repo created and PackOut code ported
+  - Ember client built and one test call made (under $0.01)
+  - Billing spend alert set
+- Thu Nov 26, Thanksgiving: no messages or questions to Bridgett. Agents may keep working quietly.
+- Fri Nov 27: features A, B, and C, the Review queue, the trace ledger, and Gate 1.
+- Sat Nov 28: the Pack agent (feature D) and the spreadsheet adapter (feature E).
+- Sun Nov 29: holdout run (target 200), scale run (target 2,000 or true licensed count ready by Sun Nov 29), Replay mode, and Gate 2 at feature freeze.
+- Mon Nov 30: README, the trace export, and the demo recorded and edited.
+- Tue Dec 1:
+  - Gate 3 reviews and fixes
+  - final send-off package ready
+  - Bridgett's Go asked for once
+- Wed Dec 2:
+  - Gate 4 at 10 AM
+  - repo made public and Replay site deployed
+  - submitted by 12:00 PM CT
+  - confirmation screenshot saved
+
+12. Demo video plan (target 2:50)
+
+- 0:00 to 0:12, hook. A real-looking room of contents after a loss. The line: "Every item in this house has to be photographed and listed before it's moved. I built PackOut Ember during this hackathon with AI coding help. Inside the app, every AI step runs on Muse Ember."
+- 0:12 to 0:45, scale. [TARGET 2,000 photos] (or the true licensed photo count ready by Sun Nov 29) dropped in. Live counters for items done, items per minute, and dollars spent (from Muse's returned usage numbers). The measured total is said out loud.
+- 0:45 to 1:10, trust. The Review queue. A wrong brand is caught by the self-check pass, and a person fixes it in one tap. "Nothing is final until a person approves it."
+- 1:10 to 1:40, agent. "Pack this room." The tool calls stream on screen. A code check rejects a fragile item in an overweight box, and Ember re-packs it. Missing serials are flagged.
+- 1:40 to 2:05, coding. A carrier spreadsheet is uploaded. Ember writes the mapping, the validator catches a bad column, Ember repairs it, and the export opens.
+- 2:05 to 2:30, proof. The Trace screen shows every call, its tokens, and its cost. The holdout accuracy is shown with its misses list. The Billing total stays under $10.
+- 2:30 to 2:50, close. Cost per item, cost per home, "a person approves every line," the repo URL, and the Replay URL.
+
+How it gets made, all on the box with free tools:
+- Playwright runs a scripted pass through the real app, with screen recording at 1920 by 1080.
+- ffmpeg cuts and joins the clips.
+- Captions are burned in from a subtitle file.
+- The voiceover uses Piper, a free, open-source text-to-speech engine that runs locally. Bridgett can record the voice herself instead if she ever wants to, but it is not needed.
+- There is no music, or only a quiet track with a confirmed free license.
+- The YouTube description lists chapters, the model (muse-ember-1.0), the repo, and the Replay URL, the way the winners did.
+
+13. Mock judges' panel (internal scoring by our team, not by the event judges)
+
+Version 1 was a straight port: photos go to Ember, a person reviews, and the app exports.
+- Scores: Technicality 5, Creativity 4, Demo 6, Potential 4.
+- Weaknesses:
+  - It looks like Meta's own photo-captioning example.
+  - It has no tool calls, no agent, and no coding.
+  - It has no proof of scale.
+  - It names no unit cost.
+- Fixes: added the Pack agent with checked tool calls, the self-check pass, the [TARGET 2,000-photo] scale run, and the live trace.
+
+Version 2:
+- Scores: Technicality 7, Creativity 6, Demo 7, Potential 7.
+- Weaknesses:
+  - It does not use Ember's coding ability.
+  - It shows no proof of accuracy.
+  - A public live demo could burn the $10.
+  - It does not say what was built before the hackathon.
+- Fixes: added the spreadsheet adapter that Ember writes and code tests, the [TARGET 200-photo] holdout with a public misses list, Replay mode with a passcode-locked Live mode, and the before-and-during section in the README.
+
+Version 3 (this plan):
+- Scores: Technicality 8, Creativity 7, Demo 8, Potential 8.
+- What is left and how it is handled:
+  - Creativity is capped by a familiar domain, so the video leads with the unit cost and the caught mistakes, not with captioning.
+  - Recreating it is moderate work, so the README documents the checks, the trace, and the governor that make it hard to copy.
+- Tie-break readiness: Technicality is the tie-breaker, so the README carries an architecture diagram and the checks list.
+
+14. Submission checklist (all CT)
+
+- Public GitHub repo with: README, run steps, architecture, rule sheet, before-and-during-hackathon section, photo attributions, holdout results and misses, and an MIT license.
+- Demo video, 3:00 or shorter, uploaded unlisted on YouTube or shared as a view-only Drive link. Either one happens only after Bridgett's Go.
+- Prompt/token trace: the trace export (JSONL and CSV), a summary file with total tokens and total dollars, and a screenshot of the Meta Billing usage page.
+- The Replay URL on Render.
+- The form at https://cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit, filled and submitted by the bot in the box browser after Bridgett's Go.
+- Target: submitted by Wed Dec 2, 12:00 PM CT. The hard deadline is 8:00 PM CT.
+
+15. What only Bridgett does
+
+- Say Go on this plan.
+- Say Go once, on Tue Dec 1, for the public steps: make the repo public, deploy the Replay site, publish the video link, and submit the form.
+
+The bots do everything else, including the code, tests, reviews, recording, voiceover, README, trace, and the submission itself. If a site ever asks for a fresh sign-in or a one-time code, that one step would come to her. Nothing like that is expected.
+
+16. Sources opened for this plan (Nov 24, 2026)
+
+- Event page and Official Rules: https://cerebralvalley.ai/e/muse-ember-hackathon/details
+- Muse Ember model page: https://dev.meta.ai/docs/muse-ember
+- Pricing and rate limits: https://dev.meta.ai/docs/pricing-rate-limits
+- Muse Ember cookbook and photo recipe (summarized Nov 23 in Drive): https://dev.meta.ai/docs/cookbook/muse-ember
+- Meta winners post: https://dev.meta.ai/resources/blog/meet-the-winners-of-the-meta-global-ai-developer-hackathon
+- Winner videos and repos as listed in section 3
+- Cerebral Valley approval and setup emails (Nov 24)
+- CRM Documents rows 839 to 867
+- Application draft (Drive 1Cvbh3FmZP5tLVpr48gjkg3gZUwPj_0atHn8efr8L5mw)
+- Rev9 playbook (Drive 1occfJxeD8LMn4SUL-t86Wwm99vR5j6cV4_W-MGm4OI8)
+- Bridgett50/packout repository (read-only): src/lib/ai.functions.ts, src/lib/ai-gateway.server.ts, src/routes/api/transcribe.ts, and the file tree
