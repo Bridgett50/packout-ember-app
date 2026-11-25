@@ -1,25 +1,40 @@
 // Spend guard tests: worst-case estimate, max_output_tokens on every request, reservations under concurrency,
-// non-positive estimates, and the $0.50 live-demo cap set by deployment mode. No network: fetch is mocked.
+// post-send failure billing, missing usage fallback, input validation, persistent live-demo ledger, and cap checks.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { costUsd, worstCaseUsd, estimateInputTokens, PRICES } from "../server/pricing.ts";
+import { costUsd, worstCaseUsd, estimateInputTokens, decodeDataImageDimensions, InvalidInputError, PRICES } from "../server/pricing.ts";
 import { Ledger, BudgetExceededError } from "../server/ledger.ts";
 import { EmberClient, LiveCallsDisabledError } from "../server/ember-client.ts";
-import { readSettings } from "../server/config.ts";
+import { readSettings, assertLiveDemoStorage } from "../server/config.ts";
 
 const tmpLedger = () => new Ledger(join(mkdtempSync(join(tmpdir(), "pe-")), "ledger.jsonl"));
 const usage = (i: number, c: number, o: number, r = 0) => ({ input_tokens: i, cached_tokens: c, output_tokens: o, reasoning_tokens: r });
 const okResponse = () => new Response(JSON.stringify({ id: "resp_mock", output_text: "{}", usage: { input_tokens: 100, output_tokens: 10 } }), { status: 200 });
 const fill = (l: Ledger, usd: number, live_demo = false) => l.record({ feature: "t", reasoning_effort: "minimal", usage: usage(0, 0, Math.round(usd / PRICES.standard.output * 1_000_000)), prompt_file: "p", prompt_text: "p", response_id: "r", live_demo });
-const req = (maxOutputTokens: number) => ({ feature: "item_draft", promptFile: "prompts/item-draft.md", input: "MOCK", reasoningEffort: "minimal" as const, maxOutputTokens });
+const req = (maxOutputTokens: number, input: unknown = "MOCK") => ({ feature: "item_draft", promptFile: "prompts/item-draft.md", input, reasoningEffort: "minimal" as const, maxOutputTokens });
 const client = (ledger: Ledger, fetchImpl: typeof fetch, mode: "private" | "live-demo" = "private") =>
   new EmberClient({ mode, liveEnabled: true, hasPasscode: true, apiKey: "test-only", apiBase: "http://mock.invalid", ledger, fetchImpl });
 
+// Helper to create minimal valid PNG and JPEG headers in data URLs for dimension validation tests.
+function pngDataUrl(width: number, height: number): string {
+  const b = Buffer.alloc(24);
+  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+  b.writeUInt32BE(13, 8);
+  b.write("IHDR", 12, "ascii");
+  b.writeUInt32BE(width, 16);
+  b.writeUInt32BE(height, 20);
+  return `data:image/png;base64,${b.toString("base64")}`;
+}
+
+function jpegDataUrl(width: number, height: number): string {
+  const b = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08, (height >> 8) & 0xff, height & 0xff, (width >> 8) & 0xff, width & 0xff, 0x03, 0x01, 0x11, 0x00, 0xff, 0xd9]);
+  return `data:image/jpeg;base64,${b.toString("base64")}`;
+}
+
 test("long-context pricing: cached and output tokens also bill at the higher tier", () => {
-  // 300K input (100K cached) + 10K output: 200K x $0.30 + 100K x $0.012 + 10K x $1.50, per 1M
   assert.equal(costUsd(usage(300_000, 100_000, 10_000)), 0.0762);
 });
 
@@ -36,7 +51,7 @@ test("worst case = all input uncached + full max_output_tokens, and it must be p
   assert.throws(() => worstCaseUsd(100, 0), RangeError);
   assert.throws(() => worstCaseUsd(100, 1.5), RangeError);
   assert.ok(estimateInputTokens("", "") > 0);
-  assert.ok(estimateInputTokens("x".repeat(300), [{ type: "input_image", image_url: "data:..." }]) >= 2_000);
+  assert.ok(estimateInputTokens("x".repeat(300), [{ type: "input_image", image_url: pngDataUrl(512, 512) }]) >= 2_000);
 });
 
 test("the ledger refuses zero, negative, NaN, and missing estimates", () => {
@@ -83,15 +98,118 @@ test("concurrent calls cannot both pass: the first reserves its worst case", asy
   await first;
   assert.equal(outcome, "refused");
   assert.equal(calls, 1);
-  assert.equal(l.pendingUsd(), 0); // the reservation was settled by the ledger line
+  assert.equal(l.pendingUsd(), 0);
 });
 
-test("a failed request releases its reservation", async () => {
+test("finding 5: missing or non-numeric usage records reserved worst-case cost and flags usage_missing", async () => {
+  for (const body of [
+    { id: "resp_no_usage", output_text: "{}" },
+    { id: "resp_bad_num", output_text: "{}", usage: { input_tokens: "100", output_tokens: 10 } },
+    { id: "resp_nan", output_text: "{}", usage: { input_tokens: null, output_tokens: 10 } },
+  ]) {
+    const l = tmpLedger();
+    const w = worstFor(200);
+    const c = client(l, (async () => new Response(JSON.stringify(body), { status: 200 })) as typeof fetch);
+    await c.respond(req(200));
+    const entries = l.entries();
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].cost_usd, w);
+    assert.equal(entries[0].usage_missing, true);
+    assert.equal(l.pendingUsd(), 0);
+  }
+});
+
+test("finding 6: post-send failure (5xx, network drop, non-JSON 200) records worst-case cost; pre-send failure releases reservation", async () => {
+  const w = worstFor(100);
+
+  // 500 after send
+  const l500 = tmpLedger();
+  await assert.rejects(client(l500, (async () => new Response("err", { status: 500 })) as typeof fetch).respond(req(100)));
+  assert.equal(l500.pendingUsd(), 0);
+  assert.equal(l500.entries().length, 1);
+  assert.equal(l500.entries()[0].cost_usd, w);
+  assert.equal(l500.entries()[0].send_failed, true);
+
+  // Network drop after send
+  const lDrop = tmpLedger();
+  await assert.rejects(client(lDrop, (async () => { throw new Error("ECONNRESET"); }) as typeof fetch).respond(req(100)));
+  assert.equal(lDrop.pendingUsd(), 0);
+  assert.equal(lDrop.entries().length, 1);
+  assert.equal(lDrop.entries()[0].cost_usd, w);
+  assert.equal(lDrop.entries()[0].send_failed, true);
+
+  // Non-JSON 200 after send
+  const lNonJson = tmpLedger();
+  await assert.rejects(client(lNonJson, (async () => new Response("<html>bad gateway</html>", { status: 200 })) as typeof fetch).respond(req(100)));
+  assert.equal(lNonJson.pendingUsd(), 0);
+  assert.equal(lNonJson.entries().length, 1);
+  assert.equal(lNonJson.entries()[0].cost_usd, w);
+  assert.equal(lNonJson.entries()[0].send_failed, true);
+
+  // Pre-send failure (unserializable circular jsonSchema after reserve, before fetch) releases reservation without billing
+  const lPre = tmpLedger();
+  let fetchCalled = false;
+  const circular: any = {};
+  circular.self = circular;
+  await assert.rejects(
+    client(lPre, (async () => { fetchCalled = true; return okResponse(); }) as typeof fetch).respond({
+      ...req(100),
+      jsonSchema: { name: "bad", schema: circular },
+    }),
+  );
+  assert.equal(fetchCalled, false);
+  assert.equal(lPre.pendingUsd(), 0);
+  assert.equal(lPre.entries().length, 0);
+});
+
+test("finding 7: Ledger and EmberClient refuse raised hardStopUsd (> $6.00) or liveDemoCapUsd (> $0.50)", () => {
+  const path = join(mkdtempSync(join(tmpdir(), "pe-")), "l.jsonl");
+  assert.throws(() => new Ledger(path, 1000, 0.5), BudgetExceededError);
+  assert.throws(() => new Ledger(path, 6, 5), BudgetExceededError);
+
+  const l1 = tmpLedger();
+  (l1 as any).hardStopUsd = 1000;
+  assert.throws(() => new EmberClient({ mode: "private", liveEnabled: true, apiKey: "k", apiBase: "http://x", ledger: l1 }), LiveCallsDisabledError);
+
+  const l2 = tmpLedger();
+  (l2 as any).liveDemoCapUsd = 5;
+  assert.throws(() => new EmberClient({ mode: "live-demo", liveEnabled: true, hasPasscode: true, apiKey: "k", apiBase: "http://x", ledger: l2 }), LiveCallsDisabledError);
+  assert.throws(() => new EmberClient({ mode: "live-demo", liveEnabled: true, hasPasscode: false, apiKey: "k", apiBase: "http://x", ledger: tmpLedger() }), LiveCallsDisabledError);
+});
+
+test("finding 8: accepts only text and <= 512 px data-URL images; refuses input_file, URLs, and > 512 px images before send", async () => {
+  let fetches = 0;
   const l = tmpLedger();
-  const c = client(l, (async () => new Response("", { status: 500 })) as typeof fetch);
-  await assert.rejects(c.respond(req(100)));
-  assert.equal(l.pendingUsd(), 0);
-  assert.equal(l.entries().length, 0);
+  const c = client(l, (async () => { fetches++; return okResponse(); }) as typeof fetch);
+
+  // Valid <= 512 px PNG & JPEG data URLs pass
+  assert.deepEqual(decodeDataImageDimensions(pngDataUrl(512, 384)), { width: 512, height: 384 });
+  assert.deepEqual(decodeDataImageDimensions(jpegDataUrl(256, 512)), { width: 256, height: 512 });
+  await c.respond(req(100, [{ role: "user", content: [{ type: "input_text", text: "item" }, { type: "input_image", image_url: pngDataUrl(512, 384) }] }]));
+  assert.equal(fetches, 1);
+
+  // Refused types/dimensions before fetch
+  const badInputs: unknown[] = [
+    [{ type: "input_file", file_url: "https://example.com/a.pdf" }],
+    [{ type: "input_image", image_url: "https://example.com/photo.jpg" }],
+    [{ type: "input_image", image_url: "http://127.0.0.1/secret.jpg" }],
+    [{ type: "input_image", image_url: pngDataUrl(513, 200) }],
+    [{ type: "input_image", image_url: jpegDataUrl(400, 800) }],
+    [{ type: "input_audio", data: "AAAA" }],
+  ];
+  for (const bad of badInputs) {
+    await assert.rejects(c.respond(req(100, bad)), InvalidInputError);
+  }
+  assert.equal(fetches, 1); // none of the rejected inputs touched fetch
+});
+
+test("finding 9: live-demo refuses to start without LEDGER_PERSISTENT=1 and an existing writable LEDGER_PATH", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pe-persist-"));
+  assert.throws(() => assertLiveDemoStorage(readSettings({ APP_MODE: "live-demo", LEDGER_PATH: join(dir, "ledger.jsonl") })), /LEDGER_PERSISTENT=1/);
+  assert.throws(() => assertLiveDemoStorage(readSettings({ APP_MODE: "live-demo", LEDGER_PERSISTENT: "1" })), /LEDGER_PATH/);
+  assert.throws(() => assertLiveDemoStorage(readSettings({ APP_MODE: "live-demo", LEDGER_PERSISTENT: "1", LEDGER_PATH: join(dir, "missing", "ledger.jsonl") })), /does not exist/);
+  assert.doesNotThrow(() => assertLiveDemoStorage(readSettings({ APP_MODE: "live-demo", LEDGER_PERSISTENT: "1", LEDGER_PATH: join(dir, "ledger.jsonl") })));
+  assert.doesNotThrow(() => assertLiveDemoStorage(readSettings({ APP_MODE: "replay" })));
 });
 
 test("the $0.50 cap comes from live-demo deployment mode, not from the request", async () => {
@@ -100,19 +218,10 @@ test("the $0.50 cap comes from live-demo deployment mode, not from the request",
   fill(l, 0.499, true);
   const demo = client(l, (async () => okResponse()) as typeof fetch, "live-demo");
   await assert.rejects(demo.respond(req(8_000)), /Live-demo cap/);
-  // A request cannot opt out: extra fields are ignored and the mode still applies.
   await assert.rejects(demo.respond({ ...req(8_000), liveDemo: false } as any), /Live-demo cap/);
-  // The owner's private mode is not limited by the demo cap (only by the $6.00 hard stop).
   const priv = client(l, (async () => okResponse()) as typeof fetch, "private");
   await priv.respond(req(8_000));
-  // Every live-demo call is tagged in the trace.
   const l2 = tmpLedger();
   await client(l2, (async () => okResponse()) as typeof fetch, "live-demo").respond(req(100));
   assert.equal(l2.entries()[0].live_demo, true);
-});
-
-test("live-demo mode needs a passcode and cannot raise the cap", () => {
-  assert.throws(() => new EmberClient({ mode: "live-demo", liveEnabled: true, hasPasscode: false, apiKey: "k", apiBase: "http://x", ledger: tmpLedger() }), LiveCallsDisabledError);
-  const big = new Ledger(join(mkdtempSync(join(tmpdir(), "pe-")), "l.jsonl"), 6, 5);
-  assert.throws(() => new EmberClient({ mode: "live-demo", liveEnabled: true, hasPasscode: true, apiKey: "k", apiBase: "http://x", ledger: big }), LiveCallsDisabledError);
 });

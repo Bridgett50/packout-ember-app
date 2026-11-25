@@ -28,7 +28,9 @@ export function resolveStatic(urlPath: string, root: string): string | null {
   const realBase = realpathSync(base);
   const real = realpathSync(candidate);
   if (!real.startsWith(realBase + sep)) return null;
-  if (real.split(sep).some((s) => s.startsWith("."))) return null;
+  // Check dot-segments only below realBase so parent deploy folders containing a dot (e.g. .deploy) are allowed.
+  const rel = real.slice(realBase.length + sep.length);
+  if (!rel || rel.split(sep).some((s) => s.startsWith("."))) return null;
   if (!statSync(real).isFile()) return null;
   return real;
 }

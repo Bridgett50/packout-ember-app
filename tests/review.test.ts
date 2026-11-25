@@ -1,4 +1,5 @@
-// R9 tests: no line or box becomes approved unless a person was shown it; no bulk "approve all"; export only approved lines.
+// R9 tests: no line or box becomes approved unless a person was shown it; per-session state, review token,
+// shown-ack per line, JSON Content-Type enforcement, and explicit Confirm export before CSV download.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -24,7 +25,7 @@ test("listed approval takes only shown, confident lines; a line that needs a clo
   r.markShown(items);
   assert.ok(closer.length > 0 && confident.length > 1);
   assert.throws(() => r.approveListed([confident[0].id, closer[0].id], items), ApprovalError);
-  assert.equal(r.status(confident[0].id), "draft"); // nothing approved when the list is refused
+  assert.equal(r.status(confident[0].id), "draft");
   assert.throws(() => r.approveListed([], items), ApprovalError);
   assert.throws(() => r.approveListed(["item-999"], items), ApprovalError);
   r.approveListed([confident[0].id], items);
@@ -34,14 +35,14 @@ test("listed approval takes only shown, confident lines; a line that needs a clo
 test("a box is final only after its own approval, which needs every line approved and the box shown", () => {
   const r = new ReviewState();
   r.markShown(items);
-  assert.throws(() => r.approveBox(box), ApprovalError); // not shown on Pack
+  assert.throws(() => r.approveBox(box), ApprovalError);
   r.markBoxesShown(pack.boxes);
-  assert.throws(() => r.approveBox(box), ApprovalError); // lines not approved
+  assert.throws(() => r.approveBox(box), ApprovalError);
   for (const id of box.items) r.decide(items.find((i: any) => i.id === id), "approve");
   r.approveBox(box);
   assert.equal(r.boxStatus(box.box_id), "approved");
   r.decide(items.find((i: any) => i.id === box.items[0]), "reject");
-  assert.equal(r.boxStatus(box.box_id), "draft"); // rejecting a line takes back the box approval
+  assert.equal(r.boxStatus(box.box_id), "draft");
 });
 
 test("export holds approved lines only; box_id is blank until the box is approved", () => {
@@ -62,15 +63,67 @@ test("export holds approved lines only; box_id is blank until the box is approve
   assert.doesNotMatch(csv, new RegExp(`\\n${other.id},`));
 });
 
-test("server: no approve-all route; review lists every line; approvals before listing are refused", async () => {
+test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 415 non-JSON POST, and Confirm export gate", async () => {
   const { handle } = await import("../server/server.ts");
-  assert.equal(handle("POST", "/api/review/approve-confident").status, 404);
-  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`).status, 409); // not listed yet
-  assert.equal(handle("POST", `/api/pack/box/${box.box_id}/approve`).status, 409);
-  const listed = JSON.parse(String(handle("GET", "/api/review").body));
-  assert.equal(listed.items.length, items.length);
-  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [closer[0].id] })).status, 409);
-  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[1].id] })).status, 200);
-  const csv = String(handle("GET", "/api/export.csv").body);
-  assert.equal(csv.trim().split("\n").length, 2); // header + the one approved line
+  const JSON_HDR = { "content-type": "application/json" };
+
+  // POST without Content-Type: application/json -> 415
+  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}").status, 415);
+  assert.equal(handle("POST", "/api/export/confirm", "{}", { "content-type": "text/plain" }).status, 415);
+
+  // No approve-all route; approvals before GET /api/review are refused (409)
+  assert.equal(handle("POST", "/api/review/approve-confident", "{}", JSON_HDR).status, 404);
+  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}", JSON_HDR).status, 409);
+  assert.equal(handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", JSON_HDR).status, 409);
+
+  // Visitor A loads /api/review -> gets session cookie & reviewToken
+  const revA = handle("GET", "/api/review");
+  const cookieA = revA.headers!["Set-Cookie"].split(";")[0];
+  const tokenA = JSON.parse(String(revA.body)).reviewToken;
+  assert.ok(cookieA.startsWith("pe_session="));
+  assert.ok(typeof tokenA === "string" && tokenA.length > 10);
+  const hdrA = { "content-type": "application/json", cookie: cookieA };
+
+  // GET /api/review alone is NOT enough: approval before shown-ack returns 409
+  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 409);
+
+  // Missing or wrong reviewToken returns 403
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[0].id }), hdrA).status, 403);
+  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: "wrong" }), hdrA).status, 403);
+
+  // Confirm export before any approved line returns 409; CSV before Confirm export returns 409
+  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 409);
+  assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
+
+  // Client posts shown-ack per rendered line
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: closer[0].id, reviewToken: tokenA }), hdrA).status, 200);
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[1].id, reviewToken: tokenA }), hdrA).status, 200);
+
+  // Closer item still cannot be approved via approve-listed
+  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [closer[0].id], reviewToken: tokenA }), hdrA).status, 409);
+
+  // Shown confident line can be approved
+  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[1].id], reviewToken: tokenA }), hdrA).status, 200);
+
+  // Visitor B has isolated state: Visitor A's approval & shown-ack do not apply to Visitor B
+  const revB = handle("GET", "/api/review");
+  const cookieB = revB.headers!["Set-Cookie"].split(";")[0];
+  const tokenB = JSON.parse(String(revB.body)).reviewToken;
+  assert.notEqual(cookieA, cookieB);
+  const runB = JSON.parse(String(handle("GET", "/api/run", "", { cookie: cookieB }).body));
+  assert.ok(runB.items.every((i: any) => i.status === "draft"));
+  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenB }), { "content-type": "application/json", cookie: cookieB }).status, 409);
+
+  // Export CSV still refused for Visitor A until explicit Confirm export
+  assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
+  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 200);
+  const csv = String(handle("GET", "/api/export.csv", "", { cookie: cookieA }).body);
+  assert.equal(csv.trim().split("\n").length, 2);
+
+  // Further review decision invalidates exportConfirmed until re-confirmed
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[0].id, reviewToken: tokenA }), hdrA).status, 200);
+  assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
+  assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
+  assert.equal(handle("POST", "/api/export/confirm", "{}", hdrA).status, 200);
+  assert.equal(String(handle("GET", "/api/export.csv", "", { cookie: cookieA }).body).trim().split("\n").length, 3);
 });

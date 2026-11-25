@@ -1,10 +1,11 @@
-// Server tests: static file confinement (path traversal, dotfiles). No network.
+// Server tests: static file confinement (path traversal, dotfiles, parent dot-dirs, symlinks/junctions) and cross-platform helpers.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolveStatic } from "../server/static.ts";
+import { toPosixPath, stripCr } from "../checkers/lib.mjs";
 
 const ATTACKS = [
   "/photos/../package.json", "/photos/%2e%2e/package.json", "/photos/%2E%2E/package.json", "/photos/..%2fpackage.json",
@@ -36,12 +37,32 @@ test("a real photo is served from photos/", async () => {
   assert.equal(r.type, "image/jpeg");
 });
 
-test("a symlink inside photos/ that points outside is refused", () => {
+test("a symlink or junction inside photos/ that points outside is refused", () => {
   const root = mkdtempSync(join(tmpdir(), "pe-static-"));
   mkdirSync(join(root, "photos"));
-  writeFileSync(join(root, "secret.txt"), "secret");
+  mkdirSync(join(root, "outside"));
+  writeFileSync(join(root, "outside", "secret.txt"), "secret");
   writeFileSync(join(root, "photos", "ok.jpg"), "x");
-  symlinkSync(join(root, "secret.txt"), join(root, "photos", "link.jpg"));
-  assert.equal(resolveStatic("/photos/link.jpg", root), null);
+  symlinkSync(join(root, "outside"), join(root, "photos", "escape"), process.platform === "win32" ? "junction" : "dir");
+  assert.equal(resolveStatic("/photos/escape/secret.txt", root), null);
+  if (process.platform !== "win32") {
+    symlinkSync(join(root, "outside", "secret.txt"), join(root, "photos", "link.jpg"));
+    assert.equal(resolveStatic("/photos/link.jpg", root), null);
+  }
   assert.ok(resolveStatic("/photos/ok.jpg", root));
+});
+
+test("finding 12: dot-segments in parent folders above allowed root are allowed, while dotfiles inside remain blocked", () => {
+  const outer = mkdtempSync(join(tmpdir(), "pe-dot-"));
+  const root = join(outer, ".deploy", "app");
+  mkdirSync(join(root, "photos", "openimages"), { recursive: true });
+  writeFileSync(join(root, "photos", "openimages", "ok.jpg"), "ok");
+  writeFileSync(join(root, "photos", ".env"), "SECRET=1");
+  assert.ok(resolveStatic("/photos/openimages/ok.jpg", root));
+  assert.equal(resolveStatic("/photos/.env", root), null);
+});
+
+test("findings 2-3: cross-platform path separator and CRLF normalizers handle Windows inputs", () => {
+  assert.equal(toPosixPath("photos\\openimages\\45577cf10f4eac50.jpg"), "photos/openimages/45577cf10f4eac50.jpg");
+  assert.equal(stripCr("id,file\r\n45577cf10f4eac50,photos/openimages/45577cf10f4eac50.jpg\r\n"), "id,file\n45577cf10f4eac50,photos/openimages/45577cf10f4eac50.jpg\n");
 });

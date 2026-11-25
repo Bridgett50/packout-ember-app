@@ -1,4 +1,7 @@
 // Central settings. Checked by checkers/check-ledger.mjs.
+import { accessSync, constants, existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+
 export const EMBER_MODEL = "muse-ember-1.0";
 export const DEFAULT_API_BASE = "https://api.meta.ai/v1";
 // Project hard stop: no new Ember call once the ledger reaches this total (event cap is $10).
@@ -23,5 +26,31 @@ export function readSettings(env: Record<string, string | undefined> = process.e
     hasKey: Boolean(env.MODEL_API_KEY),
     hasPasscode: Boolean(env.LIVE_PASSCODE),
     ledgerPath: env.LEDGER_PATH || "trace/ledger.jsonl",
+    hasLedgerPath: Boolean(env.LEDGER_PATH),
+    ledgerPersistent: env.LEDGER_PERSISTENT === "1",
   };
+}
+
+export type AppSettings = ReturnType<typeof readSettings>;
+
+// Live-demo mode must not start with an ephemeral ledger; require explicit LEDGER_PERSISTENT=1 and a writable path.
+export function assertLiveDemoStorage(settings: AppSettings) {
+  if (settings.mode !== "live-demo") return;
+  if (!settings.ledgerPersistent) {
+    throw new Error("Live-demo mode refused: LEDGER_PERSISTENT=1 is required so spend persists across restarts.");
+  }
+  if (!settings.hasLedgerPath) {
+    throw new Error("Live-demo mode refused: LEDGER_PATH must be explicitly set to persistent storage.");
+  }
+  const abs = resolve(settings.ledgerPath);
+  const dir = dirname(abs);
+  if (!existsSync(dir)) {
+    throw new Error(`Live-demo mode refused: persistent ledger directory does not exist (${dir}).`);
+  }
+  try {
+    accessSync(dir, constants.W_OK);
+    if (existsSync(abs)) accessSync(abs, constants.W_OK);
+  } catch {
+    throw new Error(`Live-demo mode refused: persistent ledger path is not writable (${abs}).`);
+  }
 }

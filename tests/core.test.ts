@@ -87,7 +87,7 @@ test("CSV export includes approved lines only", () => {
 
 test("server in replay mode refuses live routes", async () => {
   const { handle } = await import("../server/server.ts");
-  const r = handle("POST", "/api/live/item-draft");
+  const r = handle("POST", "/api/live/item-draft", "{}", { "content-type": "application/json" });
   assert.equal(r.status, 403);
   const s = JSON.parse(String(handle("GET", "/api/status").body));
   assert.equal(s.mode, "replay");

@@ -1,5 +1,7 @@
 // R9: a person approves every line and every box. Nothing becomes approved unless it was shown first.
 // Replay mode keeps these decisions in memory only.
+import { randomBytes } from "node:crypto";
+
 export class ApprovalError extends Error {}
 
 export interface DraftItem { id: string; needs_review: boolean; status: string; [k: string]: unknown }
@@ -7,21 +9,47 @@ export interface Box { box_id: string; items: string[]; [k: string]: unknown }
 
 export class ReviewState {
   private decisions = new Map<string, "approved" | "rejected">();
+  private offeredItems = new Set<string>();
   private shownItems = new Set<string>();
   private shownBoxes = new Set<string>();
   private approvedBoxes = new Map<string, string[]>(); // box_id -> its lines at approval time
+  private reviewToken: string | null = null;
+  private exportConfirmed = false;
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
+  getReviewToken(): string | null { return this.reviewToken; }
+  isExportConfirmed(): boolean { return this.exportConfirmed; }
 
-  // The Review screen lists every line it returns; only those lines can be approved afterwards.
-  markShown(items: DraftItem[]) { for (const i of items) this.shownItems.add(i.id); }
+  // Called on GET /api/review: records listed lines and issues a session review token,
+  // but does NOT mark lines as shown until the client posts a shown-ack after rendering each line.
+  markListed(items: DraftItem[]): string {
+    for (const i of items) this.offeredItems.add(i.id);
+    this.reviewToken = randomBytes(16).toString("hex");
+    return this.reviewToken;
+  }
+
+  // Client posts a shown-ack per rendered line after GET /api/review.
+  ackShown(id: string) {
+    if (!this.offeredItems.has(id)) throw new ApprovalError(`${id} has not been listed on the Review screen.`);
+    this.shownItems.add(id);
+  }
+
+  // Direct unit-test helper: marks items both listed and rendered/shown.
+  markShown(items: DraftItem[]) {
+    for (const i of items) {
+      this.offeredItems.add(i.id);
+      this.shownItems.add(i.id);
+    }
+  }
+
   markBoxesShown(boxes: Box[]) { for (const b of boxes) this.shownBoxes.add(b.box_id); }
 
   decide(item: DraftItem | undefined, decision: "approve" | "reject") {
     if (!item) throw new ApprovalError("Unknown line.");
     if (!this.shownItems.has(item.id)) throw new ApprovalError(`${item.id} has not been shown on the Review screen, so it cannot be ${decision}d.`);
     this.decisions.set(item.id, decision === "approve" ? "approved" : "rejected");
+    this.exportConfirmed = false;
     // Rejecting a line takes back approval of any box that holds it; that box must be approved again.
     if (decision === "reject") for (const [b, ids] of this.approvedBoxes) if (ids.includes(item.id)) this.approvedBoxes.delete(b);
   }
@@ -38,6 +66,7 @@ export class ReviewState {
       if (it.needs_review) throw new ApprovalError(`${id} needs a closer look and must be approved on its own.`);
     }
     for (const id of ids) this.decisions.set(id, "approved");
+    this.exportConfirmed = false;
     return ids;
   }
 
@@ -48,6 +77,20 @@ export class ReviewState {
     const notApproved = box.items.filter((id) => this.decisions.get(id) !== "approved");
     if (notApproved.length) throw new ApprovalError(`${box.box_id} has lines that are not approved yet: ${notApproved.join(", ")}.`);
     this.approvedBoxes.set(box.box_id, [...box.items]);
+    this.exportConfirmed = false;
+  }
+
+  // R9: explicit human confirmation step before CSV download.
+  confirmExport(items: DraftItem[]) {
+    const approvedCount = items.filter((i) => this.decisions.get(i.id) === "approved").length;
+    if (approvedCount === 0) throw new ApprovalError("Approve at least one line on Review before confirming export.");
+    this.exportConfirmed = true;
+  }
+
+  exportStats(items: DraftItem[], boxes: Box[]) {
+    const approvedCount = items.filter((i) => this.decisions.get(i.id) === "approved").length;
+    const approvedBoxesCount = boxes.filter((b) => this.approvedBoxes.has(b.box_id)).length;
+    return { approvedCount, approvedBoxesCount, exportConfirmed: this.exportConfirmed };
   }
 
   // Export rows: approved lines only. box_id is filled only for boxes a person approved.

@@ -2,83 +2,200 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { join, extname } from "node:path";
+import { randomBytes } from "node:crypto";
 import { resolveStatic } from "./static.ts";
-import { readSettings, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
+import { readSettings, assertLiveDemoStorage, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
 
 const settings = readSettings();
+assertLiveDemoStorage(settings);
 const ledger = new Ledger(settings.ledgerPath);
 const ROOT = process.cwd();
 const fixture = (name: string) => JSON.parse(readFileSync(join(ROOT, "data/fixtures", `${name}.json`), "utf8"));
-// Review and box decisions are kept in memory only (replay mode never writes to disk).
-export const review = new ReviewState();
+
+// Per-visitor review and export state kept in memory only (replay mode never writes to disk).
+const sessions = new Map<string, ReviewState>();
+const MAX_SESSIONS = 1000;
+
+export type HeaderMap = Record<string, string | string[] | undefined>;
+export interface HandleResult {
+  status: number;
+  type: string;
+  body: string | Buffer;
+  headers?: Record<string, string>;
+}
+
+function headerValue(headers: HeaderMap, name: string): string {
+  const target = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) return Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
+  }
+  return "";
+}
+
+function parseSessionId(headers: HeaderMap): string | null {
+  const raw = headerValue(headers, "cookie");
+  if (!raw) return null;
+  for (const part of raw.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === "pe_session") {
+      const val = part.slice(idx + 1).trim();
+      if (val && sessions.has(val)) return val;
+    }
+  }
+  return null;
+}
+
+function getOrCreateSession(headers: HeaderMap): { review: ReviewState; setCookie?: string } {
+  const existing = parseSessionId(headers);
+  if (existing) return { review: sessions.get(existing)! };
+  const sid = randomBytes(16).toString("hex");
+  if (sessions.size >= MAX_SESSIONS) {
+    const oldest = sessions.keys().next().value;
+    if (oldest) sessions.delete(oldest);
+  }
+  const review = new ReviewState();
+  sessions.set(sid, review);
+  return { review, setCookie: `pe_session=${sid}; Path=/; HttpOnly; SameSite=Lax` };
+}
 
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
 
-export function handle(method: string, url: string, body = ""): { status: number; type: string; body: string | Buffer } {
+export function handle(method: string, url: string, body = "", headers: HeaderMap = {}): HandleResult {
   const path = url.split("?")[0];
-  const json = (status: number, data: unknown) => ({ status, type: "application/json", body: JSON.stringify(data) });
-  if (path === "/api/status") return json(200, {
-    mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,
-    hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
-  });
-  if (path === "/api/job") return json(200, fixture("job"));
-  if (path === "/api/run") {
-    const run = fixture("run");
-    run.items = run.items.map((i: any) => ({ ...i, status: review.status(i.id, i.status) }));
-    return json(200, run);
-  }
-  // Review lists every drafted line: lines that need a closer look, then confident lines. Listing marks them shown.
-  if (path === "/api/review" && method === "GET") {
-    const run = fixture("run");
-    review.markShown(run.items);
-    run.items = run.items.map((i: any) => ({ ...i, status: review.status(i.id, i.status) }));
-    return json(200, run);
-  }
-  try {
-    const m = path.match(/^\/api\/review\/(item-\d+)\/(approve|reject)$/);
-    if (m && method === "POST") {
-      review.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
-      return json(200, { id: m[1], status: review.status(m[1]) });
+
+  if (path.startsWith("/api/")) {
+    const { review, setCookie } = getOrCreateSession(headers);
+    const outHeaders: Record<string, string> | undefined = setCookie ? { "Set-Cookie": setCookie } : undefined;
+    const json = (status: number, data: unknown): HandleResult => ({
+      status,
+      type: "application/json",
+      body: JSON.stringify(data),
+      ...(outHeaders ? { headers: outHeaders } : {}),
+    });
+
+    if (method === "POST") {
+      const ct = headerValue(headers, "content-type").split(";")[0].trim().toLowerCase();
+      if (ct !== "application/json") {
+        return json(415, { error: "Content-Type must be application/json." });
+      }
     }
-    if (path === "/api/review/approve-listed" && method === "POST") {
-      let ids: string[] = [];
-      try { ids = JSON.parse(body || "{}").ids; } catch { return json(400, { error: "Body must be JSON: {\"ids\": [...]}" }); }
-      return json(200, { approved: review.approveListed(ids, fixture("run").items) });
+
+    let parsedBody: Record<string, any> = {};
+    if (method === "POST" && body.trim() !== "") {
+      try {
+        const v = JSON.parse(body);
+        if (!v || typeof v !== "object" || Array.isArray(v)) return json(400, { error: "JSON body must be an object." });
+        parsedBody = v;
+      } catch {
+        return json(400, { error: "Malformed JSON body." });
+      }
     }
-    const bm = path.match(/^\/api\/pack\/box\/([A-Z]{2}-\d{2})\/approve$/);
-    if (bm && method === "POST") {
-      review.approveBox(fixture("pack").boxes.find((b: any) => b.box_id === bm[1]));
-      return json(200, { box_id: bm[1], status: review.boxStatus(bm[1]) });
+
+    if (path === "/api/status") return json(200, {
+      mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,
+      hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
+    });
+    if (path === "/api/job") return json(200, fixture("job"));
+    if (path === "/api/run") {
+      const run = fixture("run");
+      run.items = run.items.map((i: any) => ({ ...i, status: review.status(i.id, i.status) }));
+      return json(200, run);
     }
-  } catch (e) {
-    if (e instanceof ApprovalError) return json(409, { error: e.message });
-    throw e;
+
+    // Review lists every drafted line and issues a per-session reviewToken; lines require shown-ack before approval.
+    if (path === "/api/review" && method === "GET") {
+      const run = fixture("run");
+      const reviewToken = review.markListed(run.items);
+      run.items = run.items.map((i: any) => ({ ...i, status: review.status(i.id, i.status) }));
+      return json(200, { ...run, reviewToken });
+    }
+
+    const checkReviewToken = (): HandleResult | null => {
+      const expected = review.getReviewToken();
+      if (!expected) return json(409, { error: "Review screen has not been loaded in this session." });
+      const provided = typeof parsedBody.reviewToken === "string" ? parsedBody.reviewToken : headerValue(headers, "x-review-token");
+      if (!provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
+      return null;
+    };
+
+    try {
+      if (path === "/api/review/shown" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
+        review.ackShown(parsedBody.id);
+        return json(200, { id: parsedBody.id, shown: true });
+      }
+      const m = path.match(/^\/api\/review\/(item-\d+)\/(approve|reject)$/);
+      if (m && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        review.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
+        return json(200, { id: m[1], status: review.status(m[1]) });
+      }
+      if (path === "/api/review/approve-listed" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        const ids = parsedBody.ids;
+        if (!Array.isArray(ids)) return json(400, { error: "Body must be JSON: {\"ids\": [...], \"reviewToken\": \"...\"}" });
+        return json(200, { approved: review.approveListed(ids, fixture("run").items) });
+      }
+      const bm = path.match(/^\/api\/pack\/box\/([A-Z]{2}-\d{2})\/approve$/);
+      if (bm && method === "POST") {
+        review.approveBox(fixture("pack").boxes.find((b: any) => b.box_id === bm[1]));
+        return json(200, { box_id: bm[1], status: review.boxStatus(bm[1]) });
+      }
+      if (path === "/api/export/confirm" && method === "POST") {
+        const run = fixture("run");
+        const pack = fixture("pack");
+        review.confirmExport(run.items);
+        return json(200, review.exportStats(run.items, pack.boxes));
+      }
+    } catch (e) {
+      if (e instanceof ApprovalError) return json(409, { error: e.message });
+      throw e;
+    }
+
+    if (path === "/api/pack" && method === "GET") {
+      const pack = fixture("pack");
+      review.markBoxesShown(pack.boxes);
+      const items = new Map(fixture("run").items.map((i: any) => [i.id, i]));
+      pack.boxes = pack.boxes.map((b: any) => ({ ...b, status: review.boxStatus(b.box_id), lines: b.items.map((id: string) => ({ id, description: (items.get(id) as any)?.description, status: review.status(id) })) }));
+      return json(200, pack);
+    }
+    if (path === "/api/export" && method === "GET") {
+      return json(200, review.exportStats(fixture("run").items, fixture("pack").boxes));
+    }
+    if (path === "/api/export.csv" && method === "GET") {
+      if (!review.isExportConfirmed()) {
+        return json(409, { error: "Export must be confirmed on the Export screen before downloading CSV." });
+      }
+      return {
+        status: 200,
+        type: "text/csv",
+        body: toCsv(review.exportRows<any>(fixture("run").items, fixture("pack").boxes)),
+        ...(outHeaders ? { headers: outHeaders } : {}),
+      };
+    }
+    if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace") });
+    if (path.startsWith("/api/live/")) {
+      if (settings.mode === "replay") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
+      return json(503, { error: "Live calls are not wired in Gate 1." });
+    }
+    return json(404, { error: "not found" });
   }
-  if (path === "/api/pack" && method === "GET") {
-    const pack = fixture("pack");
-    review.markBoxesShown(pack.boxes);
-    const items = new Map(fixture("run").items.map((i: any) => [i.id, i]));
-    pack.boxes = pack.boxes.map((b: any) => ({ ...b, status: review.boxStatus(b.box_id), lines: b.items.map((id: string) => ({ id, description: (items.get(id) as any)?.description, status: review.status(id) })) }));
-    return json(200, pack);
-  }
-  if (path === "/api/export.csv") {
-    return { status: 200, type: "text/csv", body: toCsv(review.exportRows<any>(fixture("run").items, fixture("pack").boxes)) };
-  }
-  if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace") });
-  if (path.startsWith("/api/live/")) {
-    if (settings.mode === "replay") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
-    return json(503, { error: "Live calls are not wired in Gate 1." });
-  }
+
   // Static: photos/ and web/dist/ only (server/static.ts). Traversal, dotfiles, and anything else get 404.
   const file = resolveStatic(path, ROOT);
   if (file) return { status: 200, type: TYPES[extname(file)] ?? "application/octet-stream", body: readFileSync(file) };
   // Single-page app fallback only for plain page paths (no dots, no encoded characters, not /api or /photos).
   const index = resolveStatic("/index.html", ROOT);
   if (index && /^\/[a-z0-9/_-]*$/i.test(path) && !path.startsWith("/api/") && !path.startsWith("/photos/")) return { status: 200, type: "text/html", body: readFileSync(index) };
-  return json(404, { error: "not found" });
+  return { status: 404, type: "application/json", body: JSON.stringify({ error: "not found" }) };
 }
 
 if (process.argv[1]?.endsWith("server.ts")) {
@@ -87,8 +204,8 @@ if (process.argv[1]?.endsWith("server.ts")) {
     let body = "";
     req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
     req.on("end", () => {
-      const r = handle(req.method || "GET", req.url || "/", body);
-      res.writeHead(r.status, { "Content-Type": r.type });
+      const r = handle(req.method || "GET", req.url || "/", body, req.headers);
+      res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
       res.end(r.body);
     });
   }).listen(port, () => console.log(`PackOut Ember (${settings.mode} mode) on http://localhost:${port}`));

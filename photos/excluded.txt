@@ -315,3 +315,4 @@ c9a24142bba5a82b	superimposed dark vignette rounded border overlay (reviewer-nam
 32ad9a324aeedcef	worn sticker (reviewer-named, borderline)
 6ecf5f28c5b386f1	pot vs vase unclear (reviewer-named, borderline)
 289082c48549ab9d	added vignette, darker corners/edges (reviewer-named)
+4d2ebf08668fc217	grenade design on pillow (outside-review nit)

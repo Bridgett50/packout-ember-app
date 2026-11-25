@@ -13,6 +13,9 @@ export interface LedgerEntry extends Usage {
   cost_usd: number;
   max_output_tokens?: number;
   reserved_usd?: number;
+  usage_missing?: boolean;
+  send_failed?: boolean;
+  error?: string;
   prompt_file: string;
   prompt_sha256: string;
   response_id: string;
@@ -32,13 +35,19 @@ export class Ledger {
   private pending = new Map<number, Reservation>();
   private nextId = 1;
   constructor(path: string, hardStopUsd = HARD_STOP_USD, liveDemoCapUsd = LIVE_DEMO_CAP_USD) {
+    if (!Number.isFinite(hardStopUsd) || hardStopUsd <= 0 || hardStopUsd > HARD_STOP_USD) {
+      throw new BudgetExceededError(`Refused: hardStopUsd must be > 0 and <= $${HARD_STOP_USD.toFixed(2)} (got ${hardStopUsd}).`);
+    }
+    if (!Number.isFinite(liveDemoCapUsd) || liveDemoCapUsd <= 0 || liveDemoCapUsd > LIVE_DEMO_CAP_USD) {
+      throw new BudgetExceededError(`Refused: liveDemoCapUsd must be > 0 and <= $${LIVE_DEMO_CAP_USD.toFixed(2)} (got ${liveDemoCapUsd}).`);
+    }
     this.path = path;
     this.hardStopUsd = hardStopUsd;
     this.liveDemoCapUsd = liveDemoCapUsd;
   }
   entries(): LedgerEntry[] {
     if (!existsSync(this.path)) return [];
-    return readFileSync(this.path, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    return readFileSync(this.path, "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
   }
   totalUsd(filter?: (e: LedgerEntry) => boolean): number {
     return this.entries().filter(filter ?? (() => true)).reduce((s, e) => s + e.cost_usd, 0);
@@ -69,20 +78,38 @@ export class Ledger {
     this.pending.set(r.id, r);
     return r;
   }
-  // Releases a reservation when no response came back (the request failed before Ember answered).
+  // Releases a reservation only when failure happened BEFORE any request was sent.
   release(r: Reservation) {
     this.pending.delete(r.id);
   }
-  record(args: { feature: string; reasoning_effort: string; usage: Usage; prompt_file: string; prompt_text: string; response_id: string; live_demo?: boolean; max_output_tokens?: number; reservation?: Reservation; now?: Date }): LedgerEntry {
+  record(args: {
+    feature: string;
+    reasoning_effort: string;
+    usage: Usage;
+    prompt_file: string;
+    prompt_text: string;
+    response_id: string;
+    live_demo?: boolean;
+    max_output_tokens?: number;
+    reservation?: Reservation;
+    cost_usd_override?: number;
+    usage_missing?: boolean;
+    send_failed?: boolean;
+    error?: string;
+    now?: Date;
+  }): LedgerEntry {
     const entry: LedgerEntry = {
       time: centralIso(args.now ?? new Date()),
       feature: args.feature,
       model: EMBER_MODEL,
       reasoning_effort: args.reasoning_effort,
       ...args.usage,
-      cost_usd: costUsd(args.usage),
+      cost_usd: args.cost_usd_override !== undefined ? args.cost_usd_override : costUsd(args.usage),
       ...(args.max_output_tokens ? { max_output_tokens: args.max_output_tokens } : {}),
       ...(args.reservation ? { reserved_usd: args.reservation.usd } : {}),
+      ...(args.usage_missing ? { usage_missing: true } : {}),
+      ...(args.send_failed ? { send_failed: true } : {}),
+      ...(args.error ? { error: args.error } : {}),
       prompt_file: args.prompt_file,
       prompt_sha256: createHash("sha256").update(args.prompt_text).digest("hex"),
       response_id: args.response_id,
