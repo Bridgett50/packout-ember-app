@@ -1,7 +1,7 @@
 // Holdout scoring: overall, per-label, macro, and secondary any-correct-label. No live calls.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scoreItemLabels } from "../server/score.ts";
+import { scoreItemLabels, scoreRoomDamage } from "../server/score.ts";
 
 test("perfect predictions score 1 overall and 1 macro", () => {
   const gold = [
@@ -120,4 +120,25 @@ test("a prediction that is not in all_labels is a miss on both scores", () => {
   assert.deepEqual(report.misses, [
     { image_id: "a", label: "Chest of drawers", predicted_label: "Cabinetry" },
   ]);
+});
+
+test("merging water and flood raises the match count and is a rescore, not a new run", () => {
+  const gold = [
+    { image_id: "w1", label: "Water damage" },
+    { image_id: "f1", label: "Flood damage" },
+    { image_id: "f2", label: "Flood damage" },
+    { image_id: "fire", label: "Fire damage" },
+  ];
+  const predictions = [
+    { image_id: "w1", predicted_label: "Flood damage" },
+    { image_id: "f1", predicted_label: "Water damage" },
+    { image_id: "f2", predicted_label: "Fire damage" },
+    { image_id: "fire", predicted_label: "Fire damage" },
+  ];
+  const fourType = scoreItemLabels(gold, predictions);
+  assert.equal(fourType.correct, 1);
+  const merged = scoreRoomDamage(gold, predictions);
+  assert.equal(merged.correct, 3);
+  assert.equal(merged.n, 4);
+  assert.deepEqual(merged.misses, [{ image_id: "f2", label: "Water or flood damage", predicted_label: "Fire damage" }]);
 });

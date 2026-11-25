@@ -22,7 +22,7 @@ import { itemDraftSchema } from "../server/item-schema.ts";
 import { roomDamageSchema, DAMAGE_TYPES } from "../server/room-damage-schema.ts";
 import { scoreItemLabels, type GoldLabel, type Prediction, type ScoreReport } from "../server/score.ts";
 import { attachDraftValidation, isPackableDraft, validateRoomDamageDraft } from "../server/draft-validate.ts";
-import { execPackTool, type PackBox } from "../server/pack-tools.ts";
+import { execPackTool, isCartonForbidden, type PackBox } from "../server/pack-tools.ts";
 
 const ROOT = process.cwd();
 const TUNE_FILE = "data/splits/tune.txt";
@@ -526,7 +526,8 @@ async function cmdSelfcheck() {
 const PACK_TOOLS = [
   { type: "function", name: "list_items", description: "List items in a room.", parameters: { type: "object", additionalProperties: false, required: ["room"], properties: { room: { type: "string" } } } },
   { type: "function", name: "create_box", description: "Create a box.", parameters: { type: "object", additionalProperties: false, required: ["box_id", "size", "fragile"], properties: { box_id: { type: "string" }, size: { type: "string", enum: ["small", "medium", "large"] }, fragile: { type: "boolean" } } } },
-  { type: "function", name: "assign_item_to_box", description: "Assign one item to one box.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "box_id"], properties: { item_id: { type: "string" }, box_id: { type: "string" } } } },
+  { type: "function", name: "assign_item_to_box", description: "Assign one carton-ok item to one box. Do not use for large furniture.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "box_id"], properties: { item_id: { type: "string" }, box_id: { type: "string" } } } },
+  { type: "function", name: "pad_wrap_item", description: "Mark large furniture as pad-wrapped and moved, not boxed.", parameters: { type: "object", additionalProperties: false, required: ["item_id"], properties: { item_id: { type: "string" } } } },
   { type: "function", name: "flag_missing_info", description: "Flag a missing field on an item.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "field"], properties: { item_id: { type: "string" }, field: { type: "string" } } } },
   { type: "function", name: "request_photo", description: "Request an additional photo.", parameters: { type: "object", additionalProperties: false, required: ["item_id", "reason"], properties: { item_id: { type: "string" }, reason: { type: "string" } } } },
   { type: "function", name: "write_room_summary", description: "Write the room summary and finish.", parameters: { type: "object", additionalProperties: false, required: ["room", "summary"], properties: { room: { type: "string" }, summary: { type: "string" } } } },
@@ -555,7 +556,7 @@ function extractToolCalls(json: any): { call_id: string; name: string; arguments
   return out;
 }
 
-async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
+async function cmdPack(scenario: "fresh" | "resume" | "fill-open" | "practice" = "fresh") {
   const tunePath = `${RUNS}/tune.json`;
   if (!existsSync(tunePath)) throw new Error("run the tune command first");
   const tune = JSON.parse(readFileSync(tunePath, "utf8"));
@@ -567,24 +568,53 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
   );
   // Pack only drafts that did not lose a Feature B disagreement. They remain drafts until a person approves.
   const validated = (tune.drafts as any[]).map((d) => attachDraftValidation(d));
-  const packable = validated
-    .filter((d) => !disagreements.has(d.image_id) && isPackableDraft(d))
-    .slice(0, 8)
-    .map((d, i) => ({
-      id: `item-${String(i + 1).padStart(3, "0")}`,
-      image_id: d.image_id,
-      category: d.category,
-      description: d.description,
-      fragile: Boolean(d.fragile),
-      electronics: Boolean(d.electronics),
-      serial_number: d.serial_number,
-      room: "Living room",
-    }));
+  const eligible = validated.filter((d) => !disagreements.has(d.image_id) && isPackableDraft(d));
+  let chosen = eligible;
+  if (scenario === "practice") {
+    // Real carton items from the live tune drafts, plus furniture so the pad-wrap rule can matter.
+    const cartonWanted = ["Lamp", "Vase", "Clock", "Kettle", "Computer keyboard"];
+    const furnitureWanted = ["Couch", "Piano", "Table", "Bed", "Chest of drawers"];
+    const take: any[] = [];
+    const used = new Set<string>();
+    const pull = (cats: string[], maxPer: number) => {
+      for (const cat of cats) {
+        let n = 0;
+        for (const d of eligible) {
+          if (used.has(d.image_id)) continue;
+          if (d.category !== cat) continue;
+          take.push(d);
+          used.add(d.image_id);
+          n += 1;
+          if (n >= maxPer) break;
+        }
+      }
+    };
+    pull(cartonWanted, 2);
+    pull(furnitureWanted, 1);
+    if (take.filter((d) => !isCartonForbidden(d.category)).length < 4 || take.filter((d) => isCartonForbidden(d.category)).length < 2) {
+      throw new Error("pack practice: need at least four carton-ok drafts and two furniture drafts from the tune run");
+    }
+    chosen = take;
+  } else {
+    chosen = eligible.slice(0, 8);
+  }
+  const packable = chosen.map((d, i) => ({
+    id: `item-${String(i + 1).padStart(3, "0")}`,
+    image_id: d.image_id,
+    category: d.category,
+    description: d.description,
+    fragile: Boolean(d.fragile),
+    electronics: Boolean(d.electronics),
+    serial_number: d.serial_number,
+    room: "Living room",
+    carton_ok: !isCartonForbidden(d.category),
+  }));
   if (packable.length < 2) throw new Error("not enough drafts to run the pack agent");
   const ctx = makeClient();
   const boxes: Box[] = [];
   const flags: any[] = [];
   const finished = { done: false, summary: "" };
+  const padWrapped: string[] = [];
   const log: any[] = [];
   const usages: Usage[] = [];
   let startingNote = "";
@@ -604,10 +634,14 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
     }
     console.log(`pack-${scenario} starting state: box-standard-1 already holds ${already.map((i) => i.id).join(", ")}`);
   }
+  const practiceNote =
+    "Pack these draft inventory lines for Living room. They still need human approval before a box is final. Carton-ok items (lamps, vases, clocks, kettles, keyboards, and similar small contents) go in boxes; fragile carton items go in fragile boxes. Large furniture (couch, sofa bed, bed, piano, table, chest of drawers, cabinetry, refrigerator, washing machine, oven) must be pad-wrapped and moved — not packed in a carton. You must call the tools to place every item: assign_item_to_box for carton-ok items, pad_wrap_item for large furniture. Do not stop after writing a plan in text. If a tool rejects a move, repair and continue. Finish only with write_room_summary after every item is in a box or pad-wrapped.";
   const promptText =
-    scenario === "resume" || scenario === "fill-open"
-      ? `${startingNote}\nContinue packing these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every remaining item in exactly one box. Fragile items go in fragile boxes. If a tool rejects a move, repair and continue. Finish with write_room_summary.`
-      : `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every item in exactly one box. Fragile items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`;
+    scenario === "practice"
+      ? `${practiceNote}\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools.`
+      : scenario === "resume" || scenario === "fill-open"
+      ? `${startingNote}\nContinue packing these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put every remaining item in exactly one box or pad-wrap it if it is large furniture. Fragile carton items go in fragile boxes. If a tool rejects a move, repair and continue. Finish with write_room_summary.`
+      : `Pack these draft inventory lines for Living room. They still need human approval before a box is final.\nItems:\n${JSON.stringify(packable, null, 2)}\nUse only the provided tools. Put carton-ok items in boxes. Pad-wrap large furniture instead of boxing it. Fragile carton items go in fragile boxes. If you try an invalid move, the tool will reject it; repair and continue. Finish with write_room_summary.`;
   let input: any[] = [
     {
       role: "user",
@@ -619,7 +653,7 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
       ],
     },
   ];
-  for (let turn = 0; turn < 12 && !finished.done; turn++) {
+  for (let turn = 0; turn < (scenario === "practice" ? 16 : 12) && !finished.done; turn++) {
     spendGuard(ctx.ledger);
     const req: EmberRequest = {
       feature: "pack_agent",
@@ -650,11 +684,26 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
     }
     if (calls.length === 0) {
       log.push({ turn, text: res.text, note: "no tool calls parsed" });
-      break;
+      const boxedIds = new Set(boxes.flatMap((b) => b.items));
+      const remaining = packable.filter((i) => !boxedIds.has(i.id) && !padWrapped.includes(i.id));
+      if (finished.done || remaining.length === 0) break;
+      input = [
+        ...input,
+        {
+          role: "user",
+          content: [
+            {
+              type: "input_text",
+              text: `No tool calls were received. A text plan does not place items. Remaining items: ${remaining.map((i) => `${i.id} (${i.category}, carton_ok=${i.carton_ok})`).join(", ")}. Call assign_item_to_box for carton-ok items and pad_wrap_item for large furniture, then write_room_summary.`,
+            },
+          ],
+        },
+      ];
+      continue;
     }
     const results: string[] = [];
     for (const c of calls) {
-      const result = execPackTool(c.name, c.arguments, packable, boxes, flags, finished);
+      const result = execPackTool(c.name, c.arguments, packable, boxes, flags, finished, padWrapped);
       log.push({ turn, tool: c.name, args: c.arguments, result });
       results.push(`${c.name} ${JSON.stringify(c.arguments)} -> ${result}`);
     }
@@ -679,15 +728,16 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" = "fresh") {
     scenario,
     items: packable,
     boxes,
+    padWrapped,
     flags,
     finished,
     log,
     rejections,
     startingNote: startingNote || null,
-    note: "Boxes are not final until a person approves them.",
+    note: "Boxes are not final until a person approves them. Large furniture is pad-wrapped and moved, not boxed.",
   });
   printSpend(ctx.ledger, scenario === "fresh" ? "pack" : `pack-${scenario}`, usages);
-  console.log(`pack scenario=${scenario} turns=${log.length} boxes=${boxes.length} finished=${finished.done} rejections=${rejections.length} file=${outPath}`);
+  console.log(`pack scenario=${scenario} turns=${log.length} boxes=${boxes.length} padWrapped=${padWrapped.length} finished=${finished.done} rejections=${rejections.length} file=${outPath}`);
 }
 
 function cmdStatus() {
@@ -758,6 +808,7 @@ async function main() {
     else if (cmd === "pack") await cmdPack("fresh");
     else if (cmd === "pack-resume") await cmdPack("resume");
     else if (cmd === "pack-fill-open") await cmdPack("fill-open");
+    else if (cmd === "pack-practice") await cmdPack("practice");
     else if (cmd === "damage") await cmdDamage();
     else if (cmd === "holdout") await cmdHoldout();
     else if (cmd === "status") cmdStatus();

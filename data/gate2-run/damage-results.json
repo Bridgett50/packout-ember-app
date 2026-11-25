@@ -3,7 +3,8 @@
   "model": "muse-ember-1.0",
   "scored_by": "server/score.ts",
   "gold_source": "data/splits/room-damage.txt and photos/manifest.csv",
-  "note": "Room-damage-type score on the 32 photos in data/splits/room-damage.txt. This is not item-type accuracy. The schema has no household item category, so a burnt kitchen is not forced into a type such as Oven.",
+  "label_source": "These damage types were tagged by Grok Bot during photo sourcing, not by an outside person. Do not call the match counts accuracy.",
+  "note": "No new live damage run. The four-type comparison uses the original Water damage and Flood damage tags. The merged figure is a rescore of those same drafts after combining Water and Flood into one type.",
   "photos": 32,
   "batches": 4,
   "ms": 11226,
@@ -15,35 +16,34 @@
     "reasoning_tokens": 652
   },
   "measured_usd_from_usage": 0.0026495,
-  "score": {
+  "four_type_comparison": {
+    "wording": "matched our own labels 25 of 32 times",
     "n": 32,
-    "correct": 25,
-    "overall": 0.78125,
-    "macro": 0.8,
+    "matched": 25,
     "perLabel": [
       {
         "label": "Fire damage",
         "n": 2,
         "correct": 2,
-        "accuracy": 1
+        "rate": 1
       },
       {
         "label": "Flood damage",
         "n": 8,
         "correct": 2,
-        "accuracy": 0.25
+        "rate": 0.25
       },
       {
         "label": "Smoke damage",
         "n": 2,
         "correct": 2,
-        "accuracy": 1
+        "rate": 1
       },
       {
         "label": "Water damage",
         "n": 20,
         "correct": 19,
-        "accuracy": 0.95
+        "rate": 0.95
       }
     ],
     "misses": [
@@ -82,11 +82,40 @@
         "label": "Flood damage",
         "predicted_label": "Fire damage"
       }
+    ]
+  },
+  "rescored_after_merging_water_and_flood": {
+    "wording": "rescored after merging Water and Flood into one type, no new live calls: matched our own labels 31 of 32 times",
+    "merged_type": "Water or flood damage",
+    "n": 32,
+    "matched": 31,
+    "perLabel": [
+      {
+        "label": "Fire damage",
+        "n": 2,
+        "correct": 2,
+        "rate": 1
+      },
+      {
+        "label": "Smoke damage",
+        "n": 2,
+        "correct": 2,
+        "rate": 1
+      },
+      {
+        "label": "Water or flood damage",
+        "n": 28,
+        "correct": 27,
+        "rate": 0.9642857142857143
+      }
     ],
-    "missingPredictions": [],
-    "anyCorrect": 25,
-    "anyCorrectOverall": 0.78125,
-    "anyCorrectHits": []
+    "misses": [
+      {
+        "image_id": "165971739",
+        "label": "Water or flood damage",
+        "predicted_label": "Fire damage"
+      }
+    ]
   },
   "predictions": [
     {
@@ -100,7 +129,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "8087037016",
@@ -113,7 +144,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "8305411748",
@@ -126,7 +159,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "6379729531",
@@ -139,7 +174,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "8304364831",
@@ -152,7 +189,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "8304365121",
@@ -165,7 +204,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "8305412478",
@@ -178,7 +219,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "9862474443",
@@ -191,7 +234,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "3676105866",
@@ -204,7 +249,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "2385642067",
@@ -217,7 +264,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "165971739",
@@ -230,7 +279,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Fire damage"
     },
     {
       "image_id": "3720159299",
@@ -243,7 +294,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "197287527",
@@ -256,7 +309,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "1225448309",
@@ -269,7 +324,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "4955639323",
@@ -282,7 +339,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Smoke damage",
+      "canonical_predicted": "Smoke damage"
     },
     {
       "image_id": "4956230878",
@@ -295,7 +354,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Fire damage",
+      "canonical_predicted": "Fire damage"
     },
     {
       "image_id": "378732546",
@@ -308,7 +369,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "14026976904",
@@ -321,7 +384,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Fire damage",
+      "canonical_predicted": "Fire damage"
     },
     {
       "image_id": "54308265975",
@@ -334,7 +399,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Smoke damage",
+      "canonical_predicted": "Smoke damage"
     },
     {
       "image_id": "4312231215",
@@ -347,7 +414,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "1805908410",
@@ -360,7 +429,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "1805938216",
@@ -373,7 +444,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "1805921382",
@@ -386,7 +459,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "49856975226",
@@ -399,7 +474,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "49856432598",
@@ -412,7 +489,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": true
+      "identifiable_household_item": true,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "47530219",
@@ -425,7 +504,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "14036237386",
@@ -438,7 +519,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "16073755425",
@@ -451,7 +534,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "47482628",
@@ -464,7 +549,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "9102938402",
@@ -477,7 +564,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "3759659365",
@@ -490,7 +579,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     },
     {
       "image_id": "80846109",
@@ -503,7 +594,9 @@
       "validation_ok": true,
       "needs_review": false,
       "review_reason": null,
-      "identifiable_household_item": false
+      "identifiable_household_item": false,
+      "canonical_gold": "Water or flood damage",
+      "canonical_predicted": "Water or flood damage"
     }
   ]
 }

@@ -5,23 +5,26 @@ import { execPackTool, type PackItem, type PackBox } from "../server/pack-tools.
 
 function setup() {
   const items: PackItem[] = [
-    { id: "item-001", category: "Couch", fragile: false, room: "Living room" },
-    { id: "item-002", category: "Piano", fragile: true, room: "Living room" },
+    { id: "item-001", category: "Computer keyboard", fragile: false, room: "Living room" },
+    { id: "item-002", category: "Vase", fragile: true, room: "Living room" },
+    { id: "item-003", category: "Couch", fragile: false, room: "Living room" },
+    { id: "item-004", category: "Piano", fragile: true, room: "Living room" },
   ];
   const boxes: PackBox[] = [{ box_id: "box-standard-1", size: "large", fragile: false, items: ["item-001"] }];
   const flags: any[] = [];
   const finished = { done: false, summary: "" };
-  return { items, boxes, flags, finished };
+  const padWrapped: string[] = [];
+  return { items, boxes, flags, finished, padWrapped };
 }
 
 test("the validator rejects assigning an item that is already in a box", () => {
   const s = setup();
-  const result = execPackTool("assign_item_to_box", { item_id: "item-001", box_id: "box-standard-1" }, s.items, s.boxes, s.flags, s.finished);
+  const result = execPackTool("assign_item_to_box", { item_id: "item-001", box_id: "box-standard-1" }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
   assert.equal(result, "rejected: item is already in a box (one item, one box)");
   assert.deepEqual(s.boxes[0].items, ["item-001"]);
 });
 
-test("the validator rejects a fragile item in a non-fragile box, then allows a repaired fragile box", () => {
+test("the validator rejects a fragile carton item in a non-fragile box, then allows a repaired fragile box", () => {
   const s = setup();
   const rejected = execPackTool(
     "assign_item_to_box",
@@ -30,9 +33,10 @@ test("the validator rejects a fragile item in a non-fragile box, then allows a r
     s.boxes,
     s.flags,
     s.finished,
+    s.padWrapped,
   );
   assert.equal(rejected, "rejected: fragile item must go in a box marked fragile");
-  const created = execPackTool("create_box", { box_id: "box-fragile-1", size: "large", fragile: true }, s.items, s.boxes, s.flags, s.finished);
+  const created = execPackTool("create_box", { box_id: "box-fragile-1", size: "medium", fragile: true }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
   assert.equal(created, "box box-fragile-1 created");
   const ok = execPackTool(
     "assign_item_to_box",
@@ -41,14 +45,15 @@ test("the validator rejects a fragile item in a non-fragile box, then allows a r
     s.boxes,
     s.flags,
     s.finished,
+    s.padWrapped,
   );
-  assert.equal(ok, "Piano in box-fragile-1");
+  assert.equal(ok, "Vase in box-fragile-1");
 });
 
 test("the validator rejects a 13th item in a box that is already at the 12-item cap", () => {
   const items: PackItem[] = Array.from({ length: 13 }, (_, i) => ({
     id: `item-${String(i + 1).padStart(3, "0")}`,
-    category: "Chair",
+    category: "Clock",
     fragile: false,
   }));
   const boxes: PackBox[] = [
@@ -70,4 +75,42 @@ test("the validator rejects a 13th item in a box that is already at the 12-item 
     finished,
   );
   assert.equal(result, "rejected: box is at the 12-item cap");
+});
+
+test("large furniture cannot go in a carton and must be pad-wrapped instead", () => {
+  const s = setup();
+  const couch = execPackTool(
+    "assign_item_to_box",
+    { item_id: "item-003", box_id: "box-standard-1" },
+    s.items,
+    s.boxes,
+    s.flags,
+    s.finished,
+    s.padWrapped,
+  );
+  assert.equal(couch, "rejected: large furniture is pad-wrapped and moved, not packed in a carton");
+  assert.ok(!s.boxes[0].items.includes("item-003"));
+
+  const lampWrap = execPackTool("pad_wrap_item", { item_id: "item-001" }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
+  assert.equal(lampWrap, "rejected: only large furniture is pad-wrapped; pack this item in a carton");
+
+  const wrapped = execPackTool("pad_wrap_item", { item_id: "item-003" }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
+  assert.equal(wrapped, "Couch pad-wrapped for move (not boxed)");
+  assert.deepEqual(s.padWrapped, ["item-003"]);
+
+  const again = execPackTool("pad_wrap_item", { item_id: "item-003" }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
+  assert.equal(again, "rejected: item is already pad-wrapped for move");
+
+  const pianoBox = execPackTool(
+    "assign_item_to_box",
+    { item_id: "item-004", box_id: "box-standard-1" },
+    s.items,
+    s.boxes,
+    s.flags,
+    s.finished,
+    s.padWrapped,
+  );
+  assert.equal(pianoBox, "rejected: large furniture is pad-wrapped and moved, not packed in a carton");
+  const pianoWrap = execPackTool("pad_wrap_item", { item_id: "item-004" }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
+  assert.equal(pianoWrap, "Piano pad-wrapped for move (not boxed)");
 });
