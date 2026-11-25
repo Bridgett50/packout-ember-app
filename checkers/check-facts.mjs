@@ -34,6 +34,34 @@ for (const { label, text } of targets) {
       const kinds = [hitAccuracy && "accuracy", hitCost && "cost-per-item", hitPhotos && "photo-count"].filter(Boolean).join(", ");
       problems.push(`${label}:${i + 1}: states ${kinds} without a [PLACEHOLDER] or cited source/log path`);
     }
+    // A tests/ cite used to back a unit-cost $ figure must actually contain that figure.
+    if (hitCost) {
+      const cites = [...trimmed.matchAll(/\b(tests\/[a-z0-9_.-]+)(?::(\d+))?/gi)];
+      if (cites.length) {
+        const costRe = new RegExp(UNIT_COST_RE.source, "gi");
+        const amounts = [];
+        let cm;
+        while ((cm = costRe.exec(trimmed))) amounts.push(...(cm[0].match(/\$\d+(?:\.\d+)?/g) || []));
+        for (const cite of cites) {
+          const file = cite[1];
+          const lineNo = cite[2] ? Number(cite[2]) : 0;
+          if (!exists(file)) {
+            problems.push(`${label}:${i + 1}: cited ${file} does not exist in the repo`);
+            continue;
+          }
+          const srcLines = read(file).split("\n");
+          const window = lineNo ? (srcLines[lineNo - 1] || "") : srcLines.join("\n");
+          if (lineNo && !srcLines[lineNo - 1]) {
+            problems.push(`${label}:${i + 1}: cited ${file}:${lineNo} is past the end of the file`);
+            continue;
+          }
+          for (const amount of amounts) {
+            const n = amount.slice(1);
+            if (!window.includes(n)) problems.push(`${label}:${i + 1}: ${amount} is not in cited ${lineNo ? `${file}:${lineNo}` : file}`);
+          }
+        }
+      }
+    }
   });
 }
 

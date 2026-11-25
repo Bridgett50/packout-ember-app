@@ -20,7 +20,7 @@ Source: https://cerebralvalley.ai/e/muse-ember-hackathon/details
 - Submit at https://cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit by Dec 2, 9:00 PM ET.
 - The entry is solo, one project per person. Muse Code is "encouraged but not required."
 
-The judging criteria and prize descriptions, word for word from the event page's Official Rules (https://cerebralvalley.ai/e/muse-ember-hackathon/details, opened Nov 24, 2026):
+The judging criteria lines are quoted from the event page's Official Rules; the tie-break and prize lines are summarized in our own words (https://cerebralvalley.ai/e/muse-ember-hackathon/details, opened Nov 24, 2026):
 - Technicality: how difficult the Project is to recreate, whether it involves technicality beyond the average hackathon project, and how much was built in a short time.
 - Creativity: how creative the Project is and whether it is something new.
 - Demo: whether the demo is impressive, well-engineered and working.
@@ -178,7 +178,7 @@ Meta's Ember prices (Standard mode, requests under 200K input tokens):
 
 Our planning figures (not measured results; real per-item cost in the video and README comes from the usage numbers Muse returns, not the ledger reservation floor):
 - Per photo, assumed 400 input and 150 output tokens: about $0.000115 per photo (`tests/core.test.ts`, Meta published rates in `RULES.md`), so about $0.23 real spend for a [TARGET 2,000-photo] run. Note: at the uncalibrated Gate 1 reservation floor (IMAGE_TOKENS_MAX=2,000, SAFETY_FACTOR=1.5), a [TARGET 2,000-photo] run could show ~$0.80 in the ledger (over the $0.50 planned cap) vs ~$0.23 real, so plan the scale run's budget check after Call #1/#2 calibration without ever lowering the reservation below the largest real per-photo token count seen plus safety margin.
-- Pack agent, assumed 20 tool-call turns per room at 3,000 input and 500 output tokens per turn: about $0.011 per room (`tests/core.test.ts`, Meta published rates in `RULES.md`).
+- Pack agent, assumed 20 tool-call turns per room at 3,000 input and 500 output tokens per turn: about $0.011 per room (`tests/core.test.ts:21`, Meta published rates in `RULES.md`).
 
 Spend envelope:
 - Development and tests: $2.00

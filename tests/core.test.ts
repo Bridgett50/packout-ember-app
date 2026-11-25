@@ -18,6 +18,7 @@ test("cost math uses Meta's published Ember rates", () => {
   assert.equal(costUsd(usage(100_000, 100_000, 0)), 0.0004); // $0.004 per 1M cached input
   assert.equal(costUsd(usage(0, 0, 1_000_000)), 0.50);
   assert.equal(costUsd(usage(400, 0, 150)), 0.000115); // plan figure per photo
+  assert.equal(Math.round(20 * costUsd(usage(3_000, 0, 500)) * 1e9) / 1e9, 0.011); // plan figure per room
   assert.equal(costUsd(usage(200_001, 0, 0)), 0.0600003); // long-context tier bills the whole request
 });
 
