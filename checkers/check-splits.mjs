@@ -80,7 +80,6 @@ if (holdout && tune) {
 const SKIP = (f) =>
   f.startsWith("photos/") ||
   f.startsWith("data/splits/") ||
-  f.startsWith("data/fixtures/") ||
   f.startsWith("docs/") ||
   f.startsWith("checkers/") ||
   f === "README.md" ||

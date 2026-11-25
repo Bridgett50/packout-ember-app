@@ -1,6 +1,6 @@
 # Photo attribution
 
-This repo holds 203 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 35 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
+This repo holds 202 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 34 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
 
 Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).
 
@@ -191,7 +191,6 @@ Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigure
 - 4955639323: "Fire 824 - Living room" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4955639323/, CC BY 2.0. Label: Smoke damage. (photos/damaged/4955639323.jpg)
 - 4956230878: "Fire 824 - Rt. side bedroom ceiling" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4956230878/, CC BY 2.0. Label: Fire damage. (photos/damaged/4956230878.jpg)
 - 378732546: "household archaeology" by liz west, https://www.flickr.com/photos/calliope/378732546/, CC BY 2.0. Label: Water damage. (photos/damaged/378732546.jpg)
-- 13262372505: "Burnt & Abandoned Lounge Room" by darkday, https://www.flickr.com/photos/drainrat/13262372505/, CC BY 2.0. Label: Fire damage. (photos/damaged/13262372505.jpg)
 - 14026976904: "Skate No More" by darkday, https://www.flickr.com/photos/drainrat/14026976904/, CC BY 2.0. Label: Fire damage. (photos/damaged/14026976904.jpg)
 - 54308265975: "Remedial fire smoke damage on walls and ceiling | Tenant set… | Flickr" by 666isMONEY ☮ ♥ & ☠, https://www.flickr.com/photos/666_is_money/54308265975/, CC BY 2.0. Label: Smoke damage. (photos/damaged/54308265975.jpg)
 - 4312231215: "This is the good side of the wall - the one with minimal d… | Flickr" by plymouths, https://www.flickr.com/photos/plymouths/4312231215/, CC BY 2.0. Label: Water damage. (photos/damaged/4312231215.jpg)
