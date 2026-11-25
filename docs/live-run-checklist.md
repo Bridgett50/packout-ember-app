@@ -56,17 +56,17 @@ Check these **6 things immediately** on the response and the single row written 
    - Confirm `usage_missing` and `usage_suspect` are NOT triggered.
 4. **Ledger floor vs actual billing calibration (`IMAGE_TOKENS_MAX` tuning rule — CRITICAL):**
    - Today `estimateInputTokens()` reserves `(textBytes/3 + 1 * 2000) * 1.5` input tokens per single image (`IMAGE_TOKENS_MAX = 2_000`, `SAFETY_FACTOR = 1.5`, `server/pricing.ts:359-360`).
-   - Because `ember-client.ts:128` records `charge = Math.max(reservation.usd, computed)`, at the current reservation a [TARGET 2,000-photo] scale run could show `~$0.80` in the ledger (over its `$0.50` planned budget) vs `~$0.23` real spend. Therefore, **plan the scale run's budget check after calibration**.
+   - Because `server/ember-client.ts:128` records `charge = Math.max(reservation.usd, computed)`, at the current reservation a [TARGET 2,000-photo] scale run could show `~$0.80` in the ledger (over its `$0.50` planned budget) vs `~$0.23` real spend. Therefore, **plan the scale run's budget check after calibration**.
    - **Hard calibration rule:** Never set the reservation (`IMAGE_TOKENS_MAX` / `SAFETY_FACTOR`) below the largest real per-photo token count seen on the first calls, plus the safety margin, so the `$6.00` hard stop stays a true ceiling.
    - **Unit-cost reporting rule:** Per-item cost in the demo video and `README.md` comes from the usage numbers Muse returns (`trace/ledger.jsonl` token counts at Meta's published rates), **not** the ledger's reservation floor.
 5. **Prompt-prefix caching check (Call #2):** Run a second call with the same `prompts/item-draft.md` `instructions` within 1 minute and verify `cached_tokens > 0` (billing cached tokens at `$0.004/1M` instead of `$0.10/1M`).
-6. **Optional audio probe (for Feature C decision):** Per `Gate1-Evidence-Report.md:369`, run one 3-second spoken test note to `muse-ember-1.0` on day one to verify audio input works on `/v1/responses` *before* investing time building Feature C.
+6. **Optional audio probe (for Feature C decision):** Run one 3-second spoken test note to `muse-ember-1.0` on day one to verify audio input works on `/v1/responses` *before* investing time building Feature C.
 
 ---
 
 ## 4. Gate 1 -> Gate 2 Run Sequence & Budget Envelope ($4.50 Planned / $6.00 Hard Stop)
 
-Follow the build and test order from `Gate1-Evidence-Report.md:368-371` and `PackOut-Muse-Ember-Winning-Game-Plan-2026-11-24.txt` §§5, 7, 8, 10:
+Follow the build and test order from `docs/game-plan.txt` §§5, 7, 8, 10:
 
 1. **[TARGET 50-photo] first batch run (Gate 1 exit milestone):**
    - 50 photos from the 206 verified CC BY 2.0 photos in `packout-ember/photos/manifest.csv` (`7` requests at 8 photos/request, `reasoning_effort: "minimal"`, fixed `prompts/item-draft.md` prefix).

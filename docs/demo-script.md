@@ -10,7 +10,7 @@
 
 ## General Demo Design Patterns (Our Own Words, Zero Copied Quotes)
 
-From reviewing Meta's official winners post (`https://dev.meta.ai/resources/blog/meet-the-winners-of-the-meta-global-ai-developer-hackathon`, summarized in `game-plan/PackOut-Muse-Ember-Winning-Game-Plan-2026-11-24.txt` §3), winning demos share seven structural habits (described here in our own words, with no lines or quotes taken from any other team):
+From reviewing Meta's official winners post (`https://dev.meta.ai/resources/blog/meet-the-winners-of-the-meta-global-ai-developer-hackathon`, summarized in `docs/game-plan.txt` §3), winning demos share seven structural habits (described here in our own words, with no lines or quotes taken from any other team):
 
 1. **Working software on screen within the first 20 seconds, under 3 minutes.** Start inside the running app rather than on slides.
 2. **Anchor on one concrete operational bottleneck.** Show real household contents and damaged-room inventory work after a fire or flood before items can be packed or billed.

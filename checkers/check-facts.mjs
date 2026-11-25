@@ -4,7 +4,7 @@
 import { read, exists, report } from "./lib.mjs";
 
 const ACCURACY_RE = /\b\d+(?:\.\d+)?%\s*(?:accuracy|holdout|precision|recall)\b|\b(?:accuracy|holdout(?:\s+accuracy)?)\b[^.\n]{0,45}\b\d+(?:\.\d+)?%/i;
-const UNIT_COST_RE = /\$\d+(?:\.\d+)?\s*(?:per\s+(?:item|photo|line)|\/\s*(?:item|photo|line))\b|\b(?:cost\s+per\s+(?:item|photo)|unit\s+cost|per[- ](?:item|photo)\s+cost)\b[^.\n]{0,45}\$\d+(?:\.\d+)?/i;
+const UNIT_COST_RE = /\$\d+(?:\.\d+)?\s*(?:per\s+(?:item|photo|line|room|job|run|claim)|\/\s*(?:item|photo|line|room|job|run|claim))\b|\b(?:cost\s+per\s+(?:item|photo|room|job|run|claim)|unit\s+cost|per[- ](?:item|photo|room|job|run|claim)\s+cost)\b[^.\n]{0,45}\$\d+(?:\.\d+)?/i;
 const PHOTO_COUNT_RE = /(?:^|[^\d.])\b\d+(?:,\d{3})*\s+(?:CC\s+BY\s+2\.0\s+|Open\s+Images(?:\s+(?:Dataset\s+)?V7)?\s+|damaged[- ]room\s+|demo\s+|kept\s+|labeled\s+|holdout\s+|verified\s+|baseline\s+|added\s+|new\s+|total\s+)?photos?\b|\b\d+(?:,\d{3})*-photo\b/i;
 
 const PLACEHOLDER_RE = /\[(?:MEASURED|TARGET|TBD|TODO|GATE\s*2|PLACEHOLDER)[^\]]*\]/i;
@@ -33,6 +33,49 @@ for (const { label, text } of targets) {
     if ((hitAccuracy || hitCost || hitPhotos) && !PLACEHOLDER_RE.test(trimmed) && !SOURCE_PATH_RE.test(trimmed)) {
       const kinds = [hitAccuracy && "accuracy", hitCost && "cost-per-item", hitPhotos && "photo-count"].filter(Boolean).join(", ");
       problems.push(`${label}:${i + 1}: states ${kinds} without a [PLACEHOLDER] or cited source/log path`);
+    }
+  });
+}
+
+// Backticked file or directory paths in the four docs must exist in the repo
+// (or be named in .gitignore, e.g. the local trace ledger). Line/range suffixes
+// and a packout-ember/ prefix are stripped. Box-only paths (../, /workspace/, ~/)
+// are allowed only when the line labels them as box or box-only.
+const TICK_RE = /`([^`]+)`/g;
+const FILE_EXT_RE = /\.(md|txt|ts|tsx|mjs|cjs|js|csv|json|jsonl|tsv|html|ya?ml)$/i;
+const ignoreRules = exists(".gitignore")
+  ? read(".gitignore").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && !l.startsWith("!"))
+  : [];
+const ignored = (file) =>
+  ignoreRules.some((rule) => rule === file || rule === `${file}/` || (rule.endsWith("/") && (file === rule.slice(0, -1) || file.startsWith(rule))));
+const present = (file) => exists(file) || ignored(file) || exists(file.replace(/\/$/, ""));
+for (const { label, text } of targets) {
+  if (!text) continue;
+  text.split("\n").forEach((line, i) => {
+    TICK_RE.lastIndex = 0;
+    let m;
+    while ((m = TICK_RE.exec(line))) {
+      let cited = m[1].trim();
+      if (!cited || cited.startsWith("[") || cited.startsWith("/")) continue;
+      if (/^https?:\/\//i.test(cited)) continue;
+      if (cited.includes("=")) cited = cited.slice(cited.indexOf("=") + 1).trim();
+      if (/^https?:\/\//i.test(cited)) continue;
+      if (cited.startsWith("packout-ember/")) cited = cited.slice("packout-ember/".length);
+      cited = cited.replace(/:\d+(?:-\d+)?$/, "");
+      const isBox = cited.startsWith("../") || cited.startsWith("/workspace/") || cited === "~" || cited.startsWith("~/");
+      if (isBox) {
+        if (!/\bbox(?:-only)?\b/i.test(line)) problems.push(`${label}:${i + 1}: box path \`${m[1]}\` is not labeled box or box-only`);
+        continue;
+      }
+      if (/(^|\/)\*(?:\.[A-Za-z0-9]+)?$/.test(cited) || /\/\*\//.test(cited)) {
+        const dir = cited.replace(/\/[^/]*\*.*$/, "");
+        if (!dir || !present(dir)) problems.push(`${label}:${i + 1}: cited path \`${m[1]}\` does not exist in the repo`);
+        continue;
+      }
+      const isFile = FILE_EXT_RE.test(cited);
+      const isDir = /\/$/.test(cited);
+      if (!isFile && !isDir) continue;
+      if (!present(cited)) problems.push(`${label}:${i + 1}: cited path \`${m[1]}\` does not exist in the repo`);
     }
   });
 }
