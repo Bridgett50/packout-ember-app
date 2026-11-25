@@ -1,6 +1,6 @@
 # Photo attribution
 
-This repo holds 206 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 38 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
+This repo holds 203 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 35 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
 
 Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).
 
@@ -172,28 +172,25 @@ Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigure
 - c2b9ea7fa6acb336: "Deluxe accomodations" by FairbanksMike, https://www.flickr.com/photos/fairbanksmike/7166426781, CC BY 2.0. Label: Bed. (photos/openimages/c2b9ea7fa6acb336.jpg)
 - ed897e3c646c618c: "Eight years later" by Laurie Avocado, https://www.flickr.com/photos/auntylaurie/14541634628, CC BY 2.0. Label: Chest of drawers. (photos/openimages/ed897e3c646c618c.jpg)
 - cbc8443a05cf29cc: "Mosquito net" by Malcolm Manners, https://www.flickr.com/photos/mmmavocado/5989290539, CC BY 2.0. Label: Bed. (photos/openimages/cbc8443a05cf29cc.jpg)
-- 2851513807: "Windy basement" by AMagill, https://www.flickr.com/photos/85473033@N00/2851513807, CC BY 2.0. Label: Fire damage. (photos/damaged/2851513807.jpg)
+- 2851513807: "Windy basement" by Andrew Magill, https://www.flickr.com/photos/85473033@N00/2851513807, CC BY 2.0. Label: Water damage. (photos/damaged/2851513807.jpg)
 - 8087037016: "1. sal" by Friborg Photography, https://www.flickr.com/photos/59108951@N07/8087037016, CC BY 2.0. Label: Water damage. (photos/damaged/8087037016.jpg)
-- 8305411748: "Basement Flooding - 1" by CarlosPacheco, https://www.flickr.com/photos/48678427@N06/8305411748, CC BY 2.0. Label: Flood damage. (photos/damaged/8305411748.jpg)
+- 8305411748: "Basement Flooding - 1" by Carlos Pacheco, https://www.flickr.com/photos/48678427@N06/8305411748, CC BY 2.0. Label: Flood damage. (photos/damaged/8305411748.jpg)
 - 6379729531: "Flooded basement" by carlpenergy, https://www.flickr.com/photos/70237334@N04/6379729531, CC BY 2.0. Label: Flood damage. (photos/damaged/6379729531.jpg)
 - 8304364831: "Basement Flooding - 4" by Carlos Pacheco, https://www.flickr.com/photos/carlos-pacheco/8304364831, CC BY 2.0. Label: Flood damage. (photos/damaged/8304364831.jpg)
 - 8304365121: "Basement Flooding - 5" by Carlos Pacheco, https://www.flickr.com/photos/carlos-pacheco/8304365121, CC BY 2.0. Label: Flood damage. (photos/damaged/8304365121.jpg)
 - 8305412478: "Basement Flooding - 3" by Carlos Pacheco, https://www.flickr.com/photos/carlos-pacheco/8305412478, CC BY 2.0. Label: Flood damage. (photos/damaged/8305412478.jpg)
-- 9862474443: "The state of my basement" by Andrew Magill, https://www.flickr.com/photos/amagill/9862474443, CC BY 2.0. Label: Flood damage. (photos/damaged/9862474443.jpg)
+- 9862474443: "The state of my basement" by Andrew Magill, https://www.flickr.com/photos/amagill/9862474443, CC BY 2.0. Label: Water damage. (photos/damaged/9862474443.jpg)
 - 3676105866: "flooded basement" by paphko, https://www.flickr.com/photos/paphko/3676105866, CC BY 2.0. Label: Flood damage. (photos/damaged/3676105866.jpg)
 - 2385642067: "379-living room during" by Tami Hills, https://www.flickr.com/photos/clutterbusters/2385642067, CC BY 2.0. Label: Flood damage. (photos/damaged/2385642067.jpg)
 - 165971739: "Kitchen" by Bart Everson, https://www.flickr.com/photos/editor/165971739, CC BY 2.0. Label: Flood damage. (photos/damaged/165971739.jpg)
-- 16141023699: "Begrimed Kitchen" by darkday, https://www.flickr.com/photos/drainrat/16141023699, CC BY 2.0. Label: Flood damage. (photos/damaged/16141023699.jpg)
-- 16117412039: "Mudna Mess" by darkday, https://www.flickr.com/photos/drainrat/16117412039, CC BY 2.0. Label: Flood damage. (photos/damaged/16117412039.jpg)
 - 3720159299: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/3720159299, CC BY 2.0. Label: Water damage. (photos/damaged/3720159299.jpg)
 - 197287527: "Ceiling" by Bart Everson, https://www.flickr.com/photos/editor/197287527, CC BY 2.0. Label: Water damage. (photos/damaged/197287527.jpg)
 - 1225448309: "Water damage to ceiling on 4th floor" by Wendt Commons, https://www.flickr.com/photos/wendt-library/1225448309, CC BY 2.0. Label: Water damage. (photos/damaged/1225448309.jpg)
 - 8050717751: "Fire damaged kitchen" by perthhdproductions, https://www.flickr.com/photos/perthhdproductions/8050717751/, CC BY 2.0. Label: Fire damage. (photos/damaged/8050717751.jpg)
 - 8050706591: "Burnt out abandoned kitchen, Troon Court Bentley | Smoke/fir… | Flickr" by perthhdproductions, https://www.flickr.com/photos/perthhdproductions/8050706591/, CC BY 2.0. Label: Fire damage. (photos/damaged/8050706591.jpg)
 - 4955639323: "Fire 824 - Living room" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4955639323/, CC BY 2.0. Label: Smoke damage. (photos/damaged/4955639323.jpg)
-- 4956230878: "Fire 824 - Rt. side bedroom ceiling" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4956230878/, CC BY 2.0. Label: Water damage. (photos/damaged/4956230878.jpg)
+- 4956230878: "Fire 824 - Rt. side bedroom ceiling" by Dennis Harper, https://www.flickr.com/photos/dennisharper/4956230878/, CC BY 2.0. Label: Fire damage. (photos/damaged/4956230878.jpg)
 - 378732546: "household archaeology" by liz west, https://www.flickr.com/photos/calliope/378732546/, CC BY 2.0. Label: Water damage. (photos/damaged/378732546.jpg)
-- 19848478973: "Abandoned Nursing Home | South Wales | Lee Russell | Flickr" by Outpost 51, https://www.flickr.com/photos/outpost51/19848478973/, CC BY 2.0. Label: Fire damage. (photos/damaged/19848478973.jpg)
 - 13262372505: "Burnt & Abandoned Lounge Room" by darkday, https://www.flickr.com/photos/drainrat/13262372505/, CC BY 2.0. Label: Fire damage. (photos/damaged/13262372505.jpg)
 - 14026976904: "Skate No More" by darkday, https://www.flickr.com/photos/drainrat/14026976904/, CC BY 2.0. Label: Fire damage. (photos/damaged/14026976904.jpg)
 - 54308265975: "Remedial fire smoke damage on walls and ceiling | Tenant set… | Flickr" by 666isMONEY ☮ ♥ & ☠, https://www.flickr.com/photos/666_is_money/54308265975/, CC BY 2.0. Label: Smoke damage. (photos/damaged/54308265975.jpg)
@@ -203,7 +200,7 @@ Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigure
 - 1805921382: "Ceiling Replacement" by thirteenthbat, https://www.flickr.com/photos/awarmplace/1805921382/, CC BY 2.0. Label: Water damage. (photos/damaged/1805921382.jpg)
 - 49856975226: "Moldy Bedroom Carrollton New Orleans after Katrina" by Infrogmation of New Orleans, https://www.flickr.com/photos/infrogmation/49856975226/, CC BY 2.0. Label: Water damage. (photos/damaged/49856975226.jpg)
 - 49856432598: "Moldy Bedroom Carrollton New Orleans after Katrina" by Infrogmation of New Orleans, https://www.flickr.com/photos/infrogmation/49856432598/, CC BY 2.0. Label: Water damage. (photos/damaged/49856432598.jpg)
-- 47530219: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/47530219/, CC BY 2.0. Label: Flood damage. (photos/damaged/47530219.jpg)
+- 47530219: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/47530219/, CC BY 2.0. Label: Water damage. (photos/damaged/47530219.jpg)
 - 14036237386: "2014-02-27" by Josh Lee, https://www.flickr.com/photos/joshleejosh/14036237386/, CC BY 2.0. Label: Water damage. (photos/damaged/14036237386.jpg)
 - 16073755425: "Entrance to Master Bath" by Leslie Gottlieb, https://www.flickr.com/photos/lesliepear/16073755425/, CC BY 2.0. Label: Water damage. (photos/damaged/16073755425.jpg)
 - 47482628: "Water Damage" by Bart Everson, https://www.flickr.com/photos/editor/47482628/, CC BY 2.0. Label: Water damage. (photos/damaged/47482628.jpg)

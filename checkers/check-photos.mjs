@@ -29,6 +29,39 @@ if (!exists("photos/manifest.csv")) {
     }
     files.add(r[idx.file]);
   });
+  // One Flickr owner id maps to one credited display name.
+  const ownerAlias = new Map();
+  const ownerName = new Map();
+  if (exists("photos/flickr-owners.tsv")) {
+    for (const line of read("photos/flickr-owners.tsv").split("\n")) {
+      if (!line || line.startsWith("#")) continue;
+      const [nsid, alias, display] = line.split("\t");
+      if (!nsid || !display) continue;
+      ownerAlias.set(nsid.toLowerCase(), nsid);
+      if (alias) ownerAlias.set(alias.toLowerCase(), nsid);
+      ownerName.set(nsid, display);
+    }
+  }
+  const ownerToken = (url) => {
+    const m = String(url || "").match(/flickr\.com\/(?:photos|people)\/([^/?#]+)/i);
+    return m ? decodeURIComponent(m[1]) : "";
+  };
+  const namesByOwner = new Map();
+  lines.slice(1).forEach((l) => {
+    const r = parseCsvLine(l);
+    const token = ownerToken(r[idx.author_profile_url]) || ownerToken(r[idx.landing_url]);
+    if (!token) return;
+    const owner = ownerAlias.get(token.toLowerCase()) || token;
+    if (!namesByOwner.has(owner)) namesByOwner.set(owner, new Set());
+    if (r[idx.author]) namesByOwner.get(owner).add(r[idx.author]);
+    const expected = ownerName.get(owner);
+    if (expected && r[idx.author] && r[idx.author] !== expected) {
+      problems.push(`${r[idx.image_id]}: credited as ${r[idx.author]}, Flickr display name is ${expected}`);
+    }
+  });
+  for (const [owner, names] of namesByOwner) {
+    if (names.size > 1) problems.push(`Flickr owner ${owner} is credited under more than one name (${[...names].join(", ")})`);
+  }
   // Each photo's Flickr landing page must have shown CC BY 2.0 when checked (photos/license-check.tsv).
   const verified = new Set(exists("photos/license-check.tsv") ? read("photos/license-check.tsv").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")).filter((p) => p[1] === "CC-BY-2.0").map((p) => p[0]) : []);
   if (verified.size === 0) problems.push("photos/license-check.tsv is missing or has no verified rows");
