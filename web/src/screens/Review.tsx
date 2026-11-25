@@ -1,18 +1,36 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
 import { post, postQuiet } from "../api.ts";
+import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
+
+function cleanTitle(s: string) {
+  const cleaned = String(s ?? "").replace(/^MOCK draft:\s*/i, "");
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : "Untitled item";
+}
+
+function cleanCondition(s: string) {
+  return String(s ?? "").replace(/^MOCK:\s*/i, "");
+}
 
 // R9: every line is rendered and acked on screen before it can be approved. There is no "approve all".
 // The list and review token are loaded once; approve/reject updates local state and does not reload
 // /api/review (which would be chatty and, before token stability, could 403/409 on a fast second click).
-function ReviewRow({ item, reviewToken, acked, onAck, onAct }: {
+function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit }: {
   item: any;
   reviewToken: string;
   acked: boolean;
   onAck: (id: string) => void;
   onAct: (id: string, action: "approve" | "reject") => void;
+  onSaveEdit: (id: string, patch: Record<string, unknown>) => void;
 }) {
   const sent = useRef(false);
+  const [editing, setEditing] = useState(false);
+  const [draftName, setDraftName] = useState(cleanTitle(item.description));
+  const [draftCategory, setDraftCategory] = useState(item.category ?? "");
+  const [draftCondition, setDraftCondition] = useState(cleanCondition(item.condition_observed ?? ""));
+  const [draftQty, setDraftQty] = useState(String(item.qty ?? 1));
+  const [draftValue, setDraftValue] = useState(item.est_value ?? "");
+
   useEffect(() => {
     let cancelled = false;
     if (!reviewToken || acked || sent.current) return;
@@ -24,18 +42,108 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct }: {
     return () => { cancelled = true; };
   }, [item.id, reviewToken, acked, onAck]);
 
+  const pct = Math.round((item.confidence ?? 0) * 100);
+  const statusBadge =
+    item.status === "approved" ? "badge-success" :
+    item.status === "rejected" ? "badge-danger" : "badge-neutral";
+
+  const saveEdit = () => {
+    const qtyNum = Math.max(1, Number.parseInt(draftQty, 10) || 1);
+    onSaveEdit(item.id, {
+      description: draftName.trim() || cleanTitle(item.description),
+      category: draftCategory.trim() || item.category,
+      condition_observed: draftCondition.trim() || item.condition_observed,
+      qty: qtyNum,
+      est_value: draftValue.trim() || undefined,
+    });
+    setEditing(false);
+  };
+
   return (
-    <li>
-      <img src={`/${item.photo}`} alt="" />
-      <span>{item.description}<br /><small className="muted">{item.room} · {item.review_reason ?? `confidence ${item.confidence} (MOCK)`}</small></span>
-      <span>
+    <li className="item-row">
+      <img className="item-thumb" src={`/${item.photo}`} alt={cleanTitle(item.description)} loading="lazy" />
+      <div className="item-main">
+        <div className="item-title-line">
+          <span className="item-name">{cleanTitle(item.description)}</span>
+          <span className={`badge ${pct >= 80 ? "badge-teal" : "badge-warn"}`}>{pct}% conf</span>
+          {item.high_value && <span className="badge badge-warn">High value</span>}
+          {item.edited && <span className="badge badge-teal">Edited</span>}
+        </div>
+        <div className="item-fields">
+          <span><span className="item-field-label">Room:</span> {item.room}</span>
+          <span><span className="item-field-label">Category:</span> {item.category}</span>
+          <span><span className="item-field-label">Condition:</span> {cleanCondition(item.condition_observed)}</span>
+          <span><span className="item-field-label">Qty:</span> {item.qty ?? 1}</span>
+          <span><span className="item-field-label">Est. value:</span> {item.est_value ?? (item.high_value ? "Confirm value" : "Pending live run")}</span>
+        </div>
+        {item.review_reason && (
+          <div className="item-fields">
+            <span className="badge badge-warn badge-wrap">
+              <IconAlert size={13} style={{ flexShrink: 0 }} />
+              {item.review_reason}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="item-right">
         {item.status === "draft" ? (
-          <>
-            <button disabled={!acked} onClick={() => onAct(item.id, "approve")}>Approve</button>
-            <button disabled={!acked} onClick={() => onAct(item.id, "reject")}>Reject</button>
-          </>
-        ) : <b>{item.status}</b>}
-      </span>
+          <div className="item-actions">
+            <button type="button" className="btn btn-sm" onClick={() => setEditing((v) => !v)}>
+              <IconEdit size={14} />
+              {editing ? "Close" : "Edit"}
+            </button>
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked} onClick={() => onAct(item.id, "reject")}>
+              <IconClose size={14} />
+              Reject
+            </button>
+            <button type="button" className="btn btn-sm btn-primary" disabled={!acked} onClick={() => onAct(item.id, "approve")}>
+              <IconCheck size={14} />
+              Approve
+            </button>
+          </div>
+        ) : (
+          <div className="item-actions">
+            <span className={`badge ${statusBadge}`}>{item.status}</span>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setEditing((v) => !v)}>
+              <IconEdit size={14} />
+              Edit
+            </button>
+          </div>
+        )}
+      </div>
+
+      {editing && (
+        <div className="edit-drawer">
+          <div className="field-group">
+            <label htmlFor={`name-${item.id}`}>Item name</label>
+            <input id={`name-${item.id}`} className="field-input" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
+          </div>
+          <div className="field-group">
+            <label htmlFor={`cat-${item.id}`}>Category</label>
+            <input id={`cat-${item.id}`} className="field-input" value={draftCategory} onChange={(e) => setDraftCategory(e.target.value)} />
+          </div>
+          <div className="field-group">
+            <label htmlFor={`cond-${item.id}`}>Condition</label>
+            <input id={`cond-${item.id}`} className="field-input" value={draftCondition} onChange={(e) => setDraftCondition(e.target.value)} />
+          </div>
+          <div className="field-group">
+            <label htmlFor={`qty-${item.id}`}>Quantity</label>
+            <input id={`qty-${item.id}`} className="field-input" type="number" min={1} value={draftQty} onChange={(e) => setDraftQty(e.target.value)} />
+          </div>
+          <div className="field-group">
+            <label htmlFor={`val-${item.id}`}>Est. value (optional)</label>
+            <input id={`val-${item.id}`} className="field-input" placeholder="e.g. $250" value={draftValue} onChange={(e) => setDraftValue(e.target.value)} />
+          </div>
+          <div className="edit-footer">
+            <span className="muted" style={{ fontSize: 12 }}>Updates local draft fields before sign-off.</span>
+            <div className="item-actions">
+              <button type="button" className="btn btn-sm" onClick={() => setEditing(false)}>Cancel</button>
+              <button type="button" className="btn btn-sm btn-primary" onClick={saveEdit}>Save changes</button>
+            </div>
+          </div>
+        </div>
+      )}
     </li>
   );
 }
@@ -45,6 +153,7 @@ export default function Review() {
   const [token, setToken] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
+  const [filter, setFilter] = useState<"all" | "closer" | "confident" | "reviewed">("all");
 
   useEffect(() => {
     if (!data) return;
@@ -61,7 +170,19 @@ export default function Review() {
     });
   }, []);
 
-  if (!items || !token) return <p>Loading…</p>;
+  const onSaveEdit = useCallback((id: string, patch: Record<string, unknown>) => {
+    setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, ...patch, edited: true } : i) : prev);
+  }, []);
+
+  if (!items || !token) {
+    return (
+      <section className="skeleton-stack" aria-label="Loading review queue">
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+      </section>
+    );
+  }
 
   const act = (id: string, a: "approve" | "reject") => {
     post(`/api/review/${id}/${a}`, { reviewToken: token }).then((res) => {
@@ -70,41 +191,126 @@ export default function Review() {
       }
     });
   };
-  const closer = items.filter((i: any) => i.needs_review);
-  const confident = items.filter((i: any) => !i.needs_review);
-  const confidentDrafts = confident.filter((i: any) => i.status === "draft");
+
+  const reviewedCount = items.filter((i: any) => i.status !== "draft").length;
+  const approvedCount = items.filter((i: any) => i.status === "approved").length;
+  const reviewPct = items.length ? Math.round((reviewedCount / items.length) * 100) : 0;
+
+  const visible = items.filter((i: any) => {
+    if (filter === "closer") return i.needs_review;
+    if (filter === "confident") return !i.needs_review;
+    if (filter === "reviewed") return i.status !== "draft";
+    return true;
+  });
+
+  const closer = visible.filter((i: any) => i.needs_review);
+  const confident = visible.filter((i: any) => !i.needs_review);
+  const confidentDrafts = items.filter((i: any) => !i.needs_review && i.status === "draft");
   const allConfidentAcked = confidentDrafts.every((i: any) => ackedIds.has(i.id));
 
   return (
-    <section>
-      <h2>Review</h2>
-      <p className="muted">MOCK lines. Nothing is final until a person approves it. Every line is rendered below before it can be approved.</p>
-      <h3>Needs a closer look ({closer.length})</h3>
-      <p className="muted">Low-confidence and high-value lines. Approve or reject each one on its own.</p>
-      <ul className="list">
-        {closer.map((i: any) => (
-          <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} />
-        ))}
-      </ul>
-      <h3>Confident lines ({confident.length})</h3>
-      <p className="muted">Read each line below. You can approve or reject one at a time, or approve the {confidentDrafts.length} draft lines listed here together.</p>
-      <ul className="list">
-        {confident.map((i: any) => (
-          <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} />
-        ))}
-      </ul>
+    <section className="group-section">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Review drafts</h1>
+          <p className="page-desc">
+            Nothing is final until you approve it. Each item is registered as shown on screen before its Approve button unlocks.
+          </p>
+        </div>
+      </div>
+
+      <div className="card progress-card">
+        <div className="progress-bar-wrap">
+          <div className="spend-row">
+            <span>Review progress</span>
+            <strong>{reviewedCount} of {items.length} decided · {approvedCount} approved</strong>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${reviewPct}%` }} />
+          </div>
+        </div>
+        <div className="tabs" role="tablist" aria-label="Filter review items">
+          <button type="button" role="tab" aria-selected={filter === "all"} className={`tab-btn${filter === "all" ? " active" : ""}`} onClick={() => setFilter("all")}>
+            All ({items.length})
+          </button>
+          <button type="button" role="tab" aria-selected={filter === "closer"} className={`tab-btn${filter === "closer" ? " active" : ""}`} onClick={() => setFilter("closer")}>
+            Closer look ({items.filter((i: any) => i.needs_review).length})
+          </button>
+          <button type="button" role="tab" aria-selected={filter === "confident"} className={`tab-btn${filter === "confident" ? " active" : ""}`} onClick={() => setFilter("confident")}>
+            Confident ({items.filter((i: any) => !i.needs_review).length})
+          </button>
+          <button type="button" role="tab" aria-selected={filter === "reviewed"} className={`tab-btn${filter === "reviewed" ? " active" : ""}`} onClick={() => setFilter("reviewed")}>
+            Decided ({reviewedCount})
+          </button>
+        </div>
+      </div>
+
+      {visible.length === 0 ? (
+        <div className="card empty-state">
+          <div className="empty-icon">
+            <IconCheckCircle size={22} />
+          </div>
+          <strong>No items in this view</strong>
+          <span className="muted">Switch back to All to inspect or update every drafted line.</span>
+          <button type="button" className="btn btn-sm" onClick={() => setFilter("all")}>Show all lines</button>
+        </div>
+      ) : (
+        <>
+          {closer.length > 0 && (
+            <div className="group-section">
+              <div className="group-head">
+                <h2 className="group-title">Needs a closer look ({closer.length})</h2>
+                <span className="muted" style={{ fontSize: 13 }}>Low-confidence &amp; high-value items · review one by one</span>
+              </div>
+              <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {closer.map((i: any) => (
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} />
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {confident.length > 0 && (
+            <div className="group-section">
+              <div className="group-head">
+                <h2 className="group-title">Confident lines ({confident.length})</h2>
+                <span className="muted" style={{ fontSize: 13 }}>Approve individually or confirm the listed confident lines together</span>
+              </div>
+              <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {confident.map((i: any) => (
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} />
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+
       {confidentDrafts.length > 0 && (
-        <button
-          disabled={!allConfidentAcked}
-          onClick={() => post("/api/review/approve-listed", { ids: confidentDrafts.map((i: any) => i.id), reviewToken: token }).then((res) => {
-            if (Array.isArray(res?.approved)) {
-              const done = new Set(res.approved);
-              setItems((prev) => prev ? prev.map((i) => done.has(i.id) ? { ...i, status: "approved" } : i) : prev);
-            }
-          })}
-        >
-          Approve the {confidentDrafts.length} confident lines listed above
-        </button>
+        <div className="bulk-bar">
+          <div>
+            <strong>{confidentDrafts.length} confident draft lines remaining</strong>
+            <div className="muted" style={{ fontSize: 13 }}>
+              {allConfidentAcked
+                ? "All listed confident lines have been rendered and are ready for batch approval."
+                : "Scroll or wait a moment for all listed lines to register as shown."}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!allConfidentAcked}
+            onClick={() => post("/api/review/approve-listed", { ids: confidentDrafts.map((i: any) => i.id), reviewToken: token }).then((res) => {
+              if (Array.isArray(res?.approved)) {
+                const done = new Set(res.approved);
+                setItems((prev) => prev ? prev.map((i) => done.has(i.id) ? { ...i, status: "approved" } : i) : prev);
+              }
+            })}
+          >
+            <IconCheck size={16} />
+            Approve {confidentDrafts.length} confident lines listed above
+          </button>
+        </div>
       )}
     </section>
   );

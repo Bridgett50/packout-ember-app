@@ -6,24 +6,138 @@ import Review from "./screens/Review.tsx";
 import Pack from "./screens/Pack.tsx";
 import Export from "./screens/Export.tsx";
 import Trace from "./screens/Trace.tsx";
+import {
+  BrandMark,
+  IconActivity,
+  IconBox,
+  IconCheckCircle,
+  IconDownload,
+  IconHome,
+  IconShield,
+  IconSpark,
+} from "./components/Icons.tsx";
 
 const SCREENS = { "Job": Job, "Run": Run, "Review": Review, "Pack": Pack, "Export": Export, "Trace": Trace } as const;
 type Name = keyof typeof SCREENS;
 
+const STEPS: { name: Name; sub: string; Icon: typeof IconHome }[] = [
+  { name: "Job", sub: "Rooms & photos", Icon: IconHome },
+  { name: "Run", sub: "Draft items", Icon: IconSpark },
+  { name: "Review", sub: "Human sign-off", Icon: IconCheckCircle },
+  { name: "Pack", sub: "Box & approve", Icon: IconBox },
+  { name: "Export", sub: "Confirm & CSV", Icon: IconDownload },
+  { name: "Trace", sub: "Spend & audit", Icon: IconActivity },
+];
+
 export default function App() {
   const [screen, setScreen] = useState<Name>("Job");
   const { data: status } = useData("/api/status");
+  const { data: jobData } = useData("/api/job");
   const Screen = SCREENS[screen];
+
+  const spent = status?.spentUsd ?? 0;
+  const hardStop = status?.hardStopUsd ?? 6;
+  const pct = Math.min(100, Math.round((spent / hardStop) * 1000) / 10);
+  const jobTitle = (jobData?.job?.name ?? "Demo job").replace(/\s*\(MOCK\)\s*/i, "");
+  const activeIdx = STEPS.findIndex((s) => s.name === screen);
+
   return (
-    <div className="app">
-      <header>
-        <strong>PackOut Ember</strong>
-        <span className="pill">{status ? `${status.mode === "replay" ? "Replay mode" : status.mode === "live-demo" ? "Live demo mode" : "Private mode"} · ${status.model}` : "…"}</span>
-        {status && <span className="pill">Spent ${status.spentUsd.toFixed(4)} of ${status.hardStopUsd.toFixed(2)} stop</span>}
-      </header>
-      <div className="banner">MOCK data for layout testing. No Muse Ember call has been made yet.</div>
-      <nav>{(Object.keys(SCREENS) as Name[]).map((n) => <button key={n} className={n === screen ? "on" : ""} onClick={() => setScreen(n)}>{n}</button>)}</nav>
-      <main><Screen /></main>
+    <div className="shell">
+      <aside className="sidebar" aria-label="Workflow navigation">
+        <div className="brand">
+          <BrandMark size={32} />
+          <div>
+            <div className="brand-name">PackOut</div>
+            <div className="brand-sub">Contents workspace</div>
+          </div>
+        </div>
+
+        <nav className="step-list">
+          {STEPS.map(({ name, sub, Icon }, idx) => {
+            const isActive = name === screen;
+            const isDone = idx < activeIdx;
+            return (
+              <button
+                key={name}
+                type="button"
+                className={`step-btn${isActive ? " active" : ""}${isDone ? " done" : ""}`}
+                onClick={() => setScreen(name)}
+                aria-current={isActive ? "step" : undefined}
+              >
+                <span className="step-icon">
+                  <Icon size={17} />
+                </span>
+                <span className="step-meta">
+                  <span className="step-title">{idx + 1}. {name}</span>
+                  <span className="step-sub">{sub}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-foot">
+          <div className="sidebar-foot-title">
+            <IconShield size={15} />
+            <span>Human-in-the-loop</span>
+          </div>
+          <p>
+            {status?.mode === "replay"
+              ? "Replay mode is active. Browsing sample fixtures with $0 spend."
+              : `Mode: ${status?.mode ?? "replay"}. Every line and box requires sign-off.`}
+          </p>
+        </div>
+      </aside>
+
+      <div className="workspace">
+        <header className="topbar">
+          <div className="topbar-left">
+            <span className="mobile-brand">
+              <BrandMark size={26} />
+              <span>PackOut</span>
+            </span>
+            <span className="job-heading">{jobTitle}</span>
+            <span className="sample-badge" title="Fixture preview data; no live Muse Ember call has been made yet">
+              <span className="sample-dot" />
+              Sample data
+            </span>
+          </div>
+
+          <div className="topbar-right">
+            <span className="model-chip" title={status?.model ?? "muse-ember-1.0"}>
+              <IconSpark size={14} />
+              Muse Ember
+            </span>
+            <div className="spend-meter" aria-label="Spend meter">
+              <div className="spend-row">
+                <span>Spend cap</span>
+                <strong>${spent.toFixed(2)} / ${hardStop.toFixed(2)}</strong>
+              </div>
+              <div className="meter-track">
+                <div className="meter-fill" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <nav className="mobile-nav" aria-label="Workflow steps">
+          {STEPS.map(({ name, Icon }, idx) => (
+            <button
+              key={name}
+              type="button"
+              className={`mobile-step${name === screen ? " active" : ""}`}
+              onClick={() => setScreen(name)}
+            >
+              <Icon size={15} />
+              <span>{idx + 1}. {name}</span>
+            </button>
+          ))}
+        </nav>
+
+        <main className="content">
+          <Screen />
+        </main>
+      </div>
     </div>
   );
 }

@@ -1,28 +1,135 @@
+import { useState } from "react";
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
+import { IconCheck, IconDownload, IconShield } from "../components/Icons.tsx";
 
 export default function Export() {
   const { data, reload } = useData("/api/export");
-  if (!data) return <p>Loading…</p>;
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  if (!data) {
+    return (
+      <section className="skeleton-stack" aria-label="Loading export status">
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+      </section>
+    );
+  }
+
+  const canConfirm = data.approvedCount > 0;
 
   return (
-    <section>
-      <h2>Export</h2>
-      <p className="muted">
-        The CSV holds only lines a person approved on Review. A box ID appears only for boxes a person approved on Pack.
-        Data is MOCK. The spreadsheet adapter is not built yet (Gate 2).
-      </p>
-      <p>
-        Approved lines ready: <b>{data.approvedCount}</b> · Approved boxes: <b>{data.approvedBoxesCount}</b>
-      </p>
-      {!data.exportConfirmed ? (
-        <button disabled={data.approvedCount === 0} onClick={() => post("/api/export/confirm", { reviewToken: data.reviewToken }).then(reload)}>
-          {data.approvedCount === 0 ? "Approve at least one line on Review first" : "Confirm export"}
-        </button>
-      ) : (
-        <a className="button" href="/api/export.csv" download="packout-ember-export.csv">
-          Download CSV of approved lines
-        </a>
+    <section className="group-section">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Export inventory</h1>
+          <p className="page-desc">
+            The CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Spreadsheet adapter arrives in Gate 2.
+          </p>
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <span className="kpi-label">Approved lines ready</span>
+          <strong className="kpi-value">{data.approvedCount}</strong>
+          <span className="kpi-hint">Included as CSV rows</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Approved boxes</span>
+          <strong className="kpi-value">{data.approvedBoxesCount}</strong>
+          <span className="kpi-hint">Box IDs stamped on export</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Export gate</span>
+          <strong className="kpi-value">{data.exportConfirmed ? "Unlocked" : "Locked"}</strong>
+          <span className="kpi-hint">{data.exportConfirmed ? "Ready for CSV download" : "Requires confirmation"}</span>
+        </div>
+      </div>
+
+      <div className="card card-pad" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div className="empty-icon" style={{ marginBottom: 0 }}>
+            {data.exportConfirmed ? <IconDownload size={22} /> : <IconShield size={22} />}
+          </div>
+          <div>
+            <h2 className="room-name">
+              {data.exportConfirmed ? "CSV export confirmed" : "Human confirmation required before download"}
+            </h2>
+            <p className="room-sub">
+              {data.exportConfirmed
+                ? `${data.approvedCount} approved line(s) and ${data.approvedBoxesCount} approved box(es) ready.`
+                : canConfirm
+                  ? "Review the totals above and confirm export to unlock the CSV file."
+                  : "Approve at least one line on the Review screen before exporting."}
+            </p>
+          </div>
+        </div>
+
+        {!data.exportConfirmed ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!canConfirm}
+            onClick={() => setConfirmOpen(true)}
+          >
+            <IconCheck size={16} />
+            {canConfirm ? "Confirm export" : "Approve a line on Review first"}
+          </button>
+        ) : (
+          <a className="btn btn-primary" href="/api/export.csv" download="packout-ember-export.csv">
+            <IconDownload size={16} />
+            Download CSV
+          </a>
+        )}
+      </div>
+
+      {confirmOpen && (
+        <div className="backdrop" role="dialog" aria-modal="true" aria-label="Confirm export dialog" onClick={() => setConfirmOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div className="empty-icon" style={{ marginBottom: 0 }}>
+                <IconShield size={20} />
+              </div>
+              <div>
+                <h2 className="room-name">Confirm CSV export</h2>
+                <p className="room-sub">Final check before generating download</p>
+              </div>
+            </div>
+
+            <div className="box-lines">
+              <div className="box-line">
+                <span>Approved inventory lines</span>
+                <strong>{data.approvedCount}</strong>
+              </div>
+              <div className="box-line">
+                <span>Approved boxes</span>
+                <strong>{data.approvedBoxesCount}</strong>
+              </div>
+            </div>
+
+            <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+              Unapproved lines remain excluded. If you reject a line later, export confirmation resets automatically.
+            </p>
+
+            <div className="item-actions" style={{ justifyContent: "flex-end" }}>
+              <button type="button" className="btn" onClick={() => setConfirmOpen(false)}>Cancel</button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  post("/api/export/confirm", { reviewToken: data.reviewToken }).then(() => {
+                    setConfirmOpen(false);
+                    reload();
+                  });
+                }}
+              >
+                <IconCheck size={16} />
+                Confirm &amp; unlock CSV
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

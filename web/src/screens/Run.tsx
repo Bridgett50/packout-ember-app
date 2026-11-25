@@ -1,18 +1,155 @@
+import { useMemo, useState } from "react";
 import { useData } from "../useData.ts";
+import { IconSearch } from "../components/Icons.tsx";
+
+function cleanTitle(s: string) {
+  const cleaned = s.replace(/^MOCK draft:\s*/i, "");
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
 export default function Run() {
   const { data } = useData("/api/run");
-  if (!data) return <p>Loading…</p>;
-  const review = data.items.filter((i: any) => i.needs_review).length;
+  const [roomFilter, setRoomFilter] = useState("All");
+  const [query, setQuery] = useState("");
+
+  const items: any[] = data?.items ?? [];
+  const rooms = useMemo(() => ["All", ...Array.from(new Set(items.map((i) => i.room)))], [items]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((i) => {
+      if (roomFilter !== "All" && i.room !== roomFilter) return false;
+      if (!q) return true;
+      return (
+        String(i.description).toLowerCase().includes(q) ||
+        String(i.category).toLowerCase().includes(q) ||
+        String(i.room).toLowerCase().includes(q)
+      );
+    });
+  }, [items, roomFilter, query]);
+
+  if (!data) {
+    return (
+      <section className="skeleton-stack" aria-label="Loading run drafts">
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+        <div className="skeleton-card" />
+      </section>
+    );
+  }
+
+  const needsReview = items.filter((i) => i.needs_review).length;
+
   return (
-    <section>
-      <h2>Run</h2>
-      <p className="muted">MOCK. No photo has been sent to Muse Ember, and the live run path is not built yet. These drafts are fixture data made from Open Images labels, not model output. The planned run sends photos to muse-ember-1.0, {data.batch_size} per request at 512 px.</p>
-      <div className="stats">
-        <div><b>{data.items.length}</b><span>drafts (MOCK)</span></div>
-        <div><b>{review}</b><span>need a closer look (MOCK)</span></div>
-        <div><b>{data.photos_total}</b><span>photos in demo set</span></div>
+    <section className="group-section">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Draft inventory run</h1>
+          <p className="page-desc">
+            Sample drafts generated from Open Images labels. Live runs are planned for Gate 2 on Muse Ember (<span className="mono">muse-ember-1.0</span>), {data.batch_size} photos per request at 512 px.
+          </p>
+        </div>
       </div>
-      <ul className="list">{data.items.map((i: any) => <li key={i.id}><img src={`/${i.photo}`} alt="" /><span>{i.description}</span><span className="muted">{i.room} · conf {i.confidence} (MOCK) · {i.status}</span></li>)}</ul>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <span className="kpi-label">Draft items</span>
+          <strong className="kpi-value">{items.length}</strong>
+          <span className="kpi-hint">Sample preview set</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Closer look flagged</span>
+          <strong className="kpi-value">{needsReview}</strong>
+          <span className="kpi-hint">Low confidence or high value</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Demo photo pool</span>
+          <strong className="kpi-value">{data.photos_total}</strong>
+          <span className="kpi-hint">Batch size {data.batch_size} @ 512 px</span>
+        </div>
+      </div>
+
+      <div className="toolbar">
+        <div className="tabs" role="tablist" aria-label="Filter by room">
+          {rooms.map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="tab"
+              aria-selected={roomFilter === r}
+              className={`tab-btn${roomFilter === r ? " active" : ""}`}
+              onClick={() => setRoomFilter(r)}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+        <div className="search-box">
+          <IconSearch size={16} />
+          <input
+            className="search-input"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search items or rooms…"
+            aria-label="Search draft items"
+          />
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="card empty-state">
+          <strong>No matching drafts</strong>
+          <span className="muted">Try clearing the search query or switching room filters.</span>
+        </div>
+      ) : (
+        Array.from(
+          filtered.reduce<Map<string, any[]>>((m, item) => {
+            const arr = m.get(item.room) ?? [];
+            arr.push(item);
+            m.set(item.room, arr);
+            return m;
+          }, new Map()),
+        ).map(([roomName, roomItems]) => (
+          <div key={roomName} className="group-section">
+            <div className="group-head">
+              <h2 className="group-title">{roomName}</h2>
+              <span className="muted" style={{ fontSize: 13 }}>{roomItems.length} item{roomItems.length === 1 ? "" : "s"}</span>
+            </div>
+            <div className="item-stack">
+              {roomItems.map((i: any) => {
+                const pct = Math.round((i.confidence ?? 0) * 100);
+                const statusClass =
+                  i.status === "approved" ? "badge-success" :
+                  i.status === "rejected" ? "badge-danger" :
+                  i.needs_review ? "badge-warn" : "badge-neutral";
+                return (
+                  <div key={i.id} className="item-row">
+                    <img className="item-thumb" src={`/${i.photo}`} alt={cleanTitle(i.description)} loading="lazy" />
+                    <div className="item-main">
+                      <div className="item-title-line">
+                        <span className="item-name">{cleanTitle(i.description)}</span>
+                        {i.high_value && <span className="badge badge-warn">High value</span>}
+                        {i.fragile && <span className="badge badge-teal">Fragile</span>}
+                      </div>
+                      <div className="item-fields">
+                        <span><span className="item-field-label">Room:</span> {i.room}</span>
+                        <span><span className="item-field-label">Category:</span> {i.category}</span>
+                        <span><span className="item-field-label">Qty:</span> {i.qty ?? 1}</span>
+                        <span><span className="item-field-label">Est. value:</span> {i.est_value ?? (i.high_value ? "Confirm value" : "Pending live run")}</span>
+                      </div>
+                    </div>
+                    <div className="item-right">
+                      <span className={`badge ${pct >= 80 ? "badge-teal" : "badge-warn"}`}>{pct}% conf</span>
+                      <span className={`badge ${statusClass}`}>{i.status}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      )}
     </section>
   );
 }
