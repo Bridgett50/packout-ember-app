@@ -82,6 +82,7 @@ test("CSV export includes approved lines only", () => {
   assert.match(csv, /^id,room/);
   assert.match(csv, /\na,/);
   assert.doesNotMatch(csv, /\nb,/);
+  assert.match(csv, /,status,box_id\n/);
 });
 
 test("server in replay mode refuses live routes", async () => {

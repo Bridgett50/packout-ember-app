@@ -50,7 +50,9 @@ const pack = [
   { step: 7, tool: "flag_missing_info", args: { item_id: living.find((i) => i.electronics)?.id ?? living[0]?.id, field: "serial_number" }, result: "flagged for a serial photo", check: "ok" },
   { step: 8, tool: "write_room_summary", args: { room: "Living room" }, result: "MOCK summary text", check: "ok" },
 ];
-writeFileSync("data/fixtures/pack.json", JSON.stringify({ ...MOCK, room: "Living room", tool_log: pack }, null, 2) + "\n");
+// Boxes proposed by the (MOCK) tool log. A person approves each box on the Pack screen before it is final.
+const boxes = [{ box_id: "LR-01", size: "medium", fragile: true, items: living.slice(0, 3).map((it) => it.id) }];
+writeFileSync("data/fixtures/pack.json", JSON.stringify({ ...MOCK, room: "Living room", tool_log: pack, boxes }, null, 2) + "\n");
 
 // Synthetic token counts for the Trace screen layout only. They are NOT measurements and are excluded from spend totals.
 const trace = items.slice(0, 6).map((it, k) => ({ time: "MOCK", feature: k < 5 ? "item_draft" : "pack_agent", model: "muse-ember-1.0", reasoning_effort: k < 5 ? "minimal" : "low", input_tokens: 0, cached_tokens: 0, output_tokens: 0, reasoning_tokens: 0, cost_usd: 0, prompt_file: k < 5 ? "prompts/item-draft.md" : "prompts/pack-agent.md", prompt_sha256: "MOCK", response_id: `MOCK-${k + 1}` }));

@@ -82,5 +82,17 @@
       "result": "MOCK summary text",
       "check": "ok"
     }
+  ],
+  "boxes": [
+    {
+      "box_id": "LR-01",
+      "size": "medium",
+      "fragile": true,
+      "items": [
+        "item-002",
+        "item-006",
+        "item-009"
+      ]
+    }
   ]
 }

@@ -2,7 +2,7 @@ export default function Export() {
   return (
     <section>
       <h2>Export</h2>
-      <p className="muted">Exports include only lines a person approved. The spreadsheet adapter (Ember writes a mapping, code validates it) arrives at Gate 2.</p>
+      <p className="muted">The CSV holds only lines a person approved on Review. A box ID appears only for boxes a person approved on Pack. Data is MOCK. The spreadsheet adapter is not built yet (Gate 2).</p>
       <a className="button" href="/api/export.csv" download="packout-ember-export.csv">Download CSV of approved lines</a>
     </section>
   );
