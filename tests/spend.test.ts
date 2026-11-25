@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { costUsd, worstCaseUsd, estimateInputTokens, decodeDataImageDimensions, rebuildInput, InvalidInputError, PRICES, USAGE_SUSPECT_INPUT_FACTOR, SAFETY_FACTOR } from "../server/pricing.ts";
+import sharp from "sharp";
+import { costUsd, worstCaseUsd, estimateInputTokens, decodeDataImageDimensions, rebuildInput, InvalidInputError, PRICES, USAGE_SUSPECT_INPUT_FACTOR, SAFETY_FACTOR, SCHEMA_MAX_BYTES, assertJsonSchemaSize } from "../server/pricing.ts";
 import { Ledger, BudgetExceededError } from "../server/ledger.ts";
 import { EmberClient, LiveCallsDisabledError } from "../server/ember-client.ts";
 import { readSettings, assertLiveDemoStorage, listenAddress } from "../server/config.ts";
@@ -32,6 +33,83 @@ function pngDataUrl(width: number, height: number): string {
 function jpegDataUrl(width: number, height: number): string {
   const b = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08, (height >> 8) & 0xff, height & 0xff, (width >> 8) & 0xff, width & 0xff, 0x03, 0x01, 0x11, 0x00, 0xff, 0xd9]);
   return `data:image/jpeg;base64,${b.toString("base64")}`;
+}
+
+async function realImage(width: number, height: number, format: "png" | "jpeg" | "webp" | "gif" = "png"): Promise<string> {
+  const img = sharp({ create: { width, height, channels: 3, background: { r: 40, g: 80, b: 160 } } });
+  const buf =
+    format === "jpeg" ? await img.jpeg({ quality: 80, progressive: false }).toBuffer() :
+    format === "webp" ? await img.webp().toBuffer() :
+    format === "gif" ? await img.gif().toBuffer() :
+    await img.png().toBuffer();
+  const mime = format === "jpeg" ? "jpeg" : format;
+  return `data:image/${mime};base64,${buf.toString("base64")}`;
+}
+
+function pngChunk(type: string, data: Buffer): Buffer {
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32BE(data.length, 0);
+  out.write(type, 4, "ascii");
+  data.copy(out, 8);
+  return out;
+}
+
+function craftApngWithLargeFctl(): Buffer {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(8, 0);
+  ihdr.writeUInt32BE(8, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const fctl = Buffer.alloc(26);
+  fctl.writeUInt32BE(0, 0);
+  fctl.writeUInt32BE(640, 4);
+  fctl.writeUInt32BE(480, 8);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("fcTL", fctl),
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+function craftWebpAnmfTrick(): Buffer {
+  const vp8x = Buffer.alloc(18);
+  vp8x.write("VP8X", 0);
+  vp8x.writeUInt32LE(10, 4);
+  vp8x[8] = 0x02; // animation
+  vp8x[12] = 7; // canvas width 8
+  vp8x[15] = 7; // canvas height 8
+  const anmfData = Buffer.alloc(16);
+  anmfData.writeUIntLE(639, 6, 3); // width-1
+  anmfData.writeUIntLE(479, 9, 3); // height-1
+  const anmf = Buffer.alloc(8 + anmfData.length);
+  anmf.write("ANMF", 0);
+  anmf.writeUInt32LE(anmfData.length, 4);
+  anmfData.copy(anmf, 8);
+  const content = Buffer.concat([vp8x, anmf]);
+  const riff = Buffer.alloc(12 + content.length);
+  riff.write("RIFF", 0);
+  riff.writeUInt32LE(4 + content.length, 4);
+  riff.write("WEBP", 8);
+  content.copy(riff, 12);
+  return riff;
+}
+
+async function outgoingJpegMeta(body: any): Promise<{ url: string; width: number; height: number; format: string }> {
+  const urls: string[] = [];
+  const visit = (p: any) => { if (p && p.type === "input_image" && typeof p.image_url === "string") urls.push(p.image_url); };
+  const input = body.input;
+  if (Array.isArray(input)) {
+    for (const item of input) {
+      if (item && item.type === "input_image") visit(item);
+      else if (item && Array.isArray(item.content)) for (const p of item.content) visit(p);
+    }
+  }
+  assert.equal(urls.length, 1);
+  const m = urls[0].match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+  assert.ok(m, "outgoing image must be a JPEG data URL");
+  const meta = await sharp(Buffer.from(m[1], "base64")).metadata();
+  return { url: urls[0], width: meta.width ?? 0, height: meta.height ?? 0, format: meta.format ?? "" };
 }
 
 test("long-context pricing: cached and output tokens also bill at the higher tier", () => {
@@ -185,10 +263,14 @@ test("finding 8: accepts only text and <= 512 px data-URL images; refuses input_
   const l = tmpLedger();
   const c = client(l, (async () => { fetches++; return okResponse(); }) as typeof fetch);
 
-  // Valid <= 512 px PNG & JPEG data URLs pass
+  // Valid <= 512 px PNG & JPEG data URLs pass (header-only fixtures for the cheap walk; real pixels for send).
   assert.deepEqual(decodeDataImageDimensions(pngDataUrl(512, 384)), { width: 512, height: 384 });
   assert.deepEqual(decodeDataImageDimensions(jpegDataUrl(256, 512)), { width: 256, height: 512 });
-  await c.respond(req(100, [{ role: "user", content: [{ type: "input_text", text: "item" }, { type: "input_image", image_url: pngDataUrl(512, 384) }] }]));
+  const realPng = await realImage(512, 384, "png");
+  const realJpeg = await realImage(256, 512, "jpeg");
+  assert.deepEqual(decodeDataImageDimensions(realPng), { width: 512, height: 384 });
+  assert.deepEqual(decodeDataImageDimensions(realJpeg), { width: 256, height: 512 });
+  await c.respond(req(100, [{ role: "user", content: [{ type: "input_text", text: "item" }, { type: "input_image", image_url: realPng }] }]));
   assert.equal(fetches, 1);
 
   // Refused types/dimensions before fetch
@@ -311,20 +393,26 @@ test("A3+B1: zero usage, output over max_output_tokens, or input > 4x the reserv
 test("A4: outgoing input is rebuilt to only input_text / input_image; unknown keys (file_id, source) are refused and never reach the fetch body", async () => {
   const bodies: any[] = [];
   const c = client(tmpLedger(), (async (_u: string, init: any) => { bodies.push(JSON.parse(init.body)); return okResponse(); }) as unknown as typeof fetch);
-  const png = pngDataUrl(16, 16);
+  const png = await realImage(16, 16, "png");
 
   await assert.rejects(c.respond(req(100, [{ type: "input_text", text: "ok", file_id: "abc" }])), InvalidInputError);
   await assert.rejects(c.respond(req(100, [{ type: "input_image", image_url: png, source: "https://evil.example" }])), InvalidInputError);
   assert.equal(bodies.length, 0);
 
-  const rebuilt = rebuildInput([{ role: "user", content: [{ type: "input_text", text: "item" }, { type: "input_image", image_url: png }] }]);
   await c.respond(req(100, [{ role: "user", content: [{ type: "input_text", text: "item" }, { type: "input_image", image_url: png }] }]));
   assert.equal(bodies.length, 1);
   const sent = JSON.stringify(bodies[0].input);
   assert.equal(sent.includes("file_id"), false);
   assert.equal(sent.includes("source"), false);
-  assert.deepEqual(bodies[0].input, rebuilt);
-  assert.deepEqual(bodies[0].input, [{ role: "user", content: [{ type: "input_text", text: "item" }, { type: "input_image", image_url: png }] }]);
+  const out = bodies[0].input;
+  assert.equal(out[0].role, "user");
+  assert.deepEqual(out[0].content[0], { type: "input_text", text: "item" });
+  assert.equal(out[0].content[1].type, "input_image");
+  assert.notEqual(out[0].content[1].image_url, png);
+  const meta = await outgoingJpegMeta(bodies[0]);
+  assert.equal(meta.format, "jpeg");
+  assert.ok(meta.width <= 512 && meta.height <= 512);
+  assert.equal(sent.includes(png.slice(png.indexOf(",") + 1, png.indexOf(",") + 80)), false);
 });
 
 test("B3: the server listen address uses HOST (default 0.0.0.0) and PORT (default 8787)", () => {
@@ -346,3 +434,96 @@ test("C6: input-token estimate uses UTF-8 byte length, so rare Unicode is not un
   assert.equal(estRare, fromBytes(40_000));
   assert.ok(estRare > fromBytes(rare.length)); // byte length is more conservative than JS string length
 });
+
+test("R1: concatenated JPEGs, APNG fcTL, and WebP ANMF are refused or re-encoded to a <=512 JPEG; raw bytes are never sent", async () => {
+  const asUrl = (b: Buffer, type = "jpeg") => `data:image/${type};base64,${b.toString("base64")}`;
+  const imgInput = (url: string) => [{ type: "input_image" as const, image_url: url }];
+
+  const small = await sharp({ create: { width: 400, height: 300, channels: 3, background: { r: 10, g: 20, b: 30 } } }).jpeg({ progressive: false }).toBuffer();
+  const large = await sharp({ create: { width: 640, height: 480, channels: 3, background: { r: 200, g: 10, b: 10 } } }).jpeg({ progressive: false }).toBuffer();
+  const tiny = await sharp({ create: { width: 8, height: 8, channels: 3, background: { r: 1, g: 2, b: 3 } } }).jpeg({ progressive: false }).toBuffer();
+
+  const concat = Buffer.concat([small, large]); // 400x300 + 640x480
+  const prefix = Buffer.concat([tiny, large]); // 8x8 prefix + 640x480
+  assert.throws(() => decodeDataImageDimensions(asUrl(concat)), InvalidInputError);
+  assert.throws(() => decodeDataImageDimensions(asUrl(prefix)), InvalidInputError);
+
+  const apng = craftApngWithLargeFctl();
+  assert.throws(() => decodeDataImageDimensions(asUrl(apng, "png")), InvalidInputError);
+
+  const webpTrick = craftWebpAnmfTrick();
+  assert.throws(() => decodeDataImageDimensions(asUrl(webpTrick, "webp")), InvalidInputError);
+
+  async function refusedOrSmallOutgoing(url: string) {
+    const bodies: any[] = [];
+    const c = client(tmpLedger(), (async (_u: string, init: any) => { bodies.push(JSON.parse(init.body)); return okResponse(); }) as unknown as typeof fetch);
+    try {
+      await c.respond(req(100, imgInput(url)));
+    } catch (e) {
+      assert.ok(e instanceof InvalidInputError, String(e));
+      assert.equal(bodies.length, 0);
+      return;
+    }
+    assert.equal(bodies.length, 1);
+    const meta = await outgoingJpegMeta(bodies[0]);
+    assert.equal(meta.format, "jpeg");
+    assert.ok(meta.width <= 512 && meta.height <= 512);
+  }
+
+  await refusedOrSmallOutgoing(asUrl(concat));
+  await refusedOrSmallOutgoing(asUrl(prefix));
+  await refusedOrSmallOutgoing(asUrl(apng, "png"));
+  await refusedOrSmallOutgoing(asUrl(webpTrick, "webp"));
+
+  const honest = await realImage(400, 300, "png");
+  const bodies: any[] = [];
+  const c = client(tmpLedger(), (async (_u: string, init: any) => { bodies.push(JSON.parse(init.body)); return okResponse(); }) as unknown as typeof fetch);
+  await c.respond(req(100, imgInput(honest)));
+  assert.equal(bodies.length, 1);
+  const meta = await outgoingJpegMeta(bodies[0]);
+  assert.equal(meta.format, "jpeg");
+  assert.ok(meta.width <= 512 && meta.height <= 512);
+  assert.notEqual(meta.url, honest);
+});
+
+test("R2: recorded cost is always max(reservation, computed); {1,1} and {0,100} are usage_suspect", async () => {
+  const w = worstFor(200);
+  for (const usageObj of [
+    { input_tokens: 1, output_tokens: 1 },
+    { input_tokens: 0, output_tokens: 100 },
+  ]) {
+    const l = tmpLedger();
+    const computed = costUsd({ input_tokens: usageObj.input_tokens, cached_tokens: 0, output_tokens: usageObj.output_tokens, reasoning_tokens: 0 });
+    await client(l, (async () => new Response(JSON.stringify({ id: "u", output_text: "{}", usage: usageObj }), { status: 200 })) as typeof fetch).respond(req(200));
+    const e = l.entries()[0];
+    assert.equal(e.usage_suspect, true, JSON.stringify(usageObj));
+    assert.equal(e.cost_usd, Math.max(w, computed), JSON.stringify(usageObj));
+    assert.equal(l.pendingUsd(), 0);
+  }
+});
+
+test("R3: jsonSchema UTF-8 bytes are included in the token estimate and a schema over 16 KB is refused before reserve", async () => {
+  const small = { name: "item", schema: { type: "object", properties: { a: { type: "string" } } } };
+  const withSchema = estimateInputTokens("hello", "MOCK", small);
+  const without = estimateInputTokens("hello", "MOCK");
+  assert.ok(withSchema > without);
+
+  const bigSchema = { name: "big", schema: { type: "object", description: "x".repeat(SCHEMA_MAX_BYTES) } };
+  assert.ok(Buffer.byteLength(JSON.stringify(bigSchema.schema), "utf8") + Buffer.byteLength("big") > SCHEMA_MAX_BYTES);
+  assert.throws(() => assertJsonSchemaSize(bigSchema), InvalidInputError);
+
+  let fetches = 0;
+  const l = tmpLedger();
+  const c = client(l, (async () => { fetches++; return okResponse(); }) as typeof fetch);
+  await assert.rejects(c.respond({ ...req(100), jsonSchema: bigSchema }), InvalidInputError);
+  assert.equal(fetches, 0);
+  assert.equal(l.entries().length, 0);
+  assert.equal(l.pendingUsd(), 0);
+
+  const prompt = readFileSync("prompts/item-draft.md", "utf8");
+  const w = worstCaseUsd(estimateInputTokens(prompt, "MOCK", small), 100);
+  await c.respond({ ...req(100), jsonSchema: small });
+  assert.equal(fetches, 1);
+  assert.equal(l.entries()[0].reserved_usd, w);
+});
+

@@ -20,6 +20,10 @@ export class ReviewState {
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
   getReviewToken(): string | null { return this.reviewToken; }
   isExportConfirmed(): boolean { return this.exportConfirmed; }
+  // True once this session has any shown-ack, line decision, or box approval.
+  hasReviewActivity(): boolean {
+    return this.shownItems.size > 0 || this.decisions.size > 0 || this.approvedBoxes.size > 0;
+  }
 
   // Called on GET /api/review: records listed lines and issues a session review token once.
   // Later GETs keep the same token so the Review screen can approve without a reload rotating it.

@@ -183,3 +183,45 @@ test("C8: GET /api/review keeps the same review token; a second approve with the
   const third = handle("GET", "/api/review", "", { cookie });
   assert.equal(JSON.parse(String(third.body)).reviewToken, token);
 });
+
+test("B1: 1001 cookieless GET /api/review do not evict an active reviewed session; new-session creates are capped per IP", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json" };
+
+  const rev = handle("GET", "/api/review", "", { "x-forwarded-for": "203.0.113.1" });
+  const cookie = rev.headers!["Set-Cookie"].split(";")[0];
+  const token = JSON.parse(String(rev.body)).reviewToken;
+  const first = JSON.parse(String(rev.body)).items[0];
+  const hdr = { ...JSON_HDR, cookie };
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: first.id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${first.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+
+  // 21st new session from one IP is 429 and does not set a cookie.
+  let limited = 0;
+  let created = 0;
+  for (let i = 0; i < 21; i++) {
+    const r = handle("GET", "/api/review", "", { "x-forwarded-for": "203.0.113.50" });
+    if (r.status === 429) {
+      limited++;
+      assert.equal(r.headers?.["Set-Cookie"], undefined);
+    } else {
+      assert.equal(r.status, 200);
+      created++;
+    }
+  }
+  assert.equal(created, 20);
+  assert.equal(limited, 1);
+
+  for (let i = 0; i < 1001; i++) {
+    const ip = `${10 + Math.floor(i / 256)}.${i % 256}.0.1`;
+    const r = handle("GET", "/api/review", "", { "x-forwarded-for": ip });
+    assert.equal(r.status, 200, `i=${i} status ${r.status} body=${String(r.body).slice(0, 120)}`);
+  }
+
+  const run = JSON.parse(String(handle("GET", "/api/run", "", { cookie }).body));
+  assert.equal(run.items.find((i: any) => i.id === first.id).status, "approved");
+  const again = handle("GET", "/api/review", "", { cookie });
+  assert.equal(JSON.parse(String(again.body)).reviewToken, token);
+  assert.equal(again.headers?.["Set-Cookie"], undefined);
+});
+

@@ -1,5 +1,6 @@
 // Muse Ember Standard-mode prices, USD per 1M tokens (Meta pricing page, opened Nov 24, 2026).
 // The input tokens of a request (cached included) set the tier; over 200K bills the whole request at long-context rates.
+import sharp from "sharp";
 import { PHOTO_MAX_PX } from "./config.ts";
 
 export const PRICES = {
@@ -130,17 +131,37 @@ function maxDims(frames: { width: number; height: number }[]): { width: number; 
 }
 
 function parsePng(buf: Buffer): { width: number; height: number } | null {
-  // PNG: 8-byte signature, then IHDR must be the first chunk (length 13).
+  // PNG: 8-byte signature, then IHDR must be the first chunk (length 13). Walk later chunks so an
+  // APNG fcTL with a larger frame cannot hide behind a small IHDR.
   if (buf.length < 24) return null;
   if (buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4e || buf[3] !== 0x47 || buf[4] !== 0x0d || buf[5] !== 0x0a || buf[6] !== 0x1a || buf[7] !== 0x0a) return null;
   const len = buf.readUInt32BE(8);
   if (len !== 13) return null;
   if (buf.toString("ascii", 12, 16) !== "IHDR") return null;
-  if (buf.length < 24) return null;
   const width = buf.readUInt32BE(16);
   const height = buf.readUInt32BE(20);
   if (width === 0 || height === 0) return null;
-  return { width, height };
+  const frames: { width: number; height: number }[] = [{ width, height }];
+  // Signature + length + type + IHDR data + CRC. Header-only test fixtures may be shorter; they still
+  // expose IHDR dimensions, so accept them when no further bytes are present.
+  let pos = 8 + 4 + 4 + 13 + 4;
+  if (buf.length < pos) return maxDims(frames);
+  while (pos + 8 <= buf.length) {
+    const clen = buf.readUInt32BE(pos);
+    const type = buf.toString("ascii", pos + 4, pos + 8);
+    if (!Number.isFinite(clen) || clen < 0 || pos + 12 + clen > buf.length) return null;
+    const data = buf.subarray(pos + 8, pos + 8 + clen);
+    if (type === "fcTL") {
+      if (clen < 12) return null;
+      const fw = data.readUInt32BE(4);
+      const fh = data.readUInt32BE(8);
+      if (fw === 0 || fh === 0) return null;
+      frames.push({ width: fw, height: fh });
+    }
+    pos += 12 + clen;
+    if (type === "IEND") break;
+  }
+  return maxDims(frames);
 }
 
 function parseGif(buf: Buffer): { width: number; height: number } | null {
@@ -272,7 +293,12 @@ function parseJpeg(buf: Buffer): { width: number; height: number } | null {
     const marker = buf[pos++];
     // Standalone markers: TEM (01), RSTn (D0-D7), SOI (D8), EOI (D9). 0x00 is not a marker here.
     if (marker === 0x00) return null;
-    if (marker === 0xd9) { sawEoi = true; break; }
+    if (marker === 0xd9) {
+      // Continue past EOI so a concatenated second JPEG is still walked (and refused if any frame is large).
+      sawEoi = true;
+      while (pos < buf.length && buf[pos] === 0x00) pos++;
+      continue;
+    }
     if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
     if (pos + 1 >= buf.length) return null;
     const len = buf.readUInt16BE(pos);
@@ -332,8 +358,100 @@ function countRebuilt(input: RebuiltInput): { bytes: number; images: number } {
 // IMAGE_TOKENS_MAX per 512 px image, times SAFETY_FACTOR.
 export const IMAGE_TOKENS_MAX = 2_000;
 export const SAFETY_FACTOR = 1.5;
-export function estimateInputTokens(instructions: string, input: unknown): number {
+export function estimateInputTokens(instructions: string, input: unknown, jsonSchema?: { name: string; schema: object }): number {
   const rebuilt = rebuildInput(input);
   const { bytes, images } = countRebuilt(rebuilt);
-  return Math.ceil(((utf8Bytes(instructions) + bytes) / 3 + images * IMAGE_TOKENS_MAX) * SAFETY_FACTOR) + 1;
+  const schemaBytes = jsonSchema ? jsonSchemaUtf8Bytes(jsonSchema) : 0;
+  return Math.ceil(((utf8Bytes(instructions) + bytes + schemaBytes) / 3 + images * IMAGE_TOKENS_MAX) * SAFETY_FACTOR) + 1;
+}
+
+// jsonSchema is counted in the input-token estimate and refused above this size before reserve().
+export const SCHEMA_MAX_BYTES = 16 * 1024;
+
+export function jsonSchemaUtf8Bytes(jsonSchema: { name: string; schema: object }): number {
+  let encoded: string;
+  try {
+    encoded = JSON.stringify(jsonSchema.schema);
+  } catch {
+    throw new InvalidInputError("Refused: jsonSchema is not JSON-serializable.");
+  }
+  if (typeof encoded !== "string") throw new InvalidInputError("Refused: jsonSchema is not JSON-serializable.");
+  return utf8Bytes(jsonSchema.name) + utf8Bytes(encoded);
+}
+
+export function assertJsonSchemaSize(jsonSchema: { name: string; schema: object }): void {
+  const n = jsonSchemaUtf8Bytes(jsonSchema);
+  if (n > SCHEMA_MAX_BYTES) {
+    throw new InvalidInputError(`Refused: jsonSchema is ${n} bytes, which exceeds the ${SCHEMA_MAX_BYTES} byte limit.`);
+  }
+}
+
+async function sanitizePart(p: RebuiltPart): Promise<RebuiltPart> {
+  if (p.type === "input_text") return { type: "input_text", text: p.text };
+  return { type: "input_image", image_url: await reencodeImageDataUrl(p.image_url) };
+}
+
+// Decode every image with sharp and replace it with a fresh baseline JPEG (fit inside PHOTO_MAX_PX,
+// metadata stripped, single frame). Callers must send only this result, never the original bytes.
+export async function sanitizeImages(input: RebuiltInput): Promise<RebuiltInput> {
+  if (typeof input === "string") return input;
+  const out: Array<RebuiltPart | RebuiltMessage> = [];
+  for (const item of input) {
+    if ("type" in item) out.push(await sanitizePart(item));
+    else {
+      const content: RebuiltPart[] = [];
+      for (const p of item.content) content.push(await sanitizePart(p));
+      out.push({ role: item.role, content });
+    }
+  }
+  return out;
+}
+
+export async function reencodeImageDataUrl(dataUrl: string): Promise<string> {
+  const m = dataUrl.match(/^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=\r\n]+)$/i);
+  if (!m) {
+    throw new InvalidInputError("Refused: images must be base64 data URLs (jpeg, png, webp, gif); remote URLs and other encodings are disallowed.");
+  }
+  const buf = Buffer.from(m[2].replace(/[\r\n]/g, ""), "base64");
+  const pixelLimit = PHOTO_MAX_PX * PHOTO_MAX_PX;
+  let meta;
+  try {
+    meta = await sharp(buf, { failOn: "error", limitInputPixels: pixelLimit, pages: -1, animated: true }).metadata();
+  } catch (e) {
+    if (e instanceof InvalidInputError) throw e;
+    throw new InvalidInputError("Refused: image could not be decoded.");
+  }
+  if ((meta.pages ?? 1) > 1) {
+    throw new InvalidInputError("Refused: animated or multi-page images are not allowed.");
+  }
+  const width = meta.width ?? 0;
+  const height = meta.height ?? 0;
+  if (width <= 0 || height <= 0) {
+    throw new InvalidInputError("Refused: image could not be decoded.");
+  }
+  if (width > PHOTO_MAX_PX || height > PHOTO_MAX_PX) {
+    throw new InvalidInputError(`Refused: image dimensions ${width}x${height} exceed the ${PHOTO_MAX_PX} px limit.`);
+  }
+  let out: Buffer;
+  try {
+    out = await sharp(buf, { failOn: "error", limitInputPixels: pixelLimit, pages: 1, animated: false })
+      .rotate()
+      .resize({ width: PHOTO_MAX_PX, height: PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
+      .flatten({ background: { r: 255, g: 255, b: 255 } })
+      .jpeg({ quality: 85, progressive: false, mozjpeg: true })
+      .toBuffer();
+  } catch (e) {
+    if (e instanceof InvalidInputError) throw e;
+    throw new InvalidInputError("Refused: image could not be re-encoded.");
+  }
+  try {
+    const check = await sharp(out, { failOn: "error" }).metadata();
+    if (check.format !== "jpeg" || !check.width || !check.height || check.width > PHOTO_MAX_PX || check.height > PHOTO_MAX_PX || (check.pages ?? 1) > 1) {
+      throw new InvalidInputError("Refused: re-encoded image is not a single-frame JPEG within the size limit.");
+    }
+  } catch (e) {
+    if (e instanceof InvalidInputError) throw e;
+    throw new InvalidInputError("Refused: re-encoded image could not be verified.");
+  }
+  return `data:image/jpeg;base64,${out.toString("base64")}`;
 }

@@ -18,6 +18,9 @@ const fixture = (name: string) => JSON.parse(readFileSync(join(ROOT, "data/fixtu
 // Per-visitor review and export state kept in memory only (replay mode never writes to disk).
 const sessions = new Map<string, ReviewState>();
 const MAX_SESSIONS = 1000;
+const SESSION_CREATES_PER_MIN = 20;
+const SESSION_CREATE_WINDOW_MS = 60_000;
+const createsByIp = new Map<string, number[]>();
 
 export type HeaderMap = Record<string, string | string[] | undefined>;
 export interface HandleResult {
@@ -64,12 +67,39 @@ function lookupSession(headers: HeaderMap): ReviewState | null {
   return touchSession(existing) ?? null;
 }
 
+function clientIp(headers: HeaderMap, remoteAddress = ""): string {
+  const xff = headerValue(headers, "x-forwarded-for").split(",")[0].trim();
+  if (xff) return xff;
+  const real = headerValue(headers, "x-real-ip").trim();
+  if (real) return real;
+  return remoteAddress || "unknown";
+}
+
+function allowNewSession(ip: string, now = Date.now()): boolean {
+  const start = now - SESSION_CREATE_WINDOW_MS;
+  const times = (createsByIp.get(ip) ?? []).filter((t) => t > start);
+  if (times.length >= SESSION_CREATES_PER_MIN) {
+    createsByIp.set(ip, times);
+    return false;
+  }
+  times.push(now);
+  createsByIp.set(ip, times);
+  return true;
+}
+
+// Never evict a session that has acks or approvals while an idle, unreviewed session exists.
+function evictIdleSession(): boolean {
+  for (const [sid, state] of sessions) {
+    if (!state.hasReviewActivity()) {
+      sessions.delete(sid);
+      return true;
+    }
+  }
+  return false;
+}
+
 // Sessions are created only on GET /api/review. Other /api routes never create one.
 function createSession(): { review: ReviewState; setCookie: string } {
-  if (sessions.size >= MAX_SESSIONS) {
-    const oldest = sessions.keys().next().value;
-    if (oldest) sessions.delete(oldest);
-  }
   const sid = randomBytes(16).toString("hex");
   const review = new ReviewState();
   sessions.set(sid, review);
@@ -78,7 +108,7 @@ function createSession(): { review: ReviewState; setCookie: string } {
 
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
 
-export function handle(method: string, url: string, body = "", headers: HeaderMap = {}): HandleResult {
+export function handle(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): HandleResult {
   const path = url.split("?")[0];
 
   if (path.startsWith("/api/")) {
@@ -86,6 +116,18 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     let setCookie: string | undefined;
     // Only GET /api/review may create a session (and set the cookie). Other routes never do.
     if (!review && path === "/api/review" && method === "GET") {
+      const ip = clientIp(headers, remoteAddress);
+      const jsonEarly = (status: number, data: unknown): HandleResult => ({
+        status,
+        type: "application/json",
+        body: JSON.stringify(data),
+      });
+      if (!allowNewSession(ip)) {
+        return jsonEarly(429, { error: "Too many new review sessions from this address. Try again in a minute." });
+      }
+      if (sessions.size >= MAX_SESSIONS && !evictIdleSession()) {
+        return jsonEarly(503, { error: "Review session capacity is full." });
+      }
       const created = createSession();
       review = created.review;
       setCookie = created.setCookie;
@@ -229,7 +271,7 @@ if (process.argv[1]?.endsWith("server.ts")) {
     let body = "";
     req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
     req.on("end", () => {
-      const r = handle(req.method || "GET", req.url || "/", body, req.headers);
+      const r = handle(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "");
       res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
       res.end(r.body);
     });
