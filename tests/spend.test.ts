@@ -527,3 +527,37 @@ test("R3: jsonSchema UTF-8 bytes are included in the token estimate and a schema
   assert.equal(l.entries()[0].reserved_usd, w);
 });
 
+
+function jpegSofMarkers(buf: Buffer): number[] {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return [];
+  const sofs: number[] = [];
+  let pos = 2;
+  while (pos < buf.length) {
+    if (buf[pos] !== 0xff) break;
+    while (pos < buf.length && buf[pos] === 0xff) pos++;
+    if (pos >= buf.length) break;
+    const marker = buf[pos++];
+    if (marker === 0xd9) break;
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    if (pos + 1 >= buf.length) break;
+    const len = buf.readUInt16BE(pos);
+    if (len < 2 || pos + len > buf.length) break;
+    const isSof = (marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf);
+    if (isSof) sofs.push(marker);
+    if (marker === 0xda) break;
+    pos += len;
+  }
+  return sofs;
+}
+
+test("R9: outgoing JPEG is baseline (SOF0, not progressive SOF2)", async () => {
+  const honest = await realImage(64, 48, "png");
+  const bodies: any[] = [];
+  const c = client(tmpLedger(), (async (_u: string, init: any) => { bodies.push(JSON.parse(init.body)); return okResponse(); }) as unknown as typeof fetch);
+  await c.respond(req(100, [{ type: "input_image", image_url: honest }]));
+  const meta = await outgoingJpegMeta(bodies[0]);
+  const buf = Buffer.from(meta.url.slice(meta.url.indexOf(",") + 1), "base64");
+  const sofs = jpegSofMarkers(buf);
+  assert.deepEqual(sofs, [0xc0], `expected baseline SOF0 only, got ${sofs.map((m) => "0x" + m.toString(16)).join(",")}`);
+  assert.equal(sofs.includes(0xc2), false);
+});

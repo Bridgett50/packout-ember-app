@@ -438,7 +438,7 @@ export async function reencodeImageDataUrl(dataUrl: string): Promise<string> {
       .rotate()
       .resize({ width: PHOTO_MAX_PX, height: PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
       .flatten({ background: { r: 255, g: 255, b: 255 } })
-      .jpeg({ quality: 85, progressive: false, mozjpeg: true })
+      .jpeg({ quality: 85, progressive: false, mozjpeg: false }) // baseline SOF0, not progressive SOF2
       .toBuffer();
   } catch (e) {
     if (e instanceof InvalidInputError) throw e;

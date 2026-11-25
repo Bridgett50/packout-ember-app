@@ -188,7 +188,7 @@ test("B1: 1001 cookieless GET /api/review do not evict an active reviewed sessio
   const { handle } = await import("../server/server.ts");
   const JSON_HDR = { "content-type": "application/json" };
 
-  const rev = handle("GET", "/api/review", "", { "x-forwarded-for": "203.0.113.1" });
+  const rev = handle("GET", "/api/review", "", {}, "203.0.113.1");
   const cookie = rev.headers!["Set-Cookie"].split(";")[0];
   const token = JSON.parse(String(rev.body)).reviewToken;
   const first = JSON.parse(String(rev.body)).items[0];
@@ -196,11 +196,11 @@ test("B1: 1001 cookieless GET /api/review do not evict an active reviewed sessio
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: first.id, reviewToken: token }), hdr).status, 200);
   assert.equal(handle("POST", `/api/review/${first.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
 
-  // 21st new session from one IP is 429 and does not set a cookie.
+  // 21st new session from one socket address is 429 and does not set a cookie.
   let limited = 0;
   let created = 0;
   for (let i = 0; i < 21; i++) {
-    const r = handle("GET", "/api/review", "", { "x-forwarded-for": "203.0.113.50" });
+    const r = handle("GET", "/api/review", "", {}, "203.0.113.50");
     if (r.status === 429) {
       limited++;
       assert.equal(r.headers?.["Set-Cookie"], undefined);
@@ -214,7 +214,7 @@ test("B1: 1001 cookieless GET /api/review do not evict an active reviewed sessio
 
   for (let i = 0; i < 1001; i++) {
     const ip = `${10 + Math.floor(i / 256)}.${i % 256}.0.1`;
-    const r = handle("GET", "/api/review", "", { "x-forwarded-for": ip });
+    const r = handle("GET", "/api/review", "", {}, ip);
     assert.equal(r.status, 200, `i=${i} status ${r.status} body=${String(r.body).slice(0, 120)}`);
   }
 
@@ -225,3 +225,22 @@ test("B1: 1001 cookieless GET /api/review do not evict an active reviewed sessio
   assert.equal(again.headers?.["Set-Cookie"], undefined);
 });
 
+test("R9: 30 distinct X-Forwarded-For values from one socket without TRUST_PROXY: the 21st create is 429", async () => {
+  const { handle } = await import("../server/server.ts");
+  delete process.env.TRUST_PROXY;
+  const socket = "198.51.100.20";
+  let created = 0;
+  let limited = 0;
+  for (let i = 0; i < 30; i++) {
+    const r = handle("GET", "/api/review", "", { "x-forwarded-for": `203.0.113.${i}`, "x-real-ip": `192.0.2.${i}` }, socket);
+    if (r.status === 429) {
+      limited++;
+      assert.equal(r.headers?.["Set-Cookie"], undefined);
+    } else {
+      assert.equal(r.status, 200, `i=${i} status ${r.status}`);
+      created++;
+    }
+  }
+  assert.equal(created, 20);
+  assert.equal(limited, 10);
+});

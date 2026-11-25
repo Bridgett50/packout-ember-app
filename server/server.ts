@@ -67,12 +67,24 @@ function lookupSession(headers: HeaderMap): ReviewState | null {
   return touchSession(existing) ?? null;
 }
 
-function clientIp(headers: HeaderMap, remoteAddress = ""): string {
-  const xff = headerValue(headers, "x-forwarded-for").split(",")[0].trim();
-  if (xff) return xff;
+function trustProxyEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  const v = (env.TRUST_PROXY ?? "").trim().toLowerCase();
+  return v !== "" && v !== "0" && v !== "false" && v !== "no" && v !== "off";
+}
+
+// Rate-limit key: the socket remote address by default. X-Forwarded-For / X-Real-IP are
+// honored only when TRUST_PROXY is explicitly set, and then the rightmost untrusted hop is used.
+function clientIp(headers: HeaderMap, remoteAddress = "", env: Record<string, string | undefined> = process.env): string {
+  const socket = remoteAddress || "unknown";
+  if (!trustProxyEnabled(env)) return socket;
+  const xff = headerValue(headers, "x-forwarded-for");
+  if (xff) {
+    const hops = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
   const real = headerValue(headers, "x-real-ip").trim();
   if (real) return real;
-  return remoteAddress || "unknown";
+  return socket;
 }
 
 function allowNewSession(ip: string, now = Date.now()): boolean {
