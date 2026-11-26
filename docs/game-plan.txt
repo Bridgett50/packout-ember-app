@@ -63,14 +63,14 @@ One line: after a fire or flood, PackOut Ember turns a licensed room-photo pool 
 Why it fits Ember:
 - Meta's own Muse Ember page says the model is built for "work across large collections: run the same task over thousands of images, files, or records."
 - A contents packout is exactly that: every item in a home, photographed, described, grouped, boxed, and exported.
-- The unit cost is the story, which makes this a direct match for the "Scale the Real World" prize. Ember also runs a tool-calling packout agent and writes and repairs its own spreadsheet mapping, which covers the Potential criterion (coding, tool-calling, agentic).
+- The unit cost is the story, which makes this a direct match for the "Scale the Real World" prize. Ember also runs a tool-calling packout agent, which covers tool-calling and agentic work under the Potential criterion. A spreadsheet mapping adapter is planned: a validator would check required columns, types, and totals and send errors back to Ember. There is no measured live mapping-repair run in data/gate2-run/, and the adapter is not built yet.
 
 What is new in this entry, compared with the past winners and Meta's photo cookbook:
 - Captioning photos is Meta's own cookbook example, so captioning alone is not new. The new part is the loop around it:
   - inventory lines that follow a schema
   - a second Ember pass that checks the shaky lines
   - a packing agent that uses real tools
-  - a spreadsheet adapter that Ember writes and code tests
+  - a planned spreadsheet adapter that Ember would write and code would test (not built yet; no measured mapping-repair run in data/gate2-run/)
   - a live cost and trace ledger
   - human sign-off
 
@@ -82,7 +82,7 @@ Seven screens (revised Nov 24, 9:35 PM CT, Bridgett's GO):
 - Run: the live counters.
 - Review queue.
 - Pack: the agent and its tool log.
-- Export: the spreadsheet adapter.
+- Export: approved-inventory CSV with a human Confirm export step. The spreadsheet adapter is not built yet.
 - Trace: every call, its tokens, and its cost.
 
 A read-only claim header (insured, claim number, carrier, adjuster, job status) must show on all seven screens.
@@ -122,14 +122,14 @@ Feature D, the Pack agent:
   - flag_missing_info (for example an electronics item with no serial photo)
   - request_photo
   - write_room_summary
-- Code checks every tool call. Examples: no fragile item in an overweight box, and no item in two boxes. A failed check goes back to Ember with the reason.
+- Code checks every tool call. Examples from the unit tests and live pack log: no item already in a box, no fragile carton item in a non-fragile box, no large furniture in a carton, and no 13th item in a box already at the 12-item cap. A failed check goes back to Ember with the reason.
 - The tool log shows on screen.
 
-Feature E, the spreadsheet adapter (Ember coding):
-- A user uploads a carrier's or adjuster's inventory spreadsheet layout.
-- Ember writes a column mapping in a small, safe mapping language (no free code runs).
-- A code validator fills the sheet from the approved inventory and checks it: required columns, number types, totals, and no blank required cells.
-- Errors go back to Ember to repair, up to three tries.
+Feature E, the spreadsheet adapter (Ember coding; planned, not built; data/gate2-run/ has no live mapping-repair run):
+- A user would upload a carrier's or adjuster's inventory spreadsheet layout.
+- Ember would write a column mapping in a small, safe mapping language (no free code runs).
+- A code validator would fill the sheet from the approved inventory and check it: required columns, number types, totals, and no blank required cells.
+- Errors would go back to Ember, up to three tries.
 - The export is a .xlsx file and a CSV, plus a PDF summary using PackOut's existing PDF code.
 - A third-party estimating-template name is used only if the official template is downloaded, opened, and an import test passes (RULES.md R8). Otherwise the demo uses a clearly labeled sample adjuster layout.
 
@@ -258,9 +258,9 @@ The gates, with target times in CT:
 
 - 0:00 to 0:12, hook. A real-looking room of contents after a loss. The line: "Every item in this house has to be photographed and listed before it's moved. I built PackOut Ember during this hackathon with AI coding help. Inside the app, every AI step runs on Muse Ember."
 - 0:12 to 0:45, scale. [TARGET 2,000 photos] (or the true licensed count of 200 in photos/manifest.csv, if that is still the ready count by Sun Nov 29) dropped in. Live counters for items done, items per minute, and dollars spent (from Muse's returned usage numbers). The measured total is said out loud.
-- 0:45 to 1:10, trust. The Review queue. A wrong brand is caught by the self-check pass, and a person fixes it in one tap. "Nothing is final until a person approves it."
-- 1:10 to 1:40, agent. "Pack this room." The tool calls stream on screen. A code check rejects a fragile item in an overweight box, and Ember re-packs it. Missing serials are flagged.
-- 1:40 to 2:05, coding. A carrier spreadsheet is uploaded. Ember writes the mapping, the validator catches a bad column, Ember repairs it, and the export opens.
+- 0:45 to 1:10, trust. The Review queue. The measured self-check in data/gate2-run/selfcheck-summary.json flagged 15 of 50 tune drafts and disagreed on one, a kettle first called an oven; a person signs off. "Nothing is final until a person approves it."
+- 1:10 to 1:40, agent. "Pack this room." The tool calls stream on screen from the official log in data/gate2-run/pack-practice.json: Ember opened a fragile box and a standard box, tried to open the same two boxes a second time, the checker refused the duplicates, and Ember carried on with the boxes it already had, boxing carton items and pad-wrapping furniture. Missing serials are flagged.
+- 1:40 to 2:05, export. Show approved lines and the Confirm export gate. The spreadsheet mapping adapter is not built, and data/gate2-run/ has no live mapping-repair run. On screen: [MEASURED IN GATE 2: mapping repair run, if one occurs]. The planned validator would check required columns, types, and totals and send errors back to Ember.
 - 2:05 to 2:30, proof. The Trace screen shows every call, its tokens, and its cost. The holdout accuracy is shown with its misses list. The Billing total stays under $10.
 - 2:30 to 2:50, close. Cost per item, cost per home, "a person approves every line," the repo URL, and the Replay URL.
 
@@ -290,7 +290,7 @@ Version 2:
   - It shows no proof of accuracy.
   - A public live demo could burn the $10.
   - It does not say what was built before the hackathon.
-- Fixes: added the spreadsheet adapter that Ember writes and code tests, the [TARGET 200-photo] holdout with a public misses list, Replay mode with a passcode-locked Live mode, and the before-and-during section in the README.
+- Fixes planned at the time: a spreadsheet adapter that Ember would write and code would test, the [TARGET 200-photo] holdout with a public misses list, Replay mode with a passcode-locked Live mode, and the before-and-during section in the README. Present status: the holdout, Replay fixtures, and README section exist; the spreadsheet adapter is not built, and data/gate2-run/ has no live mapping-repair run.
 
 Version 3 (this plan):
 - Scores: Technicality 8, Creativity 7, Demo 8, Potential 8.
