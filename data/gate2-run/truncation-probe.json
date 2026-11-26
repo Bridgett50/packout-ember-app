@@ -1,0 +1,88 @@
+{
+  "kind": "truncation_probe",
+  "model": "muse-ember-1.0",
+  "api_base": "https://api.meta.ai/v1",
+  "max_output_tokens": 20,
+  "feature": "truncation_probe",
+  "prompt_file": "prompts/truncation-probe.md",
+  "reasoning_effort": "minimal",
+  "time": "2026-11-26T01:00:25.454Z",
+  "response_id": "resp_6b0784a9424d1e9e489a4d3c",
+  "usage": {
+    "input_tokens": 116,
+    "cached_tokens": 0,
+    "output_tokens": 20,
+    "reasoning_tokens": 18
+  },
+  "detector_isTruncatedResponse": true,
+  "outcome": "truncated",
+  "observed_signals": {
+    "id": "resp_6b0784a9424d1e9e489a4d3c",
+    "status": "incomplete",
+    "incomplete_details": {
+      "reason": "max_output_tokens"
+    },
+    "usage": {
+      "input_tokens": 116,
+      "output_tokens": 20,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 18
+      }
+    },
+    "output": [
+      {
+        "type": "reasoning",
+        "status": "incomplete"
+      }
+    ]
+  },
+  "output_text_preview": "",
+  "raw": {
+    "top_logprobs": 0,
+    "temperature": 1,
+    "top_p": 1,
+    "service_tier": "default",
+    "model": "muse-ember-1.0",
+    "reasoning": {
+      "effort": "minimal"
+    },
+    "background": false,
+    "tools": [],
+    "tool_choice": "auto",
+    "truncation": "disabled",
+    "id": "resp_6b0784a9424d1e9e489a4d3c",
+    "object": "response",
+    "status": "incomplete",
+    "created_at": 1795654825,
+    "error": null,
+    "incomplete_details": {
+      "reason": "max_output_tokens"
+    },
+    "output": [
+      {
+        "type": "reasoning",
+        "id": "rs_6b0784a9424d1e9e489a4d3c:rs_bf380142-bcf7-47d9-8dbf-c31349074971",
+        "summary": [],
+        "status": "incomplete"
+      }
+    ],
+    "instructions": "# Truncation probe\n\nThis prompt is only for a deliberate output-limit probe. It is not used in the product Pack loop.\n\nWrite a detailed packing plan for a living room after a fire. Give at least twenty numbered packing steps. For each step, write one full sentence explaining why it matters. End with a short closing paragraph. Do not stop early and do not reply with a short summary.\n",
+    "usage": {
+      "input_tokens": 116,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens": 20,
+      "output_tokens_details": {
+        "reasoning_tokens": 18
+      },
+      "total_tokens": 136
+    },
+    "parallel_tool_calls": true,
+    "store": true,
+    "max_output_tokens": 20
+  }
+}

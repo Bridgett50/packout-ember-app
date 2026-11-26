@@ -374,6 +374,7 @@ The machine-local \`trace/ledger.jsonl\` and \`trace/runs/\` stay gitignored. Ci
 - \`selfcheck-summary.json\` — Feature B disagreement count.
 - \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario. pack-practice.json is the official Pack demo after the output limit was raised to 2000. pack-practice-first.json and pack-practice-second.json are earlier cut-off runs (both stopped on a call that used exactly 800 output tokens, the old limit; verified in ledger.csv). pack-practice-800-limit.json is the finished run from the same evening that came within 3 tokens of that 800 limit.
 - \`damage-results.json\` — 32-photo room-damage comparison against our own sourcing labels (not called accuracy). Includes the original four-type count and the rescore after merging Water and Flood.
+- \`truncation-probe.json\` — one deliberate live call with a 20-token output limit, saved to record the raw cut-off signal Meta actually sends. Secrets and headers stripped.
 
 The export was scrubbed before commit: no API key, no Authorization headers, no image data URLs, and no claim-contact personal data (inventory rows use only public CC BY 2.0 photo ids).
 `;
