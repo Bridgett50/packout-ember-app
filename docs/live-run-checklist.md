@@ -77,13 +77,13 @@ Follow the build and test order from `docs/game-plan.txt` §§5, 7, 8, 10:
    - Confirm disagreements between Pass 1 and Pass 2 route to `Review` with `needs_review: true` and an explicit `review_reason`. All AI output remains labeled as drafts needing human approval.
 3. **Feature D (Pack agent):**
    - Run tool-calling loop (`list_items`, `create_box`, `assign_item_to_box`, `flag_missing_info`, `request_photo`, `write_room_summary`) over a room's approved items.
-   - Verify deterministic code checks reject invalid moves (e.g., fragile item in overweight box, item assigned to two boxes) and return the rejection string to Ember so Ember repairs the plan.
+   - Expectation, not a measured result: verify that deterministic code checks reject invalid moves (for example a fragile item in a non-fragile box, or an item already in a box) and return the rejection string to Ember so Ember can change the plan if a later live run produces one. The official pack-practice log in `data/gate2-run/pack-practice.json` does not include a rejected packing move that Ember then fixed.
 4. **Feature F (Trace & ledger reconciliation):**
    - Verify `Trace` screen renders live `trace/ledger.jsonl` rows, CT timestamps, prompt hashes, and exact totals matching Meta Billing.
    - Save JSONL + CSV trace exports and a Meta Billing screenshot.
 5. **Feature E (Spreadsheet adapter, scoped per Gate 1 Evidence Report):**
    - Build for one clearly labeled sample adjuster layout (do NOT use a third-party estimating-template name unless the official template is downloaded, opened, and passes an import test; RULES.md R8).
-   - Verify Ember emits the safe column-mapping DSL, the code validator catches bad columns/types/totals/blank cells, and Ember repairs in <= 3 tries.
+   - Expectation, not a measured result: when the spreadsheet adapter is built, verify Ember emits the safe column-mapping DSL, a validator catches bad columns/types/totals/blank cells, and Ember can change the mapping in <= 3 tries. The adapter is not built yet, and `data/gate2-run/` has no live mapping-repair run.
 6. **Feature C (Voice notes):**
    - Build ONLY if the day-one audio probe on `muse-ember-1.0` succeeded; otherwise omit rather than using any non-Ember transcription model.
 7. **Holdout run ([TARGET 200 labeled photos]; planned cap $0.50):**
