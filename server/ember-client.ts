@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { EMBER_MODEL, HARD_STOP_USD, LIVE_DEMO_CAP_USD, MAX_OUTPUT_TOKENS_LIMIT, type AppMode } from "./config.ts";
 import { Ledger, BudgetExceededError } from "./ledger.ts";
 import { estimateInputTokens, worstCaseUsd, rebuildInput, sanitizeImages, assertJsonSchemaSize, costUsd, USAGE_SUSPECT_INPUT_FACTOR, type Usage } from "./pricing.ts";
+import { isTruncatedResponse } from "./pack-turn.ts";
 
 export class LiveCallsDisabledError extends Error {}
 
@@ -46,7 +47,7 @@ export class EmberClient {
     this.o = o;
   }
 
-  async respond(req: EmberRequest): Promise<{ id: string; text: string; usage: Usage; raw: unknown }> {
+  async respond(req: EmberRequest): Promise<{ id: string; text: string; usage: Usage; raw: unknown; truncated: boolean }> {
     const { ledger } = this.o;
     const liveDemo = this.o.mode === "live-demo";
     if (!Number.isInteger(req.maxOutputTokens) || req.maxOutputTokens <= 0 || req.maxOutputTokens > MAX_OUTPUT_TOKENS_LIMIT) {
@@ -142,7 +143,7 @@ export class EmberClient {
       ...(usageValid ? {} : { usage_missing: true }),
       ...(usageSuspect ? { usage_suspect: true } : {}),
     });
-    return { id: json?.id ?? "unknown", text: extractText(json), usage, raw: json };
+    return { id: json?.id ?? "unknown", text: extractText(json), usage, raw: json, truncated: isTruncatedResponse(json) };
   }
 
   // Retry 429 with exponential backoff and jitter, honoring Retry-After (Meta rate-limit guidance).

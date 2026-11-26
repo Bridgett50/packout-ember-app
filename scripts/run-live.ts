@@ -23,6 +23,7 @@ import { roomDamageSchema, DAMAGE_TYPES } from "../server/room-damage-schema.ts"
 import { scoreItemLabels, type GoldLabel, type Prediction, type ScoreReport } from "../server/score.ts";
 import { attachDraftValidation, isPackableDraft, validateRoomDamageDraft } from "../server/draft-validate.ts";
 import { execPackTool, isCartonForbidden, type PackBox } from "../server/pack-tools.ts";
+import { PACK_MAX_OUTPUT_TOKENS, PACK_TRUNCATION_MAX_RETRIES, packTurnAction } from "../server/pack-turn.ts";
 
 const ROOT = process.cwd();
 const TUNE_FILE = "data/splits/tune.txt";
@@ -654,19 +655,47 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" | "practice" =
     },
   ];
   for (let turn = 0; turn < (scenario === "practice" ? 16 : 12) && !finished.done; turn++) {
+    let retriesUsed = 0;
+    let res: Awaited<ReturnType<typeof ctx.client.respond>>;
+    while (true) {
     spendGuard(ctx.ledger);
     const req: EmberRequest = {
       feature: "pack_agent",
       promptFile: PACK_PROMPT,
       input,
       reasoningEffort: "low",
-      maxOutputTokens: 800,
+      maxOutputTokens: PACK_MAX_OUTPUT_TOKENS,
       tools: PACK_TOOLS,
     };
-    const res = await ctx.client.respond(req);
+    res = await ctx.client.respond(req);
     usages.push(res.usage);
     const last = ctx.ledger.entries().at(-1);
     if (last?.usage_missing || last?.send_failed) throw new Error("pack: usage_missing or send_failed; stopping.");
+    const action = packTurnAction(res.truncated, retriesUsed);
+    if (action === "retry") {
+      log.push({
+        turn,
+        note: "truncated_output_retry",
+        retriesUsed,
+        output_tokens: res.usage.output_tokens,
+        max_output_tokens: PACK_MAX_OUTPUT_TOKENS,
+      });
+      retriesUsed += 1;
+      continue;
+    }
+    if (action === "fail") {
+      log.push({
+        turn,
+        note: "truncated_output_failed",
+        retriesUsed,
+        text: res.text,
+        output_tokens: res.usage.output_tokens,
+        max_output_tokens: PACK_MAX_OUTPUT_TOKENS,
+      });
+      throw new Error("pack: response was cut off at the output-token limit after retries; not treating a truncated answer as the end of the tool loop.");
+    }
+    break;
+    }
     let calls: { call_id: string; name: string; arguments: any }[] = extractToolCalls((res as { raw?: unknown }).raw);
     if (calls.length === 0) {
       try {
@@ -735,6 +764,7 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" | "practice" =
     rejections,
     startingNote: startingNote || null,
     note: "Boxes are not final until a person approves them. Large furniture is pad-wrapped and moved, not boxed.",
+    pack_max_output_tokens: PACK_MAX_OUTPUT_TOKENS,
   });
   printSpend(ctx.ledger, scenario === "fresh" ? "pack" : `pack-${scenario}`, usages);
   console.log(`pack scenario=${scenario} turns=${log.length} boxes=${boxes.length} padWrapped=${padWrapped.length} finished=${finished.done} rejections=${rejections.length} file=${outPath}`);
