@@ -115,7 +115,7 @@ Feature C, voice notes:
 - The current PackOut transcription path (a non-Ember model through a third-party gateway) is removed, because other models are not allowed.
 
 Feature D, the Pack agent:
-- Ember runs a tool-calling loop over a room's approved items. Its tools are:
+- Ember runs a tool-calling loop over a room's drafted items. The official live practice run in data/gate2-run/pack-practice.json used Ember's drafts; nobody approved those items first. Its tools are:
   - list_items
   - create_box
   - assign_item_to_box
@@ -258,7 +258,7 @@ The gates, with target times in CT:
 
 - 0:00 to 0:12, hook. A real-looking room of contents after a loss. The line: "Every item in this house has to be photographed and listed before it's moved. I built PackOut Ember during this hackathon with AI coding help. Inside the app, every AI step runs on Muse Ember."
 - 0:12 to 0:45, scale. [TARGET 2,000 photos] (or the true licensed count of 200 in photos/manifest.csv, if that is still the ready count by Sun Nov 29) dropped in. Live counters for items done, items per minute, and dollars spent (from Muse's returned usage numbers). The measured total is said out loud.
-- 0:45 to 1:10, trust. The Review queue. The measured self-check in data/gate2-run/selfcheck-summary.json flagged 15 of 50 tune drafts and disagreed on one, a kettle first called an oven; a person signs off. "Nothing is final until a person approves it."
+- 0:45 to 1:10, trust. The Review queue. The measured self-check in data/gate2-run/selfcheck-summary.json flagged 15 of 50 tune drafts and disagreed on one, a kettle first called an oven; a person signs off. "Nothing is final until a person approves it." The official Pack log in data/gate2-run/pack-practice.json used drafted items, not items a person had already approved, so the Pack narration has to stay accurate and say drafted items.
 - 1:10 to 1:40, agent. "Pack this room." The tool calls stream on screen from the official log in data/gate2-run/pack-practice.json: Ember opened a fragile box and a standard box, tried to open the same two boxes a second time, the checker refused the duplicates, and Ember carried on with the boxes it already had, boxing carton items and pad-wrapping furniture. Missing serials are flagged.
 - 1:40 to 2:05, export. Show approved lines and the Confirm export gate. The spreadsheet mapping adapter is not built, and data/gate2-run/ has no live mapping-repair run. On screen: [MEASURED IN GATE 2: mapping repair run, if one occurs]. The planned validator would check required columns, types, and totals and send errors back to Ember.
 - 2:05 to 2:30, proof. The Trace screen shows every call, its tokens, and its cost. The holdout accuracy is shown with its misses list. The Billing total stays under $10.

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EmberClient } from "../server/ember-client.ts";
@@ -68,4 +68,18 @@ test("EmberClient.respond flags a length-truncated body so the pack loop can ret
   assert.equal(r.truncated, true);
   assert.equal(isTruncatedResponse(r.raw), true);
   assert.equal(packTurnAction(r.truncated, 0), "retry");
+});
+
+test("isTruncatedResponse matches the recorded Meta truncation-probe shape", () => {
+  const probe = JSON.parse(readFileSync("data/gate2-run/truncation-probe.json", "utf8"));
+  assert.equal(probe.outcome, "truncated");
+  assert.equal(probe.detector_isTruncatedResponse, true);
+  assert.equal(probe.observed_signals.status, "incomplete");
+  assert.equal(probe.observed_signals.incomplete_details.reason, "max_output_tokens");
+  assert.equal(probe.raw.status, "incomplete");
+  assert.equal(probe.raw.incomplete_details.reason, "max_output_tokens");
+  assert.equal(probe.raw.usage.output_tokens, 20);
+  // The API also returns output[0].status "incomplete" and a request field truncation: "disabled".
+  // The cut-off signal is status + incomplete_details.reason, which the detector already matches.
+  assert.equal(isTruncatedResponse(probe.raw), true);
 });
