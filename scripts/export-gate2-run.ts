@@ -313,7 +313,7 @@ if (existsSync(`${RUNS}/damage.json`)) {
   );
 }
 
-const packFiles = ["pack.json", "pack-resume.json", "pack-fill-open.json", "pack-practice-first.json", "pack-practice-second.json", "pack-practice.json"];
+const packFiles = ["pack.json", "pack-resume.json", "pack-fill-open.json", "pack-practice-first.json", "pack-practice-second.json", "pack-practice-800-limit.json", "pack-practice.json"];
 const packRuns = packFiles
   .filter((f) => existsSync(`${RUNS}/${f}`))
   .map((f) => {
@@ -348,7 +348,7 @@ write(
   JSON.stringify(
     {
       official_practice_run: "pack-practice.json",
-      note: "pack-practice.json is the completed live Pack demo on carton-ok items plus furniture. Ember pad-wrapped the couch, piano, and bed and boxed lamps, vases, clocks, and keyboards, with 0 tool rejections. pack-practice-first.json and pack-practice-second.json are earlier incomplete attempts the same evening; the second had two rejected: box already exists calls after a duplicate create_box, then stopped after a text plan. Do not narrate a rejected-and-fixed packing step from those incomplete attempts.",
+      note: "pack-practice.json is the official live Pack demo, re-run once after the Pack loop's per-answer output limit was raised to 2000 tokens (18:02:36–18:02:46 CT). It finished: lamps, vases, and clocks in box-fragile-1; keyboards in box-standard-1; couch, piano, and bed pad-wrapped. On turn 3 Ember called create_box again for those two boxes; the checker rejected both (box already exists); Ember then assigned and pad-wrapped using the existing boxes. That rejected-and-repaired step is in this official log. Max output tokens used on any call in the run was 768, under the new 2000 limit. pack-practice-first.json and pack-practice-second.json are earlier cut-off runs, kept for the record. Verified from data/gate2-run/ledger.csv: both stopped on a pack_agent call that used exactly 800 output tokens, the Pack loop's per-answer limit at the time (first: 2026-11-25T17:48:34-06:00, resp_6b0773d19df66ac30a38404d, 800 output tokens; second: 2026-11-25T17:49:11-06:00, resp_6b0773f7fb3498a9bbf641c3, 800 output tokens). The runner then mistook the cut-off answer for a finished one and treated missing tool calls as the end of the run. This was not Ember going off track. The completed run later that evening, saved as pack-practice-800-limit.json, came within 3 tokens of the same limit (2026-11-25T17:49:44-06:00, resp_6b077418d53771df586a47a1, 797 output tokens). The second cut-off run also contains two rejected: box already exists calls, but that run stopped before Ember could repair them, so those earlier rejections are not a rejected-and-repaired moment for the video.",
       runs: packRuns,
     },
     null,
@@ -356,7 +356,7 @@ write(
   ) + "\n",
 );
 
-for (const f of ["pack-practice.json", "pack-practice-first.json", "pack-practice-second.json"]) {
+for (const f of ["pack-practice.json", "pack-practice-first.json", "pack-practice-second.json", "pack-practice-800-limit.json"]) {
   if (!existsSync(`${RUNS}/${f}`)) continue;
   const pk = JSON.parse(readFileSync(`${RUNS}/${f}`, "utf8"));
   write(`${OUT}/${f}`, JSON.stringify(pk, null, 2) + "\n");
@@ -372,7 +372,7 @@ The machine-local \`trace/ledger.jsonl\` and \`trace/runs/\` stay gitignored. Ci
 - \`holdout-results.json\` — 118-photo item-type predictions, primary and any-correct-label scores, and misses.
 - \`tune-results.json\` — 50-photo tune-split score (not the holdout headline).
 - \`selfcheck-summary.json\` — Feature B disagreement count.
-- \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario. pack-practice.json is the completed furniture pad-wrap run. pack-practice-first.json and pack-practice-second.json are earlier incomplete attempts from the same evening.
+- \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario. pack-practice.json is the official Pack demo after the output limit was raised to 2000. pack-practice-first.json and pack-practice-second.json are earlier cut-off runs (both stopped on a call that used exactly 800 output tokens, the old limit; verified in ledger.csv). pack-practice-800-limit.json is the finished run from the same evening that came within 3 tokens of that 800 limit.
 - \`damage-results.json\` — 32-photo room-damage comparison against our own sourcing labels (not called accuracy). Includes the original four-type count and the rescore after merging Water and Flood.
 
 The export was scrubbed before commit: no API key, no Authorization headers, no image data URLs, and no claim-contact personal data (inventory rows use only public CC BY 2.0 photo ids).

@@ -1,7 +1,7 @@
 {
   "replay": true,
   "mock": false,
-  "label": "REPLAY of the Nov 25, 2026 (CT) Gate 2 live pack-practice run (data/gate2-run/pack-results.json, scenario practice). Carton-ok items were boxed; large furniture was pad-wrapped and moved, not packed in a carton. Boxes are not final until a person approves them. Not a live call. This completed run had 0 tool rejections.",
+  "label": "REPLAY of the Nov 25, 2026 (CT) Gate 2 live pack-practice run after the Pack loop output limit was raised to 2000 (data/gate2-run/pack-practice.json). Carton-ok items were boxed; large furniture was pad-wrapped and moved, not packed in a carton. On turn 3 Ember retried create_box for box-fragile-1 and box-standard-1, the checker rejected both (box already exists), and Ember then assigned and pad-wrapped using those existing boxes. Boxes are not final until a person approves them. Not a live call.",
   "room": "Living room",
   "tool_log": [
     {
@@ -27,23 +27,25 @@
     {
       "step": 3,
       "turn": 2,
-      "tool": "list_items",
+      "tool": "create_box",
       "args": {
-        "room": "Living room"
+        "box_id": "box-fragile-1",
+        "fragile": true,
+        "size": "medium"
       },
-      "result": "[{\"id\":\"item-001\",\"category\":\"Lamp\",\"fragile\":true,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-002\",\"category\":\"Lamp\",\"fragile\":true,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-003\",\"category\":\"Vase\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-004\",\"category\":\"Vase\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-005\",\"category\":\"Clock\",\"fragile\":true,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-006\",\"category\":\"Clock\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-007\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-008\",\"category\":\"Computer keyboard\",\"fragile\":false,\"electronics\":true,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":true,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-009\",\"category\":\"Couch\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":false,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-010\",\"category\":\"Piano\",\"fragile\":true,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":false,\"pad_wrapped\":false,\"boxed\":false},{\"id\":\"item-011\",\"category\":\"Bed\",\"fragile\":false,\"electronics\":false,\"room\":\"Living room\",\"serial_number\":null,\"carton_ok\":false,\"pad_wrapped\":false,\"boxed\":false}]",
+      "result": "box box-fragile-1 created",
       "check": "ok"
     },
     {
       "step": 4,
-      "turn": 3,
+      "turn": 2,
       "tool": "create_box",
       "args": {
-        "box_id": "BOX-F1",
-        "fragile": true,
+        "box_id": "box-standard-1",
+        "fragile": false,
         "size": "medium"
       },
-      "result": "box BOX-F1 created",
+      "result": "box box-standard-1 created",
       "check": "ok"
     },
     {
@@ -51,16 +53,146 @@
       "turn": 3,
       "tool": "create_box",
       "args": {
-        "box_id": "BOX-N1",
-        "fragile": false,
-        "size": "medium"
+        "box_id": "box-fragile-1",
+        "size": "medium",
+        "fragile": true
       },
-      "result": "box BOX-N1 created",
-      "check": "ok"
+      "result": "rejected: box already exists",
+      "check": "rejected"
     },
     {
       "step": 6,
+      "turn": 3,
+      "tool": "create_box",
+      "args": {
+        "box_id": "box-standard-1",
+        "size": "medium",
+        "fragile": false
+      },
+      "result": "rejected: box already exists",
+      "check": "rejected"
+    },
+    {
+      "step": 7,
       "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-001",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Lamp in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 8,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-002",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Lamp in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 9,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-003",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Vase in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 10,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-004",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Vase in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 11,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-005",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Clock in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 12,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-006",
+        "box_id": "box-fragile-1"
+      },
+      "result": "Clock in box-fragile-1",
+      "check": "ok"
+    },
+    {
+      "step": 13,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-007",
+        "box_id": "box-standard-1"
+      },
+      "result": "Computer keyboard in box-standard-1",
+      "check": "ok"
+    },
+    {
+      "step": 14,
+      "turn": 4,
+      "tool": "assign_item_to_box",
+      "args": {
+        "item_id": "item-008",
+        "box_id": "box-standard-1"
+      },
+      "result": "Computer keyboard in box-standard-1",
+      "check": "ok"
+    },
+    {
+      "step": 15,
+      "turn": 4,
+      "tool": "pad_wrap_item",
+      "args": {
+        "item_id": "item-009"
+      },
+      "result": "Couch pad-wrapped for move (not boxed)",
+      "check": "ok"
+    },
+    {
+      "step": 16,
+      "turn": 4,
+      "tool": "pad_wrap_item",
+      "args": {
+        "item_id": "item-010"
+      },
+      "result": "Piano pad-wrapped for move (not boxed)",
+      "check": "ok"
+    },
+    {
+      "step": 17,
+      "turn": 4,
+      "tool": "pad_wrap_item",
+      "args": {
+        "item_id": "item-011"
+      },
+      "result": "Bed pad-wrapped for move (not boxed)",
+      "check": "ok"
+    },
+    {
+      "step": 18,
+      "turn": 5,
       "tool": "flag_missing_info",
       "args": {
         "item_id": "item-001",
@@ -70,8 +202,8 @@
       "check": "ok"
     },
     {
-      "step": 7,
-      "turn": 4,
+      "step": 19,
+      "turn": 5,
       "tool": "flag_missing_info",
       "args": {
         "item_id": "item-002",
@@ -81,8 +213,8 @@
       "check": "ok"
     },
     {
-      "step": 8,
-      "turn": 4,
+      "step": 20,
+      "turn": 5,
       "tool": "flag_missing_info",
       "args": {
         "item_id": "item-005",
@@ -92,8 +224,8 @@
       "check": "ok"
     },
     {
-      "step": 9,
-      "turn": 4,
+      "step": 21,
+      "turn": 5,
       "tool": "flag_missing_info",
       "args": {
         "item_id": "item-007",
@@ -103,8 +235,8 @@
       "check": "ok"
     },
     {
-      "step": 10,
-      "turn": 4,
+      "step": 22,
+      "turn": 5,
       "tool": "flag_missing_info",
       "args": {
         "item_id": "item-008",
@@ -114,130 +246,12 @@
       "check": "ok"
     },
     {
-      "step": 11,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-001",
-        "box_id": "BOX-F1"
-      },
-      "result": "Lamp in BOX-F1",
-      "check": "ok"
-    },
-    {
-      "step": 12,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-002",
-        "box_id": "BOX-F1"
-      },
-      "result": "Lamp in BOX-F1",
-      "check": "ok"
-    },
-    {
-      "step": 13,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-003",
-        "box_id": "BOX-F1"
-      },
-      "result": "Vase in BOX-F1",
-      "check": "ok"
-    },
-    {
-      "step": 14,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-004",
-        "box_id": "BOX-F1"
-      },
-      "result": "Vase in BOX-F1",
-      "check": "ok"
-    },
-    {
-      "step": 15,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-005",
-        "box_id": "BOX-F1"
-      },
-      "result": "Clock in BOX-F1",
-      "check": "ok"
-    },
-    {
-      "step": 16,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-006",
-        "box_id": "BOX-F1"
-      },
-      "result": "Clock in BOX-F1",
-      "check": "ok"
-    },
-    {
-      "step": 17,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-007",
-        "box_id": "BOX-N1"
-      },
-      "result": "Computer keyboard in BOX-N1",
-      "check": "ok"
-    },
-    {
-      "step": 18,
-      "turn": 5,
-      "tool": "assign_item_to_box",
-      "args": {
-        "item_id": "item-008",
-        "box_id": "BOX-N1"
-      },
-      "result": "Computer keyboard in BOX-N1",
-      "check": "ok"
-    },
-    {
-      "step": 19,
-      "turn": 5,
-      "tool": "pad_wrap_item",
-      "args": {
-        "item_id": "item-009"
-      },
-      "result": "Couch pad-wrapped for move (not boxed)",
-      "check": "ok"
-    },
-    {
-      "step": 20,
-      "turn": 5,
-      "tool": "pad_wrap_item",
-      "args": {
-        "item_id": "item-010"
-      },
-      "result": "Piano pad-wrapped for move (not boxed)",
-      "check": "ok"
-    },
-    {
-      "step": 21,
-      "turn": 5,
-      "tool": "pad_wrap_item",
-      "args": {
-        "item_id": "item-011"
-      },
-      "result": "Bed pad-wrapped for move (not boxed)",
-      "check": "ok"
-    },
-    {
-      "step": 22,
+      "step": 23,
       "turn": 6,
       "tool": "write_room_summary",
       "args": {
         "room": "Living room",
-        "summary": "Living room packed pending human approval. Fragile carton-ok items item-001 Lamp, item-002 Lamp, item-003 Vase, item-004 Vase, item-005 Clock, item-006 Clock assigned to fragile BOX-F1. Non-fragile carton-ok item-007 Computer keyboard, item-008 Computer keyboard assigned to BOX-N1. Large furniture pad-wrapped not boxed: item-009 Couch, item-010 Piano, item-011 Bed. Missing info flagged: electronics items item-001, item-002, item-005, item-007, item-008 missing serial_number. No box final without human approval."
+        "summary": "Living room draft packing complete (pending human approval, boxes not final): Carton-ok items boxed \u2014 fragile box-fragile-1 (fragile, medium): item-001 Lamp, item-002 Lamp, item-003 Vase, item-004 Vase, item-005 Clock, item-006 Clock; standard box-standard-1 (non-fragile, medium): item-007 Computer keyboard, item-008 Computer keyboard. Large furniture pad-wrapped for move, not boxed: item-009 Couch, item-010 Piano, item-011 Bed. Missing info flagged for electronics with no serial_number: item-001, item-002, item-005, item-007, item-008 (serial_number). All 11 items placed in a box or pad-wrapped. A person must approve every box before it is final."
       },
       "result": "summary recorded (boxes still need a person to approve)",
       "check": "ok"
@@ -368,7 +382,7 @@
   ],
   "boxes": [
     {
-      "box_id": "BOX-F1",
+      "box_id": "box-fragile-1",
       "size": "medium",
       "fragile": true,
       "items": [
@@ -381,7 +395,7 @@
       ]
     },
     {
-      "box_id": "BOX-N1",
+      "box_id": "box-standard-1",
       "size": "medium",
       "fragile": false,
       "items": [
@@ -419,6 +433,6 @@
   ],
   "finished": {
     "done": true,
-    "summary": "Living room packed pending human approval. Fragile carton-ok items item-001 Lamp, item-002 Lamp, item-003 Vase, item-004 Vase, item-005 Clock, item-006 Clock assigned to fragile BOX-F1. Non-fragile carton-ok item-007 Computer keyboard, item-008 Computer keyboard assigned to BOX-N1. Large furniture pad-wrapped not boxed: item-009 Couch, item-010 Piano, item-011 Bed. Missing info flagged: electronics items item-001, item-002, item-005, item-007, item-008 missing serial_number. No box final without human approval."
+    "summary": "Living room draft packing complete (pending human approval, boxes not final): Carton-ok items boxed \u2014 fragile box-fragile-1 (fragile, medium): item-001 Lamp, item-002 Lamp, item-003 Vase, item-004 Vase, item-005 Clock, item-006 Clock; standard box-standard-1 (non-fragile, medium): item-007 Computer keyboard, item-008 Computer keyboard. Large furniture pad-wrapped for move, not boxed: item-009 Couch, item-010 Piano, item-011 Bed. Missing info flagged for electronics with no serial_number: item-001, item-002, item-005, item-007, item-008 (serial_number). All 11 items placed in a box or pad-wrapped. A person must approve every box before it is final."
   }
 }
