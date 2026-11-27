@@ -41,6 +41,7 @@ From reviewing Meta's official winners post (`https://dev.meta.ai/resources/blog
 
 ### 1:00 – 1:25 | Screen 4: `Review` — Self-Check Pass & Human Sign-Off (25s)
 - **Visual:** Click **4. Review**. ClaimHeader stays visible at top. Show a flagged item from the **Needs a closer look** section where Feature B (single-photo second Ember pass) disagreed with the first pass or flagged a low-confidence / high-value item (no "approve all" button; each row renders and sends `/api/review/shown` before Approve/Edit/Reject unlocks). Click **Edit** on one line, verify/correct a field, and click **Approve**.
+- **Note:** Store links are auto-matched and labeled, and a person can reject any of them.
 - **Narration:**
   > "Low-confidence lines, high-value flags, and any brand or serial claim trigger a second single-photo Ember check. When the two passes disagree, the draft waits here in Review with the reason shown. There is no 'approve all' button—nothing becomes final until a person checks the photo and signs off."
 

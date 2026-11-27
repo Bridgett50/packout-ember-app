@@ -1,7 +1,10 @@
 // Official XactContents Excel import workbook (Import Template v4.2).
 // Sheet names, header order, admin labels, formulas, hidden row 1,
 // hidden PrefilledInformation sheet, number formats, and data validation
-// follow the public Xactware template (data/fixtures/official-xactcontents-import-template.xls).
+// follow a public v4.2 copy whose column headings and SHA-256 are saved in
+// data/official-xactcontents-v42-headings.json. The source file was
+// downloaded from claimsdepartment.com, not from Xactware, and is kept outside
+// this repository.
 // This module does not generate an ESX file. No network, no paid APIs.
 // Official sources:
 // https://xactware.helpdocs.io/l/enUS/article/u0jq8Ege4f-how-to-download-the-excel-inventory-template
@@ -43,7 +46,10 @@ export const OFFICIAL_SOURCES = [
   "https://xactware.helpdocs.io/l/enUS/article/yehoWSxpNA-import-template",
 ];
 
-export const OFFICIAL_TEMPLATE_PATH = "data/fixtures/official-xactcontents-import-template.xls";
+export const OFFICIAL_TEMPLATE_HEADINGS_PATH = "data/official-xactcontents-v42-headings.json";
+export const OFFICIAL_TEMPLATE_SHA256 = "629a11cdf62ff69bd94aba0d96ffbccb52bd30767b9a5ca594d7fa0dca1b5d29";
+/** Optional local copy of the claimsdepartment.com v4.2 file, kept outside the repo. */
+export const OFFICIAL_TEMPLATE_PATH = (process.env.OFFICIAL_TEMPLATE_PATH ?? "").trim();
 export const TEMPLATE_DATA_ROWS = 5000;
 export const TEMPLATE_FIRST_DATA_ROW = 9;
 export const TOTAL_COST_FORMULA = (row: number) => `IF(G${row}*K${row}>0,ROUND(G${row}*K${row},2),"")`;

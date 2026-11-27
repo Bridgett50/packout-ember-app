@@ -36,6 +36,10 @@ import {
   countSerperCredits,
   parseSerperOrganic,
   resolveStoreCandidate,
+  storeDomainMatches,
+  isProductDetailUrl,
+  isSameStoreProductPage,
+  GOOGLE_SHOPPING_PRICE_LABEL,
   recalledBestBuyOffers,
   rememberBestBuyOffers,
   clearBestBuyMemory,
@@ -75,8 +79,8 @@ const serperCandidate: ShoppingCandidate = {
 const altCandidate: ShoppingCandidate = {
   ...serperCandidate,
   product_name: "Black metal floor lamp",
-  link_url: "https://store.example.com/lamps/floor-lamp",
-  raw_link: "https://store.example.com/lamps/floor-lamp",
+  link_url: "https://www.otherlighting.com/lamps/floor-lamp",
+  raw_link: "https://www.otherlighting.com/lamps/floor-lamp",
   price: "$79.00",
   price_value: 79,
   store: "Other Lighting Co",
@@ -151,8 +155,8 @@ test("a failed live check retries the remaining candidates once", async () => {
     ...serperCandidate,
     product_name: "Backup ceramic lamp",
     store: "Backup Lighting",
-    link_url: "https://store.example.com/lamps/backup-ceramic-lamp",
-    raw_link: "https://store.example.com/lamps/backup-ceramic-lamp",
+    link_url: "https://www.backuplighting.com/lamps/backup-ceramic-lamp",
+    raw_link: "https://www.backuplighting.com/lamps/backup-ceramic-lamp",
     price: "$39.00",
     price_value: 39,
   };
@@ -461,7 +465,13 @@ test("a Google Shopping viewer URL is resolved to a store page through Serper se
     fetchImpl,
     allowLive: true,
   });
-  assert.equal(leftover.status, "unmatched");
+  assert.equal(leftover.status, "search_fallback");
+  assert.equal(leftover.link_url, google);
+  assert.equal(leftover.link_kind, "search");
+  assert.equal(leftover.auto_matched, false);
+  assert.equal(productMatchLabel(leftover), "Price shown on Google Shopping");
+  assert.equal(leftover.price_source, GOOGLE_SHOPPING_PRICE_LABEL);
+  assert.equal(isExportableMatch(leftover), false);
 });
 
 test("parsePickPayload reads a 1-based index and ignores surrounding text", () => {
@@ -475,4 +485,80 @@ test("parsePickPayload reads a 1-based index and ignores surrounding text", () =
   assert.equal(wrapped?.reason, "Closer match.");
   assert.equal(parsePickPayload('{"index": 0, "reason": "None fit."}', rows), null);
   assert.equal(parsePickPayload("{", rows), null);
+});
+
+test("a resolved store URL is auto-accepted only when it is a same-store product page", async () => {
+  const google = "https://www.google.com/search?ibp=oshop&q=lamp";
+  const cases = [
+    { store: "Mark & Day", url: "https://www.lowes.com/pd/Livabliss-Leynar-18H-x-12W-x-12D-Accent-Table-Lamp/5017843997", name: "Mark & Day to Lowe's" },
+    { store: "Overstock", url: "https://www.ebay.com/itm/125863966787", name: "Overstock to eBay" },
+    { store: "Walmart", url: "https://www.walmart.com/reviews/product/5028608227", name: "Walmart reviews page" },
+    { store: "Wayfair", url: "https://www.wayfair.com/keyword.php?keyword=elegant+vase", name: "Wayfair search page" },
+    { store: "Etsy - Seller", url: "https://www.etsy.com/market/wavy_metal_lamp", name: "Etsy category page" },
+    { store: "Article", url: "https://www.article.com/c/w44-26-dmp-sofa-loveseats", name: "Article category page" },
+  ];
+  for (const row of cases) {
+    assert.equal(isSameStoreProductPage(row.store, row.url), false, row.name);
+    const match = await lookupProductMatch(item, {
+      candidates: [{
+        ...serperCandidate,
+        product_name: row.name,
+        store: row.store,
+        link_url: google,
+        raw_link: google,
+        price: "$10.00",
+        price_value: 10,
+      }],
+      pick: (rows) => ({ candidate: rows[0], reason: "ok" }),
+      liveCheck: passingCheck,
+      fetchImpl: async () => new Response(JSON.stringify({ organic: [{ link: row.url }] }), { status: 200 }),
+      allowLive: true,
+      serperKey: "k".repeat(40),
+    });
+    assert.equal(match.status, "search_fallback", row.name);
+    assert.equal(match.link_url, google, row.name);
+    assert.equal(match.auto_matched, false, row.name);
+    assert.equal(productMatchLabel(match), "Price shown on Google Shopping", row.name);
+    assert.equal(isExportableMatch(match), false, row.name);
+  }
+  assert.equal(storeDomainMatches("Mark & Day", "https://www.lowes.com/pd/x/1"), false);
+  assert.equal(storeDomainMatches("Overstock", "https://www.ebay.com/itm/1"), false);
+  assert.equal(storeDomainMatches("Walmart", "https://www.walmart.com/reviews/product/1"), true);
+  assert.equal(isProductDetailUrl("https://www.walmart.com/reviews/product/5028608227"), false);
+  assert.equal(isProductDetailUrl("https://www.wayfair.com/keyword.php?keyword=elegant+vase"), false);
+  assert.equal(isProductDetailUrl("https://www.etsy.com/market/wavy_metal_lamp"), false);
+  assert.equal(isProductDetailUrl("https://www.article.com/c/w44-26-dmp-sofa-loveseats"), false);
+  assert.equal(isProductDetailUrl("https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp/338696179"), true);
+  assert.equal(storeDomainMatches("Home Depot", "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp/338696179"), true);
+  const accepted = await lookupProductMatch(item, {
+    candidates: [{
+      ...serperCandidate,
+      product_name: "Hampton Bay Eastcott 15 in. Table Lamp",
+      store: "Home Depot",
+      link_url: google,
+      raw_link: google,
+    }],
+    pick: (rows) => ({ candidate: rows[0], reason: "same store" }),
+    liveCheck: passingCheck,
+    fetchImpl: async () => new Response(JSON.stringify({
+      organic: [{ link: "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp/338696179" }],
+    }), { status: 200 }),
+    allowLive: true,
+    serperKey: "k".repeat(40),
+  });
+  assert.equal(accepted.status, "auto_accepted");
+  assert.equal(accepted.link_url, "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp/338696179");
+  assert.equal(productMatchLabel(accepted), "Auto-matched");
+});
+
+test("a line with no usable link stays unmatched", async () => {
+  const match = await lookupProductMatch(item, {
+    candidates: [{ ...serperCandidate, link_url: "", raw_link: "", price: "", price_value: -1 }],
+    pick: (rows) => ({ candidate: rows[0], reason: "ok" }),
+    liveCheck: passingCheck,
+  });
+  assert.equal(match.status, "unmatched");
+  assert.equal(match.link_url, "");
+  assert.equal(match.price, null);
+  assert.equal(productMatchLabel(match), "No store match yet, add a link");
 });

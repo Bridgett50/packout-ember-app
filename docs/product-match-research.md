@@ -91,11 +91,12 @@ No single clear open-source "Shelf" project was found that already does descript
 - How it finds a product: barcode, ASIN, URL, or model, then retailer offers and history.
 - Free / allowed: no. Credits are billed. Out of scope under a $0 / no-paid-key rule.
 
-### 9. Google Shopping, Amazon, Walmart, and HTML result scraping
+### 9. Google Shopping, Amazon, Walmart, HTML result scraping, and Serper
 
 - A Google Shopping *search link* (`https://www.google.com/search?tbm=shop&q=...`) is just a URL the adjuster opens. We already generate that. It is not a scrape and not a direct product page.
-- Fetching Google, Amazon, or Walmart search-result HTML to extract the first product URL and price would break ordinary site terms and is disallowed here.
-- Official retailer APIs (Best Buy and similar) need keys and often a developer account. Not used.
+- Fetching Google, Amazon, or Walmart search-result HTML ourselves to extract the first product URL and price would break ordinary site terms and is disallowed here. This app does not scrape store result pages.
+- Serper (`https://serper.dev`) resells search and Google Shopping results that it scrapes from Google. Using Serper was Bridgett's choice (owner Go t2158s9830, Nov 27, 2026, CT). Serper is a separate company from SerpApi. Google has a pending lawsuit against SerpApi over scraping and reselling Google results: *Google LLC v. SerpApi, LLC*, No. 4:25-cv-10826 (N.D. Cal., filed Dec. 19, 2025), docket https://www.courtlistener.com/docket/72059948/google-llc-v-serpapi-llc/ ; see also The Verge, Dec. 22, 2025, https://www.theverge.com/news/848365/google-scraper-lawsuit-serpapi .
+- Official retailer APIs (Best Buy and similar) need keys and often a developer account. The optional Best Buy adapter is skipped unless `BESTBUY_API_KEY` is set.
 
 ### 10. Scanlily (closed product, used as a behavior reference only)
 
@@ -119,7 +120,7 @@ We are not copying Homebox, Grocy, or Snipe-IT code (AGPL in two of those cases,
 
 ## Honest limits
 
-- The demo's "direct product page" and price come from a fictional catalog, not a live store. That is deliberate and labeled MOCK.
+- A live Serper match is auto-accepted only when the final link is a product-detail page on the same store the price came from. Otherwise the Google Shopping link may be kept and labeled "Price shown on Google Shopping," or the line stays unmatched with a blank cost.
 - Without a barcode, free public databases often will not return a current retailer offer.
 - UPCitemdb's free search quota is small and its free links may be redirects. It is not enabled in replay.
 - Wikidata almost never has a current shelf price.

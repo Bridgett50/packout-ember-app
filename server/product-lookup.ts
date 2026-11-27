@@ -368,6 +368,118 @@ export async function lookupSerperSearch(
   }
 }
 
+
+export const GOOGLE_SHOPPING_PRICE_LABEL = "Price shown on Google Shopping";
+
+const MULTI_PART_TLDS = new Set(["co.uk", "com.au", "co.nz", "com.br", "co.jp", "com.mx", "co.in", "com.sg", "com.hk"]);
+
+export function hostnameOf(url: string): string | null {
+  const href = asHttps(url);
+  if (!href) return null;
+  try {
+    return new URL(href).hostname.toLowerCase().replace(/^\.+|\.+$/g, "");
+  } catch {
+    return null;
+  }
+}
+
+/** eTLD+1, e.g. www.walmart.com -> walmart.com, www.markandday.co.uk -> markandday.co.uk */
+export function registrableDomain(url: string): string | null {
+  const host = hostnameOf(url)?.replace(/^www\./, "");
+  if (!host) return null;
+  const parts = host.split(".").filter(Boolean);
+  if (parts.length >= 3 && MULTI_PART_TLDS.has(parts.slice(-2).join("."))) {
+    return parts.slice(-3).join(".");
+  }
+  if (parts.length >= 2) return parts.slice(-2).join(".");
+  return parts[0] ?? null;
+}
+
+function brandLabel(domain: string): string {
+  const parts = domain.toLowerCase().split(".").filter(Boolean);
+  if (parts.length >= 3 && MULTI_PART_TLDS.has(parts.slice(-2).join("."))) {
+    return parts.slice(0, -2).join("");
+  }
+  return parts.slice(0, -1).join("") || parts[0] || "";
+}
+
+/** "Walmart - Seller" and "Mark & Day" become walmart and markandday. */
+export function merchantSlug(store: string): string {
+  const primary = store.split(/\s+[-–—]\s+/)[0]?.trim() ?? store;
+  return primary.toLowerCase().replace(/&/g, "and").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "");
+}
+
+const MERCHANT_DOMAINS: Record<string, string[]> = {
+  walmart: ["walmart.com"],
+  wayfair: ["wayfair.com"],
+  target: ["target.com"],
+  homedepot: ["homedepot.com"],
+  lowes: ["lowes.com"],
+  ikea: ["ikea.com"],
+  etsy: ["etsy.com"],
+  ebay: ["ebay.com"],
+  overstock: ["overstock.com"],
+  article: ["article.com"],
+  westelm: ["westelm.com"],
+  bestbuy: ["bestbuy.com"],
+  amazon: ["amazon.com"],
+  mattressfirm: ["mattressfirm.com"],
+  worldmarket: ["worldmarket.com"],
+};
+
+export function storeDomainMatches(store: string, url: string): boolean {
+  const slug = merchantSlug(store);
+  const domain = registrableDomain(url);
+  if (!slug || !domain) return false;
+  if ((MERCHANT_DOMAINS[slug] ?? []).includes(domain)) return true;
+  const brand = brandLabel(domain);
+  if (!brand) return false;
+  if (brand === slug) return true;
+  if (slug.length >= 5 && brand.includes(slug)) return true;
+  if (brand.length >= 5 && slug.includes(brand)) return true;
+  const tokens = (store.split(/\s+[-–—]\s+/)[0] ?? store)
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/['’]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length >= 4);
+  return tokens.length > 0 && tokens.every((token) => brand.includes(token));
+}
+
+const REVIEW_PATH = /(^|\/)(reviews?|product-reviews)(\/|$)/i;
+const SEARCH_PATH = /(^|\/)(search|keyword\.php)(\/|$)/i;
+const CATEGORY_PATH = /(^|\/)(market|collections?|categor(?:y|ies)|departments?|browse|stores?)(\/|$)/i;
+const WAYFAIR_BROWSE = /\/sb\d+\//i;
+const PDP_PATH = /\/(p|pdp|ip|dp|gp\/product|products?|listing|itm|pd|sku|item)(\/|$)/i;
+
+/** Product-detail pages only. Search, category, collection, and review URLs are rejected. */
+export function isProductDetailUrl(url: string): boolean {
+  const href = asHttps(url);
+  if (!href || isGoogleRedirectUrl(href)) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(href);
+  } catch {
+    return false;
+  }
+  const path = parsed.pathname || "/";
+  const pathLower = path.toLowerCase();
+  const parts = pathLower.split("/").filter(Boolean);
+  if (REVIEW_PATH.test(pathLower)) return false;
+  if (SEARCH_PATH.test(pathLower)) return false;
+  if (WAYFAIR_BROWSE.test(pathLower)) return false;
+  if (CATEGORY_PATH.test(pathLower)) return false;
+  if (parts[0] === "c" || parts[0] === "shop") return false;
+  if (PDP_PATH.test(pathLower)) return true;
+  const last = (parts[parts.length - 1] ?? "").replace(/\.html?$/, "");
+  if (last.length >= 8 && last.includes("-") && !REVIEW_PATH.test(last) && last !== "keyword.php") return true;
+  return false;
+}
+
+export function isSameStoreProductPage(store: string, url: string): boolean {
+  return Boolean(asHttps(url) && storeDomainMatches(store, url) && isProductDetailUrl(url));
+}
+
 /** If Serper Shopping returned a Google Shopping viewer URL, resolve a store page with one Serper web search. */
 export async function resolveStoreCandidate(
   candidate: ShoppingCandidate,
@@ -378,7 +490,7 @@ export async function resolveStoreCandidate(
   if (!options.fetchImpl || !options.apiKey) return first;
   const query = [candidate.product_name, candidate.store].filter(Boolean).join(" ");
   const organic = await lookupSerperSearch(query, options);
-  const storeUrl = organic.find((link) => asHttps(link) && !isGoogleRedirectUrl(link));
+  const storeUrl = organic.find((link) => isSameStoreProductPage(candidate.store, link));
   if (!storeUrl) return first;
   return { url: storeUrl, redirected_from_google: true, resolution: "google_redirect" };
 }
