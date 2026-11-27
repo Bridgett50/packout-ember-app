@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useData } from "../useData.ts";
 import { IconSearch } from "../components/Icons.tsx";
+import { MATERIAL_LABELS, type OpsData } from "../ops.ts";
+import { clean, fmtDateTime } from "../claim.ts";
 
 function cleanTitle(s: string) {
   const cleaned = s.replace(/^MOCK draft:\s*/i, "");
@@ -9,6 +11,7 @@ function cleanTitle(s: string) {
 
 export default function Run() {
   const { data } = useData("/api/run");
+  const { data: ops } = useData<OpsData>("/api/ops");
   const [roomFilter, setRoomFilter] = useState("All");
   const [query, setQuery] = useState("");
 
@@ -68,6 +71,49 @@ export default function Run() {
           <span className="kpi-hint">Batch size {data.batch_size} @ 512 px</span>
         </div>
       </div>
+
+      {ops && (
+        <section className="card card-pad" aria-label="Room materials takeoff" style={{ marginBottom: 20 }}>
+          <div className="page-head" style={{ marginBottom: 8 }}>
+            <div>
+              <h2 className="info-card-title">Room materials takeoff</h2>
+              <p className="page-desc" style={{ margin: "6px 0 0" }}>
+                {ops.materials.source} Approved by {clean(ops.materials.approved_by)} on {fmtDateTime(ops.materials.approved_at)}.
+                Counts are a person-approved estimate, not a live vendor order.
+              </p>
+            </div>
+            <span className="badge badge-success">{ops.materials.status}</span>
+          </div>
+          <div className="materials-counts" style={{ marginBottom: 12 }}>
+            {MATERIAL_LABELS.map(({ key, label }) => (
+              <div key={key} className="materials-count">
+                <span>{label}</span>
+                <strong>{ops.materials.totals[key]}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="materials-stack">
+            {ops.materials.rooms.map((room) => (
+              <article key={room.room} className="card materials-card" aria-label={`${room.room} materials`}>
+                <div className="item-title-line">
+                  <span className="item-name">{room.room}</span>
+                  <span className="badge badge-success">{room.status}</span>
+                </div>
+                <p className="materials-note">{room.contents_summary}</p>
+                <div className="materials-counts">
+                  {MATERIAL_LABELS.map(({ key, label }) => (
+                    <div key={key} className="materials-count">
+                      <span>{label}</span>
+                      <strong>{room.materials[key]}</strong>
+                    </div>
+                  ))}
+                </div>
+                <p className="materials-note">{room.condition_notes}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="toolbar">
         <div className="tabs" role="tablist" aria-label="Filter by room">

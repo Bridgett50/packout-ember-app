@@ -110,3 +110,15 @@ export function IconCalendar(p: IconProps) {
 export function IconUsers(p: IconProps) {
   return <Svg {...p}><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.9-3 3.3-4.8 6.5-4.8s5.6 1.8 6.5 4.8" /><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.9c1.7.7 2.9 2.4 3.5 4.6" /></Svg>;
 }
+
+export function IconMail(p: IconProps) {
+  return <Svg {...p}><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></Svg>;
+}
+
+export function IconPin(p: IconProps) {
+  return <Svg {...p}><path d="M12 21s6-5.2 6-10.2A6 6 0 1 0 6 10.8C6 15.8 12 21 12 21Z" /><circle cx="12" cy="10.5" r="2.2" /></Svg>;
+}
+
+export function IconTag(p: IconProps) {
+  return <Svg {...p}><path d="M3.5 12.5 12.5 3.5h7v7L11.5 20.5 3.5 12.5Z" /><circle cx="16.2" cy="7.8" r="1.2" /></Svg>;
+}
