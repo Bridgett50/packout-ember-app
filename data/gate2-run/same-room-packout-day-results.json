@@ -1,0 +1,46 @@
+{
+  "started_at": "2026-11-27T23:22:24.580Z",
+  "finished_at": "2026-11-27T23:22:26.089Z",
+  "ok": true,
+  "billing_halt": false,
+  "this_run_cap_usd": 0.25,
+  "hard_stop_usd": 6,
+  "ledger_floor_usd_before": 0.230259713,
+  "ledger_floor_usd_after": 0.231925813,
+  "measured_usd_from_usage": 0.0002163,
+  "model": "muse-ember-1.0",
+  "schema_note": "This call used the current packout-day schema, which includes different_room_check_pairing. The earlier recorded call resp_6b09eba17407046286cf437f was answered under the four-flag schema that did not include that flag.",
+  "pair": {
+    "room": "Bedroom",
+    "inspection": "photos/openimages/6c582f286b611dbb.jpg",
+    "packout": "photos/openimages/50c91362e9bc580f.jpg",
+    "inspection_id": "6c582f286b611dbb",
+    "packout_id": "50c91362e9bc580f",
+    "note": "Two licensed CC BY 2.0 tune-set stills of bedroom beds with dark headboards, standing in for a same-room-type packout-day compare. They are not two visits to the fictional loss address or the same real house. Neither image_id is in the holdout split."
+  },
+  "call": {
+    "feature": "packout-day-match",
+    "response_id": "resp_6b0a10b19de605ab49b44225",
+    "truncated": false,
+    "usage": {
+      "input_tokens": 868,
+      "cached_tokens": 0,
+      "output_tokens": 259,
+      "reasoning_tokens": 156
+    },
+    "measured_usd": 0.0002163,
+    "parsed": {
+      "flags": [
+        {
+          "flag": "different_room_check_pairing",
+          "pair_index": 0,
+          "reason": "Inspection shows grey bedding with two grey pillows against a narrow black headboard, while packout shows white bedding with multiple white pillows against a wider dark headboard; bedding colours, pillow count and headboard proportions do not match.",
+          "room": "Bedroom",
+          "summary": "Bedding, pillows and headboard differ substantially between stills."
+        }
+      ]
+    },
+    "text": "{\"flags\": [{\"flag\": \"different_room_check_pairing\", \"pair_index\": 0, \"reason\": \"Inspection shows grey bedding with two grey pillows against a narrow black headboard, while packout shows white bedding with multiple white pillows against a wider dark headboard; bedding colours, pillow count and headboard proportions do not match.\", \"room\": \"Bedroom\", \"summary\": \"Bedding, pillows and headboard differ substantially between stills.\"}]}",
+    "time": "2026-11-27T17:22:26-06:00"
+  }
+}

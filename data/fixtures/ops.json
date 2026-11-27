@@ -407,8 +407,21 @@
   },
   "packout_day_match": {
     "label": "Packout-day check against the initial inspection stills. Licensed sample stills standing in for two walks, not two visits to a real house.",
-    "source": "A recorded muse-ember-1.0 compare (response resp_6b09eba17407046286cf437f, measured $0.000432 of a $0.001095 two-call run) used licensed stills of different rooms for the Living room and Bedroom pairs and said the furniture and layout did not match. Those flags are labeled \"different room, check the pairing\" rather than presented as items that were moved. The Kitchen later still was replaced so it is no longer a reused exterior-gate floor photo; that pair is also labeled for a person to check, and is not a new Ember result. A person still has to accept or reject each flag. Licensed sample stills standing in for two walks, not two visits to a real house.",
+    "source": "The first Bedroom card is Ember's own recorded result from a later same-room-type compare of two licensed tune-set stills (photos/openimages/6c582f286b611dbb.jpg and photos/openimages/50c91362e9bc580f.jpg; neither is in the holdout split). muse-ember-1.0 returned different_room_check_pairing (response resp_6b0a10b19de605ab49b44225, measured $0.0002163, Nov 27, 2026, 5:22:26 PM CT; data/gate2-run/same-room-packout-day-results.json). Those stills are not two visits to the fictional loss address. The Living room, Bedroom, and Kitchen cards below that were relabeled by a person after a recorded muse-ember-1.0 compare (response resp_6b09eba17407046286cf437f, measured $0.000432 of a $0.001095 two-call run) found the stills did not match. The Kitchen pair was not re-run through Ember. A person still has to accept or reject each flag. Source of the on-screen flags: data/fixtures/ops.json.",
     "flags": [
+      {
+        "id": "MOCK-FLAG-BEDROOM-EMBER-001",
+        "room": "Bedroom",
+        "flag": "different_room_check_pairing",
+        "summary": "Bedding, pillows and headboard differ substantially between stills.",
+        "reason": "Inspection shows grey bedding with two grey pillows against a narrow black headboard, while packout shows white bedding with multiple white pillows against a wider dark headboard; bedding colours, pillow count and headboard proportions do not match. Licensed tune-set stills standing in for a same-room-type compare, not two visits to the fictional loss address.",
+        "inspection_photo": "photos/openimages/6c582f286b611dbb.jpg",
+        "packout_photo": "photos/openimages/50c91362e9bc580f.jpg",
+        "status": "draft",
+        "ember_result": true,
+        "ember_response_id": "resp_6b0a10b19de605ab49b44225",
+        "ember_measured_usd": 0.0002163
+      },
       {
         "id": "MOCK-FLAG-LIVING-001",
         "room": "Living room",

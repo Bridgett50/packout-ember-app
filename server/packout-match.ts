@@ -23,6 +23,9 @@ export interface PackoutDayFlag {
   inspection_photo: string;
   packout_photo: string;
   status: "draft" | "accepted" | "rejected";
+  ember_result?: boolean;
+  ember_response_id?: string;
+  ember_measured_usd?: number;
 }
 
 export function validatePackoutDayFlags(
@@ -60,13 +63,22 @@ export function validatePackoutDayFlags(
     if (status !== "draft" && status !== "accepted" && status !== "rejected") errors.push(`${label} status is invalid`);
     if (bannedSampleName(`${room} ${summary} ${reason}`)) errors.push(`${label} is not a fictional sample (banned name)`);
     if (id && room && MATCH_FLAGS.includes(flag) && summary && reason && inspection_photo.startsWith("photos/") && packout_photo.startsWith("photos/") && inspection_photo !== packout_photo && (status === "draft" || status === "accepted" || status === "rejected")) {
-      out.push({ id, room, flag, summary, reason, inspection_photo, packout_photo, status });
+      const row: PackoutDayFlag = { id, room, flag, summary, reason, inspection_photo, packout_photo, status };
+      if (r.ember_result === true) row.ember_result = true;
+      if (typeof r.ember_response_id === "string" && r.ember_response_id.trim()) row.ember_response_id = r.ember_response_id.trim();
+      if (typeof r.ember_measured_usd === "number" && Number.isFinite(r.ember_measured_usd)) row.ember_measured_usd = r.ember_measured_usd;
+      out.push(row);
     }
   }
   if (errors.length) return { ok: false, errors };
   return { ok: true, flags: out };
 }
 
+// packoutDaySchema includes different_room_check_pairing. The recorded
+// packout-day call resp_6b09eba17407046286cf437f (data/gate2-run/lovable-flow-results.json)
+// was answered under the earlier four-flag schema (moved, newly_damaged,
+// matches_inspection, needs_closer_look) and does not include that flag.
+// Any later packout-day call uses this current schema and is not a replay of that recorded call.
 export const packoutDaySchema = {
   name: "packout_day_flags",
   schema: {

@@ -88,6 +88,9 @@ export interface PackoutDayFlagView {
   inspection_photo: string;
   packout_photo: string;
   status: "draft" | "accepted" | "rejected";
+  ember_result?: boolean;
+  ember_response_id?: string;
+  ember_measured_usd?: number;
 }
 
 export interface MockSignoffView {

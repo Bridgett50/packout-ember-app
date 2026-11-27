@@ -16,6 +16,7 @@ export default function Trace() {
   const rows = live.length ? live : (data.mock?.entries ?? []);
   const committed = data.committed;
   const later = data.later_flow;
+  const sameRoom = data.same_room_packout;
 
   return (
     <section className="group-section">
@@ -24,7 +25,7 @@ export default function Trace() {
           <h1 className="page-title">Spend &amp; model trace</h1>
           <p className="page-desc">
             Every live Muse Ember call logs prompt hash, token counts, and USD cost. Costs use Meta's published rates.
-            The committed export in data/gate2-run/summary.json has 149 calls, including the two later Job/Run/Review flow calls. Those two calls are also listed below with their per-call times from the ledger. Do not add their measured spend on top of the 149-call total.
+            The committed export in data/gate2-run/summary.json has 150 calls, including the two later Job/Run/Review flow calls and the later same-room-type packout-day call. Those calls are also listed below with their per-call times from the ledger. Do not add their measured spend on top of the 150-call total.
           </p>
         </div>
       </div>
@@ -40,7 +41,14 @@ export default function Trace() {
             <div className="kpi-card" data-testid="trace-later-flow">
               <span className="kpi-label">Later Job/Run/Review flow</span>
               <strong className="kpi-value">{later.calls} calls</strong>
-              <span className="kpi-hint">Measured ${Number(later.measured_usd_from_usage).toFixed(7)} · already included in the 149-call export (data/gate2-run/lovable-flow-results.json)</span>
+              <span className="kpi-hint">Measured ${Number(later.measured_usd_from_usage).toFixed(7)} · already included in the 150-call export (data/gate2-run/lovable-flow-results.json)</span>
+            </div>
+          )}
+          {sameRoom && (
+            <div className="kpi-card" data-testid="trace-same-room-packout">
+              <span className="kpi-label">Later same-room-type packout-day</span>
+              <strong className="kpi-value">{sameRoom.calls} call</strong>
+              <span className="kpi-hint">Measured ${Number(sameRoom.measured_usd_from_usage).toFixed(7)} · already included in the 150-call export (data/gate2-run/same-room-packout-day-results.json)</span>
             </div>
           )}
           <div className="kpi-card">
@@ -64,6 +72,37 @@ export default function Trace() {
                     <div className="item-title-line">
                       <strong>{e.feature}</strong>
                       <span className="badge badge-teal">{e.model}</span>
+                    </div>
+                    <span className="badge badge-success mono">${Number(e.measured_usd).toFixed(7)}</span>
+                  </div>
+                  <div className="item-fields">
+                    <span><span className="item-field-label">Input:</span> {e.input_tokens}</span>
+                    <span><span className="item-field-label">Output:</span> {e.output_tokens}</span>
+                    <span><span className="item-field-label">Prompt:</span> <span className="mono">{e.prompt_file}</span></span>
+                    <span><span className="item-field-label">Response:</span> <span className="mono">{e.response_id}</span></span>
+                    <span><span className="item-field-label">Time:</span> {e.time ? fmtDateTimeWithSeconds(e.time) : ""}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {sameRoom?.rows && (
+        <section className="card card-pad" aria-label="Same-room packout-day call" style={{ marginBottom: 20 }}>
+          <h2 className="info-card-title">Later same-room-type packout-day call</h2>
+          <p className="page-desc" style={{ margin: "6px 0 12px" }}>{sameRoom.note}</p>
+          <ol className="timeline">
+            {sameRoom.rows.map((e: { feature: string; model: string; response_id: string; measured_usd: number; input_tokens: number; output_tokens: number; prompt_file: string; time: string }) => (
+              <li key={e.response_id} className="timeline-item">
+                <span className="timeline-dot" />
+                <div className="timeline-card">
+                  <div className="timeline-top">
+                    <div className="item-title-line">
+                      <strong>{e.feature}</strong>
+                      <span className="badge badge-teal">{e.model}</span>
+                      <span className="badge badge-teal">Ember's result</span>
                     </div>
                     <span className="badge badge-success mono">${Number(e.measured_usd).toFixed(7)}</span>
                   </div>

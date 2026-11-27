@@ -137,11 +137,11 @@ test("Carrier Review hides internal notes and strips paid links from the adjuste
   assert.equal(insured.lines[0].internal_note, null);
 });
 
-test("Trace committed figures use the 149-call export, which includes the two later flow calls", () => {
+test("Trace committed figures use the 150-call export, which includes the later flow and same-room packout-day calls", () => {
   const trace = loadCommittedTrace();
-  assert.equal(trace.committed.calls, 149);
-  assert.equal(trace.committed.measured_usd_from_usage, 0.057838896);
-  assert.equal(trace.committed.ledger_floor_usd, 0.230259713);
+  assert.equal(trace.committed.calls, 150);
+  assert.equal(trace.committed.measured_usd_from_usage, 0.058055196);
+  assert.equal(trace.committed.ledger_floor_usd, 0.231925813);
   assert.equal(trace.later_flow.ok, true);
   assert.equal(trace.later_flow.calls, 2);
   assert.equal(trace.later_flow.measured_usd_from_usage, 0.0010949);
@@ -166,14 +166,19 @@ test("GET /api/ops includes paper QR SVGs, pack-back boxes, the consent packet, 
   assert.equal(body.carrier_rules ?? null, null);
 });
 
-test("GET /api/trace includes the committed 149-call export and the two later flow calls", async () => {
+test("GET /api/trace includes the committed 150-call export, the two later flow calls, and the same-room packout-day call", async () => {
   const { handle } = await import("../server/server.ts");
   const r = handle("GET", "/api/trace");
   assert.equal(r.status, 200);
   const body = JSON.parse(String(r.body));
-  assert.equal(body.committed.calls, 149);
+  assert.equal(body.committed.calls, 150);
   assert.equal(body.later_flow.calls, 2);
   assert.equal(body.later_flow.measured_usd_from_usage, 0.0010949);
+  assert.equal(body.same_room_packout.ok, true);
+  assert.equal(body.same_room_packout.calls, 1);
+  assert.equal(body.same_room_packout.measured_usd_from_usage, 0.0002163);
+  assert.equal(body.same_room_packout.rows[0].response_id, "resp_6b0a10b19de605ab49b44225");
+  assert.equal(body.same_room_packout.rows[0].time, "2026-11-27T17:22:26-06:00");
 });
 
 test("GET /api/ops runs the discard, pack-back, consent, and export-view checks and omits raw internal notes", async () => {
