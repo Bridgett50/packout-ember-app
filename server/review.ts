@@ -4,11 +4,11 @@ import { randomBytes } from "node:crypto";
 import {
   type ProductMatch,
   type ProductMatchItem,
-  type ProductMatchPatch,
+  type ProductMatchDecision,
   suggestProductMatch,
-  applyProductMatchPatch,
-  validateProductMatch,
+  applyProductMatchDecision,
   approvedProductExport,
+  productMatchLabel,
 } from "./product-match.ts";
 
 export class ApprovalError extends Error {}
@@ -25,14 +25,18 @@ export class ReviewState {
   private reviewToken: string | null = null;
   private exportConfirmed = false;
   private productMatches = new Map<string, ProductMatch>();
+  private shareToken: string | null = null;
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
   getReviewToken(): string | null { return this.reviewToken; }
   isExportConfirmed(): boolean { return this.exportConfirmed; }
+  getShareToken(): string | null { return this.shareToken; }
+  setShareToken(token: string | null) { this.shareToken = token; }
   // True once this session has any shown-ack, line decision, or box approval.
+  // Auto-accepted catalog matches, filled when the list is loaded, are not review activity.
   hasReviewActivity(): boolean {
-    return this.shownItems.size > 0 || this.decisions.size > 0 || this.approvedBoxes.size > 0 || this.productMatches.size > 0;
+    return this.shownItems.size > 0 || this.decisions.size > 0 || this.approvedBoxes.size > 0;
   }
 
   // Called on GET /api/review: records listed lines and issues a session review token once.
@@ -103,32 +107,25 @@ export class ReviewState {
   }
 
   productMatchFor(item: DraftItem): ProductMatch {
-    return this.productMatches.get(item.id) ?? suggestProductMatch(item as ProductMatchItem);
+    const existing = this.productMatches.get(item.id);
+    if (existing) return existing;
+    const match = suggestProductMatch(item as unknown as ProductMatchItem);
+    this.productMatches.set(item.id, match);
+    return match;
   }
 
-  // Product matches stay suggested until a person approves, edits, or rejects this one. Line approval does not finalize them.
-  decideProductMatch(item: DraftItem | undefined, action: "approve" | "reject" | "edit", patch: ProductMatchPatch = {}): ProductMatch {
+  // Owner Go t2152u: matches are auto-accepted. The reviewer rejects or edits one.
+  // Line approval still does not change the match. A rejection looks up a replacement.
+  decideProductMatch(item: DraftItem | undefined, action: ProductMatchDecision["action"], patch: Omit<ProductMatchDecision, "action"> = {}): ProductMatch {
     if (!item) throw new ApprovalError("Unknown line.");
-    if (!this.shownItems.has(item.id)) throw new ApprovalError(`${item.id} has not been shown on the Review screen, so its product match cannot be ${action === "edit" ? "edited" : action + "d"}.`);
+    const verb = action === "edit" ? "edited" : action === "retry" ? "looked up again" : action + "d";
+    if (!this.shownItems.has(item.id)) throw new ApprovalError(`${item.id} has not been shown on the Review screen, so its product match cannot be ${verb}.`);
     const current = this.productMatchFor(item);
-    if (action === "reject") {
-      const next = { ...applyProductMatchPatch(current, patch), status: "rejected" as const };
-      this.productMatches.set(item.id, next);
-      return next;
-    }
-    const next = applyProductMatchPatch(current, patch);
-    if (action === "edit") {
-      const err = validateProductMatch(next, false);
-      if (err) throw new ApprovalError(err);
-      const saved = { ...next, status: "suggested" as const, edited: true };
-      this.productMatches.set(item.id, saved);
-      return saved;
-    }
-    const err = validateProductMatch(next, true);
-    if (err) throw new ApprovalError(err);
-    const approved = { ...next, status: "approved" as const };
-    this.productMatches.set(item.id, approved);
-    return approved;
+    const result = applyProductMatchDecision(item as unknown as ProductMatchItem, current, { action, ...patch });
+    if (!result.ok) throw new ApprovalError(result.error);
+    this.productMatches.set(item.id, result.match);
+    this.exportConfirmed = false;
+    return result.match;
   }
 
   adjusterShareRows<T extends DraftItem>(items: T[]): (ReturnType<typeof approvedProductExport> & {
@@ -136,16 +133,25 @@ export class ReviewState {
     room: string;
     description: string;
     category: string;
+    photo: string;
+    link_kind: string;
+    match_label: string;
+    auto_matched: boolean;
   })[] {
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
       .map((i) => {
-        const exported = approvedProductExport(this.productMatches.get(i.id));
+        const match = this.productMatchFor(i);
+        const exported = approvedProductExport(match);
         return {
           id: i.id,
           room: String(i.room ?? ""),
           description: String(i.description ?? ""),
           category: String(i.category ?? ""),
+          photo: String(i.photo ?? ""),
+          link_kind: match.link_kind,
+          match_label: productMatchLabel(match),
+          auto_matched: match.auto_matched,
           ...exported,
         };
       });
@@ -163,6 +169,6 @@ export class ReviewState {
     for (const b of boxes) if (this.approvedBoxes.has(b.box_id)) for (const id of b.items) boxOf.set(id, b.box_id);
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
-      .map((i) => ({ ...i, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatches.get(i.id)) }));
+      .map((i) => ({ ...i, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatchFor(i)) }));
   }
 }

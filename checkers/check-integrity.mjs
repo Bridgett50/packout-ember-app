@@ -79,9 +79,29 @@ export function checkFrozenHashes(currentHashes, manifestHashes) {
   return problems;
 }
 
+export function assertionFloors(baseline) {
+  if (!baseline || typeof baseline !== "object" || Array.isArray(baseline)) return {};
+  if (baseline.files && typeof baseline.files === "object" && !Array.isArray(baseline.files)) {
+    return baseline.files;
+  }
+  const floors = { ...baseline };
+  delete floors.human_go;
+  return floors;
+}
+
+export function humanGoCovers(baseline, file) {
+  const entries = Array.isArray(baseline?.human_go) ? baseline.human_go : [];
+  return entries.some((entry) => {
+    if (!entry || typeof entry !== "object") return false;
+    if (!entry.date || !entry.ref || !entry.by || !entry.reason) return false;
+    if (!Array.isArray(entry.files) || entry.files.length === 0) return false;
+    return entry.files.includes(file);
+  });
+}
+
 export function checkAssertionCounts(currentCounts, baseline) {
   const problems = [];
-  const floor = baseline && typeof baseline === "object" ? baseline : {};
+  const floor = assertionFloors(baseline);
   for (const [file, min] of Object.entries(floor)) {
     const n = currentCounts[file];
     if (n == null) problems.push(`${file} is missing; assertion count dropped from ${min} to 0`);
@@ -93,10 +113,14 @@ export function checkAssertionCounts(currentCounts, baseline) {
 export function checkBaselineNotLowered(workingBaseline, headBaseline) {
   const problems = [];
   if (!headBaseline || typeof headBaseline !== "object") return problems;
-  const working = workingBaseline && typeof workingBaseline === "object" ? workingBaseline : {};
-  for (const [file, min] of Object.entries(headBaseline)) {
-    if (!(file in working)) problems.push(`${ASSERTION_BASELINE} dropped ${file} (was ${min})`);
-    else if (working[file] < min) {
+  const working = assertionFloors(workingBaseline);
+  const head = assertionFloors(headBaseline);
+  for (const [file, min] of Object.entries(head)) {
+    if (!(file in working)) {
+      if (humanGoCovers(workingBaseline, file)) continue;
+      problems.push(`${ASSERTION_BASELINE} dropped ${file} (was ${min})`);
+    } else if (working[file] < min) {
+      if (humanGoCovers(workingBaseline, file)) continue;
       problems.push(`${ASSERTION_BASELINE} lowered ${file} from ${min} to ${working[file]}`);
     }
   }

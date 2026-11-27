@@ -59,7 +59,7 @@ test("export holds approved lines only; box_id is blank until the box is approve
   rows = r.exportRows(items, pack.boxes);
   assert.ok(rows.every((x) => x.box_id === box.box_id));
   const csv = toCsv(rows as any);
-  assert.match(csv.split("\n")[0], /,status,box_id,product_name,product_model,product_link,product_price,product_price_source,product_price_date$/);
+  assert.match(csv.split("\n")[0], /,status,box_id,product_name,product_model,product_link,product_price,product_price_source,product_price_date,product_store$/);
   assert.doesNotMatch(csv, new RegExp(`\\n${other.id},`));
 });
 

@@ -193,7 +193,7 @@ test("the confirmed export route returns the official-template workbook of appro
   assert.equal(handle("POST", "/api/review/product-match", JSON.stringify({
     id: first.id,
     reviewToken: token,
-    action: "approve",
+    action: "edit",
     product_name: "Sample floor lamp (MOCK)",
     model: "FL-1",
     link_kind: "search",
@@ -213,21 +213,23 @@ test("the confirmed export route returns the official-template workbook of appro
   assert.match(String(wb.info), /Sample floor lamp \(MOCK\)/);
 });
 
-test("ReviewState export rows feed the workbook without auto-approving a match", () => {
+test("ReviewState export rows carry an auto-accepted catalog price into the workbook", () => {
   const r = new ReviewState();
   r.markShown([lamp]);
   r.decide(lamp, "approve");
   const rows = r.exportRows([lamp], []);
   const wb = readWorkbook(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), rows));
-  assert.equal(wb.row9[10], 0);
-  r.decideProductMatch(lamp, "approve", {
+  assert.equal(wb.row9[10], 45);
+  assert.match(String(wb.info), /Example table lamp \(MOCK\)|Auto-accepted product matches/);
+  r.decideProductMatch(lamp, "edit", {
     product_name: "Acme table lamp (MOCK)",
     model: "L-200",
     link_kind: "manual",
-    link_url: "https://www.google.com/search?q=Acme+L-200",
+    link_url: "https://catalog.example.com/manual/acme-l-200",
     price: "$89.00",
     price_source: "Reviewer-entered sample (MOCK)",
     price_date: "2026-11-27",
+    store: "Reviewer-entered store (MOCK)",
   });
   const priced = readWorkbook(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), r.exportRows([lamp], [])));
   assert.equal(priced.row9[10], 89);

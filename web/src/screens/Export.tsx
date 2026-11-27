@@ -24,7 +24,7 @@ export default function Export() {
         <div>
           <h1 className="page-title">Export inventory</h1>
           <p className="page-desc">
-            The CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Approved product matches (name, model, link, and a price with its source and date) are included as CSV columns. A separate Excel workbook follows the official XactContents Import Template v4.2 so an adjuster can upload it in Xactimate Desktop. A live import into Xactimate has not been run here, and this repository never builds an ESX file.
+            The CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Auto-accepted product matches (name, model, a direct product page or a clearly marked search link, price, store, source, and date) are included as CSV columns. A separate Excel workbook follows the official XactContents Import Template v4.2 so an adjuster can upload it in Xactimate Desktop. A live import into Xactimate has not been run here, and this repository never builds an ESX file.
           </p>
         </div>
       </div>
@@ -97,14 +97,14 @@ export default function Export() {
       <div className="card card-pad" data-testid="adjuster-share">
         <div className="page-head" style={{ marginBottom: 8 }}>
           <div>
-            <h2 className="room-name">Adjuster share preview</h2>
+            <h2 className="room-name">Adjuster share</h2>
             <p className="room-sub">
-              What the adjuster can see for approved inventory lines. Product links and prices appear only after a person approves that match on Review. This is an in-app preview, not a live public adjuster link.
+              Create a read-only link the adjuster can open with no sign-in. It shows approved inventory lines, photos, auto-accepted product links, stores, and prices. The token is unguessable and the link can be revoked. Demo data is fictional and labeled MOCK.
             </p>
           </div>
         </div>
         {(!data.adjusterShare || data.adjusterShare.length === 0) ? (
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Approve at least one inventory line on Review to preview the adjuster share.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Approve at least one inventory line on Review to create an adjuster share link.</p>
         ) : (
           <div className="share-table-wrap">
             <table className="share-table">
@@ -123,7 +123,7 @@ export default function Export() {
                   <tr key={row.id} data-testid={`adjuster-row-${row.id}`}>
                     <td>{row.description}</td>
                     <td>{row.room}</td>
-                    <td>{row.product_name || "No approved product match"}</td>
+                    <td>{row.product_name || "No product match"}{row.match_label ? ` · ${row.match_label}` : ""}</td>
                     <td>{row.product_model || "—"}</td>
                     <td>
                       {row.product_link ? (
@@ -134,7 +134,7 @@ export default function Export() {
                       {row.product_price ? (
                         <span>
                           {row.product_price}
-                          <span className="muted"> ({row.product_price_source}, {row.product_price_date})</span>
+                          <span className="muted"> ({row.product_store || row.product_price_source}, {row.product_price_date})</span>
                         </span>
                       ) : "—"}
                     </td>
@@ -144,6 +144,33 @@ export default function Export() {
             </table>
           </div>
         )}
+        <div className="item-actions" style={{ marginTop: 16 }} data-testid="adjuster-share-link">
+          {data.shareLink && !data.shareLink.revoked ? (
+            <>
+              <a className="btn btn-primary" href={data.shareLink.path} target="_blank" rel="noreferrer" data-testid="adjuster-share-open">
+                Open live adjuster link
+              </a>
+              <span className="muted" style={{ fontSize: 13 }}>{data.shareLink.path}</span>
+              <button
+                type="button"
+                className="btn btn-sm btn-danger-soft"
+                onClick={() => post("/api/share/revoke", { reviewToken: data.reviewToken, token: data.shareLink.token }).then(() => reload())}
+              >
+                Revoke link
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!data.adjusterShare || data.adjusterShare.length === 0}
+              onClick={() => post("/api/share", { reviewToken: data.reviewToken }).then(() => reload())}
+            >
+              Create adjuster share link
+            </button>
+          )}
+          {data.shareLink?.revoked && <span className="muted" style={{ fontSize: 13 }}>The last share link was revoked.</span>}
+        </div>
       </div>
 
       {confirmOpen && (

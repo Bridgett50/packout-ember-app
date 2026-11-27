@@ -9,6 +9,7 @@ import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
 import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
+import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from "./share.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -18,6 +19,7 @@ const fixture = (name: string) => JSON.parse(readFileSync(join(ROOT, "data/fixtu
 
 // Per-visitor review and export state kept in memory only (replay mode never writes to disk).
 const sessions = new Map<string, ReviewState>();
+const shares = new ShareStore();
 const MAX_SESSIONS = 1000;
 const SESSION_CREATES_PER_MIN = 20;
 const SESSION_CREATE_WINDOW_MS = 60_000;
@@ -230,8 +232,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
         const action = parsedBody.action;
-        if (action !== "approve" && action !== "reject" && action !== "edit") {
-          return json(400, { error: "Body must include action: approve, reject, or edit." });
+        if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry") {
+          return json(400, { error: "Body must include action: reject, edit, retry, or approve." });
         }
         const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
         const product_match = review!.decideProductMatch(item, action, {
@@ -242,6 +244,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
           price: parsedBody.price,
           price_source: parsedBody.price_source,
           price_date: parsedBody.price_date,
+          store: parsedBody.store,
         });
         return json(200, { id: parsedBody.id, product_match });
       }
@@ -260,6 +263,24 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         review!.confirmExport(run.items);
         return json(200, { ...review!.exportStats(run.items, pack.boxes), reviewToken: review!.getReviewToken() });
       }
+      if (path === "/api/share" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        const rows = review!.adjusterShareRows(fixture("run").items);
+        if (rows.length === 0) return json(409, { error: "Approve at least one inventory line before creating an adjuster share link." });
+        const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)");
+        review!.setShareToken(snapshot.token);
+        return json(200, { token: snapshot.token, path: `/share/${snapshot.token}`, revoked: false });
+      }
+      if (path === "/api/share/revoke" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        const token = typeof parsedBody.token === "string" ? parsedBody.token : review!.getShareToken();
+        if (!token || !isShareToken(token)) return json(400, { error: "A share token is required to revoke a link." });
+        const snapshot = shares.revoke(token);
+        if (!snapshot) return json(404, { error: "Share link not found." });
+        return json(200, { token, path: `/share/${token}`, revoked: true });
+      }
     } catch (e) {
       if (e instanceof ApprovalError) return json(409, { error: e.message });
       throw e;
@@ -275,10 +296,13 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/export" && method === "GET") {
       const run = fixture("run");
       const pack = fixture("pack");
+      const shareToken = state.getShareToken();
+      const share = shareToken ? shares.get(shareToken) : undefined;
       return json(200, {
         ...state.exportStats(run.items, pack.boxes),
         reviewToken: state.getReviewToken(),
         adjusterShare: state.adjusterShareRows(run.items),
+        shareLink: share ? { token: share.token, path: `/share/${share.token}`, revoked: share.revoked } : null,
       });
     }
     if (path === "/api/export.csv" && method === "GET") {
@@ -314,6 +338,20 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       return json(503, { error: "Live calls are not wired in Gate 1." });
     }
     return json(404, { error: "not found" });
+  }
+
+  const sharePath = path.match(/^\/share\/([a-f0-9]{64})$/);
+  if (method === "GET" && sharePath) {
+    const snapshot = shares.get(sharePath[1]);
+    if (!snapshot) {
+      const missing = renderShareMissing("missing");
+      return { status: missing.status, type: "text/html", body: missing.body };
+    }
+    if (snapshot.revoked) {
+      const missing = renderShareMissing("revoked");
+      return { status: missing.status, type: "text/html", body: missing.body };
+    }
+    return { status: 200, type: "text/html", body: renderSharePage(snapshot) };
   }
 
   // Static: photos/ and web/dist/ only (server/static.ts). Traversal, dotfiles, and anything else get 404.

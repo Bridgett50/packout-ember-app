@@ -1,0 +1,359 @@
+{
+  "mock": true,
+  "label": "MOCK fictional product catalog for demo matching. Not live store data and not Muse Ember output.",
+  "store": "Example Home Goods (MOCK)",
+  "price_source": "Fictional demo catalog (MOCK)",
+  "price_date": "2026-11-27",
+  "items": [
+    {
+      "id": "mock-upright-piano-up-100",
+      "category": "Piano",
+      "keywords": [
+        "piano",
+        "yamaha",
+        "keyboard",
+        "upright"
+      ],
+      "product_name": "Example upright piano (MOCK)",
+      "model": "UP-100",
+      "url": "https://catalog.example.com/mock/upright-piano-up-100",
+      "price": "$1200.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-gloss-piano-gp-200",
+      "category": "Piano",
+      "keywords": [
+        "grand",
+        "black piano",
+        "glossy"
+      ],
+      "product_name": "Example gloss-black piano (MOCK)",
+      "model": "GP-200",
+      "url": "https://catalog.example.com/mock/gloss-piano-gp-200",
+      "price": "$2400.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-table-lamp-tl-10",
+      "category": "Lamp",
+      "keywords": [
+        "lamp",
+        "table lamp",
+        "ceramic",
+        "pleated"
+      ],
+      "product_name": "Example table lamp (MOCK)",
+      "model": "TL-10",
+      "url": "https://catalog.example.com/mock/table-lamp-tl-10",
+      "price": "$45.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-floor-lamp-fl-1",
+      "category": "Lamp",
+      "keywords": [
+        "floor lamp"
+      ],
+      "product_name": "Example floor lamp (MOCK)",
+      "model": "FL-1",
+      "url": "https://catalog.example.com/mock/floor-lamp-fl-1",
+      "price": "$89.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-fabric-couch-c-80",
+      "category": "Couch",
+      "keywords": [
+        "couch",
+        "sofa",
+        "sectional"
+      ],
+      "product_name": "Example fabric couch (MOCK)",
+      "model": "C-80",
+      "url": "https://catalog.example.com/mock/fabric-couch-c-80",
+      "price": "$650.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-sofa-bed-sb-12",
+      "category": "Sofa bed",
+      "keywords": [
+        "sofa bed",
+        "sleeper"
+      ],
+      "product_name": "Example sofa bed (MOCK)",
+      "model": "SB-12",
+      "url": "https://catalog.example.com/mock/sofa-bed-sb-12",
+      "price": "$700.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-dining-chair-ch-4",
+      "category": "Chair",
+      "keywords": [
+        "chair",
+        "dining"
+      ],
+      "product_name": "Example dining chair (MOCK)",
+      "model": "CH-4",
+      "url": "https://catalog.example.com/mock/dining-chair-ch-4",
+      "price": "$75.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-bed-frame-bd-1",
+      "category": "Bed",
+      "keywords": [
+        "bed",
+        "headboard"
+      ],
+      "product_name": "Example bed frame (MOCK)",
+      "model": "BD-1",
+      "url": "https://catalog.example.com/mock/bed-frame-bd-1",
+      "price": "$400.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-bed-pillow-pl-2",
+      "category": "Pillow",
+      "keywords": [
+        "pillow"
+      ],
+      "product_name": "Example bed pillow (MOCK)",
+      "model": "PL-2",
+      "url": "https://catalog.example.com/mock/bed-pillow-pl-2",
+      "price": "$18.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-chest-of-drawers-cd-6",
+      "category": "Chest of drawers",
+      "keywords": [
+        "chest of drawers",
+        "dresser",
+        "drawers"
+      ],
+      "product_name": "Example chest of drawers (MOCK)",
+      "model": "CD-6",
+      "url": "https://catalog.example.com/mock/chest-of-drawers-cd-6",
+      "price": "$320.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-cabinet-cb-3",
+      "category": "Cabinetry",
+      "keywords": [
+        "cabinetry",
+        "cabinet"
+      ],
+      "product_name": "Example cabinet (MOCK)",
+      "model": "CB-3",
+      "url": "https://catalog.example.com/mock/cabinet-cb-3",
+      "price": "$210.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-wood-table-tb-9",
+      "category": "Table",
+      "keywords": [
+        "table",
+        "coffee table",
+        "dining table"
+      ],
+      "product_name": "Example wood table (MOCK)",
+      "model": "TB-9",
+      "url": "https://catalog.example.com/mock/wood-table-tb-9",
+      "price": "$180.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-wall-clock-ck-5",
+      "category": "Clock",
+      "keywords": [
+        "clock",
+        "wall clock"
+      ],
+      "product_name": "Example wall clock (MOCK)",
+      "model": "CK-5",
+      "url": "https://catalog.example.com/mock/wall-clock-ck-5",
+      "price": "$28.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-computer-keyboard-kb-7",
+      "category": "Computer keyboard",
+      "keywords": [
+        "keyboard",
+        "computer keyboard"
+      ],
+      "product_name": "Example computer keyboard (MOCK)",
+      "model": "KB-7",
+      "url": "https://catalog.example.com/mock/computer-keyboard-kb-7",
+      "price": "$35.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-acoustic-guitar-gt-15",
+      "category": "Guitar",
+      "keywords": [
+        "guitar",
+        "acoustic",
+        "electric guitar"
+      ],
+      "product_name": "Example acoustic guitar (MOCK)",
+      "model": "GT-15",
+      "url": "https://catalog.example.com/mock/acoustic-guitar-gt-15",
+      "price": "$220.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-houseplant-hp-3",
+      "category": "Houseplant",
+      "keywords": [
+        "houseplant",
+        "plant",
+        "potted"
+      ],
+      "product_name": "Example potted houseplant (MOCK)",
+      "model": "HP-3",
+      "url": "https://catalog.example.com/mock/houseplant-hp-3",
+      "price": "$22.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-kettle-kt-2",
+      "category": "Kettle",
+      "keywords": [
+        "kettle",
+        "tea kettle"
+      ],
+      "product_name": "Example stovetop kettle (MOCK)",
+      "model": "KT-2",
+      "url": "https://catalog.example.com/mock/kettle-kt-2",
+      "price": "$30.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-microwave-mw-8",
+      "category": "Microwave oven",
+      "keywords": [
+        "microwave"
+      ],
+      "product_name": "Example microwave oven (MOCK)",
+      "model": "MW-8",
+      "url": "https://catalog.example.com/mock/microwave-mw-8",
+      "price": "$140.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-kitchen-oven-ov-4",
+      "category": "Oven",
+      "keywords": [
+        "oven",
+        "range"
+      ],
+      "product_name": "Example kitchen oven (MOCK)",
+      "model": "OV-4",
+      "url": "https://catalog.example.com/mock/kitchen-oven-ov-4",
+      "price": "$500.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-printer-pr-11",
+      "category": "Printer",
+      "keywords": [
+        "printer"
+      ],
+      "product_name": "Example inkjet printer (MOCK)",
+      "model": "PR-11",
+      "url": "https://catalog.example.com/mock/printer-pr-11",
+      "price": "$90.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-refrigerator-rf-16",
+      "category": "Refrigerator",
+      "keywords": [
+        "refrigerator",
+        "fridge"
+      ],
+      "product_name": "Example refrigerator (MOCK)",
+      "model": "RF-16",
+      "url": "https://catalog.example.com/mock/refrigerator-rf-16",
+      "price": "$800.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-ceramic-vase-vs-3",
+      "category": "Vase",
+      "keywords": [
+        "vase"
+      ],
+      "product_name": "Example ceramic vase (MOCK)",
+      "model": "VS-3",
+      "url": "https://catalog.example.com/mock/ceramic-vase-vs-3",
+      "price": "$24.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    },
+    {
+      "id": "mock-washing-machine-wm-9",
+      "category": "Washing machine",
+      "keywords": [
+        "washing machine",
+        "washer"
+      ],
+      "product_name": "Example washing machine (MOCK)",
+      "model": "WM-9",
+      "url": "https://catalog.example.com/mock/washing-machine-wm-9",
+      "price": "$550.00",
+      "store": "Example Home Goods (MOCK)",
+      "price_source": "Fictional demo catalog (MOCK)",
+      "price_date": "2026-11-27"
+    }
+  ]
+}

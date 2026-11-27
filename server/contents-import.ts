@@ -140,7 +140,7 @@ function importantInformation(claim: ContentsImportClaim, items: ContentsImportI
     })
     .filter(Boolean);
   if (links.length) {
-    parts.push("Approved product matches are not official import columns, so they are listed here: " + links.join("; ") + ".");
+    parts.push("Auto-accepted product matches are not official import columns, so they are listed here: " + links.join("; ") + ".");
   }
   if (unpriced.length) {
     parts.push("Unpriced item(s) exported as 0.00 in Cost to Replace Pre-Tax (each): " + unpriced.join(", ") + ".");
