@@ -1,13 +1,22 @@
 {
   "mock": true,
   "label": "MOCK fixture for UI testing. Every name, number, phone, email, and address here is fictional (555-01xx phones, example.com emails, a made-up street). No real client, insured, claim, or policy.",
-  "status_options": ["active", "on hold", "completed", "archived"],
+  "status_options": [
+    "active",
+    "on hold",
+    "completed",
+    "archived"
+  ],
   "job": {
     "status": "active",
     "company": "Harbor Lane Restoration (MOCK)",
     "project_manager": "Dana Whitfield (MOCK)",
     "field_lead": "Marcus Oyelaran (MOCK)",
-    "crew": ["Priya Castellanos (MOCK)", "Theo Lindqvist (MOCK)", "Rosa Nakamura (MOCK)"],
+    "crew": [
+      "Priya Castellanos (MOCK)",
+      "Theo Lindqvist (MOCK)",
+      "Rosa Nakamura (MOCK)"
+    ],
     "rules_profile": "Residential contents, standard (MOCK)"
   },
   "customer": {
@@ -37,14 +46,45 @@
     "packout_start": "2026-11-16",
     "packback_target": "2027-01-18",
     "storage": "Climate-controlled vault, Bay 3 (MOCK)",
-    "rooms_in_scope": ["Kitchen", "Living room", "Bedroom", "Office", "Laundry"],
-    "rooms_excluded": ["Garage", "Attic"],
+    "rooms_in_scope": [
+      "Kitchen",
+      "Living room",
+      "Bedroom",
+      "Office",
+      "Laundry"
+    ],
+    "rooms_excluded": [
+      "Garage",
+      "Attic"
+    ],
     "client_instructions": [
-      { "title": "Family photos", "body": "Pack all framed family photos together and label them for the insured. (MOCK)", "severity": "warning" },
-      { "title": "Gate code", "body": "Side gate is unlocked during work hours. (MOCK)", "severity": "info" }
+      {
+        "title": "Family photos",
+        "body": "Pack all framed family photos together and label them for the insured. (MOCK)",
+        "severity": "warning"
+      },
+      {
+        "title": "Gate code",
+        "body": "Side gate is unlocked during work hours. (MOCK)",
+        "severity": "info"
+      }
     ],
     "work_authorization_status": "Pending signature",
-    "direct_pay_status": "Requested, awaiting carrier reply"
+    "direct_pay_status": "Requested, awaiting carrier reply",
+    "inspection_appointment": {
+      "status": "confirmed",
+      "starts_at": "2026-11-14T10:00:00-06:00",
+      "ends_at": "2026-11-14T12:00:00-06:00",
+      "with": "Jordan Ellery (MOCK)",
+      "location": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)",
+      "notes": "Initial inspection to list contents and the materials needed for the packout. (MOCK)"
+    }
   },
-  "new_fields": ["customer.phone", "claim.policy_number", "claim.date_of_loss", "claim.type_of_loss", "adjuster.phone"]
+  "new_fields": [
+    "customer.phone",
+    "claim.policy_number",
+    "claim.date_of_loss",
+    "claim.type_of_loss",
+    "adjuster.phone"
+  ]
 }

@@ -101,3 +101,36 @@ test("R10/R6: GET /api/claim serves the MOCK Customer & Claim fixture with ficti
   assert.match(c.claim.policy_number, /^MOCK-/);
   assert.doesNotMatch(String(r.body), /actual[_ ]cash|\bacv\b|depreciation|the client|the client/i);
 });
+
+test("GET /api/ops serves the MOCK intake, materials, placards, and staging fixture", async () => {
+  const { handle } = await import("../server/server.ts");
+  const r = handle("GET", "/api/ops");
+  assert.equal(r.status, 200);
+  const ops = JSON.parse(String(r.body));
+  assert.equal(ops.mock, true);
+  assert.match(ops.label, /MOCK/);
+  assert.equal(ops.intake.status, "confirmed");
+  assert.ok(ops.intake.confirmations.every((row: { confirmed: boolean }) => row.confirmed === true));
+  assert.equal(ops.materials.rooms.length, 5);
+  assert.equal(ops.materials.totals.boxes, 40);
+  assert.equal(ops.placards.length, 5);
+  for (const p of ops.placards) {
+    assert.equal(p.on_record, true);
+    assert.match(p.svg, /<svg /);
+    assert.match(p.placard_id, /^MOCK-PLC-/);
+  }
+  assert.equal(ops.staging.length, 3);
+  assert.equal(new Set(ops.staging.map((s: { name: string }) => s.name)).size, 3);
+  assert.doesNotMatch(String(r.body), /the client|the client/i);
+});
+
+test("GET /api/claim includes the confirmed fictional inspection appointment", async () => {
+  const { handle } = await import("../server/server.ts");
+  const r = handle("GET", "/api/claim");
+  assert.equal(r.status, 200);
+  const c = JSON.parse(String(r.body));
+  assert.equal(c.schedule.inspection_appointment.status, "confirmed");
+  assert.equal(c.schedule.inspection_appointment.starts_at, "2026-11-14T10:00:00-06:00");
+  assert.equal(c.schedule.inspection_appointment.with, c.customer.insured_name);
+  assert.doesNotMatch(JSON.stringify(c.schedule.inspection_appointment), /the client|the client/i);
+});

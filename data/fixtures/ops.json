@@ -1,0 +1,286 @@
+{
+  "mock": true,
+  "label": "MOCK full-flow ops fixture for a software demo: fictional assignment email, person-confirmed intake, inspection appointment, room materials takeoff, room placards, and staging teams. Not a live Muse Ember call. Not a real claim.",
+  "intake": {
+    "channel": "email",
+    "received_at": "2026-11-13T09:14:00-06:00",
+    "from": "assignments@example-mutual.example.com",
+    "to": "intake@harbor-lane-restoration.example.com",
+    "subject": "Contents packout assignment \u2014 MOCK-CLM-2026-000417 (FICTIONAL SAMPLE)",
+    "raw_email": "From: assignments@example-mutual.example.com\nTo: intake@harbor-lane-restoration.example.com\nSent: Friday, November 13, 2026, 9:14 AM CT\nSubject: Contents packout assignment \u2014 MOCK-CLM-2026-000417 (FICTIONAL SAMPLE)\n\nThis is a fictional sample assignment for a software demo. It is not a real claim, and every name, number, phone, email, and address is made up.\n\nInsured name: Jordan Ellery (MOCK)\nCo-insured: Casey Ellery (MOCK)\nPhone: (555) 010-0142\nEmail: jordan.ellery@example.com\nLoss address: 1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)\nReturn address: 1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)\nClaim number: MOCK-CLM-2026-000417\nPolicy number: MOCK-POL-88-1024\nDate of loss: 2026-11-09\nType of loss: Fire (kitchen)\nCarrier: Example Mutual Insurance (MOCK)\nCarrier claim-portal ref.: MOCK-PORTAL-55821\nMortgage / loss-draft payee: Sample Home Lending (MOCK)\nAdjuster name: Avery Quinlan (MOCK)\nAdjuster email: avery.quinlan@example.com\nAdjuster phone: (555) 010-0188\n\nPlease schedule an initial inspection with the insured to list contents and the materials needed for the packout. This message is a fictional sample only.\n",
+    "draft": {
+      "insured_name": "Jordan Ellery (MOCK)",
+      "co_insured": "Casey Ellery (MOCK)",
+      "phone": "(555) 010-0142",
+      "email": "jordan.ellery@example.com",
+      "loss_address": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)",
+      "return_address": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "policy_number": "MOCK-POL-88-1024",
+      "date_of_loss": "2026-11-09",
+      "type_of_loss": "Fire (kitchen)",
+      "carrier": "Example Mutual Insurance (MOCK)",
+      "carrier_portal_reference": "MOCK-PORTAL-55821",
+      "mortgage_payee": "Sample Home Lending (MOCK)",
+      "adjuster_name": "Avery Quinlan (MOCK)",
+      "adjuster_email": "avery.quinlan@example.com",
+      "adjuster_phone": "(555) 010-0188"
+    },
+    "confirmations": [
+      {
+        "field": "insured_name",
+        "parsed_value": "Jordan Ellery (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "co_insured",
+        "parsed_value": "Casey Ellery (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "phone",
+        "parsed_value": "(555) 010-0142",
+        "confirmed": true
+      },
+      {
+        "field": "email",
+        "parsed_value": "jordan.ellery@example.com",
+        "confirmed": true
+      },
+      {
+        "field": "loss_address",
+        "parsed_value": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "return_address",
+        "parsed_value": "1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "claim_number",
+        "parsed_value": "MOCK-CLM-2026-000417",
+        "confirmed": true
+      },
+      {
+        "field": "policy_number",
+        "parsed_value": "MOCK-POL-88-1024",
+        "confirmed": true
+      },
+      {
+        "field": "date_of_loss",
+        "parsed_value": "2026-11-09",
+        "confirmed": true
+      },
+      {
+        "field": "type_of_loss",
+        "parsed_value": "Fire (kitchen)",
+        "confirmed": true
+      },
+      {
+        "field": "carrier",
+        "parsed_value": "Example Mutual Insurance (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "carrier_portal_reference",
+        "parsed_value": "MOCK-PORTAL-55821",
+        "confirmed": true
+      },
+      {
+        "field": "mortgage_payee",
+        "parsed_value": "Sample Home Lending (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "adjuster_name",
+        "parsed_value": "Avery Quinlan (MOCK)",
+        "confirmed": true
+      },
+      {
+        "field": "adjuster_email",
+        "parsed_value": "avery.quinlan@example.com",
+        "confirmed": true
+      },
+      {
+        "field": "adjuster_phone",
+        "parsed_value": "(555) 010-0188",
+        "confirmed": true
+      }
+    ],
+    "confirmed_at": "2026-11-13T11:02:00-06:00",
+    "confirmed_by": "Dana Whitfield (MOCK)",
+    "status": "confirmed"
+  },
+  "materials": {
+    "status": "approved",
+    "approved_by": "Dana Whitfield (MOCK)",
+    "approved_at": "2026-11-14T12:40:00-06:00",
+    "source": "MOCK fixture draft, approved by a person. Not a live Muse Ember call.",
+    "rooms": [
+      {
+        "room": "Kitchen",
+        "contents_summary": "Kitchen contents in the sample drafts include dishware and nearby appliances from the licensed intake photos. (MOCK)",
+        "materials": {
+          "boxes": 8,
+          "wrap": 2,
+          "picture_boxes": 0,
+          "wardrobe_boxes": 0,
+          "dish_packs": 4
+        },
+        "condition_notes": "Sample drafts note kitchen items after a kitchen fire; a person still reviews every line. (MOCK)",
+        "status": "approved"
+      },
+      {
+        "room": "Living room",
+        "contents_summary": "Living room contents in the sample drafts include a sectional couch, lamps, tables, and framed pieces from the licensed intake photos. (MOCK)",
+        "materials": {
+          "boxes": 12,
+          "wrap": 4,
+          "picture_boxes": 6,
+          "wardrobe_boxes": 0,
+          "dish_packs": 0
+        },
+        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "status": "approved"
+      },
+      {
+        "room": "Bedroom",
+        "contents_summary": "Bedroom contents in the sample drafts include a bed, clothing storage, and smaller personal items from the licensed intake photos. (MOCK)",
+        "materials": {
+          "boxes": 6,
+          "wrap": 2,
+          "picture_boxes": 1,
+          "wardrobe_boxes": 3,
+          "dish_packs": 0
+        },
+        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "status": "approved"
+      },
+      {
+        "room": "Office",
+        "contents_summary": "Office contents in the sample drafts include desks, electronics, and boxed records from the licensed intake photos. (MOCK)",
+        "materials": {
+          "boxes": 10,
+          "wrap": 2,
+          "picture_boxes": 0,
+          "wardrobe_boxes": 0,
+          "dish_packs": 0
+        },
+        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "status": "approved"
+      },
+      {
+        "room": "Laundry",
+        "contents_summary": "Laundry contents in the sample drafts include appliances and adjacent supplies from the licensed intake photos. (MOCK)",
+        "materials": {
+          "boxes": 4,
+          "wrap": 1,
+          "picture_boxes": 0,
+          "wardrobe_boxes": 0,
+          "dish_packs": 0
+        },
+        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "status": "approved"
+      }
+    ],
+    "totals": {
+      "boxes": 40,
+      "wrap": 11,
+      "picture_boxes": 7,
+      "wardrobe_boxes": 3,
+      "dish_packs": 4
+    }
+  },
+  "placards": [
+    {
+      "room": "Kitchen",
+      "placard_id": "MOCK-PLC-KITCHEN",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "posted_at": "2026-11-14T10:22:00-06:00",
+      "captured_at": "2026-11-14T10:23:00-06:00",
+      "status": "posted",
+      "stays_until": "packout_complete"
+    },
+    {
+      "room": "Living room",
+      "placard_id": "MOCK-PLC-LIVING",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "posted_at": "2026-11-14T10:28:00-06:00",
+      "captured_at": "2026-11-14T10:29:00-06:00",
+      "status": "posted",
+      "stays_until": "packout_complete"
+    },
+    {
+      "room": "Bedroom",
+      "placard_id": "MOCK-PLC-BEDROOM",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "posted_at": "2026-11-14T10:36:00-06:00",
+      "captured_at": "2026-11-14T10:37:00-06:00",
+      "status": "posted",
+      "stays_until": "packout_complete"
+    },
+    {
+      "room": "Office",
+      "placard_id": "MOCK-PLC-OFFICE",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "posted_at": "2026-11-14T10:44:00-06:00",
+      "captured_at": "2026-11-14T10:45:00-06:00",
+      "status": "posted",
+      "stays_until": "packout_complete"
+    },
+    {
+      "room": "Laundry",
+      "placard_id": "MOCK-PLC-LAUNDRY",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "posted_at": "2026-11-14T10:50:00-06:00",
+      "captured_at": "2026-11-14T10:51:00-06:00",
+      "status": "posted",
+      "stays_until": "packout_complete"
+    }
+  ],
+  "staging": [
+    {
+      "id": "stage-front-drive",
+      "name": "Front drive (MOCK)",
+      "team_id": "team-maple",
+      "team_name": "Team Maple (MOCK)",
+      "lead": "Priya Castellanos (MOCK)",
+      "members": [
+        "Priya Castellanos (MOCK)"
+      ],
+      "rooms": [
+        "Kitchen",
+        "Laundry"
+      ]
+    },
+    {
+      "id": "stage-side-yard",
+      "name": "Side yard (MOCK)",
+      "team_id": "team-willow",
+      "team_name": "Team Willow (MOCK)",
+      "lead": "Theo Lindqvist (MOCK)",
+      "members": [
+        "Theo Lindqvist (MOCK)"
+      ],
+      "rooms": [
+        "Living room",
+        "Office"
+      ]
+    },
+    {
+      "id": "stage-garage-apron",
+      "name": "Garage apron (MOCK)",
+      "team_id": "team-cedar",
+      "team_name": "Team Cedar (MOCK)",
+      "lead": "Rosa Nakamura (MOCK)",
+      "members": [
+        "Rosa Nakamura (MOCK)",
+        "Marcus Oyelaran (MOCK)"
+      ],
+      "rooms": [
+        "Bedroom"
+      ]
+    }
+  ]
+}
