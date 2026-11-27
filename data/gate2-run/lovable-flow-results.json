@@ -1,0 +1,210 @@
+{
+  "started_at": "2026-11-27T20:44:12.016Z",
+  "finished_at": "2026-11-27T20:44:17.701Z",
+  "ok": true,
+  "billing_halt": false,
+  "this_run_cap_usd": 0.25,
+  "hard_stop_usd": 6,
+  "ledger_floor_usd_before": 0.223866813,
+  "ledger_floor_usd_after": 0.230259713,
+  "measured_usd_from_usage": 0.0010949,
+  "model": "muse-ember-1.0",
+  "room_scan_photos": [
+    {
+      "room": "Kitchen",
+      "file": "photos/openimages/1c638bccdd166c99.jpg"
+    },
+    {
+      "room": "Kitchen",
+      "file": "photos/openimages/fcecb8614f1b8c70.jpg"
+    },
+    {
+      "room": "Living room",
+      "file": "photos/openimages/e916dd0b766b2f40.jpg"
+    },
+    {
+      "room": "Living room",
+      "file": "photos/openimages/0c9b2fa4f623f229.jpg"
+    },
+    {
+      "room": "Bedroom",
+      "file": "photos/openimages/6c582f286b611dbb.jpg"
+    },
+    {
+      "room": "Bedroom",
+      "file": "photos/openimages/15f0965b63397a40.jpg"
+    },
+    {
+      "room": "Office",
+      "file": "photos/openimages/571e87b93aecab33.jpg"
+    },
+    {
+      "room": "Laundry",
+      "file": "photos/openimages/80a17b76041f644e.jpg"
+    }
+  ],
+  "packout_pairs": [
+    {
+      "room": "Living room",
+      "inspection": "photos/openimages/e916dd0b766b2f40.jpg",
+      "packout": "photos/openimages/571e87b93aecab33.jpg"
+    },
+    {
+      "room": "Bedroom",
+      "inspection": "photos/openimages/6c582f286b611dbb.jpg",
+      "packout": "photos/openimages/15f0965b63397a40.jpg"
+    },
+    {
+      "room": "Kitchen",
+      "inspection": "photos/openimages/1c638bccdd166c99.jpg",
+      "packout": "photos/damaged/8305411748.jpg"
+    }
+  ],
+  "calls": [
+    {
+      "feature": "room-scan-materials",
+      "response_id": "resp_6b09eb9fc9e8280cd4ec40a2",
+      "truncated": false,
+      "usage": {
+        "input_tokens": 2696,
+        "cached_tokens": 0,
+        "output_tokens": 786,
+        "reasoning_tokens": 85
+      },
+      "measured_usd": 0.0006626,
+      "parsed": {
+        "rooms": [
+          {
+            "condition": "Microwave illuminated during operation; built-in oven appears intact with no visible damage.",
+            "contents": "Countertop microwave oven (Quasar) and built-in wall oven (Miele) with digital controls.",
+            "materials_needed": {
+              "boxes": 2,
+              "dish_packs": 0,
+              "labor_or_vendor": "Estimate: 1 packer, appliance handling",
+              "picture_boxes": 0,
+              "tools": [
+                "tape",
+                "bubble wrap",
+                "furniture dolly"
+              ],
+              "wardrobe_boxes": 0,
+              "wrap": 2
+            },
+            "room": "Kitchen"
+          },
+          {
+            "condition": "Sofa, pillows, pottery and ceramics appear intact with no visible breakage in stills; items on shelves and table.",
+            "contents": "Light blue sectional sofa with throw pillows, nesting tables, floor lamp, framed wall art, TV with remote, carpet; and ceramic pottery, pitchers, jugs, mugs, bowls and vases on shelves and a table.",
+            "materials_needed": {
+              "boxes": 1,
+              "dish_packs": 3,
+              "labor_or_vendor": "Estimate: 2 packers, fragile ceramics handling",
+              "picture_boxes": 1,
+              "tools": [
+                "tape",
+                "bubble wrap",
+                "packing paper",
+                "furniture dolly"
+              ],
+              "wardrobe_boxes": 0,
+              "wrap": 4
+            },
+            "room": "Living room"
+          },
+          {
+            "condition": "Bedding wrinkled but intact; no visible damage to headboard, mattress or built-in furniture.",
+            "contents": "Bed with dark headboard, gray bedding and pillows; single bed with beige bedding and bolster pillows, white dresser with drawers, built-in shelving, curtains and door.",
+            "materials_needed": {
+              "boxes": 2,
+              "dish_packs": 0,
+              "labor_or_vendor": "Estimate: 2 packers, linen and furniture handling",
+              "picture_boxes": 0,
+              "tools": [
+                "tape",
+                "furniture blankets",
+                "furniture dolly"
+              ],
+              "wardrobe_boxes": 1,
+              "wrap": 1
+            },
+            "room": "Bedroom"
+          },
+          {
+            "condition": "Loveseat, side table, lamp and plant appear intact; no visible damage.",
+            "contents": "Tan upholstered loveseat with patterned throw pillow and throw blanket, dark wood side table with small decorative items, table lamp, potted plant, shutters, brick fireplace and area rug.",
+            "materials_needed": {
+              "boxes": 1,
+              "dish_packs": 0,
+              "labor_or_vendor": "Estimate: 1-2 packers, furniture handling",
+              "picture_boxes": 0,
+              "tools": [
+                "tape",
+                "furniture blankets",
+                "furniture dolly"
+              ],
+              "wardrobe_boxes": 0,
+              "wrap": 1
+            },
+            "room": "Office"
+          },
+          {
+            "condition": "Commercial dryer with clothes visible inside drum; machine exterior intact.",
+            "contents": "Front-load commercial tumble dryer (number 4, IPSO CD165) containing clothes.",
+            "materials_needed": {
+              "boxes": 1,
+              "dish_packs": 0,
+              "labor_or_vendor": "Estimate: 1 packer, appliance handling",
+              "picture_boxes": 0,
+              "tools": [
+                "tape",
+                "furniture dolly"
+              ],
+              "wardrobe_boxes": 0,
+              "wrap": 0
+            },
+            "room": "Laundry"
+          }
+        ]
+      },
+      "text": "{\"rooms\": [{\"condition\": \"Microwave illuminated during operation; built-in oven appears intact with no visible damage.\", \"contents\": \"Countertop microwave oven (Quasar) and built-in wall oven (Miele) with digital controls.\", \"materials_needed\": {\"boxes\": 2, \"dish_packs\": 0, \"labor_or_vendor\": \"Estimate: 1 packer, appliance handling\", \"picture_boxes\": 0, \"tools\": [\"tape\", \"bubble wrap\", \"furniture dolly\"], \"wardrobe_boxes\": 0, \"wrap\": 2}, \"room\": \"Kitchen\"}, {\"condition\": \"Sofa, pillows, pottery and ceramics appear intact with no visible breakage in stills; items on shelves and table.\", \"contents\": \"Light blue sectional sofa with throw pillows, nesting tables, floor lamp, framed wall art, TV with remote, carpet; and ceramic pottery, pitchers, jugs, mugs, bowls and vases on shelves and a table.\", \"materials_needed\": {\"boxes\": 1, \"dish_packs\": 3, \"labor_or_vendor\": \"Estimate: 2 packers, fragile ceramics handling\", \"picture_boxes\": 1, \"tools\": [\"tape\", \"bubble wrap\", \"packing paper\", \"furniture dolly\"], \"wardrobe_boxes\": 0, \"wrap\": 4}, \"room\": \"Living room\"}, {\"condition\": \"Bedding wrinkled but intact; no visible damage to headboard, mattress or built-in furniture.\", \"contents\": \"Bed with dark headboard, gray bedding and pillows; single bed with beige bedding and bolster pillows, white dresser with drawers, built-in shelving, curtains and door.\", \"materials_needed\": {\"boxes\": 2, \"dish_packs\": 0, \"labor_or_vendor\": \"Estimate: 2 packers, linen and furniture handling\", \"picture_boxes\": 0, \"tools\": [\"tape\", \"furniture blankets\", \"furniture dolly\"], \"wardrobe_boxes\": 1, \"wrap\": 1}, \"room\": \"Bedroom\"}, {\"condition\": \"Loveseat, side table, lamp and plant appear intact; no visible damage.\", \"contents\": \"Tan upholstered loveseat with patterned throw pillow and throw blanket, dark wood side table with small decorative items, table lamp, potted plant, shutters, brick fireplace and area rug.\", \"materials_needed\": {\"boxes\": 1, \"dish_packs\": 0, \"labor_or_vendor\": \"Estimate: 1-2 packers, furniture handling\", \"picture_boxes\": 0, \"tools\": [\"tape\", \"furniture blankets\", \"furniture dolly\"], \"wardrobe_boxes\": 0, \"wrap\": 1}, \"room\": \"Office\"}, {\"condition\": \"Commercial dryer with clothes visible inside drum; machine exterior intact.\", \"contents\": \"Front-load commercial tumble dryer (number 4, IPSO CD165) containing clothes.\", \"materials_needed\": {\"boxes\": 1, \"dish_packs\": 0, \"labor_or_vendor\": \"Estimate: 1 packer, appliance handling\", \"picture_boxes\": 0, \"tools\": [\"tape\", \"furniture dolly\"], \"wardrobe_boxes\": 0, \"wrap\": 0}, \"room\": \"Laundry\"}]}"
+    },
+    {
+      "feature": "packout-day-match",
+      "response_id": "resp_6b09eba17407046286cf437f",
+      "truncated": false,
+      "usage": {
+        "input_tokens": 1943,
+        "cached_tokens": 0,
+        "output_tokens": 476,
+        "reasoning_tokens": 215
+      },
+      "measured_usd": 0.0004323,
+      "parsed": {
+        "flags": [
+          {
+            "flag": "moved",
+            "pair_index": 0,
+            "reason": "Inspection shows a teal sectional sofa with orange and yellow cushions and a floor lamp; packout shows a tan loveseat, side table, plant, and brick fireplace with no matching furniture or layout.",
+            "room": "Living room",
+            "summary": "Furniture and room layout do not match between stills."
+          },
+          {
+            "flag": "moved",
+            "pair_index": 1,
+            "reason": "Inspection shows a close view of a bed with black headboard and grey bedding; packout shows a colorful room with a single built-in bed, white drawers, and orange shelf with no matching bed or layout.",
+            "room": "Bedroom",
+            "summary": "Bed and room contents do not match between stills."
+          },
+          {
+            "flag": "needs_closer_look",
+            "pair_index": 2,
+            "reason": "Inspection shows only a close-up of a microwave with no floor visible; packout shows a parquet floor with dark staining, so the floor cannot be compared to the inspection still.",
+            "room": "Kitchen",
+            "summary": "Packout floor damage is visible but inspection still does not show the floor."
+          }
+        ]
+      },
+      "text": "{\"flags\": [{\"flag\": \"moved\", \"pair_index\": 0, \"reason\": \"Inspection shows a teal sectional sofa with orange and yellow cushions and a floor lamp; packout shows a tan loveseat, side table, plant, and brick fireplace with no matching furniture or layout.\", \"room\": \"Living room\", \"summary\": \"Furniture and room layout do not match between stills.\"}, {\"flag\": \"moved\", \"pair_index\": 1, \"reason\": \"Inspection shows a close view of a bed with black headboard and grey bedding; packout shows a colorful room with a single built-in bed, white drawers, and orange shelf with no matching bed or layout.\", \"room\": \"Bedroom\", \"summary\": \"Bed and room contents do not match between stills.\"}, {\"flag\": \"needs_closer_look\", \"pair_index\": 2, \"reason\": \"Inspection shows only a close-up of a microwave with no floor visible; packout shows a parquet floor with dark staining, so the floor cannot be compared to the inspection still.\", \"room\": \"Kitchen\", \"summary\": \"Packout floor damage is visible but inspection still does not show the floor.\"}]}"
+    }
+  ]
+}
