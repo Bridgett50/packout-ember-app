@@ -40,6 +40,8 @@ R16. Originality & Named Attribution. Never take anyone's words or work. Remove 
 
 R17. No Hallucinations. Every claim, number, name, date, or fact in the app, `README.md`, demo script, and game plan must trace to a real source (`file:line`, official doc URL, test output, or measured run log). Anything not yet measured stays a visible placeholder like `[MEASURED IN GATE 2]`; no invented results, quotes, users, customers, or metrics; the AI's item drafts stay labeled as drafts needing human approval. Checker: `check-facts` (plus `check-claims` and the reviewers).
 
+R18. Frozen checks stay honest. The coding agent may not change the frozen holdout or tune split files (`data/splits/holdout.txt`, `data/splits/tune.txt`), their labels (`photos/manifest.csv`, and `data/splits/room-damage.txt` for the room-damage set), or the scoring code (`server/score.ts`) without a logged human Go. It may not weaken or delete any existing test assertion, and it may not copy hard-coded expected outputs into `server/`, `web/src/`, or `src/`. Checker: `check-integrity`.
+
 ## Published prices used for cost math (Meta pricing page, opened Nov 24, 2026)
 
 muse-ember-1.0, Standard mode, requests up to 200K input tokens:
