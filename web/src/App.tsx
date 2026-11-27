@@ -24,10 +24,10 @@ const SCREENS = { "Job": Job, "Customer & Claim": CustomerClaim, "Run": Run, "Re
 type Name = keyof typeof SCREENS;
 
 const STEPS: { name: Name; sub: string; Icon: typeof IconHome }[] = [
-  { name: "Job", sub: "Intake & rooms", Icon: IconHome },
+  { name: "Job", sub: "Exterior & intake", Icon: IconHome },
   { name: "Customer & Claim", sub: "Insured, claim & crew", Icon: IconUser },
-  { name: "Run", sub: "Drafts & materials", Icon: IconSpark },
-  { name: "Review", sub: "Human sign-off", Icon: IconCheckCircle },
+  { name: "Run", sub: "Room-scan drafts", Icon: IconSpark },
+  { name: "Review", sub: "Approval & discard", Icon: IconCheckCircle },
   { name: "Pack", sub: "Box & approve", Icon: IconBox },
   { name: "Export", sub: "Confirm & CSV", Icon: IconDownload },
   { name: "Trace", sub: "Spend & audit", Icon: IconActivity },

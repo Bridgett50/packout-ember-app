@@ -41,10 +41,72 @@ export interface StagingLocationView {
 
 export interface RoomMaterialsView {
   room: string;
-  contents_summary: string;
-  materials: MaterialCounts;
-  condition_notes: string;
+  contents: string;
+  condition: string;
+  materials_needed: MaterialCounts & { tools: string[]; labor_or_vendor: string };
   status: "draft" | "approved" | "edited";
+  contents_summary?: string;
+  materials?: MaterialCounts;
+  condition_notes?: string;
+}
+
+export interface ExteriorPhotoView {
+  photo_type: string;
+  label: string;
+  is_required: boolean;
+  photo: string;
+  status: string;
+  captured_at: string;
+  notes: string;
+  gps_lat: number | null;
+  gps_lng: number | null;
+  gps_is_fictional: true;
+}
+
+export interface AddressVerificationView {
+  status: string;
+  address_confirmed: boolean;
+  confirmed_by: string;
+  confirmed_at: string;
+  property_type: string;
+  crew_arrival_at: string;
+  gps_lat: number;
+  gps_lng: number;
+  gps_accuracy: number | null;
+  gps_captured_at: string;
+  gps_is_fictional: true;
+  notes: string;
+  discrepancy_flag: boolean;
+}
+
+export interface PackoutDayFlagView {
+  id: string;
+  room: string;
+  flag: "moved" | "newly_damaged" | "matches_inspection" | "needs_closer_look";
+  summary: string;
+  reason: string;
+  inspection_photo: string;
+  packout_photo: string;
+  status: "draft" | "accepted" | "rejected";
+}
+
+export interface MockSignoffView {
+  status: string;
+  signer: string;
+  signed_at: string | null;
+  method: string;
+  role?: string;
+}
+
+export interface DiscardHoldView {
+  authorization_type: "discard";
+  label: string;
+  description: string;
+  warning: string;
+  item: { id: string; room: string; description: string; photo: string };
+  insured_signoff: MockSignoffView;
+  carrier_signoff: MockSignoffView;
+  photo: string;
 }
 
 export interface OpsData {
@@ -71,6 +133,16 @@ export interface OpsData {
     rooms: RoomMaterialsView[];
     totals: MaterialCounts;
   };
+  exterior?: {
+    address_verification: AddressVerificationView;
+    photos: ExteriorPhotoView[];
+  };
+  packout_day_match?: {
+    label: string;
+    source: string;
+    flags: PackoutDayFlagView[];
+  };
+  discard_hold?: DiscardHoldView;
   placards: RoomPlacardView[];
   staging: StagingLocationView[];
 }
