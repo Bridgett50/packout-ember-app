@@ -69,8 +69,8 @@
         "severity": "info"
       }
     ],
-    "work_authorization_status": "Pending signature",
-    "direct_pay_status": "Requested, awaiting carrier reply",
+    "work_authorization_status": "signed (MOCK e-sign)",
+    "direct_pay_status": "Not requested (optional)",
     "inspection_appointment": {
       "status": "confirmed",
       "starts_at": "2026-11-14T10:00:00-06:00",

@@ -15,6 +15,8 @@ import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
 import type { MatchLookupOptions } from "./product-match.ts";
 import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
+import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
+import { loadCommittedTrace } from "./trace-summary.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -198,6 +200,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         ...p,
         svg: renderPlacardSvg(p),
         on_record: placardRemainsOnRecord(p, { status: jobStatus, packout_complete: packoutComplete }),
+      }));
+      ops.paper_labels = (ops.paper_labels ?? []).map((l: PaperQrLabel) => ({
+        ...l,
+        svg: renderPaperQrSvg(l),
       }));
       return json(200, ops);
     }
@@ -391,7 +397,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         },
       };
     }
-    if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace") });
+    if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace"), ...loadCommittedTrace() });
     if (path.startsWith("/api/live/")) {
       if (settings.mode === "replay") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
       return json(503, { error: "Live calls are not wired in Gate 1." });

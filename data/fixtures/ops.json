@@ -1,6 +1,6 @@
 {
   "mock": true,
-  "label": "MOCK full-flow ops fixture for a software demo: fictional assignment email, person-confirmed intake, inspection appointment, Lovable exterior-first gate with licensed stills as stand-ins, room-scan materials_needed, room placards, staging teams, packout-day check, and Discard Authorization. GPS is fictional. Not a real claim.",
+  "label": "MOCK full-flow ops fixture for a software demo: fictional assignment email, person-confirmed intake, inspection appointment, Lovable exterior-first gate with licensed stills as stand-ins, room-scan materials_needed, room placards, staging teams, packout-day check, and Discard Authorization. GPS is fictional. Not a real claim. Also includes paper QR labels, chain of custody, pack-back stages, the Lovable consent packet with a MOCK send-to-carrier, carrier rules shown never auto-applied, and a supplies/trucks/storage estimate plan (not a vendor order).",
   "intake": {
     "channel": "email",
     "received_at": "2026-11-13T09:14:00-06:00",
@@ -467,5 +467,549 @@
       "role": "adjuster"
     },
     "photo": "photos/openimages/fcecb8614f1b8c70.jpg"
-  }
+  },
+  "paper_labels": [
+    {
+      "paper_label_id": "MOCK-LBL-001",
+      "box_id": "MOCK-BOX-LAUNDRY-01",
+      "box_label": "Laundry \u2014 dryer accessories",
+      "room": "Laundry",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "assignment_status": "assigned",
+      "printed_at": "2026-11-16T13:10:00-06:00"
+    },
+    {
+      "paper_label_id": "MOCK-LBL-002",
+      "box_id": "MOCK-BOX-OFFICE-01",
+      "box_label": "Office \u2014 table lamps and small items",
+      "room": "Office",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "assignment_status": "assigned",
+      "printed_at": "2026-11-16T13:12:00-06:00"
+    },
+    {
+      "paper_label_id": "MOCK-LBL-003",
+      "box_id": "MOCK-BOX-BEDROOM-01",
+      "box_label": "Bedroom \u2014 linens and wardrobe",
+      "room": "Bedroom",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "assignment_status": "assigned",
+      "printed_at": "2026-11-16T13:14:00-06:00"
+    },
+    {
+      "paper_label_id": "MOCK-LBL-004",
+      "box_id": "MOCK-BOX-LIVING-01",
+      "box_label": "Living room \u2014 fragile ceramics",
+      "room": "Living room",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "assignment_status": "assigned",
+      "printed_at": "2026-11-16T13:16:00-06:00"
+    },
+    {
+      "paper_label_id": "MOCK-LBL-005",
+      "box_id": "MOCK-BOX-KITCHEN-01",
+      "box_label": "Kitchen \u2014 small appliances",
+      "room": "Kitchen",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "assignment_status": "assigned",
+      "printed_at": "2026-11-16T13:18:00-06:00"
+    },
+    {
+      "paper_label_id": "MOCK-LBL-006",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "box_label": "Kitchen \u2014 dish pack",
+      "room": "Kitchen",
+      "claim_number": "MOCK-CLM-2026-000417",
+      "assignment_status": "assigned",
+      "printed_at": "2026-11-16T13:20:00-06:00"
+    }
+  ],
+  "custody_events": [
+    {
+      "event_id": "MOCK-CUST-001",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "created",
+      "from_location": null,
+      "to_location": "Kitchen staging \u2014 Team Maple (MOCK)",
+      "performed_by": "Priya Castellanos (MOCK)",
+      "timestamp": "2026-11-16T11:02:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-002",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "packed",
+      "from_location": "Kitchen staging \u2014 Team Maple (MOCK)",
+      "to_location": "Kitchen staging \u2014 Team Maple (MOCK)",
+      "performed_by": "Priya Castellanos (MOCK)",
+      "timestamp": "2026-11-16T12:40:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-003",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "sealed",
+      "from_location": "Kitchen staging \u2014 Team Maple (MOCK)",
+      "to_location": "Kitchen staging \u2014 Team Maple (MOCK)",
+      "performed_by": "Priya Castellanos (MOCK)",
+      "timestamp": "2026-11-16T13:22:00-06:00",
+      "photo_proof": "photos/damaged/6379729531.jpg",
+      "notes": "Paper QR label MOCK-LBL-006 assigned and photographed."
+    },
+    {
+      "event_id": "MOCK-CUST-004",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "loaded",
+      "from_location": "Kitchen staging \u2014 Team Maple (MOCK)",
+      "to_location": "MOCK-TRUCK-001",
+      "performed_by": "Marcus Oyelaran (MOCK)",
+      "timestamp": "2026-11-16T16:05:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-005",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "delivered_to_storage",
+      "from_location": "MOCK-TRUCK-001",
+      "to_location": "Vault aisle B (MOCK)",
+      "performed_by": "Marcus Oyelaran (MOCK)",
+      "timestamp": "2026-11-16T17:20:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-006",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "sent_to_cleaning",
+      "from_location": "Vault aisle B (MOCK)",
+      "to_location": "Cleaning bay (MOCK)",
+      "performed_by": "Priya Castellanos (MOCK)",
+      "timestamp": "2026-11-18T10:45:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-007",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "returned_from_cleaning",
+      "from_location": "Cleaning bay (MOCK)",
+      "to_location": "Vault aisle B (MOCK)",
+      "performed_by": "Priya Castellanos (MOCK)",
+      "timestamp": "2026-11-19T11:50:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-008",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "staged_for_packback",
+      "from_location": "Vault aisle B (MOCK)",
+      "to_location": "Pack-back staging (MOCK)",
+      "performed_by": "Dana Whitfield (MOCK)",
+      "timestamp": "2026-11-19T15:10:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-009",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "loaded_for_return",
+      "from_location": "Pack-back staging (MOCK)",
+      "to_location": "MOCK-TRUCK-001",
+      "performed_by": "Marcus Oyelaran (MOCK)",
+      "timestamp": "2026-11-20T08:25:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-010",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "returned_to_room",
+      "from_location": "MOCK-TRUCK-001",
+      "to_location": "Kitchen",
+      "performed_by": "Dana Whitfield (MOCK)",
+      "timestamp": "2026-11-20T14:20:00-06:00",
+      "photo_proof": "photos/openimages/e916dd0b766b2f40.jpg",
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-011",
+      "box_id": "MOCK-BOX-KITCHEN-02",
+      "event_type": "reassembled",
+      "from_location": "Kitchen",
+      "to_location": "Kitchen",
+      "performed_by": "Dana Whitfield (MOCK)",
+      "timestamp": "2026-11-20T15:05:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-012",
+      "box_id": "MOCK-BOX-LAUNDRY-01",
+      "event_type": "delivered_to_storage",
+      "from_location": "MOCK-TRUCK-001",
+      "to_location": "Vault aisle B (MOCK)",
+      "performed_by": "Marcus Oyelaran (MOCK)",
+      "timestamp": "2026-11-16T17:22:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    },
+    {
+      "event_id": "MOCK-CUST-013",
+      "box_id": "MOCK-BOX-LIVING-01",
+      "event_type": "loaded_for_return",
+      "from_location": "Pack-back staging (MOCK)",
+      "to_location": "MOCK-TRUCK-001",
+      "performed_by": "Marcus Oyelaran (MOCK)",
+      "timestamp": "2026-11-20T08:15:00-06:00",
+      "photo_proof": null,
+      "notes": ""
+    }
+  ],
+  "packback": {
+    "label": "Pack-back / delivery is its own later phase. Every stage advance requires a photo; delivery to the room and final close both require the insured's signature. Licensed stills stand in for those photos.",
+    "boxes": [
+      {
+        "box_id": "MOCK-BOX-LAUNDRY-01",
+        "box_label": "Laundry \u2014 dryer accessories",
+        "paper_label_id": "MOCK-LBL-001",
+        "room": "Laundry",
+        "item_count": 1,
+        "current_status": "at_storage",
+        "advances": [],
+        "delivery_signoff": null,
+        "close_signoff": null
+      },
+      {
+        "box_id": "MOCK-BOX-OFFICE-01",
+        "box_label": "Office \u2014 table lamps and small items",
+        "paper_label_id": "MOCK-LBL-002",
+        "room": "Office",
+        "item_count": 2,
+        "current_status": "in_cleaning",
+        "advances": [
+          {
+            "to_status": "in_cleaning",
+            "photo": "photos/openimages/80a17b76041f644e.jpg",
+            "advanced_at": "2026-11-18T09:20:00-06:00",
+            "advanced_by": "Rosa Nakamura (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          }
+        ],
+        "delivery_signoff": null,
+        "close_signoff": null
+      },
+      {
+        "box_id": "MOCK-BOX-BEDROOM-01",
+        "box_label": "Bedroom \u2014 linens and wardrobe",
+        "paper_label_id": "MOCK-LBL-003",
+        "room": "Bedroom",
+        "item_count": 3,
+        "current_status": "ready_for_packback",
+        "advances": [
+          {
+            "to_status": "in_cleaning",
+            "photo": "photos/openimages/80a17b76041f644e.jpg",
+            "advanced_at": "2026-11-18T09:40:00-06:00",
+            "advanced_by": "Rosa Nakamura (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "ready_for_packback",
+            "photo": "photos/openimages/0c9b2fa4f623f229.jpg",
+            "advanced_at": "2026-11-19T11:05:00-06:00",
+            "advanced_by": "Priya Castellanos (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          }
+        ],
+        "delivery_signoff": null,
+        "close_signoff": null
+      },
+      {
+        "box_id": "MOCK-BOX-LIVING-01",
+        "box_label": "Living room \u2014 fragile ceramics",
+        "paper_label_id": "MOCK-LBL-004",
+        "room": "Living room",
+        "item_count": 4,
+        "current_status": "loaded_for_return",
+        "advances": [
+          {
+            "to_status": "in_cleaning",
+            "photo": "photos/openimages/80a17b76041f644e.jpg",
+            "advanced_at": "2026-11-18T10:10:00-06:00",
+            "advanced_by": "Theo Lindqvist (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "ready_for_packback",
+            "photo": "photos/openimages/0c9b2fa4f623f229.jpg",
+            "advanced_at": "2026-11-19T11:20:00-06:00",
+            "advanced_by": "Priya Castellanos (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "loaded_for_return",
+            "photo": "photos/damaged/8304364831.jpg",
+            "advanced_at": "2026-11-20T08:15:00-06:00",
+            "advanced_by": "Marcus Oyelaran (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          }
+        ],
+        "delivery_signoff": null,
+        "close_signoff": null
+      },
+      {
+        "box_id": "MOCK-BOX-KITCHEN-01",
+        "box_label": "Kitchen \u2014 small appliances",
+        "paper_label_id": "MOCK-LBL-005",
+        "room": "Kitchen",
+        "item_count": 3,
+        "current_status": "returned_to_room",
+        "advances": [
+          {
+            "to_status": "in_cleaning",
+            "photo": "photos/openimages/80a17b76041f644e.jpg",
+            "advanced_at": "2026-11-18T10:30:00-06:00",
+            "advanced_by": "Priya Castellanos (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "ready_for_packback",
+            "photo": "photos/openimages/0c9b2fa4f623f229.jpg",
+            "advanced_at": "2026-11-19T11:40:00-06:00",
+            "advanced_by": "Priya Castellanos (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "loaded_for_return",
+            "photo": "photos/damaged/8304364831.jpg",
+            "advanced_at": "2026-11-20T08:20:00-06:00",
+            "advanced_by": "Marcus Oyelaran (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "returned_to_room",
+            "photo": "photos/openimages/e916dd0b766b2f40.jpg",
+            "advanced_at": "2026-11-20T14:10:00-06:00",
+            "advanced_by": "Dana Whitfield (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          }
+        ],
+        "delivery_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-20T14:16:00-06:00",
+          "method": "MOCK SignaturePad"
+        },
+        "close_signoff": {
+          "status": "pending",
+          "signer": "",
+          "signed_at": null,
+          "method": "MOCK SignaturePad"
+        }
+      },
+      {
+        "box_id": "MOCK-BOX-KITCHEN-02",
+        "box_label": "Kitchen \u2014 dish pack",
+        "paper_label_id": "MOCK-LBL-006",
+        "room": "Kitchen",
+        "item_count": 4,
+        "current_status": "closed",
+        "advances": [
+          {
+            "to_status": "in_cleaning",
+            "photo": "photos/openimages/80a17b76041f644e.jpg",
+            "advanced_at": "2026-11-18T10:45:00-06:00",
+            "advanced_by": "Priya Castellanos (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "ready_for_packback",
+            "photo": "photos/openimages/0c9b2fa4f623f229.jpg",
+            "advanced_at": "2026-11-19T11:50:00-06:00",
+            "advanced_by": "Priya Castellanos (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "loaded_for_return",
+            "photo": "photos/damaged/8304364831.jpg",
+            "advanced_at": "2026-11-20T08:25:00-06:00",
+            "advanced_by": "Marcus Oyelaran (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "returned_to_room",
+            "photo": "photos/openimages/e916dd0b766b2f40.jpg",
+            "advanced_at": "2026-11-20T14:20:00-06:00",
+            "advanced_by": "Dana Whitfield (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          },
+          {
+            "to_status": "closed",
+            "photo": "photos/openimages/6c582f286b611dbb.jpg",
+            "advanced_at": "2026-11-20T15:05:00-06:00",
+            "advanced_by": "Dana Whitfield (MOCK)",
+            "photo_note": "Licensed CC BY 2.0 sample still standing in for a pack-back stage photo. Not a photo of a real delivery or storage visit."
+          }
+        ],
+        "delivery_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-20T14:26:00-06:00",
+          "method": "MOCK SignaturePad"
+        },
+        "close_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-20T15:08:00-06:00",
+          "method": "MOCK SignaturePad"
+        }
+      }
+    ]
+  },
+  "consent_packet": {
+    "entries": [
+      {
+        "authorization_type": "work",
+        "label": "Work Authorization",
+        "description": "Required before packout begins.",
+        "insured_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-14T13:00:00-06:00",
+          "method": "MOCK SignaturePad"
+        }
+      },
+      {
+        "authorization_type": "packout",
+        "label": "Packout Authorization",
+        "description": "Client authorizes contents removal from the loss site.",
+        "insured_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-14T13:04:00-06:00",
+          "method": "MOCK SignaturePad"
+        }
+      },
+      {
+        "authorization_type": "discard",
+        "label": "Discard Authorization",
+        "description": "Required before any discard/non-packout item is disposed.",
+        "insured_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-14T13:10:00-06:00",
+          "method": "MOCK SignaturePad"
+        }
+      },
+      {
+        "authorization_type": "offsite_storage",
+        "label": "Offsite Storage Authorization",
+        "description": "Required before boxes/items are moved offsite.",
+        "insured_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-14T13:12:00-06:00",
+          "method": "MOCK SignaturePad"
+        }
+      },
+      {
+        "authorization_type": "final_signoff",
+        "label": "Final Review / Completion Signoff",
+        "description": "Final review and project completion signoff.",
+        "insured_signoff": {
+          "status": "signed",
+          "signer": "Jordan Ellery (MOCK)",
+          "signed_at": "2026-11-20T15:12:00-06:00",
+          "method": "MOCK SignaturePad"
+        }
+      }
+    ],
+    "send_to_carrier": {
+      "sent": true,
+      "sent_at": "2026-11-14T15:40:00-06:00",
+      "sent_to": "Avery Quinlan (MOCK), adjuster@example-mutual.example.com",
+      "subject": "MOCK consent packet for MOCK-CLM-2026-000417",
+      "method": "MOCK recorded send",
+      "confirmation_id": "MOCK-SEND-001",
+      "live_mailbox": false,
+      "notes": "Recorded send-to-carrier only. There is no live mailbox, and this is not a legal e-sign delivery."
+    },
+    "carrier_rules": {
+      "profile": "Residential contents, standard (MOCK)",
+      "note": "These carrier rules are shown for the crew. They are never auto-applied to inventory, takeoff counts, pack-back stages, or the export.",
+      "auto_applied": false
+    }
+  },
+  "estimate_plan": {
+    "label": "Estimate plan only. Not a live vendor order, reservation, or dispatch.",
+    "source": "Approved room-scan materials_needed totals from the recorded muse-ember-1.0 draft in data/gate2-run/lovable-flow-results.json, replayed in this fixture.",
+    "vendor_order": false,
+    "supplies": {
+      "boxes": 7,
+      "wrap": 8,
+      "picture_boxes": 1,
+      "wardrobe_boxes": 1,
+      "dish_packs": 3,
+      "tools": [
+        "bubble wrap",
+        "furniture blankets",
+        "furniture dolly",
+        "packing paper",
+        "tape"
+      ]
+    },
+    "trucks": [
+      {
+        "id": "MOCK-TRUCK-001",
+        "type": "26-foot box truck (MOCK)",
+        "purpose": "Packout load from the loss site to storage, and the later pack-back return",
+        "estimate_note": "Estimate only: one truck for about 12 cartons plus wrap and pad-wrapped furniture. Not a reserved or dispatched vehicle."
+      }
+    ],
+    "storage": [
+      {
+        "id": "MOCK-STOR-001",
+        "name": "Vault aisle B (MOCK)",
+        "aisle": "B",
+        "pallet_positions": 2,
+        "estimate_note": "Estimate only: about 2 pallet position(s) for the approved carton counts. Not a reserved vault."
+      }
+    ]
+  },
+  "export_preview": [
+    {
+      "id": "item-001",
+      "room": "Living room",
+      "description": "Table lamp, ceramic base, fabric shade (MOCK draft)",
+      "internal_note": "Crew only: confirm shade color with the insured before boxing a replacement.",
+      "product_link": "https://example.com/pricing/lamp",
+      "product_store": "Example Home (MOCK)",
+      "product_price": "49.99",
+      "paid_or_sponsored": false
+    },
+    {
+      "id": "item-003",
+      "room": "Living room",
+      "description": "Ceramic vase, medium (MOCK draft)",
+      "internal_note": "Crew only: wrap separately from the lamps.",
+      "product_link": null,
+      "product_store": null,
+      "product_price": null,
+      "paid_or_sponsored": false
+    },
+    {
+      "id": "item-007",
+      "room": "Living room",
+      "description": "Computer keyboard (MOCK draft)",
+      "internal_note": null,
+      "product_link": "https://example.com/pricing/keyboard",
+      "product_store": "Example Office (MOCK)",
+      "product_price": "29.00",
+      "paid_or_sponsored": false
+    }
+  ]
 }
