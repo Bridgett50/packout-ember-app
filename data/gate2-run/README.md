@@ -1,13 +1,14 @@
 # Gate 2 auditable export (committed)
 
 These files are a scrubbed export of the owner live `muse-ember-1.0` ledger. Gate 2 runs were on Nov 25, 2026 (CT). Later product-lookup calls are included so this folder matches the current ledger totals.
-The machine-local `trace/ledger.jsonl` and `trace/runs/` stay gitignored. Cite the files in this folder when quoting measured results. Use only the figures in summary.json and ledger.csv.
+The machine-local `trace/ledger.jsonl` and `trace/runs/` stay gitignored. Cite the files in this folder when quoting measured results. Use the figures in summary.json and ledger.csv for the 147-call export. Later Job/Run/Review room-scan and packout-day calls are recorded in lovable-flow-results.json and were not written into summary.json.
 
 Current totals (from this export): 147 ledger rows, measured usage $0.056743996, reservation floor $0.223866813, flags usage_missing 0, usage_suspect 0, send_failed 1.
 
 - `ledger.csv` — one row per call. `cost_usd` is the reservation-floor charge. `measured_usd_from_usage` is computed from returned tokens at Meta's published rates and is the figure to use for unit cost.
 - `summary.json` — call counts, flags, token totals, spend.
 - `holdout-results.json` — 118-photo item-type predictions, primary and any-correct-label scores, and misses.
+- `lovable-flow-results.json` — two recorded `muse-ember-1.0` calls on Nov 27, 2026 (CT) for the Job/Run/Review rebuild: room-scan materials_needed and packout-day compare. This-run measured usage $0.0010949. These rows are also in the machine-local ledger, but they were not added to the 147-call summary.json totals.
 - `scale-results.json` — 200-photo scale run (168 item photos + 32 room-damage photos): timing, measured unit cost, frozen item-label scores and misses, and the room-damage four-type and merged Water/Flood rescore.
 - `tune-results.json` — 50-photo tune-split score (not the holdout headline).
 - `selfcheck-summary.json` — Feature B disagreement count.

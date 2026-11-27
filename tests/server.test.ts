@@ -112,7 +112,12 @@ test("GET /api/ops serves the MOCK intake, materials, placards, and staging fixt
   assert.equal(ops.intake.status, "confirmed");
   assert.ok(ops.intake.confirmations.every((row: { confirmed: boolean }) => row.confirmed === true));
   assert.equal(ops.materials.rooms.length, 5);
-  assert.equal(ops.materials.totals.boxes, 40);
+  const summedBoxes = ops.materials.rooms.reduce((n: number, r: { materials_needed: { boxes: number } }) => n + r.materials_needed.boxes, 0);
+  assert.equal(ops.materials.totals.boxes, summedBoxes);
+  assert.equal(ops.exterior.address_verification.gps_is_fictional, true);
+  assert.equal(ops.exterior.photos.length, 6);
+  assert.ok(ops.discard_hold.insured_signoff.status === "signed" && ops.discard_hold.carrier_signoff.status === "signed");
+  assert.ok(ops.packout_day_match.flags.length >= 1);
   assert.equal(ops.placards.length, 5);
   for (const p of ops.placards) {
     assert.equal(p.on_record, true);

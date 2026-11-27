@@ -115,108 +115,111 @@
   "materials": {
     "status": "approved",
     "approved_by": "Dana Whitfield (MOCK)",
-    "approved_at": "2026-11-14T12:40:00-06:00",
-    "source": "MOCK fixture draft pending a recorded muse-ember-1.0 room-scan call. Approved by a person only after that live draft is saved. Not a live vendor order.",
+    "approved_at": "2026-11-27T14:50:00-06:00",
+    "source": "Recorded muse-ember-1.0 room-scan draft on licensed CC BY 2.0 stills (response resp_6b09eb9fc9e8280cd4ec40a2, measured $0.000663 of a $0.001095 two-call run). Then approved by Dana Whitfield (MOCK). Counts are a person-approved estimate, not a live vendor order.",
     "rooms": [
       {
         "room": "Kitchen",
-        "contents": "Kitchen contents in the sample drafts include dishware and nearby appliances from the licensed intake photos. (MOCK)",
-        "condition": "Sample drafts note kitchen items after a kitchen fire; a person still reviews every line. (MOCK)",
+        "contents": "Countertop microwave oven (Quasar) and built-in wall oven (Miele) with digital controls.",
+        "condition": "Microwave illuminated during operation; built-in oven appears intact with no visible damage.",
         "materials_needed": {
-          "boxes": 8,
-          "wrap": 2,
+          "boxes": 2,
+          "dish_packs": 0,
+          "labor_or_vendor": "Estimate: 1 packer, appliance handling",
           "picture_boxes": 0,
-          "wardrobe_boxes": 0,
-          "dish_packs": 4,
           "tools": [
-            "tape gun",
-            "packing paper",
-            "box cutter"
+            "tape",
+            "bubble wrap",
+            "furniture dolly"
           ],
-          "labor_or_vendor": "Kitchen pack crew; dish packer (MOCK)"
+          "wardrobe_boxes": 0,
+          "wrap": 2
         },
         "status": "approved"
       },
       {
         "room": "Living room",
-        "contents": "Living room contents in the sample drafts include a sectional couch, lamps, tables, and framed pieces from the licensed intake photos. (MOCK)",
-        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "contents": "Light blue sectional sofa with throw pillows, nesting tables, floor lamp, framed wall art, TV with remote, carpet; and ceramic pottery, pitchers, jugs, mugs, bowls and vases on shelves and a table.",
+        "condition": "Sofa, pillows, pottery and ceramics appear intact with no visible breakage in stills; items on shelves and table.",
         "materials_needed": {
-          "boxes": 12,
-          "wrap": 4,
-          "picture_boxes": 6,
-          "wardrobe_boxes": 0,
-          "dish_packs": 0,
+          "boxes": 1,
+          "dish_packs": 3,
+          "labor_or_vendor": "Estimate: 2 packers, fragile ceramics handling",
+          "picture_boxes": 1,
           "tools": [
-            "tape gun",
-            "furniture pads",
-            "picture box kit"
+            "tape",
+            "bubble wrap",
+            "packing paper",
+            "furniture dolly"
           ],
-          "labor_or_vendor": "Living room pack crew; two-person lift for large furniture (MOCK)"
+          "wardrobe_boxes": 0,
+          "wrap": 4
         },
         "status": "approved"
       },
       {
         "room": "Bedroom",
-        "contents": "Bedroom contents in the sample drafts include a bed, clothing storage, and smaller personal items from the licensed intake photos. (MOCK)",
-        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "contents": "Bed with dark headboard, gray bedding and pillows; single bed with beige bedding and bolster pillows, white dresser with drawers, built-in shelving, curtains and door.",
+        "condition": "Bedding wrinkled but intact; no visible damage to headboard, mattress or built-in furniture.",
         "materials_needed": {
-          "boxes": 6,
-          "wrap": 2,
-          "picture_boxes": 1,
-          "wardrobe_boxes": 3,
+          "boxes": 2,
           "dish_packs": 0,
+          "labor_or_vendor": "Estimate: 2 packers, linen and furniture handling",
+          "picture_boxes": 0,
           "tools": [
-            "tape gun",
-            "wardrobe bar"
+            "tape",
+            "furniture blankets",
+            "furniture dolly"
           ],
-          "labor_or_vendor": "Bedroom pack crew (MOCK)"
+          "wardrobe_boxes": 1,
+          "wrap": 1
         },
         "status": "approved"
       },
       {
         "room": "Office",
-        "contents": "Office contents in the sample drafts include desks, electronics, and boxed records from the licensed intake photos. (MOCK)",
-        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "contents": "Tan upholstered loveseat with patterned throw pillow and throw blanket, dark wood side table with small decorative items, table lamp, potted plant, shutters, brick fireplace and area rug.",
+        "condition": "Loveseat, side table, lamp and plant appear intact; no visible damage.",
         "materials_needed": {
-          "boxes": 10,
-          "wrap": 2,
-          "picture_boxes": 0,
-          "wardrobe_boxes": 0,
+          "boxes": 1,
           "dish_packs": 0,
+          "labor_or_vendor": "Estimate: 1-2 packers, furniture handling",
+          "picture_boxes": 0,
           "tools": [
-            "tape gun",
-            "cable ties"
+            "tape",
+            "furniture blankets",
+            "furniture dolly"
           ],
-          "labor_or_vendor": "Office pack crew (MOCK)"
+          "wardrobe_boxes": 0,
+          "wrap": 1
         },
         "status": "approved"
       },
       {
         "room": "Laundry",
-        "contents": "Laundry contents in the sample drafts include appliances and adjacent supplies from the licensed intake photos. (MOCK)",
-        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "contents": "Front-load commercial tumble dryer (number 4, IPSO CD165) containing clothes.",
+        "condition": "Commercial dryer with clothes visible inside drum; machine exterior intact.",
         "materials_needed": {
-          "boxes": 4,
-          "wrap": 1,
-          "picture_boxes": 0,
-          "wardrobe_boxes": 0,
+          "boxes": 1,
           "dish_packs": 0,
+          "labor_or_vendor": "Estimate: 1 packer, appliance handling",
+          "picture_boxes": 0,
           "tools": [
-            "tape gun",
-            "appliance straps"
+            "tape",
+            "furniture dolly"
           ],
-          "labor_or_vendor": "Appliance crew (MOCK)"
+          "wardrobe_boxes": 0,
+          "wrap": 0
         },
         "status": "approved"
       }
     ],
     "totals": {
-      "boxes": 40,
-      "wrap": 11,
-      "picture_boxes": 7,
-      "wardrobe_boxes": 3,
-      "dish_packs": 4
+      "boxes": 7,
+      "wrap": 8,
+      "picture_boxes": 1,
+      "wardrobe_boxes": 1,
+      "dish_packs": 3
     }
   },
   "placards": [
@@ -404,14 +407,14 @@
   },
   "packout_day_match": {
     "label": "Packout-day check against the initial inspection stills. Licensed sample stills standing in for two walks, not two visits to a real house.",
-    "source": "MOCK flags pending a recorded muse-ember-1.0 compare call.",
+    "source": "Recorded muse-ember-1.0 compare of inspection vs later licensed stills (response resp_6b09eba17407046286cf437f, measured $0.000432 of a $0.001095 two-call run). Flags are shown as returned, including when the later still does not match the intended pair. A person has not yet accepted or rejected each flag. Licensed sample stills standing in for two walks, not two visits to a real house.",
     "flags": [
       {
         "id": "MOCK-FLAG-LIVING-001",
         "room": "Living room",
         "flag": "moved",
-        "summary": "A couch appears in a different setting than the inspection still.",
-        "reason": "Placeholder flag; replaced after the live muse-ember-1.0 compare.",
+        "summary": "Furniture and room layout do not match between stills.",
+        "reason": "Inspection shows a teal sectional sofa with orange and yellow cushions and a floor lamp; packout shows a tan loveseat, side table, plant, and brick fireplace with no matching furniture or layout.",
         "inspection_photo": "photos/openimages/e916dd0b766b2f40.jpg",
         "packout_photo": "photos/openimages/571e87b93aecab33.jpg",
         "status": "draft"
@@ -419,9 +422,9 @@
       {
         "id": "MOCK-FLAG-BEDROOM-001",
         "room": "Bedroom",
-        "flag": "matches_inspection",
-        "summary": "A bed is still in the bedroom stills.",
-        "reason": "Placeholder flag; replaced after the live muse-ember-1.0 compare.",
+        "flag": "moved",
+        "summary": "Bed and room contents do not match between stills.",
+        "reason": "Inspection shows a close view of a bed with black headboard and grey bedding; packout shows a colorful room with a single built-in bed, white drawers, and orange shelf with no matching bed or layout.",
         "inspection_photo": "photos/openimages/6c582f286b611dbb.jpg",
         "packout_photo": "photos/openimages/15f0965b63397a40.jpg",
         "status": "draft"
@@ -429,9 +432,9 @@
       {
         "id": "MOCK-FLAG-KITCHEN-001",
         "room": "Kitchen",
-        "flag": "newly_damaged",
-        "summary": "The later kitchen still may show new damage relative to the inspection still.",
-        "reason": "Placeholder flag; replaced after the live muse-ember-1.0 compare.",
+        "flag": "needs_closer_look",
+        "summary": "Packout floor damage is visible but inspection still does not show the floor.",
+        "reason": "Inspection shows only a close-up of a microwave with no floor visible; packout shows a parquet floor with dark staining, so the floor cannot be compared to the inspection still.",
         "inspection_photo": "photos/openimages/1c638bccdd166c99.jpg",
         "packout_photo": "photos/damaged/8305411748.jpg",
         "status": "draft"
