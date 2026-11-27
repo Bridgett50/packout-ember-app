@@ -130,7 +130,7 @@ test("an injected Serper hit is auto-accepted only after https, price, and a liv
   assert.equal(match.link_resolution, "direct");
   assert.equal(match.live_check?.ok, true);
   assert.equal(match.pick_reason, "Same kind of table lamp with a listed price.");
-  assert.equal(productMatchLabel(match), "Auto-matched");
+  assert.equal(productMatchLabel(match), "Auto-matched: similar item");
   assert.equal(isExportableMatch(match), true);
 });
 
@@ -221,7 +221,8 @@ test("line approval does not change an auto-accepted match, and the export carri
   assert.equal(share[0].product_link, serperCandidate.link_url);
   assert.equal(share[0].product_price, "$49.99");
   assert.equal(share[0].product_store, "Example Lighting Co");
-  assert.equal(share[0].match_label, "Auto-matched");
+  assert.equal(share[0].match_label, "Auto-matched: similar item");
+  assert.equal(share[0].match_reason, "Closest table lamp.");
   const csv = toCsv(r.exportRows([item], []));
   assert.match(csv, /,status,box_id,product_name,/);
   assert.match(csv, /store\.example\.com\/lamps\/white-ceramic-table-lamp/);
@@ -548,7 +549,7 @@ test("a resolved store URL is auto-accepted only when it is a same-store product
   });
   assert.equal(accepted.status, "auto_accepted");
   assert.equal(accepted.link_url, "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp/338696179");
-  assert.equal(productMatchLabel(accepted), "Auto-matched");
+  assert.equal(productMatchLabel(accepted), "Auto-matched: similar item");
 });
 
 test("a line with no usable link stays unmatched", async () => {

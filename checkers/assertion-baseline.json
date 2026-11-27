@@ -1,16 +1,16 @@
 {
   "files": {
     "tests/check-integrity.test.ts": 27,
-    "tests/contents-import.test.ts": 100,
+    "tests/contents-import.test.ts": 101,
     "tests/core.test.ts": 33,
     "tests/draft-validate.test.ts": 31,
     "tests/pack-tools.test.ts": 14,
     "tests/pack-turn.test.ts": 29,
-    "tests/product-match.test.ts": 163,
+    "tests/product-match.test.ts": 164,
     "tests/review.test.ts": 80,
     "tests/score.test.ts": 47,
     "tests/server.test.ts": 29,
-    "tests/share.test.ts": 37,
+    "tests/share.test.ts": 39,
     "tests/spend.test.ts": 135
   },
   "human_go": [

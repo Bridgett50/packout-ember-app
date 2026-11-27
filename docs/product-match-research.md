@@ -18,7 +18,7 @@ Live lookup, when `PRODUCT_LOOKUP=serper` or `live` and `SERPER_API_KEY` is set,
 2. Serper Shopping (`POST https://google.serper.dev/shopping`) returns the top 5 results.
 3. Muse Ember picks one result in a text-only call, with a reason.
 4. Code checks for an https link and a numeric price, resolves a Google redirect when Serper returns one (and records which), does one live page check, and saves source, price, and a price-as-of timestamp.
-5. A passing match is auto-accepted with an Auto-matched label. A rejection triggers a new lookup. Edit history is kept.
+5. A passing match is auto-accepted with an "Auto-matched: similar item" label, and Ember's match reason is shown next to it. The label means a similar replacement, not a claim that the exact item was found. A rejection triggers a new lookup. Edit history is kept.
 6. When there is no match, the UI shows "No store match yet, add a link" and cost stays blank. The app never invents a product, link, or price.
 
 An optional Best Buy Products API adapter runs only when `BESTBUY_API_KEY` is set and is skipped when unset. When it is enabled, the UI shows the Best Buy logo and does not keep Best Buy prices longer than 72 hours (Best Buy API terms, https://developer.bestbuy.com/legal). Serper results are attributed as "Results via Serper (Google Shopping)".
@@ -114,7 +114,7 @@ Use a three-layer matcher, in this order:
 
 2. **Documented live lookup, off by default.** A pluggable client can call UPCitemdb's free trial search/lookup, and barcode-only Open Products Facts, when a human turns that path on. Tests cover it with a fake `fetch`. Default replay, checkers, and this $0 session do not call those APIs. If they ever run, we stay inside published rate limits, send a real User-Agent, and record the merchant, price, date, and whether the link is a direct page or a redirect.
 
-3. **Human override.** Auto-accept the first match (owner Go, t2152u). The reviewer may edit fields, paste a manual https URL, or reject. A rejection runs the matcher again, skipping the rejected URL, or accepts a manual URL. Every step is stored in an edit history. Auto-accepted matches are labeled "Auto-matched" and flow into the CSV, the official-template workbook's Important Information, and the tokenized adjuster share link.
+3. **Human override.** Auto-accept the first match (owner Go, t2152u). The reviewer may edit fields, paste a manual https URL, or reject. A rejection runs the matcher again, skipping the rejected URL, or accepts a manual URL. Every step is stored in an edit history. Auto-accepted matches are labeled "Auto-matched: similar item" and flow into the CSV, the companion Product Links report, and the tokenized adjuster share link, with Ember's reason shown next to the label.
 
 We are not copying Homebox, Grocy, or Snipe-IT code (AGPL in two of those cases, and the MIT grocery app does not do retailer search). We are using the same *kind* of design Homebox uses: talk only to documented APIs or to our own catalog, never scrape a store results page.
 

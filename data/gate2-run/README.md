@@ -1,7 +1,9 @@
 # Gate 2 auditable export (committed)
 
-These files are a scrubbed export of the Nov 25, 2026 (CT) owner live `muse-ember-1.0` runs.
-The machine-local `trace/ledger.jsonl` and `trace/runs/` stay gitignored. Cite the files in this folder when quoting measured results.
+These files are a scrubbed export of the owner live `muse-ember-1.0` ledger. Gate 2 runs were on Nov 25, 2026 (CT). Later product-lookup calls are included so this folder matches the current ledger totals.
+The machine-local `trace/ledger.jsonl` and `trace/runs/` stay gitignored. Cite the files in this folder when quoting measured results. Use only the figures in summary.json and ledger.csv.
+
+Current totals (from this export): 122 ledger rows, measured usage $0.038270896, reservation floor $0.136808812, flags usage_missing 0, usage_suspect 0, send_failed 1.
 
 - `ledger.csv` — one row per call. `cost_usd` is the reservation-floor charge. `measured_usd_from_usage` is computed from returned tokens at Meta's published rates and is the figure to use for unit cost.
 - `summary.json` — call counts, flags, token totals, spend.

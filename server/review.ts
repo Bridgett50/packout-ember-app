@@ -178,6 +178,7 @@ export class ReviewState {
     photo: string;
     link_kind: string;
     match_label: string;
+    match_reason: string;
     auto_matched: boolean;
   })[] {
     return items
@@ -193,6 +194,7 @@ export class ReviewState {
           photo: String(i.photo ?? ""),
           link_kind: match.link_kind,
           match_label: productMatchLabel(match),
+          match_reason: match.pick_reason ?? "",
           auto_matched: match.auto_matched,
           ...exported,
         };
