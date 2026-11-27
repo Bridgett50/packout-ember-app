@@ -19,6 +19,7 @@ import {
   productMatchLabel,
   unmatchedMatch,
 } from "../server/product-match.ts";
+import { parsePickPayload } from "../server/product-ember.ts";
 import {
   parseSerperShopping,
   parseBestBuyProducts,
@@ -143,6 +144,34 @@ test("a failed live check or a missing price leaves the line unmatched", async (
     liveCheck: passingCheck,
   });
   assert.equal(noPrice.status, "unmatched");
+});
+
+test("a failed live check retries the remaining candidates once", async () => {
+  const second = {
+    ...serperCandidate,
+    product_name: "Backup ceramic lamp",
+    store: "Backup Lighting",
+    link_url: "https://store.example.com/lamps/backup-ceramic-lamp",
+    raw_link: "https://store.example.com/lamps/backup-ceramic-lamp",
+    price: "$39.00",
+    price_value: 39,
+  };
+  const match = await lookupProductMatch(item, {
+    candidates: [serperCandidate, second],
+    pick: (rows) => ({ candidate: rows[0], reason: "First available." }),
+    liveCheck: (url) => ({
+      ok: url.includes("backup-ceramic-lamp"),
+      status: url.includes("backup-ceramic-lamp") ? 200 : 500,
+      final_url: url,
+      redirected_from_google: false,
+      at: "2026-11-27T17:00:00.000Z",
+    }),
+  });
+  assert.equal(match.status, "auto_accepted");
+  assert.equal(match.product_name, "Backup ceramic lamp");
+  assert.equal(match.store, "Backup Lighting");
+  assert.equal(match.price, "$39.00");
+  assert.equal(match.live_check?.ok, true);
 });
 
 test("javascript and other non-https links are rejected", () => {
@@ -433,4 +462,17 @@ test("a Google Shopping viewer URL is resolved to a store page through Serper se
     allowLive: true,
   });
   assert.equal(leftover.status, "unmatched");
+});
+
+test("parsePickPayload reads a 1-based index and ignores surrounding text", () => {
+  const rows = [
+    { ...serperCandidate, product_name: "One" },
+    { ...serperCandidate, product_name: "Two" },
+  ];
+  const wrapped = parsePickPayload('Here is the pick:\n{"index": 2, "reason": "Closer match."}\n', rows);
+  assert.equal(wrapped?.index, 2);
+  assert.equal(wrapped?.candidate.product_name, "Two");
+  assert.equal(wrapped?.reason, "Closer match.");
+  assert.equal(parsePickPayload('{"index": 0, "reason": "None fit."}', rows), null);
+  assert.equal(parsePickPayload("{", rows), null);
 });

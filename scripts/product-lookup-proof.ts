@@ -19,13 +19,20 @@ const PROOF_IDS = [
   "571e87b93aecab33",
 ] as const;
 
-const SECRET_PATH = "/home/box/.secrets/serper_api_key";
-const OUT_PATH = "data/proof/product-lookup-2026-11-27.json";
+const SERPER_SECRET_PATH = "/home/box/.secrets/serper_api_key";
+const MODEL_SECRET_PATH = "/home/box/.secrets/meta_model_api_key";
+const OUT_PATH = "data/proof/product-lookup-ember-2026-11-27.json";
+const RUN_CAP_USD = 0.50;
 
-function loadSerperKey(): string {
-  const existing = (process.env.SERPER_API_KEY ?? "").trim();
+function loadSecret(envName: string, filePath: string): string {
+  const existing = (process.env[envName] ?? "").trim();
   if (existing) return existing;
-  return readFileSync(SECRET_PATH, "utf8").trim();
+  return readFileSync(filePath, "utf8").trim();
+}
+
+function isBillingHalt(error: unknown): boolean {
+  const raw = error instanceof Error ? error.message : String(error);
+  return /\b401\b|\b402\b|unauthorized|payment required|insufficient credits|billing|quota|credit card/i.test(raw);
 }
 
 function redact(value: unknown): unknown {
@@ -47,47 +54,67 @@ const ITEMS: Record<string, { category: string; description: string; item_id: st
 };
 
 async function main() {
-  const key = loadSerperKey();
-  if (key.length < 20) throw new Error("SERPER_API_KEY is missing or too short");
-  process.env.SERPER_API_KEY = key;
+  const serperKey = loadSecret("SERPER_API_KEY", SERPER_SECRET_PATH);
+  const modelKey = loadSecret("MODEL_API_KEY", MODEL_SECRET_PATH);
+  if (serperKey.length < 20) throw new Error("SERPER_API_KEY is missing or too short");
+  if (modelKey.length < 20) throw new Error("MODEL_API_KEY is missing or too short");
+  process.env.SERPER_API_KEY = serperKey;
   process.env.PRODUCT_LOOKUP = "serper";
   process.env.APP_MODE = process.env.APP_MODE === "live-demo" ? "live-demo" : "private";
   process.env.EMBER_LIVE_ENABLED = "yes";
   process.env.SERPER_CREDIT_LOG = process.env.SERPER_CREDIT_LOG || "trace/serper-ledger.jsonl";
 
   const settings = readSettings();
-  if (!settings.hasKey) throw new Error("MODEL_API_KEY is not set; cannot run the Muse Ember phrase or pick calls");
   const ledger = new Ledger(settings.ledgerPath);
   const spentBefore = ledger.totalUsd();
+  const callsBefore = ledger.entries().length;
   const creditsBefore = countSerperCredits();
   const ember = new EmberClient({
     mode: settings.mode === "replay" ? "private" : settings.mode,
     liveEnabled: true,
     hasPasscode: settings.hasPasscode,
-    apiKey: process.env.MODEL_API_KEY,
+    apiKey: modelKey,
     apiBase: settings.apiBase || DEFAULT_API_BASE,
     ledger,
   });
 
   const matches: Record<string, ProductMatch> = {};
   const rows: Record<string, unknown>[] = [];
+  const only = (process.env.PROOF_ONLY_IDS ?? "").split(/[\s,]+/).filter(Boolean);
+  const photoIds = only.length ? only : [...PROOF_IDS];
 
-  for (const photoId of PROOF_IDS) {
+  let halted: string | null = null;
+  for (const photoId of photoIds) {
+    const spentSoFar = ledger.totalUsd() - spentBefore;
+    if (spentSoFar >= RUN_CAP_USD) {
+      halted = `This-run cap: spent $${spentSoFar.toFixed(4)} of the $${RUN_CAP_USD.toFixed(2)} run cap. Stopped before the next photo.`;
+      break;
+    }
     const meta = ITEMS[photoId];
     const item = { category: meta.category, description: meta.description, brand: null, model: null };
     const candidates: ShoppingCandidate[] = [];
     let phrase = "";
-    const match = await lookupProductMatch(item, {
+    let match: ProductMatch;
+    try {
+    match = await lookupProductMatch(item, {
       allowLive: true,
       fetchImpl: fetch,
       ember,
       env: process.env,
       pick: async (found) => {
-        candidates.push(...found);
+        if (candidates.length === 0) candidates.push(...found);
         const picked = await (await import("../server/product-ember.ts")).emberPickCandidate(item, found, ember);
         return picked ? { candidate: picked.candidate, reason: picked.reason } : null;
       },
     });
+    } catch (error) {
+      const safe = redact(error instanceof Error ? error.message : String(error));
+      if (isBillingHalt(error)) {
+        halted = `Stopped at once on a billing or auth error: ${String(safe)}`;
+        break;
+      }
+      throw new Error(`Lookup failed for ${photoId}: ${String(safe)}`);
+    }
     phrase = match.search_phrase || "";
     matches[meta.item_id] = match;
     rows.push({
@@ -120,7 +147,25 @@ async function main() {
     });
   }
 
+  if (only.length) {
+    try {
+      const prev = JSON.parse(readFileSync(OUT_PATH, "utf8")) as { rows?: Record<string, unknown>[]; matches?: Record<string, ProductMatch> };
+      const rowByPhoto = new Map((prev.rows ?? []).map((row) => [String(row.photo_id), row]));
+      for (const row of rows) rowByPhoto.set(String(row.photo_id), row);
+      rows.length = 0;
+      for (const id of PROOF_IDS) {
+        const row = rowByPhoto.get(id);
+        if (row) rows.push(row);
+      }
+      const fresh = { ...matches };
+      Object.assign(matches, prev.matches ?? {}, fresh);
+    } catch {
+      // first write
+    }
+  }
+
   const spentAfter = ledger.totalUsd();
+  const callsAfter = ledger.entries().length;
   const creditsAfter = countSerperCredits();
   const payload = {
     generated_at: new Date().toISOString(),
@@ -129,9 +174,14 @@ async function main() {
     attribution: "Results via Serper (Google Shopping)",
     split: "tune",
     holdout_used: false,
+    halted,
+    run_cap_usd: RUN_CAP_USD,
     serper_credits_before: creditsBefore,
     serper_credits_after: creditsAfter,
     serper_credits_used: creditsAfter - creditsBefore,
+    ember_calls_before: callsBefore,
+    ember_calls_after: callsAfter,
+    ember_calls_this_run: callsAfter - callsBefore,
     ember_spent_usd_before: spentBefore,
     ember_spent_usd_after: spentAfter,
     ember_spent_usd_delta: Number((spentAfter - spentBefore).toFixed(8)),
@@ -142,20 +192,34 @@ async function main() {
   writeFileSync(OUT_PATH, `${JSON.stringify(redact(payload), null, 2)}\n`);
   const summary = rows.map((row) => ({
     item: row.category,
+    photo_id: row.photo_id,
+    search_phrase: row.search_phrase,
     status: row.status,
+    product_name: row.product_name,
     store: row.store,
     price: row.price,
+    pick_reason: row.pick_reason,
     live_check: (row.live_check as { ok?: boolean; status?: number } | undefined)?.ok,
     live_status: (row.live_check as { status?: number } | undefined)?.status,
     link: row.link,
   }));
   console.log(JSON.stringify({
     wrote: OUT_PATH,
+    halted,
     serper_credits_used: creditsAfter - creditsBefore,
+    ember_calls_this_run: callsAfter - callsBefore,
     ember_spent_usd_delta: Number((spentAfter - spentBefore).toFixed(8)),
     ember_spent_usd_after: spentAfter,
     results: summary,
   }, null, 2));
 }
 
-await main();
+await main().catch((error) => {
+  const key = (process.env.SERPER_API_KEY ?? "").trim();
+  const modelKey = (process.env.MODEL_API_KEY ?? "").trim();
+  let message = error instanceof Error ? error.message : String(error);
+  if (key) message = message.split(key).join("REDACTED");
+  if (modelKey) message = message.split(modelKey).join("REDACTED");
+  console.error(JSON.stringify({ failed: true, error: message }));
+  process.exit(isBillingHalt(error) ? 2 : 1);
+});
