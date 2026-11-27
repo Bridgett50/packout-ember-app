@@ -2,10 +2,13 @@ import { useState } from "react";
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
 import { IconCheck, IconDownload, IconShield } from "../components/Icons.tsx";
+import { type OpsData, type ExportPreviewLineView } from "../ops.ts";
 
 export default function Export() {
   const { data, reload } = useData("/api/export");
+  const { data: ops } = useData<OpsData>("/api/ops");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [audience, setAudience] = useState<"carrier" | "insured">("carrier");
 
   if (!data) {
     return (
@@ -24,7 +27,7 @@ export default function Export() {
         <div>
           <h1 className="page-title">Export inventory</h1>
           <p className="page-desc">
-            The inventory CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. The official-template contents import workbook follows XactContents Import Template v4.2 and does not add unofficial columns. Product links, prices, stores, and dates are in a separate Product Links report and on the adjuster share page. This repository never builds an ESX file. A live import into Xactimate has not been run here. The download is .xlsx; if a live import rejects .xlsx, paste the values into the official .xls template.
+            The official-template contents import workbook follows XactContents Import Template v4.2 and does not add unofficial columns. Use Carrier Review (hides internal notes) for the adjuster packet; paid or Sponsored links are never included in that packet. The inventory CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Ordinary product links, prices, stores, and dates are in a separate Product Links report. This repository never builds an ESX file. A live import into Xactimate has not been run here. The download is .xlsx; if a live import rejects .xlsx, paste the values into the official .xls template.
           </p>
         </div>
       </div>
@@ -46,6 +49,47 @@ export default function Export() {
           <span className="kpi-hint">{data.exportConfirmed ? "Ready for CSV download" : "Requires confirmation"}</span>
         </div>
       </div>
+
+      {ops?.export_preview && (
+        <section className="card card-pad" aria-label="Carrier and insured export views" data-testid="export-views" style={{ marginBottom: 20 }}>
+          <header className="info-card-head">
+            <span className="info-card-icon"><IconShield size={17} /></span>
+            <h2 className="info-card-title">{audience === "carrier" ? "Carrier Review (hides internal notes)" : "Insured view"}</h2>
+          </header>
+          <div className="tabs" role="tablist" aria-label="Export audience">
+            <button type="button" role="tab" aria-selected={audience === "carrier"} className={`tab-btn${audience === "carrier" ? " active" : ""}`} onClick={() => setAudience("carrier")}>Carrier Review</button>
+            <button type="button" role="tab" aria-selected={audience === "insured"} className={`tab-btn${audience === "insured" ? " active" : ""}`} onClick={() => setAudience("insured")}>Insured view</button>
+          </div>
+          <p className="page-desc" style={{ margin: "10px 0 0" }}>
+            {ops.export_preview.filter((l: ExportPreviewLineView) => l.internal_note).length} internal note(s) are hidden in this view.
+            Paid or Sponsored links are never included in the adjuster packet. There are no paid or Sponsored links in this demo (the money model is a roadmap, not built). Ordinary pricing-support links may appear in the Insured view and on the Product Links report; they are not tagged as paid.
+          </p>
+          <ul className="export-preview-list">
+            {ops.export_preview.map((line: ExportPreviewLineView) => {
+              const hidePaid = audience === "carrier" && line.paid_or_sponsored;
+              return (
+                <li key={line.id} className="compare-pair">
+                  <div className="item-title-line">
+                    <span className="item-name">{line.description}</span>
+                    <span className="badge">{line.room}</span>
+                    <span className="mono muted small">{line.id}</span>
+                  </div>
+                  <p className="muted small">Internal note: hidden in this view{line.internal_note ? " (crew-only note omitted)." : " (none on this line)."}</p>
+                  {hidePaid ? (
+                    <p className="muted small">Paid link omitted from the adjuster packet.</p>
+                  ) : line.product_link && audience === "insured" ? (
+                    <p className="materials-note">Pricing support: {line.product_store} · {line.product_price} · {line.product_link}</p>
+                  ) : line.product_link && audience === "carrier" ? (
+                    <p className="materials-note">Pricing support stays on the Product Links report, not in this Carrier Review packet.</p>
+                  ) : (
+                    <p className="muted small">No store link on this line.</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="card card-pad" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -111,7 +155,7 @@ export default function Export() {
           <div>
             <h2 className="room-name">Adjuster share</h2>
             <p className="room-sub">
-              Create a read-only link the adjuster can open with no sign-in. It shows approved inventory lines, photos, auto-accepted product links, stores, and prices. The token is unguessable and the link can be revoked. Demo data is fictional and labeled MOCK.
+              Create a read-only link the adjuster can open with no sign-in. It shows approved inventory lines and photos. Paid or Sponsored links are never included. Ordinary pricing-support links may appear as similar-item prices, not as paid placements. The token is unguessable and the link can be revoked. Demo data is fictional and labeled MOCK.
             </p>
           </div>
         </div>

@@ -25,11 +25,11 @@ type Name = keyof typeof SCREENS;
 
 const STEPS: { name: Name; sub: string; Icon: typeof IconHome }[] = [
   { name: "Job", sub: "Exterior & intake", Icon: IconHome },
-  { name: "Customer & Claim", sub: "Insured, claim & crew", Icon: IconUser },
+  { name: "Customer & Claim", sub: "Consent & claim", Icon: IconUser },
   { name: "Run", sub: "Room-scan drafts", Icon: IconSpark },
   { name: "Review", sub: "Approval & discard", Icon: IconCheckCircle },
-  { name: "Pack", sub: "Box & approve", Icon: IconBox },
-  { name: "Export", sub: "Confirm & CSV", Icon: IconDownload },
+  { name: "Pack", sub: "Labels & pack-back", Icon: IconBox },
+  { name: "Export", sub: "Carrier & insured", Icon: IconDownload },
   { name: "Trace", sub: "Spend & audit", Icon: IconActivity },
 ];
 

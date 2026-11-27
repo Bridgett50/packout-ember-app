@@ -109,6 +109,92 @@ export interface DiscardHoldView {
   photo: string;
 }
 
+
+export interface PaperQrLabelView {
+  paper_label_id: string;
+  box_id: string;
+  box_label: string;
+  room: string;
+  claim_number: string;
+  assignment_status: string;
+  printed_at: string;
+  svg?: string;
+}
+
+export interface CustodyEventView {
+  event_id: string;
+  box_id: string;
+  event_type: string;
+  from_location: string | null;
+  to_location: string;
+  performed_by: string;
+  timestamp: string;
+  photo_proof: string | null;
+  notes: string;
+}
+
+export interface PackbackAdvanceView {
+  to_status: string;
+  photo: string;
+  advanced_at: string;
+  advanced_by: string;
+  photo_note?: string;
+}
+
+export interface PackbackBoxView {
+  box_id: string;
+  box_label: string;
+  paper_label_id: string;
+  room: string;
+  item_count: number;
+  current_status: string;
+  advances: PackbackAdvanceView[];
+  delivery_signoff: MockSignoffView | null;
+  close_signoff: MockSignoffView | null;
+}
+
+export interface ConsentEntryView {
+  authorization_type: string;
+  label: string;
+  description: string;
+  insured_signoff: MockSignoffView;
+}
+
+export interface ConsentPacketView {
+  entries: ConsentEntryView[];
+  send_to_carrier: {
+    sent: boolean;
+    sent_at: string | null;
+    sent_to: string;
+    subject: string;
+    method: string;
+    confirmation_id: string;
+    live_mailbox: false;
+    notes: string;
+  };
+  carrier_rules: { profile: string; note: string; auto_applied: false };
+}
+
+export interface EstimatePlanView {
+  label: string;
+  source: string;
+  vendor_order: false;
+  supplies: MaterialCounts & { tools: string[] };
+  trucks: { id: string; type: string; purpose: string; estimate_note: string }[];
+  storage: { id: string; name: string; aisle: string; pallet_positions: number; estimate_note: string }[];
+}
+
+export interface ExportPreviewLineView {
+  id: string;
+  room: string;
+  description: string;
+  internal_note: string | null;
+  product_link: string | null;
+  product_store: string | null;
+  product_price: string | null;
+  paid_or_sponsored: boolean;
+}
+
 export interface OpsData {
   mock: boolean;
   label: string;
@@ -143,6 +229,12 @@ export interface OpsData {
     flags: PackoutDayFlagView[];
   };
   discard_hold?: DiscardHoldView;
+  paper_labels?: PaperQrLabelView[];
+  custody_events?: CustodyEventView[];
+  packback?: { label: string; boxes: PackbackBoxView[] };
+  consent_packet?: ConsentPacketView;
+  estimate_plan?: EstimatePlanView;
+  export_preview?: ExportPreviewLineView[];
   placards: RoomPlacardView[];
   staging: StagingLocationView[];
 }

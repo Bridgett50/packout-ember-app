@@ -2,9 +2,10 @@
 // No actual cash value or depreciation fields. Signing and live links are launch scope and are not built here.
 import type { ReactNode } from "react";
 import { useData } from "../useData.ts";
-import { STATUS_BADGE, clean, fmtDate, fmtTimeRange, type ClaimData } from "../claim.ts";
+import { STATUS_BADGE, clean, fmtDate, fmtDateTime, fmtTimeRange, type ClaimData } from "../claim.ts";
 import type { OpsData } from "../ops.ts";
-import { IconBriefcase, IconCalendar, IconClipboard, IconPin, IconUser, IconUsers } from "../components/Icons.tsx";
+import { IconBriefcase, IconCalendar, IconClipboard, IconPin, IconShield, IconUser, IconUsers } from "../components/Icons.tsx";
+import MockSignaturePad from "../components/MockSignaturePad.tsx";
 
 function Field({ label, value, isNew }: { label: string; value: ReactNode; isNew?: boolean }) {
   return (
@@ -54,7 +55,7 @@ export default function CustomerClaim() {
         <div>
           <h1 className="page-title">Customer &amp; claim</h1>
           <p className="page-desc">
-            Who the job is for, the claim it belongs to, the inspection appointment, and how the packout is scheduled. Read-only sample job.
+            Who the job is for, the claim it belongs to, the inspection appointment, and the Lovable consent packet. Work, Packout, Discard, Offsite Storage, and Final Review / Completion Signoff are MOCK e-signed here, with a recorded send-to-carrier. Carrier rules are shown and never auto-applied. Read-only sample job.
           </p>
         </div>
       </div>
@@ -119,7 +120,7 @@ export default function CustomerClaim() {
             <Field label="Packout start" value={fmtDate(sc.packout_start)} />
             <Field label="Pack-back target" value={fmtDate(sc.packback_target)} />
             <Field label="Storage" value={clean(sc.storage)} />
-            <Field label="Work authorization" value={<span className="badge badge-warn">{sc.work_authorization_status}</span>} />
+            <Field label="Work authorization" value={<span className="badge badge-success">{sc.work_authorization_status}</span>} />
             <Field label="Direct pay" value={<span className="badge badge-neutral">{sc.direct_pay_status}</span>} />
             <Field label="Rooms in scope" value={chips(sc.rooms_in_scope, "badge-teal")} />
             <Field label="Rooms excluded" value={chips(sc.rooms_excluded)} />
@@ -158,9 +159,54 @@ export default function CustomerClaim() {
         </div>
       )}
 
+      {ops?.consent_packet && (
+        <section className="card card-pad" aria-label="Consent packet" data-testid="consent-packet" style={{ marginTop: 20 }}>
+          <header className="info-card-head">
+            <span className="info-card-icon"><IconShield size={17} /></span>
+            <h2 className="info-card-title">Consent packet</h2>
+            <span className="mock-tag">MOCK e-sign</span>
+          </header>
+          <p className="page-desc" style={{ margin: 0 }}>
+            Lovable authorizations required for this sample: Work Authorization, Packout Authorization, Discard Authorization, Offsite Storage Authorization, and Final Review / Completion Signoff. Direct Pay Authorization is optional and was not requested. These receipts are a MOCK SignaturePad demo, not a legal e-sign.
+          </p>
+          <div className="consent-stack">
+            {ops.consent_packet.entries.map((entry) => (
+              <article key={entry.authorization_type} className="compare-pair">
+                <div className="item-title-line">
+                  <span className="item-name">{entry.label}</span>
+                  <span className="badge badge-success">{entry.insured_signoff.status}</span>
+                </div>
+                <p className="materials-note">{entry.description}</p>
+                <MockSignaturePad
+                  label={`${entry.label} — insured`}
+                  signer={entry.insured_signoff.signer}
+                  signedAt={entry.insured_signoff.signed_at}
+                  method={entry.insured_signoff.method}
+                  status={entry.insured_signoff.status}
+                />
+              </article>
+            ))}
+          </div>
+          <div className="card card-pad" style={{ marginTop: 16 }} data-testid="send-to-carrier">
+            <h3 className="info-card-title">Send-to-carrier</h3>
+            <p className="materials-note">{ops.consent_packet.send_to_carrier.sent ? "Recorded as sent" : "Not sent"} · {ops.consent_packet.send_to_carrier.confirmation_id}</p>
+            <p className="materials-note">To {clean(ops.consent_packet.send_to_carrier.sent_to)}</p>
+            <p className="materials-note">Subject: {ops.consent_packet.send_to_carrier.subject}</p>
+            {ops.consent_packet.send_to_carrier.sent_at ? (
+              <p className="materials-note">{fmtDateTime(ops.consent_packet.send_to_carrier.sent_at)} · {ops.consent_packet.send_to_carrier.method}</p>
+            ) : null}
+            <p className="muted small">{clean(ops.consent_packet.send_to_carrier.notes)}</p>
+          </div>
+          <div className="discard-warning" data-testid="carrier-rules-note" style={{ marginTop: 16 }}>
+            <strong>{clean(ops.consent_packet.carrier_rules.profile)}</strong>
+            <p style={{ margin: "6px 0 0" }}>{ops.consent_packet.carrier_rules.note}</p>
+            <p className="muted small" style={{ margin: "6px 0 0" }}>Auto-applied: no.</p>
+          </div>
+        </section>
+      )}
+
       <p className="fine-print">
-        Status values: {data.status_options.join(", ")}. NEW marks fields the Lovable app does not store today. The inspection appointment and staging teams are fictional MOCK data shown on this screen. Signing the work
-        authorization, live signed-in customer portals, and the pack-back workflow are not built here. A read-only tokenized adjuster share link is available from Export.
+        Status values: {data.status_options.join(", ")}. NEW marks fields the Lovable app does not store today. The inspection appointment, staging teams, consent packet, and send-to-carrier record are fictional MOCK data. There is no live mailbox and no legal e-sign. Pack-back lives on the Pack screen. A read-only tokenized adjuster share link is available from Export.
       </p>
     </section>
   );
