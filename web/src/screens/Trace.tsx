@@ -1,5 +1,5 @@
 import { useData } from "../useData.ts";
-import { fmtDateTime } from "../claim.ts";
+import { fmtDateTime, fmtDateTimeWithSeconds } from "../claim.ts";
 
 export default function Trace() {
   const { data } = useData("/api/trace");
@@ -24,7 +24,7 @@ export default function Trace() {
           <h1 className="page-title">Spend &amp; model trace</h1>
           <p className="page-desc">
             Every live Muse Ember call logs prompt hash, token counts, and USD cost. Costs use Meta's published rates.
-            The 147-call Gate 2 export in data/gate2-run/summary.json is unchanged. The two later Job/Run/Review flow calls are listed separately from data/gate2-run/lovable-flow-results.json.
+            The committed export in data/gate2-run/summary.json has 149 calls, including the two later Job/Run/Review flow calls. Those two calls are also listed below with their per-call times from the ledger. Do not add their measured spend on top of the 149-call total.
           </p>
         </div>
       </div>
@@ -32,7 +32,7 @@ export default function Trace() {
       {committed && (
         <div className="kpi-grid">
           <div className="kpi-card" data-testid="trace-committed">
-            <span className="kpi-label">Gate 2 committed export</span>
+            <span className="kpi-label">Committed export</span>
             <strong className="kpi-value">{committed.calls} calls</strong>
             <span className="kpi-hint">Measured ${Number(committed.measured_usd_from_usage).toFixed(9)} · floor ${Number(committed.ledger_floor_usd).toFixed(9)} · hard stop ${Number(committed.hard_stop_usd).toFixed(2)} (data/gate2-run/summary.json)</span>
           </div>
@@ -40,7 +40,7 @@ export default function Trace() {
             <div className="kpi-card" data-testid="trace-later-flow">
               <span className="kpi-label">Later Job/Run/Review flow</span>
               <strong className="kpi-value">{later.calls} calls</strong>
-              <span className="kpi-hint">Measured ${Number(later.measured_usd_from_usage).toFixed(7)} · not added to the 147-call summary (data/gate2-run/lovable-flow-results.json)</span>
+              <span className="kpi-hint">Measured ${Number(later.measured_usd_from_usage).toFixed(7)} · already included in the 149-call export (data/gate2-run/lovable-flow-results.json)</span>
             </div>
           )}
           <div className="kpi-card">
@@ -72,7 +72,7 @@ export default function Trace() {
                     <span><span className="item-field-label">Output:</span> {e.output_tokens}</span>
                     <span><span className="item-field-label">Prompt:</span> <span className="mono">{e.prompt_file}</span></span>
                     <span><span className="item-field-label">Response:</span> <span className="mono">{e.response_id}</span></span>
-                    <span><span className="item-field-label">Time:</span> {e.time ? fmtDateTime(e.time) : ""}</span>
+                    <span><span className="item-field-label">Time:</span> {e.time ? fmtDateTimeWithSeconds(e.time) : ""}</span>
                   </div>
                 </div>
               </li>

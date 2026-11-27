@@ -152,7 +152,7 @@ Public demo safety:
 
 6. Architecture
 
-- New repository: Bridgett50/packout-ember, created private and made public only after Bridgett's Go. Bridgett50/packout is not used as the public repo, for three reasons:
+- Public submission repository: Bridgett50/packout-ember-app. The earlier repo under the original project name is kept private as a backup. Bridgett50/packout is not used as the public repo, for three reasons:
   - It is the live Lovable app.
   - It is private.
   - It has a tracked .env file. Its contents were not opened and are not printed here.

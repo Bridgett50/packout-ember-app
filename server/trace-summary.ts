@@ -1,6 +1,6 @@
-// Committed spend figures for the Trace screen. The 147-call Gate 2 export
-// stays in data/gate2-run/summary.json. Later Job/Run/Review flow calls are
-// read from lovable-flow-results.json and are not added to that summary.
+// Committed spend figures for the Trace screen. data/gate2-run/summary.json
+// is the 149-call export (including later Job/Run/Review flow calls).
+// lovable-flow-results.json still lists those two calls with per-call times.
 import { readFileSync, existsSync } from "node:fs";
 
 const SUMMARY = "data/gate2-run/summary.json";
@@ -75,7 +75,7 @@ export function loadCommittedTrace(): {
       input_tokens: Number(usage.input_tokens ?? 0),
       output_tokens: Number(usage.output_tokens ?? 0),
       prompt_file: promptByFeature[String(c.feature)] ?? "",
-      time: toCentralIso(String(later.finished_at ?? later.started_at ?? "")),
+      time: toCentralIso(String(c.time ?? later.finished_at ?? later.started_at ?? "")),
     };
   });
   return {
@@ -85,14 +85,14 @@ export function loadCommittedTrace(): {
       measured_usd_from_usage: Number(summary.measured_usd_from_usage),
       ledger_floor_usd: Number(summary.ledger_floor_usd),
       hard_stop_usd: Number(summary.hard_stop_usd),
-      note: "147-call Gate 2 export. These totals were not rewritten after later Job/Run/Review flow calls.",
+      note: "149-call export including the two later Job/Run/Review flow calls. Do not add later_flow measured spend on top of these totals.",
     },
     later_flow: {
       source: LATER,
       ok: later.ok === true,
       calls: rows.length,
       measured_usd_from_usage: Number(later.measured_usd_from_usage),
-      note: "Two recorded muse-ember-1.0 calls on Nov 27, 2026 (CT) for the room-scan and packout-day compare. Not added to data/gate2-run/summary.json.",
+      note: "Two recorded muse-ember-1.0 calls on Nov 27, 2026 (CT) for the room-scan and packout-day compare. These rows are included in the 149-call export; per-call times come from the ledger.",
       rows,
     },
   };
