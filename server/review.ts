@@ -1,6 +1,15 @@
 // R9: a person approves every line and every box. Nothing becomes approved unless it was shown first.
 // Replay mode keeps these decisions in memory only.
 import { randomBytes } from "node:crypto";
+import {
+  type ProductMatch,
+  type ProductMatchItem,
+  type ProductMatchPatch,
+  suggestProductMatch,
+  applyProductMatchPatch,
+  validateProductMatch,
+  approvedProductExport,
+} from "./product-match.ts";
 
 export class ApprovalError extends Error {}
 
@@ -15,6 +24,7 @@ export class ReviewState {
   private approvedBoxes = new Map<string, string[]>(); // box_id -> its lines at approval time
   private reviewToken: string | null = null;
   private exportConfirmed = false;
+  private productMatches = new Map<string, ProductMatch>();
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
@@ -22,7 +32,7 @@ export class ReviewState {
   isExportConfirmed(): boolean { return this.exportConfirmed; }
   // True once this session has any shown-ack, line decision, or box approval.
   hasReviewActivity(): boolean {
-    return this.shownItems.size > 0 || this.decisions.size > 0 || this.approvedBoxes.size > 0;
+    return this.shownItems.size > 0 || this.decisions.size > 0 || this.approvedBoxes.size > 0 || this.productMatches.size > 0;
   }
 
   // Called on GET /api/review: records listed lines and issues a session review token once.
@@ -92,6 +102,55 @@ export class ReviewState {
     this.exportConfirmed = true;
   }
 
+  productMatchFor(item: DraftItem): ProductMatch {
+    return this.productMatches.get(item.id) ?? suggestProductMatch(item as ProductMatchItem);
+  }
+
+  // Product matches stay suggested until a person approves, edits, or rejects this one. Line approval does not finalize them.
+  decideProductMatch(item: DraftItem | undefined, action: "approve" | "reject" | "edit", patch: ProductMatchPatch = {}): ProductMatch {
+    if (!item) throw new ApprovalError("Unknown line.");
+    if (!this.shownItems.has(item.id)) throw new ApprovalError(`${item.id} has not been shown on the Review screen, so its product match cannot be ${action === "edit" ? "edited" : action + "d"}.`);
+    const current = this.productMatchFor(item);
+    if (action === "reject") {
+      const next = { ...applyProductMatchPatch(current, patch), status: "rejected" as const };
+      this.productMatches.set(item.id, next);
+      return next;
+    }
+    const next = applyProductMatchPatch(current, patch);
+    if (action === "edit") {
+      const err = validateProductMatch(next, false);
+      if (err) throw new ApprovalError(err);
+      const saved = { ...next, status: "suggested" as const, edited: true };
+      this.productMatches.set(item.id, saved);
+      return saved;
+    }
+    const err = validateProductMatch(next, true);
+    if (err) throw new ApprovalError(err);
+    const approved = { ...next, status: "approved" as const };
+    this.productMatches.set(item.id, approved);
+    return approved;
+  }
+
+  adjusterShareRows<T extends DraftItem>(items: T[]): (ReturnType<typeof approvedProductExport> & {
+    id: string;
+    room: string;
+    description: string;
+    category: string;
+  })[] {
+    return items
+      .filter((i) => this.decisions.get(i.id) === "approved")
+      .map((i) => {
+        const exported = approvedProductExport(this.productMatches.get(i.id));
+        return {
+          id: i.id,
+          room: String(i.room ?? ""),
+          description: String(i.description ?? ""),
+          category: String(i.category ?? ""),
+          ...exported,
+        };
+      });
+  }
+
   exportStats(items: DraftItem[], boxes: Box[]) {
     const approvedCount = items.filter((i) => this.decisions.get(i.id) === "approved").length;
     const approvedBoxesCount = boxes.filter((b) => this.approvedBoxes.has(b.box_id)).length;
@@ -104,6 +163,6 @@ export class ReviewState {
     for (const b of boxes) if (this.approvedBoxes.has(b.box_id)) for (const id of b.items) boxOf.set(id, b.box_id);
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
-      .map((i) => ({ ...i, status: "approved", box_id: boxOf.get(i.id) ?? "" }));
+      .map((i) => ({ ...i, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatches.get(i.id)) }));
   }
 }

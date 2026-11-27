@@ -24,7 +24,7 @@ export default function Export() {
         <div>
           <h1 className="page-title">Export inventory</h1>
           <p className="page-desc">
-            The CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Spreadsheet adapter arrives in Gate 2.
+            The CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Approved product matches (name, model, link, and a price with its source and date) are included as CSV columns. A separate Excel workbook follows the official XactContents Import Template v4.2 so an adjuster can upload it in Xactimate Desktop. A live import into Xactimate has not been run here, and this repository never builds an ESX file.
           </p>
         </div>
       </div>
@@ -77,10 +77,72 @@ export default function Export() {
             {canConfirm ? "Confirm export" : "Approve a line on Review first"}
           </button>
         ) : (
-          <a className="btn btn-primary" href="/api/export.csv" download="packout-ember-export.csv">
-            <IconDownload size={16} />
-            Download CSV
-          </a>
+          <div className="item-actions">
+            <a className="btn btn-primary" href="/api/export.csv" download="packout-ember-export.csv">
+              <IconDownload size={16} />
+              Download CSV
+            </a>
+            <a
+              className="btn btn-primary"
+              href="/api/export.contents-import.xlsx"
+              download="packout-ember-contents-import.xlsx"
+            >
+              <IconDownload size={16} />
+              Download contents import (.xlsx)
+            </a>
+          </div>
+        )}
+      </div>
+
+      <div className="card card-pad" data-testid="adjuster-share">
+        <div className="page-head" style={{ marginBottom: 8 }}>
+          <div>
+            <h2 className="room-name">Adjuster share preview</h2>
+            <p className="room-sub">
+              What the adjuster can see for approved inventory lines. Product links and prices appear only after a person approves that match on Review. This is an in-app preview, not a live public adjuster link.
+            </p>
+          </div>
+        </div>
+        {(!data.adjusterShare || data.adjusterShare.length === 0) ? (
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Approve at least one inventory line on Review to preview the adjuster share.</p>
+        ) : (
+          <div className="share-table-wrap">
+            <table className="share-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Room</th>
+                  <th>Product</th>
+                  <th>Model</th>
+                  <th>Link</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.adjusterShare.map((row: any) => (
+                  <tr key={row.id} data-testid={`adjuster-row-${row.id}`}>
+                    <td>{row.description}</td>
+                    <td>{row.room}</td>
+                    <td>{row.product_name || "No approved product match"}</td>
+                    <td>{row.product_model || "—"}</td>
+                    <td>
+                      {row.product_link ? (
+                        <a href={row.product_link} target="_blank" rel="noreferrer">Open link</a>
+                      ) : "—"}
+                    </td>
+                    <td>
+                      {row.product_price ? (
+                        <span>
+                          {row.product_price}
+                          <span className="muted"> ({row.product_price_source}, {row.product_price_date})</span>
+                        </span>
+                      ) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

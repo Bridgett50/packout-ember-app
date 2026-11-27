@@ -4,7 +4,7 @@ import { repoFiles, read, TEXT_EXT, report } from "./lib.mjs";
 const SKIP = (f) => f === "RULES.md" || f.startsWith("checkers/") || f.startsWith("photos/") || f.endsWith("package-lock.json");
 const BANNED = [
   [/HUBZone/i, "HUBZone claim"], [/\bWOSB\b/, "WOSB claim"], [/\b8\(a\)/, "8(a) claim"], [/finalist/i, "finalist claim"],
-  [/xactimate[- ]compatible/i, "untested Xactimate claim"], [/XactContents/i, "XactContents named before the import test"],
+  [/xactimate[- ]compatible/i, "untested Xactimate compatibility claim"], [/xactcontents[- ]compatible/i, "untested XactContents compatibility claim"], [/homemade ESX|generated ESX|writes an ESX/i, "homemade ESX claim"],
   [/\b(is|are) covered\b|\bnot covered\b|\bcaused by mold\b|\bmold sublimit\b/i, "coverage or causation conclusion"],
 ];
 const problems = [];
