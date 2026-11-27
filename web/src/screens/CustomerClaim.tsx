@@ -2,8 +2,9 @@
 // No actual cash value or depreciation fields. Signing and live links are launch scope and are not built here.
 import type { ReactNode } from "react";
 import { useData } from "../useData.ts";
-import { STATUS_BADGE, clean, fmtDate, type ClaimData } from "../claim.ts";
-import { IconBriefcase, IconCalendar, IconClipboard, IconUser, IconUsers } from "../components/Icons.tsx";
+import { STATUS_BADGE, clean, fmtDate, fmtTimeRange, type ClaimData } from "../claim.ts";
+import type { OpsData } from "../ops.ts";
+import { IconBriefcase, IconCalendar, IconClipboard, IconPin, IconUser, IconUsers } from "../components/Icons.tsx";
 
 function Field({ label, value, isNew }: { label: string; value: ReactNode; isNew?: boolean }) {
   return (
@@ -35,6 +36,7 @@ const chips = (xs: string[], tone = "badge-neutral") => (
 
 export default function CustomerClaim() {
   const { data } = useData<ClaimData>("/api/claim");
+  const { data: ops } = useData<OpsData>("/api/ops");
   if (!data) {
     return (
       <section className="skeleton-stack" aria-label="Loading customer and claim">
@@ -52,7 +54,7 @@ export default function CustomerClaim() {
         <div>
           <h1 className="page-title">Customer &amp; claim</h1>
           <p className="page-desc">
-            Who the job is for, the claim it belongs to, and how the packout is scheduled. Read-only sample job.
+            Who the job is for, the claim it belongs to, the inspection appointment, and how the packout is scheduled. Read-only sample job.
           </p>
         </div>
       </div>
@@ -100,6 +102,20 @@ export default function CustomerClaim() {
 
         <div className="info-span">
           <InfoCard title="Schedule & scope" Icon={IconCalendar}>
+            {sc.inspection_appointment && (
+              <Field
+                label="Inspection appointment"
+                value={
+                  <span>
+                    <span className="badge badge-teal">{sc.inspection_appointment.status}</span>
+                    {" "}
+                    {fmtTimeRange(sc.inspection_appointment.starts_at, sc.inspection_appointment.ends_at)}
+                    {" · "}
+                    {clean(sc.inspection_appointment.with)}
+                  </span>
+                }
+              />
+            )}
             <Field label="Packout start" value={fmtDate(sc.packout_start)} />
             <Field label="Pack-back target" value={fmtDate(sc.packback_target)} />
             <Field label="Storage" value={clean(sc.storage)} />
@@ -124,9 +140,27 @@ export default function CustomerClaim() {
         </div>
       </div>
 
+      {ops && (
+        <div className="info-span" style={{ marginTop: 16 }}>
+          <InfoCard title="Staging locations" Icon={IconPin}>
+            <Field
+              label="Assignment intake"
+              value={`${ops.intake.status} · every field confirmed by ${clean(ops.intake.confirmed_by)}`}
+            />
+            {ops.staging.map((s) => (
+              <Field
+                key={s.id}
+                label={clean(s.name)}
+                value={`${clean(s.team_name)} · lead ${clean(s.lead)} · rooms ${s.rooms.join(", ")}`}
+              />
+            ))}
+          </InfoCard>
+        </div>
+      )}
+
       <p className="fine-print">
-        Status values: {data.status_options.join(", ")}. NEW marks fields the Lovable app does not store today. Signing the work
-        authorization, live signed-in customer portals, and pack-back are launch scope and are not built here. A read-only tokenized adjuster share link is available from Export.
+        Status values: {data.status_options.join(", ")}. NEW marks fields the Lovable app does not store today. The inspection appointment and staging teams are fictional MOCK data shown on this screen. Signing the work
+        authorization, live signed-in customer portals, and the pack-back workflow are not built here. A read-only tokenized adjuster share link is available from Export.
       </p>
     </section>
   );

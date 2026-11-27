@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useData } from "../useData.ts";
-import { IconCamera, IconChevronLeft, IconChevronRight, IconClose } from "../components/Icons.tsx";
+import { clean, fmtDateTime, fmtTimeRange, type ClaimData } from "../claim.ts";
+import { placardDataUrl, type OpsData, type RoomPlacardView } from "../ops.ts";
+import { IconCamera, IconChevronLeft, IconChevronRight, IconClose, IconMail, IconPin, IconTag } from "../components/Icons.tsx";
 
 interface Room {
   name: string;
@@ -9,6 +11,8 @@ interface Room {
 
 export default function Job() {
   const { data } = useData("/api/job");
+  const { data: claim } = useData<ClaimData>("/api/claim");
+  const { data: ops } = useData<OpsData>("/api/ops");
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -16,6 +20,8 @@ export default function Job() {
 
   const rooms: Room[] = data?.job?.rooms ?? [];
   const activeRoom = rooms.find((r) => r.name === selectedRoom) ?? null;
+  const activePlacard = ops?.placards.find((p) => p.room === selectedRoom) ?? null;
+  const appointment = claim?.schedule.inspection_appointment;
 
   useEffect(() => {
     if (selectedRoom && galleryRef.current) {
@@ -46,6 +52,7 @@ export default function Job() {
 
   const totalPhotos = rooms.reduce((sum, r) => sum + r.photos.length, 0);
   const galleryPhotos = activeRoom ? (showAll ? activeRoom.photos : activeRoom.photos.slice(0, 16)) : [];
+  const postedPlacards = ops?.placards.filter((p) => p.on_record).length ?? 0;
 
   return (
     <section className="group-section">
@@ -53,10 +60,75 @@ export default function Job() {
         <div>
           <h1 className="page-title">Job rooms</h1>
           <p className="page-desc">
-            Select a room to browse its intake photos. Open-license CC BY 2.0 sample photos ({totalPhotos} total across {rooms.length} rooms); no client photos.
+            Assignment intake, the inspection appointment, room placards, staging teams, and licensed intake photos.
+            Open-license CC BY 2.0 sample photos ({totalPhotos} total across {rooms.length} rooms, from photos/manifest.csv); no client photos.
           </p>
         </div>
       </div>
+
+      {ops && (
+        <div className="flow-stack">
+          <section className="card card-pad" aria-label="Assignment intake">
+            <header className="info-card-head">
+              <span className="info-card-icon"><IconMail size={17} /></span>
+              <h2 className="info-card-title">Assignment intake</h2>
+              <span className="badge badge-success">{ops.intake.status}</span>
+              <span className="mock-tag">MOCK</span>
+            </header>
+            <p className="page-desc" style={{ margin: 0 }}>
+              Fictional sample assignment email imported into the claim record. A person confirmed every field
+              ({clean(ops.intake.confirmed_by)}, {fmtDateTime(ops.intake.confirmed_at)}). There is no live mailbox.
+            </p>
+            <p className="materials-note">
+              <span className="item-field-label">Subject:</span> {ops.intake.subject}
+            </p>
+            <pre className="email-preview">{ops.intake.raw_email.trim()}</pre>
+            <ul className="confirm-list">
+              {ops.intake.confirmations.map((row) => (
+                <li key={row.field}>
+                  <span className="confirm-field">{row.field.replace(/_/g, " ")}</span>
+                  <span>{clean(row.edited_value ?? row.parsed_value)}{row.confirmed ? " · confirmed" : " · pending"}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="flow-grid">
+            {appointment && (
+              <section className="card card-pad" aria-label="Inspection appointment">
+                <header className="info-card-head">
+                  <span className="info-card-icon"><IconPin size={17} /></span>
+                  <h2 className="info-card-title">Inspection appointment</h2>
+                  <span className="badge badge-teal">{appointment.status}</span>
+                </header>
+                <p className="materials-note"><strong>{fmtTimeRange(appointment.starts_at, appointment.ends_at)}</strong></p>
+                <p className="materials-note">With {clean(appointment.with)} at {clean(appointment.location)}.</p>
+                <p className="materials-note">{clean(appointment.notes)}</p>
+              </section>
+            )}
+
+            <section className="card card-pad" aria-label="Staging locations">
+              <header className="info-card-head">
+                <span className="info-card-icon"><IconPin size={17} /></span>
+                <h2 className="info-card-title">Staging locations</h2>
+                <span className="mock-tag">MOCK</span>
+              </header>
+              <p className="page-desc" style={{ margin: "0 0 8px" }}>
+                Fictional teams, each assigned to a separate staging location.
+              </p>
+              <ul className="staging-list">
+                {ops.staging.map((s) => (
+                  <li key={s.id} className="staging-item">
+                    <h3>{clean(s.name)} · {clean(s.team_name)}</h3>
+                    <p className="materials-note">Lead: {clean(s.lead)}. Crew: {s.members.map(clean).join(", ")}.</p>
+                    <p className="materials-note">Rooms: {s.rooms.join(", ")}.</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      )}
 
       <div className="kpi-grid">
         <div className="kpi-card">
@@ -70,9 +142,9 @@ export default function Job() {
           <span className="kpi-hint">CC BY 2.0 sample set</span>
         </div>
         <div className="kpi-card">
-          <span className="kpi-label">Pipeline status</span>
-          <strong className="kpi-value">Ready</strong>
-          <span className="kpi-hint">Select a room below to inspect</span>
+          <span className="kpi-label">Room placards on record</span>
+          <strong className="kpi-value">{postedPlacards}</strong>
+          <span className="kpi-hint">Stay until packout is complete</span>
         </div>
       </div>
 
@@ -80,6 +152,7 @@ export default function Job() {
         {rooms.map((r) => {
           const isSelected = r.name === selectedRoom;
           const cover = r.photos[0];
+          const placard = ops?.placards.find((p: RoomPlacardView) => p.room === r.name);
           return (
             <button
               key={r.name}
@@ -93,6 +166,12 @@ export default function Job() {
             >
               <div className="room-cover-wrap">
                 {cover && <img className="room-cover" src={`/${cover}`} alt={`${r.name} cover`} loading="lazy" />}
+                {placard?.on_record && (
+                  <span className="room-placard-pill">
+                    <IconTag size={12} />
+                    Placard on record
+                  </span>
+                )}
                 <span className="room-count-pill">
                   <IconCamera size={13} />
                   {r.photos.length} photos
@@ -134,6 +213,17 @@ export default function Job() {
               </button>
             </div>
           </div>
+
+          {activePlacard?.svg && (
+            <figure className="placard-frame">
+              <img className="placard-image" src={placardDataUrl(activePlacard.svg)} alt={`MOCK placard for ${activePlacard.room}`} />
+              <figcaption className="placard-caption">
+                {activePlacard.placard_id} captured {fmtDateTime(activePlacard.captured_at)}.
+                Generated MOCK sign, not a photo of a real house.
+                {activePlacard.on_record ? " Stays on record until packout is complete." : " Released after packout was complete."}
+              </figcaption>
+            </figure>
+          )}
 
           <div className="gallery-grid">
             {galleryPhotos.map((p, idx) => (
