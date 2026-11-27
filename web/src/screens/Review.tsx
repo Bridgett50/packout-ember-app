@@ -380,7 +380,7 @@ export default function Review() {
         <div>
           <h1 className="page-title">Review drafts</h1>
           <p className="page-desc">
-            Human approval still unlocks each inventory draft. The packout-day check shows inspection stills beside later stills; a person has to accept or reject each flag. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
+            Human approval still unlocks each inventory draft. The packout-day check shows inspection stills beside later stills; a person has to accept or reject each flag. Ember's own recorded flag is labeled as Ember's result. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
           </p>
         </div>
       </div>
@@ -401,6 +401,7 @@ export default function Review() {
                 <div className="item-title-line">
                   <span className="item-name">{flag.room}</span>
                   <span className={`badge ${flag.flag === "newly_damaged" || flag.flag === "moved" ? "badge-warn" : "badge-teal"}`}>{flagLabel}</span>
+                  {flag.ember_result ? <span className="badge badge-teal" data-testid={`flag-ember-result-${flag.id}`}>Ember's result</span> : null}
                   <span className="badge">{status}</span>
                 </div>
                 <p className="materials-note">{flag.summary}</p>
@@ -415,6 +416,9 @@ export default function Review() {
                   </figure>
                 </div>
                 <p className="muted small">{flag.reason}</p>
+                {flag.ember_result && flag.ember_response_id ? (
+                  <p className="muted small">Ember's result from muse-ember-1.0, response {flag.ember_response_id}{typeof flag.ember_measured_usd === "number" ? `, measured $${flag.ember_measured_usd.toFixed(7)}` : ""}.</p>
+                ) : null}
                 <div className="item-actions" style={{ marginTop: 8 }}>
                   <button type="button" className="btn btn-sm" data-testid={`flag-accept-${flag.id}`} disabled={status === "accepted"} onClick={() => setFlagDecisions((d) => ({ ...d, [flag.id]: "accepted" }))}>Accept</button>
                   <button type="button" className="btn btn-sm" data-testid={`flag-reject-${flag.id}`} disabled={status === "rejected"} onClick={() => setFlagDecisions((d) => ({ ...d, [flag.id]: "rejected" }))}>Reject</button>

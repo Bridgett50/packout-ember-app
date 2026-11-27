@@ -67,7 +67,7 @@ for (const { label, text } of targets) {
 
 // Backticked file or directory paths in the four docs must exist in the repo
 // (or be named in .gitignore, e.g. the local trace ledger). Line/range suffixes
-// and a packout-ember/ prefix are stripped. Box-only paths (../, /workspace/, ~/)
+// and a packout-ember/ or packout-ember-app/ prefix are stripped. Box-only paths (../, /workspace/, ~/)
 // are allowed only when the line labels them as box or box-only.
 const TICK_RE = /`([^`]+)`/g;
 const FILE_EXT_RE = /\.(md|txt|ts|tsx|mjs|cjs|js|csv|json|jsonl|tsv|html|ya?ml)$/i;
@@ -88,6 +88,7 @@ for (const { label, text } of targets) {
       if (/^https?:\/\//i.test(cited)) continue;
       if (cited.includes("=")) cited = cited.slice(cited.indexOf("=") + 1).trim();
       if (/^https?:\/\//i.test(cited)) continue;
+      if (cited.startsWith("packout-ember-app/")) cited = cited.slice("packout-ember-app/".length);
       if (cited.startsWith("packout-ember/")) cited = cited.slice("packout-ember/".length);
       cited = cited.replace(/:\d+(?:-\d+)?$/, "");
       const isBox = cited.startsWith("../") || cited.startsWith("/workspace/") || cited === "~" || cited.startsWith("~/");
