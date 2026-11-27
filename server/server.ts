@@ -7,6 +7,7 @@ import { resolveStatic } from "./static.ts";
 import { readSettings, assertLiveDemoStorage, listenAddress, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
+import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
 
 const settings = readSettings();
@@ -187,7 +188,11 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/review" && method === "GET") {
       const run = fixture("run");
       const reviewToken = review!.markListed(run.items);
-      run.items = run.items.map((i: any) => ({ ...i, status: review!.status(i.id, i.status) }));
+      run.items = run.items.map((i: any) => ({
+        ...i,
+        status: review!.status(i.id, i.status),
+        product_match: review!.productMatchFor(i),
+      }));
       return json(200, { ...run, reviewToken });
     }
 
@@ -220,6 +225,26 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (!Array.isArray(ids)) return json(400, { error: "Body must be JSON: {\"ids\": [...], \"reviewToken\": \"...\"}" });
         return json(200, { approved: review!.approveListed(ids, fixture("run").items) });
       }
+      if (path === "/api/review/product-match" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
+        const action = parsedBody.action;
+        if (action !== "approve" && action !== "reject" && action !== "edit") {
+          return json(400, { error: "Body must include action: approve, reject, or edit." });
+        }
+        const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+        const product_match = review!.decideProductMatch(item, action, {
+          product_name: parsedBody.product_name,
+          model: parsedBody.model,
+          link_url: parsedBody.link_url,
+          link_kind: parsedBody.link_kind,
+          price: parsedBody.price,
+          price_source: parsedBody.price_source,
+          price_date: parsedBody.price_date,
+        });
+        return json(200, { id: parsedBody.id, product_match });
+      }
       const bm = path.match(/^\/api\/pack\/box\/([A-Za-z0-9_-]+)\/approve$/);
       if (bm && method === "POST") {
         const tokErr = checkReviewToken();
@@ -248,7 +273,13 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       return json(200, { ...pack, reviewToken: state.getReviewToken() });
     }
     if (path === "/api/export" && method === "GET") {
-      return json(200, { ...state.exportStats(fixture("run").items, fixture("pack").boxes), reviewToken: state.getReviewToken() });
+      const run = fixture("run");
+      const pack = fixture("pack");
+      return json(200, {
+        ...state.exportStats(run.items, pack.boxes),
+        reviewToken: state.getReviewToken(),
+        adjusterShare: state.adjusterShareRows(run.items),
+      });
     }
     if (path === "/api/export.csv" && method === "GET") {
       if (!state.isExportConfirmed()) {
@@ -259,6 +290,22 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         type: "text/csv",
         body: toCsv(state.exportRows<any>(fixture("run").items, fixture("pack").boxes)),
         ...(outHeaders ? { headers: outHeaders } : {}),
+      };
+    }
+    if (path === "/api/export.contents-import.xlsx" && method === "GET") {
+      if (!state.isExportConfirmed()) {
+        return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents import workbook." });
+      }
+      const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
+      const body = buildContentsImportWorkbook(claimFromFixture(fixture("claim")), rows);
+      return {
+        status: 200,
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        body,
+        headers: {
+          "Content-Disposition": 'attachment; filename="packout-ember-contents-import.xlsx"',
+          ...(outHeaders ?? {}),
+        },
       };
     }
     if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace") });
