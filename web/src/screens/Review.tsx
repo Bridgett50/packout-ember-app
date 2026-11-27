@@ -100,11 +100,12 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
             <span className={`badge ${
               match.status === "rejected" ? "badge-danger" :
               match.status === "edited" ? "badge-teal" :
-              match.status === "search_fallback" ? "badge-warn" : "badge-success"
+              match.status === "unmatched" || match.status === "search_fallback" ? "badge-warn" : "badge-success"
             }`} data-testid={`product-match-label-${item.id}`}>{
               match.status === "rejected" ? "Rejected" :
               match.status === "edited" ? (match.link_kind === "manual" ? "Manual URL" : "Edited match") :
-              match.status === "search_fallback" ? "Search link — no product page" :
+              match.status === "unmatched" || !match.status ? "No store match yet, add a link" :
+              match.status === "search_fallback" ? "No store match yet, add a link" :
               "Auto-matched"
             }</span>
           </div>
@@ -119,11 +120,21 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
                 </a>
               ) : "—"}
             </span>
-            <span><span className="item-field-label">Price:</span> {match.price || "None yet"}</span>
+            <span><span className="item-field-label">Price:</span> {match.price || "—"}</span>
             {match.store && <span><span className="item-field-label">Store:</span> {match.store}</span>}
-            {match.price && <span><span className="item-field-label">Source:</span> {match.price_source || "—"}</span>}
-            {match.price && <span><span className="item-field-label">Date:</span> {match.price_date || "—"}</span>}
+            {(match.price_source || match.attribution) && <span><span className="item-field-label">Source:</span> {match.attribution || match.price_source}</span>}
+            {match.price && <span><span className="item-field-label">Price as of:</span> {match.price_date || "—"}</span>}
           </div>
+          {match.source_kind === "bestbuy" && (
+            <p className="product-match-note bestbuy-attribution">
+              <img className="bestbuy-logo" alt="Best Buy" src="https://www.bestbuy.com/~assets/bby/_com/shop/config-static-pages/dist/client/static/images/bby-logo-white.svg" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+              Source: Best Buy. Prices are fetched live and are not kept longer than 72 hours.
+            </p>
+          )}
+          {match.source_kind === "serper" && (
+            <p className="product-match-note" data-testid={`product-match-attribution-${item.id}`}>Results via Serper (Google Shopping)</p>
+          )}
+          {match.pick_reason && <p className="product-match-note">Why this match: {match.pick_reason}</p>}
           {Array.isArray(match.history) && match.history.length > 0 && (
             <ol className="product-match-history" data-testid={`product-match-history-${item.id}`}>
               {match.history.map((entry: any, index: number) => (
@@ -131,13 +142,16 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               ))}
             </ol>
           )}
-          <p className="product-match-note">Matches are auto-accepted. Reject a match to look up another, or enter a manual URL. Approving the inventory line does not change the match.</p>
+          <p className="product-match-note">A found store match is auto-accepted. If there is no match, leave cost blank and add a link, or look up again. Approving the inventory line does not change the match.</p>
           <div className="item-actions">
             <button type="button" className="btn btn-sm" onClick={() => setEditingMatch((v) => !v)}>
               <IconEdit size={14} />
-              {editingMatch ? "Close match" : "Change match"}
+              {editingMatch ? "Close match" : (match.status === "unmatched" || !match.link_url ? "Add a link" : "Change match")}
             </button>
-            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked} onClick={() => onProductMatch(item.id, { action: "reject" })}>
+            <button type="button" className="btn btn-sm" disabled={!acked} onClick={() => onProductMatch(item.id, { action: "lookup" })}>
+              Look up store match
+            </button>
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked || match.status === "unmatched"} onClick={() => onProductMatch(item.id, { action: "reject" })}>
               <IconClose size={14} />
               Reject and look up again
             </button>

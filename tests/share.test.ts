@@ -9,13 +9,13 @@ const row = {
   description: "White ceramic table lamp (MOCK)",
   category: "Lamp",
   photo: "photos/openimages/e916dd0b766b2f40.jpg",
-  product_name: "Example table lamp (MOCK)",
+  product_name: "White ceramic table lamp",
   product_model: "TL-10",
-  product_link: "https://catalog.example.com/mock/table-lamp-tl-10",
+  product_link: "https://store.example.com/lamps/white-ceramic-table-lamp",
   product_price: "$45.00",
-  product_price_source: "Fictional demo catalog (MOCK)",
+  product_price_source: "Results via Serper (Google Shopping)",
   product_price_date: "2026-11-27",
-  product_store: "Example Home Goods (MOCK)",
+  product_store: "Example Lighting Co",
   link_kind: "product_page",
   match_label: "Auto-matched",
 };
@@ -29,10 +29,11 @@ test("share tokens are 32-byte hex and the HTML page is read-only fictional data
   const html = renderSharePage(snapshot);
   assert.match(html, /Adjuster share/);
   assert.match(html, /MOCK/);
-  assert.match(html, /Example table lamp \(MOCK\)/);
-  assert.match(html, /catalog\.example\.com\/mock\/table-lamp-tl-10/);
+  assert.match(html, /White ceramic table lamp/);
+  assert.match(html, /store\.example\.com\/lamps\/white-ceramic-table-lamp/);
   assert.match(html, /\$45\.00/);
-  assert.match(html, /Example Home Goods \(MOCK\)/);
+  assert.match(html, /Example Lighting Co/);
+  assert.match(html, /Results via Serper \(Google Shopping\)/);
   assert.match(html, /photos\/openimages\/e916dd0b766b2f40\.jpg/);
   assert.match(html, /data-testid="share-row-item-001"/);
   assert.doesNotMatch(html, /<script>/);
@@ -62,6 +63,18 @@ test("POST /api/share creates a live page and revoke takes it down", async () =>
   assert.equal(handle("POST", "/api/share", JSON.stringify({ reviewToken: token }), hdr).status, 409);
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: first.id, reviewToken: token }), hdr).status, 200);
   assert.equal(handle("POST", `/api/review/${first.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", "/api/review/product-match", JSON.stringify({
+    id: first.id,
+    reviewToken: token,
+    action: "edit",
+    product_name: "White ceramic table lamp",
+    link_kind: "manual",
+    link_url: "https://store.example.com/lamps/white-ceramic-table-lamp",
+    price: "$49.99",
+    price_source: "Results via Serper (Google Shopping)",
+    price_date: "2026-11-27",
+    store: "Example Lighting Co",
+  }), hdr).status, 200);
   const created = handle("POST", "/api/share", JSON.stringify({ reviewToken: token }), hdr);
   assert.equal(created.status, 200, String(created.body));
   const payload = JSON.parse(String(created.body));

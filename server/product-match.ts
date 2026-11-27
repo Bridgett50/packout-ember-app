@@ -1,24 +1,39 @@
-import { bestCatalogMatch, type CatalogProduct, type ProductCatalog } from "./product-catalog.ts";
+import { EmberClient } from "./ember-client.ts";
 import {
-  liveLookupEnabled,
-  lookupUpcitemdbSearch,
+  asHttps,
+  bestBuyEnabled,
+  liveCheckUrl,
+  liveProductLookupEnabled,
+  lookupBestBuyProducts,
+  lookupSerperShopping,
+  offerFromCandidate,
+  recalledBestBuyOffers,
+  rememberBestBuyOffers,
+  resolveProductLink,
+  isGoogleRedirectUrl,
+  resolveStoreCandidate,
+  serperEnabled,
+  type LiveCheck,
   type LiveOffer,
+  type ShoppingCandidate,
 } from "./product-lookup.ts";
+import { emberPickCandidate, emberSearchPhrase, searchPhraseFromItem } from "./product-ember.ts";
 
-export type ProductMatchStatus = "auto_accepted" | "edited" | "rejected" | "search_fallback";
+export type ProductMatchStatus = "auto_accepted" | "edited" | "rejected" | "unmatched";
 export type ProductLinkKind = "product_page" | "search" | "manual";
-export type ProductMatchAction = "approve" | "reject" | "edit" | "retry";
+export type ProductMatchAction = "approve" | "reject" | "edit" | "retry" | "lookup";
 
 export interface ProductMatchItem {
   category: string;
   description: string;
   brand: string | null;
   model: string | null;
+  search_phrase?: string | null;
 }
 
 export interface MatchHistoryEntry {
   at: string;
-  action: "auto_matched" | "search_fallback" | "edited" | "rejected" | "lookup_retry" | "manual_url";
+  action: "auto_matched" | "unmatched" | "edited" | "rejected" | "lookup_retry" | "manual_url";
   label: string;
   product_name?: string;
   link_url?: string;
@@ -35,30 +50,40 @@ export interface ProductMatch {
   price: string | null;
   price_source: string | null;
   price_date: string | null;
+  price_as_of?: string | null;
   store: string | null;
   status: ProductMatchStatus;
   auto_matched: boolean;
   history: MatchHistoryEntry[];
+  search_phrase?: string | null;
+  pick_reason?: string | null;
+  attribution?: string | null;
+  source_kind?: "serper" | "bestbuy" | "manual" | null;
+  link_resolution?: "direct" | "google_redirect" | null;
+  live_check?: LiveCheck | null;
 }
 
 export interface MatchLookupOptions {
-  catalog?: ProductCatalog;
   excludeUrls?: Iterable<string>;
   now?: () => Date;
   allowLive?: boolean;
   fetchImpl?: typeof fetch;
+  env?: NodeJS.ProcessEnv;
+  ember?: EmberClient | null;
+  searchPhrase?: string;
+  candidates?: ShoppingCandidate[];
+  pick?: (candidates: ShoppingCandidate[]) => { candidate: ShoppingCandidate; reason: string } | null | Promise<{ candidate: ShoppingCandidate; reason: string } | null>;
+  liveCheck?: (url: string) => LiveCheck | Promise<LiveCheck>;
+  serperKey?: string;
+  bestBuyKey?: string;
+  creditLogPath?: string;
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PRICE_RE = /^\$\d+(?:\.\d{2})?$/;
 
 export function isHttpsUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:";
-  } catch {
-    return false;
-  }
+  return Boolean(asHttps(value));
 }
 
 export function isIsoDate(value: string): boolean {
@@ -73,12 +98,10 @@ export function isPrice(value: string): boolean {
 }
 
 export function searchQueryFor(item: ProductMatchItem): string {
-  return [item.brand, item.model, item.category, item.description]
-    .filter((part): part is string => Boolean(part && part.trim()))
-    .join(" ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return searchPhraseFromItem(item);
 }
+
+export const searchQueryFromItem = searchQueryFor;
 
 export function buildSearchLink(itemOrQuery: ProductMatchItem | string): string {
   const query = (typeof itemOrQuery === "string" ? itemOrQuery : searchQueryFor(itemOrQuery)) || "household item";
@@ -95,8 +118,8 @@ function historyEntry(
   now?: () => Date,
 ): MatchHistoryEntry {
   const labels: Record<MatchHistoryEntry["action"], string> = {
-    auto_matched: "Auto-matched from the demo catalog.",
-    search_fallback: "No product page found. Fell back to a shopping search link.",
+    auto_matched: "Auto-matched.",
+    unmatched: "No store match yet, add a link.",
     edited: "Reviewer edited the match.",
     rejected: "Reviewer rejected the match.",
     lookup_retry: "Looked up a replacement after a rejection.",
@@ -114,22 +137,34 @@ function historyEntry(
   };
 }
 
-function fromCatalog(product: CatalogProduct, now?: () => Date): ProductMatch {
+export function unmatchedMatch(item: ProductMatchItem, now?: () => Date, phrase?: string): ProductMatch {
   const match: ProductMatch = {
-    product_name: product.product_name,
-    model: product.model,
-    link_url: product.url,
+    product_name: "",
+    model: item.model,
+    link_url: "",
     link_kind: "product_page",
-    price: product.price,
-    price_source: product.price_source,
-    price_date: product.price_date,
-    store: product.store,
-    status: "auto_accepted",
-    auto_matched: true,
+    price: null,
+    price_source: null,
+    price_date: null,
+    price_as_of: null,
+    store: null,
+    status: "unmatched",
+    auto_matched: false,
     history: [],
+    search_phrase: phrase ?? item.search_phrase ?? searchQueryFor(item),
+    pick_reason: null,
+    attribution: null,
+    source_kind: null,
+    link_resolution: null,
+    live_check: null,
   };
-  match.history = [historyEntry("auto_matched", match, now)];
+  match.history = [historyEntry("unmatched", match, now)];
   return match;
+}
+
+/** Default replay path: no fictional catalog and no network. */
+export function suggestProductMatch(item: ProductMatchItem, options: MatchLookupOptions = {}): ProductMatch {
+  return unmatchedMatch(item, options.now, options.searchPhrase);
 }
 
 function fromLiveOffer(offer: LiveOffer, now?: () => Date): ProductMatch {
@@ -141,69 +176,122 @@ function fromLiveOffer(offer: LiveOffer, now?: () => Date): ProductMatch {
     price: offer.price,
     price_source: offer.price_source,
     price_date: offer.price_date,
+    price_as_of: offer.price_as_of,
     store: offer.store,
     status: "auto_accepted",
     auto_matched: true,
     history: [],
+    search_phrase: offer.search_phrase,
+    pick_reason: offer.pick_reason,
+    attribution: offer.attribution,
+    source_kind: offer.source_kind,
+    link_resolution: offer.link_resolution,
+    live_check: offer.live_check,
   };
   match.history = [historyEntry("auto_matched", match, now)];
   return match;
 }
 
-export function searchFallbackMatch(item: ProductMatchItem, now?: () => Date): ProductMatch {
-  const match: ProductMatch = {
-    product_name: item.description || item.category,
-    model: item.model,
-    link_url: buildSearchLink(item),
-    link_kind: "search",
-    price: null,
-    price_source: null,
-    price_date: null,
-    store: "Google Shopping search (not a product page)",
-    status: "search_fallback",
-    auto_matched: true,
-    history: [],
-  };
-  match.history = [historyEntry("search_fallback", match, now)];
-  return match;
+async function collectCandidates(
+  phrase: string,
+  options: MatchLookupOptions,
+): Promise<ShoppingCandidate[]> {
+  if (options.candidates) {
+    const excluded = new Set(options.excludeUrls ?? []);
+    return options.candidates.filter((row) => !excluded.has(row.link_url) && !excluded.has(row.raw_link));
+  }
+  const env = options.env ?? process.env;
+  const fetchImpl = options.fetchImpl ?? (options.allowLive ? fetch : undefined);
+  const out: ShoppingCandidate[] = [];
+  if (bestBuyEnabled(env) || options.bestBuyKey) {
+    const key = (options.bestBuyKey ?? env.BESTBUY_API_KEY ?? "").trim();
+    if (key && fetchImpl) {
+      const cached = recalledBestBuyOffers(phrase);
+      if (cached) {
+        out.push(...cached);
+      } else {
+        const fresh = await lookupBestBuyProducts(phrase, {
+          fetchImpl,
+          apiKey: key,
+          excludeUrls: options.excludeUrls,
+          now: options.now,
+        });
+        rememberBestBuyOffers(phrase, fresh);
+        out.push(...fresh);
+      }
+    }
+  }
+  if (serperEnabled(env) || options.serperKey) {
+    const key = (options.serperKey ?? env.SERPER_API_KEY ?? "").trim();
+    if (key && fetchImpl) {
+      const rows = await lookupSerperShopping(phrase, {
+        fetchImpl,
+        apiKey: key,
+        excludeUrls: options.excludeUrls,
+        now: options.now,
+        creditLogPath: options.creditLogPath,
+      });
+      out.push(...rows);
+    }
+  }
+  const excluded = new Set(options.excludeUrls ?? []);
+  return out.filter((row) => !excluded.has(row.link_url) && !excluded.has(row.raw_link)).slice(0, 5);
+}
+
+async function pickCandidate(
+  item: ProductMatchItem,
+  candidates: ShoppingCandidate[],
+  options: MatchLookupOptions,
+): Promise<{ candidate: ShoppingCandidate; reason: string } | null> {
+  if (candidates.length === 0) return null;
+  if (options.pick) return options.pick(candidates);
+  if (options.ember) return emberPickCandidate(item, candidates, options.ember);
+  return null;
 }
 
 export async function lookupProductMatch(
   item: ProductMatchItem,
   options: MatchLookupOptions = {},
 ): Promise<ProductMatch> {
-  const catalogHit = bestCatalogMatch(item, {
-    catalog: options.catalog,
-    excludeUrls: options.excludeUrls,
-  });
-  if (catalogHit) return fromCatalog(catalogHit, options.now);
-  if (options.allowLive || (options.allowLive !== false && liveLookupEnabled())) {
-    const query = searchQueryFor(item);
-    if (query && options.fetchImpl) {
-      const offer = await lookupUpcitemdbSearch(query, {
-        fetchImpl: options.fetchImpl,
-        excludeUrls: options.excludeUrls,
-        now: options.now,
-      });
-      if (offer) return fromLiveOffer(offer, options.now);
-    }
+  const env = options.env ?? process.env;
+  const allowLive = options.allowLive ?? (options.candidates != null || options.pick != null || liveProductLookupEnabled(env));
+  const phrase = (options.searchPhrase ?? item.search_phrase ?? "").trim()
+    || (options.ember ? await emberSearchPhrase(item, options.ember) : searchQueryFor(item));
+  if (!allowLive && !options.candidates) return unmatchedMatch(item, options.now, phrase);
+
+  const candidates = await collectCandidates(phrase, options);
+  const picked = await pickCandidate(item, candidates, options);
+  if (!picked) return unmatchedMatch(item, options.now, phrase);
+
+  const { candidate, reason } = picked;
+  const https = asHttps(candidate.link_url) ?? asHttps(candidate.raw_link);
+  if (!https || candidate.price_value < 0 || !candidate.price) {
+    return unmatchedMatch(item, options.now, phrase);
   }
-  return searchFallbackMatch(item, options.now);
-}
 
-/** Auto-accept the first catalog or search-fallback match. Owner Go t2152u. */
-export function suggestProductMatch(item: ProductMatchItem, options: MatchLookupOptions = {}): ProductMatch {
-  const catalogHit = bestCatalogMatch(item, {
-    catalog: options.catalog,
-    excludeUrls: options.excludeUrls,
+  const resolved = await resolveStoreCandidate({ ...candidate, link_url: https }, {
+    fetchImpl: options.fetchImpl ?? (allowLive ? fetch : undefined),
+    now: options.now,
+    apiKey: options.serperKey ?? env.SERPER_API_KEY,
+    creditLogPath: options.creditLogPath,
   });
-  if (catalogHit) return fromCatalog(catalogHit, options.now);
-  return searchFallbackMatch(item, options.now);
+  if (!asHttps(resolved.url) || isGoogleRedirectUrl(resolved.url)) return unmatchedMatch(item, options.now, phrase);
+
+  const check = options.liveCheck
+    ? await options.liveCheck(resolved.url)
+    : await liveCheckUrl(resolved.url, {
+      fetchImpl: options.fetchImpl ?? (allowLive ? fetch : undefined),
+      now: options.now,
+    });
+  if (!check.ok) return unmatchedMatch(item, options.now, phrase);
+
+  const offer = offerFromCandidate(candidate, resolved, check, {
+    search_phrase: phrase,
+    pick_reason: reason,
+    now: (options.now ?? (() => new Date()))(),
+  });
+  return fromLiveOffer(offer, options.now);
 }
-
-
-export const searchQueryFromItem = searchQueryFor;
-export const isSafeHttpUrl = isHttpsUrl;
 
 export function applyProductMatchPatch(
   current: ProductMatch,
@@ -216,13 +304,13 @@ export type ProductMatchPatch = Partial<ProductMatchDecision>;
 
 export function isExportableMatch(match: ProductMatch | null | undefined): match is ProductMatch {
   if (!match) return false;
-  return match.status === "auto_accepted" || match.status === "edited" || match.status === "search_fallback";
+  return match.status === "auto_accepted" || match.status === "edited";
 }
 
 export function productMatchLabel(match: ProductMatch): string {
   if (match.status === "rejected") return "Rejected";
   if (match.status === "edited") return match.link_kind === "manual" ? "Manual URL" : "Edited match";
-  if (match.status === "search_fallback") return "Search link — no product page";
+  if (match.status === "unmatched") return "No store match yet, add a link";
   return "Auto-matched";
 }
 
@@ -276,51 +364,11 @@ export interface ProductMatchDecision {
   store?: string | null;
 }
 
-export function applyProductMatchDecision(
-  item: ProductMatchItem,
+function applyEdit(
   current: ProductMatch,
   decision: ProductMatchDecision,
-  options: MatchLookupOptions = {},
+  now?: () => Date,
 ): { ok: true; match: ProductMatch } | { ok: false; error: string } {
-  const now = options.now;
-  if (decision.action === "approve") {
-    // Already auto-accepted or edited matches stay exportable. Approve is a no-op keep.
-    if (!isExportableMatch(current)) {
-      return { ok: false, error: "A rejected match cannot be approved in place. Look it up again or enter a URL." };
-    }
-    return { ok: true, match: current };
-  }
-
-  if (decision.action === "reject") {
-    const rejected: ProductMatch = {
-      ...current,
-      status: "rejected",
-      auto_matched: false,
-      history: [...current.history, historyEntry("rejected", current, now)],
-    };
-    const next = suggestProductMatch(item, {
-      ...options,
-      excludeUrls: [...(options.excludeUrls ?? []), current.link_url],
-    });
-    next.history = [
-      ...rejected.history,
-      historyEntry(next.status === "search_fallback" ? "search_fallback" : "lookup_retry", next, now),
-    ];
-    return { ok: true, match: next };
-  }
-
-  if (decision.action === "retry") {
-    const next = suggestProductMatch(item, {
-      ...options,
-      excludeUrls: [...(options.excludeUrls ?? []), current.link_url],
-    });
-    next.history = [
-      ...current.history,
-      historyEntry(next.status === "search_fallback" ? "search_fallback" : "lookup_retry", next, now),
-    ];
-    return { ok: true, match: next };
-  }
-
   const patched = {
     product_name: decision.product_name ?? current.product_name,
     model: decision.model !== undefined ? decision.model : current.model,
@@ -333,8 +381,9 @@ export function applyProductMatchDecision(
   };
   const error = validateProductMatch(patched);
   if (error) return { ok: false, error };
-  const manual = Boolean(decision.link_url && decision.link_url !== current.link_url);
+  const manual = Boolean(decision.link_url && decision.link_url !== current.link_url) || decision.link_kind === "manual";
   const match: ProductMatch = {
+    ...current,
     ...patched,
     model: patched.model ?? null,
     link_kind: manual ? "manual" : patched.link_kind,
@@ -344,12 +393,60 @@ export function applyProductMatchDecision(
     store: patched.store ?? null,
     status: "edited",
     auto_matched: false,
+    source_kind: manual ? "manual" : current.source_kind,
     history: [
       ...current.history,
       historyEntry(manual ? "manual_url" : "edited", { ...patched, store: patched.store ?? null }, now),
     ],
   };
   return { ok: true, match };
+}
+
+/** Sync decisions: approve, edit, or reject/retry without a live lookup (falls back to unmatched). */
+export function applyProductMatchDecision(
+  item: ProductMatchItem,
+  current: ProductMatch,
+  decision: ProductMatchDecision,
+  options: MatchLookupOptions = {},
+): { ok: true; match: ProductMatch } | { ok: false; error: string } {
+  const now = options.now;
+  if (decision.action === "approve") {
+    if (!isExportableMatch(current)) {
+      return { ok: false, error: "A rejected or unmatched line cannot be approved in place. Look it up again or enter a URL." };
+    }
+    return { ok: true, match: current };
+  }
+  if (decision.action === "reject" || decision.action === "retry" || decision.action === "lookup") {
+    const history = decision.action === "reject"
+      ? [...current.history, historyEntry("rejected", current, now)]
+      : current.history;
+    const next = unmatchedMatch(item, now);
+    next.history = [...history, historyEntry(decision.action === "reject" ? "lookup_retry" : "unmatched", next, now)];
+    return { ok: true, match: next };
+  }
+  return applyEdit(current, decision, now);
+}
+
+export async function applyProductMatchDecisionAsync(
+  item: ProductMatchItem,
+  current: ProductMatch,
+  decision: ProductMatchDecision,
+  options: MatchLookupOptions = {},
+): Promise<{ ok: true; match: ProductMatch } | { ok: false; error: string }> {
+  if (decision.action !== "reject" && decision.action !== "retry" && decision.action !== "lookup") {
+    return applyProductMatchDecision(item, current, decision, options);
+  }
+  const now = options.now;
+  const history = decision.action === "reject"
+    ? [...current.history, historyEntry("rejected", current, now)]
+    : current.history;
+  const next = await lookupProductMatch(item, {
+    ...options,
+    excludeUrls: [...(options.excludeUrls ?? []), current.link_url].filter(Boolean),
+  });
+  const retryAction = next.status === "unmatched" ? "unmatched" : "lookup_retry";
+  next.history = [...history, historyEntry(retryAction, next, now)];
+  return { ok: true, match: next };
 }
 
 export function approvedProductExport(match: ProductMatch | null | undefined): {
@@ -382,3 +479,5 @@ export function approvedProductExport(match: ProductMatch | null | undefined): {
     product_store: match.store ?? "",
   };
 }
+
+export const isSafeHttpUrl = isHttpsUrl;

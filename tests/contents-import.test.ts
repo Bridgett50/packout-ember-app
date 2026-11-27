@@ -265,6 +265,7 @@ test("the confirmed export route returns the official-template workbook of appro
     product_name: "Sample floor lamp (MOCK)",
     model: "FL-1",
     link_kind: "search",
+    link_url: "https://store.example.com/manual/floor-lamp-fl-1",
     price: "$45.00",
     price_source: "Reviewer-entered sample (MOCK)",
     price_date: "2026-11-27",
@@ -286,20 +287,20 @@ test("the confirmed export route returns the official-template workbook of appro
   assert.match(String(links.body), /\$45\.00/);
 });
 
-test("ReviewState export rows carry an auto-accepted catalog price into the workbook", () => {
+test("ReviewState export rows leave Cost blank until a priced match is entered", () => {
   const r = new ReviewState();
   r.markShown([lamp]);
   r.decide(lamp, "approve");
   const rows = r.exportRows([lamp], []);
   const wb = readWorkbook(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), rows));
-  assert.equal(wb.row9[10], 45);
+  assert.equal(wb.row9[10], null);
   assert.equal(String(wb.info), IMPORTANT_INFORMATION_NOTE);
-  assert.match(productLinksToCsv(rows), /Example table lamp \(MOCK\)/);
+  assert.doesNotMatch(productLinksToCsv(rows), /Example table lamp \(MOCK\)/);
   r.decideProductMatch(lamp, "edit", {
     product_name: "Acme table lamp (MOCK)",
     model: "L-200",
     link_kind: "manual",
-    link_url: "https://catalog.example.com/manual/acme-l-200",
+    link_url: "https://store.example.com/manual/acme-l-200",
     price: "$89.00",
     price_source: "Reviewer-entered sample (MOCK)",
     price_date: "2026-11-27",
@@ -354,7 +355,7 @@ test("the companion Product Links report carries prices and links off the Invent
     ...lamp,
     product_name: "Acme table lamp (MOCK)",
     product_model: "L-200",
-    product_link: "https://catalog.example.com/manual/acme-l-200",
+    product_link: "https://store.example.com/manual/acme-l-200",
     product_price: "$89.00",
     product_price_source: "Reviewer-entered sample (MOCK)",
     product_price_date: "2026-11-27",
@@ -362,11 +363,11 @@ test("the companion Product Links report carries prices and links off the Invent
   }];
   const csv = productLinksToCsv(items);
   assert.equal(csv.split("\n")[0], PRODUCT_LINKS_HEADERS.join(","));
-  assert.match(csv, /catalog\.example\.com\/manual\/acme-l-200/);
+  assert.match(csv, /store\.example\.com\/manual\/acme-l-200/);
   assert.match(csv, /Example Home Goods \(MOCK\)/);
   const xlsx = buildProductLinksWorkbook(items);
   const wb = XLSX.read(xlsx, { type: "buffer" });
   assert.deepEqual(wb.SheetNames, ["Product Links"]);
   const cell = wb.Sheets["Product Links"]["F3"];
-  assert.match(String(cell?.v ?? ""), /catalog\.example\.com/);
+  assert.match(String(cell?.v ?? ""), /store\.example\.com/);
 });
