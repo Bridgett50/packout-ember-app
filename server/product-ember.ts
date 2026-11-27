@@ -86,28 +86,13 @@ export interface PickResult {
   index: number;
 }
 
-export async function emberPickCandidate(
-  item: PhraseItem,
-  candidates: ShoppingCandidate[],
-  ember: EmberClient,
-): Promise<PickResult | null> {
-  if (candidates.length === 0) return null;
-  const list = candidates
-    .map((row, i) => `${i + 1}. ${row.product_name} — ${row.store} — ${row.price} — ${row.link_url}`)
-    .join("\n");
-  const result = await ember.respond({
-    feature: "product-pick",
-    promptFile: PRODUCT_PICK_PROMPT,
-    input: [{
-      role: "user",
-      content: [{ type: "input_text", text: `${itemBlurb(item)}\n\nCandidates:\n${list}` }],
-    }],
-    reasoningEffort: "minimal",
-    jsonSchema: pickSchema,
-    maxOutputTokens: 120,
-  });
+export function parsePickPayload(text: string, candidates: ShoppingCandidate[]): PickResult | null {
+  const raw = text.trim();
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  const slice = start >= 0 && end > start ? raw.slice(start, end + 1) : raw;
   try {
-    const parsed = JSON.parse(result.text) as { index?: unknown; reason?: unknown };
+    const parsed = JSON.parse(slice) as { index?: unknown; reason?: unknown };
     const index = typeof parsed.index === "number" ? parsed.index : Number(parsed.index);
     const reason = typeof parsed.reason === "string" && parsed.reason.trim() ? parsed.reason.trim() : "Picked by Muse Ember.";
     if (!Number.isInteger(index) || index === 0) return null;
@@ -117,4 +102,33 @@ export async function emberPickCandidate(
   } catch {
     return null;
   }
+}
+
+export async function emberPickCandidate(
+  item: PhraseItem,
+  candidates: ShoppingCandidate[],
+  ember: EmberClient,
+): Promise<PickResult | null> {
+  if (candidates.length === 0) return null;
+  const list = candidates
+    .map((row, i) => `${i + 1}. ${row.product_name} — ${row.store} — ${row.price}`)
+    .join("\n");
+  const request = {
+    feature: "product-pick",
+    promptFile: PRODUCT_PICK_PROMPT,
+    input: [{
+      role: "user" as const,
+      content: [{ type: "input_text" as const, text: `${itemBlurb(item)}\n\nCandidates:\n${list}` }],
+    }],
+    reasoningEffort: "minimal" as const,
+    jsonSchema: pickSchema,
+    maxOutputTokens: 256,
+  };
+  let result = await ember.respond(request);
+  let picked = parsePickPayload(result.text, candidates);
+  if (!picked) {
+    result = await ember.respond(request);
+    picked = parsePickPayload(result.text, candidates);
+  }
+  return picked;
 }

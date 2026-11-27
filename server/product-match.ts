@@ -77,6 +77,7 @@ export interface MatchLookupOptions {
   serperKey?: string;
   bestBuyKey?: string;
   creditLogPath?: string;
+  skipFailedCheckRetry?: boolean;
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -249,6 +250,27 @@ async function pickCandidate(
   return null;
 }
 
+
+async function retryAfterFailedCheck(
+  item: ProductMatchItem,
+  phrase: string,
+  candidates: ShoppingCandidate[],
+  failedUrls: string[],
+  options: MatchLookupOptions,
+): Promise<ProductMatch | null> {
+  if (options.skipFailedCheckRetry) return null;
+  const excluded = new Set([...(options.excludeUrls ?? []), ...failedUrls].filter(Boolean));
+  const remaining = candidates.filter((row) => !excluded.has(row.link_url) && !excluded.has(row.raw_link));
+  if (remaining.length === 0) return null;
+  return lookupProductMatch(item, {
+    ...options,
+    searchPhrase: phrase,
+    candidates,
+    excludeUrls: excluded,
+    skipFailedCheckRetry: true,
+  });
+}
+
 export async function lookupProductMatch(
   item: ProductMatchItem,
   options: MatchLookupOptions = {},
@@ -275,7 +297,13 @@ export async function lookupProductMatch(
     apiKey: options.serperKey ?? env.SERPER_API_KEY,
     creditLogPath: options.creditLogPath,
   });
-  if (!asHttps(resolved.url) || isGoogleRedirectUrl(resolved.url)) return unmatchedMatch(item, options.now, phrase);
+  if (!asHttps(resolved.url) || isGoogleRedirectUrl(resolved.url)) {
+    const retried = await retryAfterFailedCheck(item, phrase, candidates, [https, candidate.link_url, candidate.raw_link, resolved.url], options);
+    if (retried && retried.status !== "unmatched") return retried;
+    const missed = retried ?? unmatchedMatch(item, options.now, phrase);
+    missed.pick_reason = missed.pick_reason || reason;
+    return missed;
+  }
 
   const check = options.liveCheck
     ? await options.liveCheck(resolved.url)
@@ -283,7 +311,14 @@ export async function lookupProductMatch(
       fetchImpl: options.fetchImpl ?? (allowLive ? fetch : undefined),
       now: options.now,
     });
-  if (!check.ok) return unmatchedMatch(item, options.now, phrase);
+  if (!check.ok) {
+    const retried = await retryAfterFailedCheck(item, phrase, candidates, [https, candidate.link_url, candidate.raw_link, resolved.url], options);
+    if (retried && retried.status !== "unmatched") return retried;
+    const missed = retried ?? unmatchedMatch(item, options.now, phrase);
+    missed.pick_reason = missed.pick_reason || reason;
+    missed.live_check = missed.live_check ?? check;
+    return missed;
+  }
 
   const offer = offerFromCandidate(candidate, resolved, check, {
     search_phrase: phrase,
