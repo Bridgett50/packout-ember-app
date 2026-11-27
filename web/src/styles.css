@@ -1509,3 +1509,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 860px) {
   .flow-grid, .confirm-list, .kv, .exterior-grid, .compare-photos, .signature-row { grid-template-columns: 1fr; }
 }
+
+.label-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.label-tile { margin: 0; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.label-tile img { display: block; width: 100%; height: auto; background: #f7f1e6; }
+.label-tile figcaption { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; font-size: 12px; }
+.packback-stage { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--border); }
+.consent-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.export-preview-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 860px) {
+  .label-grid { grid-template-columns: 1fr 1fr; }
+}
