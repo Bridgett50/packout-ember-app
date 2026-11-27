@@ -17,7 +17,8 @@ const row = {
   product_price_date: "2026-11-27",
   product_store: "Example Lighting Co",
   link_kind: "product_page",
-  match_label: "Auto-matched",
+  match_label: "Auto-matched: similar item",
+  match_reason: "Closest ceramic table lamp with a listed price.",
 };
 
 test("share tokens are 32-byte hex and the HTML page is read-only fictional data", () => {
@@ -33,6 +34,8 @@ test("share tokens are 32-byte hex and the HTML page is read-only fictional data
   assert.match(html, /store\.example\.com\/lamps\/white-ceramic-table-lamp/);
   assert.match(html, /\$45\.00/);
   assert.match(html, /Example Lighting Co/);
+  assert.match(html, /Auto-matched: similar item/);
+  assert.match(html, /Closest ceramic table lamp with a listed price\./);
   assert.match(html, /Results via Serper \(Google Shopping\)/);
   assert.match(html, /photos\/openimages\/e916dd0b766b2f40\.jpg/);
   assert.match(html, /data-testid="share-row-item-001"/);

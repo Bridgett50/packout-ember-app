@@ -2,6 +2,7 @@
 // Holds auto-accepted product pages, search fallbacks, prices, stores, and dates.
 import { buildXlsx, newSheet, setCell } from "./xlsx.ts";
 import { productFieldsFor, type ContentsImportItem } from "./contents-import.ts";
+import { productMatchLabel } from "./product-match.ts";
 
 export const PRODUCT_LINKS_SHEET_NAME = "Product Links";
 export const PRODUCT_LINKS_HEADERS = [
@@ -16,6 +17,8 @@ export const PRODUCT_LINKS_HEADERS = [
   "Store",
   "Source",
   "Date",
+  "Match label",
+  "Match reason",
 ] as const;
 
 export interface ProductLinkRow {
@@ -30,6 +33,8 @@ export interface ProductLinkRow {
   store: string;
   source: string;
   date: string;
+  match_label: string;
+  match_reason: string;
 }
 
 function linkKindFor(url: string, explicit?: string | null): string {
@@ -55,6 +60,8 @@ export function productLinkRows(items: ContentsImportItem[]): ProductLinkRow[] {
       store: exported.product_store ?? "",
       source: exported.product_price_source ?? "",
       date: exported.product_price_date ?? "",
+      match_label: match ? productMatchLabel(match) : "",
+      match_reason: match?.pick_reason ?? "",
     };
   });
 }
@@ -67,14 +74,14 @@ export function productLinksToCsv(items: ContentsImportItem[]): string {
   };
   const keys: (keyof ProductLinkRow)[] = [
     "item_number", "room", "description", "product_name", "model", "link",
-    "link_kind", "price", "store", "source", "date",
+    "link_kind", "price", "store", "source", "date", "match_label", "match_reason",
   ];
   return [PRODUCT_LINKS_HEADERS.join(","), ...rows.map((row) => keys.map((k) => q(row[k])).join(","))].join("\n") + "\n";
 }
 
 export function buildProductLinksWorkbook(items: ContentsImportItem[]): Buffer {
   const sheet = newSheet(PRODUCT_LINKS_SHEET_NAME);
-  sheet.colWidths = [10, 18, 42, 28, 14, 42, 16, 12, 28, 32, 14];
+  sheet.colWidths = [10, 18, 42, 28, 14, 42, 16, 12, 28, 32, 14, 28, 42];
   PRODUCT_LINKS_HEADERS.forEach((header, i) => setCell(sheet, i + 1, 1, header));
   setCell(sheet, 1, 2, "PackOut Ember companion report (MOCK). This is not an official XactContents Inventory sheet.");
   productLinkRows(items).forEach((row, i) => {
@@ -90,6 +97,8 @@ export function buildProductLinksWorkbook(items: ContentsImportItem[]): Buffer {
     setCell(sheet, 9, r, row.store);
     setCell(sheet, 10, r, row.source);
     setCell(sheet, 11, r, row.date);
+    setCell(sheet, 12, r, row.match_label);
+    setCell(sheet, 13, r, row.match_reason);
   });
   return buildXlsx([sheet]);
 }

@@ -15,6 +15,7 @@ export interface ShareRow {
   product_store: string;
   link_kind: string;
   match_label: string;
+  match_reason?: string;
 }
 
 export interface ShareSnapshot {
@@ -86,7 +87,7 @@ export function renderSharePage(snapshot: ShareSnapshot): string {
       ${photo}
       <div class="body">
         <h2>${escapeHtml(row.description || row.id)}</h2>
-        <p class="meta">${escapeHtml(row.room)} · ${escapeHtml(row.category)} · ${escapeHtml(row.match_label || "Auto-matched")}</p>
+        <p class="meta">${escapeHtml(row.room)} · ${escapeHtml(row.category)} · ${escapeHtml(row.match_label || "Auto-matched: similar item")}${row.match_reason ? ` — ${escapeHtml(row.match_reason)}` : ""}</p>
         <p><strong>${escapeHtml(row.product_name || "No product match")}</strong>${row.product_model ? ` · ${escapeHtml(row.product_model)}` : ""}</p>
         <p>${link}</p>
         <p>${escapeHtml(price)}</p>

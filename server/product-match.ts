@@ -121,7 +121,7 @@ function historyEntry(
   now?: () => Date,
 ): MatchHistoryEntry {
   const labels: Record<MatchHistoryEntry["action"], string> = {
-    auto_matched: "Auto-matched.",
+    auto_matched: "Auto-matched: similar item.",
     unmatched: "No store match yet, add a link.",
     search_fallback: "Price shown on Google Shopping.",
     edited: "Reviewer edited the match.",
@@ -393,7 +393,7 @@ export function productMatchLabel(match: ProductMatch): string {
   if (match.status === "edited") return match.link_kind === "manual" ? "Manual URL" : "Edited match";
   if (match.status === "unmatched") return "No store match yet, add a link";
   if (match.status === "search_fallback") return "Price shown on Google Shopping";
-  return "Auto-matched";
+  return "Auto-matched: similar item";
 }
 
 export function validateProductMatch(input: {

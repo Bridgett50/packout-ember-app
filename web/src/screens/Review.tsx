@@ -106,8 +106,9 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               match.status === "edited" ? (match.link_kind === "manual" ? "Manual URL" : "Edited match") :
               match.status === "unmatched" || !match.status ? "No store match yet, add a link" :
               match.status === "search_fallback" ? "Price shown on Google Shopping" :
-              "Auto-matched"
+              "Auto-matched: similar item"
             }</span>
+            {match.pick_reason ? <span className="product-match-reason">{match.pick_reason}</span> : null}
           </div>
           <div className="item-fields">
             <span><span className="item-field-label">Product:</span> {match.product_name || "—"}</span>
@@ -134,7 +135,6 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
           {match.source_kind === "serper" && (
             <p className="product-match-note" data-testid={`product-match-attribution-${item.id}`}>Results via Serper (Google Shopping)</p>
           )}
-          {match.pick_reason && <p className="product-match-note">Why this match: {match.pick_reason}</p>}
           {Array.isArray(match.history) && match.history.length > 0 && (
             <ol className="product-match-history" data-testid={`product-match-history-${item.id}`}>
               {match.history.map((entry: any, index: number) => (

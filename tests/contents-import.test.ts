@@ -374,6 +374,7 @@ test("the companion Product Links report carries prices and links off the Invent
   }];
   const csv = productLinksToCsv(items);
   assert.equal(csv.split("\n")[0], PRODUCT_LINKS_HEADERS.join(","));
+  assert.match(csv, /Match label,Match reason/);
   assert.match(csv, /store\.example\.com\/manual\/acme-l-200/);
   assert.match(csv, /Example Home Goods \(MOCK\)/);
   const xlsx = buildProductLinksWorkbook(items);

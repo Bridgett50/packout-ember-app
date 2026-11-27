@@ -362,10 +362,13 @@ for (const f of ["pack-practice.json", "pack-practice-first.json", "pack-practic
   write(`${OUT}/${f}`, JSON.stringify(pk, null, 2) + "\n");
 }
 
+const fmtUsd = (n: number) => Number(n.toFixed(12)).toString();
 const readme = `# Gate 2 auditable export (committed)
 
-These files are a scrubbed export of the Nov 25, 2026 (CT) owner live \`muse-ember-1.0\` runs.
-The machine-local \`trace/ledger.jsonl\` and \`trace/runs/\` stay gitignored. Cite the files in this folder when quoting measured results.
+These files are a scrubbed export of the owner live \`muse-ember-1.0\` ledger. Gate 2 runs were on Nov 25, 2026 (CT). Later product-lookup calls are included so this folder matches the current ledger totals.
+The machine-local \`trace/ledger.jsonl\` and \`trace/runs/\` stay gitignored. Cite the files in this folder when quoting measured results. Use only the figures in summary.json and ledger.csv.
+
+Current totals (from this export): ${entries.length} ledger rows, measured usage $${fmtUsd(measuredTotal)}, reservation floor $${fmtUsd(floorTotal)}, flags usage_missing ${summary.flags.usage_missing}, usage_suspect ${summary.flags.usage_suspect}, send_failed ${summary.flags.send_failed}.
 
 - \`ledger.csv\` — one row per call. \`cost_usd\` is the reservation-floor charge. \`measured_usd_from_usage\` is computed from returned tokens at Meta's published rates and is the figure to use for unit cost.
 - \`summary.json\` — call counts, flags, token totals, spend.
