@@ -2,6 +2,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
 import { post, postQuiet } from "../api.ts";
 import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
+import { clean, fmtDateTime } from "../claim.ts";
+import { type OpsData, type PackoutDayFlagView } from "../ops.ts";
+import MockSignaturePad from "../components/MockSignaturePad.tsx";
 
 function cleanTitle(s: string) {
   const cleaned = String(s ?? "").replace(/^MOCK draft:\s*/i, "");
@@ -293,6 +296,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
 
 export default function Review() {
   const { data } = useData("/api/review");
+  const { data: ops } = useData<OpsData>("/api/ops");
   const [token, setToken] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
@@ -365,10 +369,78 @@ export default function Review() {
         <div>
           <h1 className="page-title">Review drafts</h1>
           <p className="page-desc">
-            Nothing is final until you approve it. Each item is registered as shown on screen before its Approve button unlocks.
+            Human approval still unlocks each inventory draft. The packout-day check flags moved or newly damaged items beside the original inspection stills. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
           </p>
         </div>
       </div>
+
+      {ops?.packout_day_match && (
+        <section className="card card-pad" aria-label="Packout-day check" data-testid="packout-day-check" style={{ marginBottom: 20 }}>
+          <header className="info-card-head">
+            <span className="info-card-icon"><IconAlert size={17} /></span>
+            <h2 className="info-card-title">Packout-day check</h2>
+          </header>
+          <p className="page-desc" style={{ margin: 0 }}>{ops.packout_day_match.label} {ops.packout_day_match.source}</p>
+          <div className="compare-stack">
+            {ops.packout_day_match.flags.map((flag: PackoutDayFlagView) => (
+              <article key={flag.id} className="compare-pair" data-flag={flag.flag}>
+                <div className="item-title-line">
+                  <span className="item-name">{flag.room}</span>
+                  <span className={`badge ${flag.flag === "newly_damaged" || flag.flag === "moved" ? "badge-warn" : "badge-teal"}`}>{flag.flag.replace(/_/g, " ")}</span>
+                  <span className="badge">{flag.status}</span>
+                </div>
+                <p className="materials-note">{flag.summary}</p>
+                <div className="compare-photos">
+                  <figure>
+                    <img src={"/" + flag.inspection_photo} alt={`${flag.room} inspection still (licensed sample)`} width={320} height={240} />
+                    <figcaption>Inspection still</figcaption>
+                  </figure>
+                  <figure>
+                    <img src={"/" + flag.packout_photo} alt={`${flag.room} packout-day still (licensed sample)`} width={320} height={240} />
+                    <figcaption>Packout-day still</figcaption>
+                  </figure>
+                </div>
+                <p className="muted small">{flag.reason}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {ops?.discard_hold && (
+        <section className="card card-pad" aria-label="Discard Authorization" data-testid="discard-authorization" style={{ marginBottom: 20 }}>
+          <header className="info-card-head">
+            <span className="info-card-icon"><IconCheckCircle size={17} /></span>
+            <h2 className="info-card-title">{ops.discard_hold.label}</h2>
+            <span className="badge badge-success">Cleared (both sign-offs)</span>
+            <span className="mock-tag">MOCK</span>
+          </header>
+          <p className="page-desc" style={{ margin: 0 }}>{ops.discard_hold.description}</p>
+          <p className="discard-warning">{ops.discard_hold.warning}</p>
+          <p className="materials-note"><span className="item-field-label">Item:</span> {ops.discard_hold.item.id} · {ops.discard_hold.item.room} · {clean(ops.discard_hold.item.description)}</p>
+          <figure className="discard-photo">
+            <img src={"/" + ops.discard_hold.photo} alt="Discard hold photo (licensed sample still)" width={320} height={240} />
+            <figcaption className="muted small">Hold photo required with both sign-offs. Licensed CC BY 2.0 sample still, not a photo from a real loss.</figcaption>
+          </figure>
+          <div className="signature-row">
+            <MockSignaturePad
+              label="Insured sign-off"
+              signer={ops.discard_hold.insured_signoff.signer}
+              signedAt={ops.discard_hold.insured_signoff.signed_at}
+              method={ops.discard_hold.insured_signoff.method}
+              status={ops.discard_hold.insured_signoff.status}
+            />
+            <MockSignaturePad
+              label="Carrier sign-off"
+              signer={ops.discard_hold.carrier_signoff.signer}
+              signedAt={ops.discard_hold.carrier_signoff.signed_at}
+              method={ops.discard_hold.carrier_signoff.method}
+              status={ops.discard_hold.carrier_signoff.status}
+            />
+          </div>
+          <p className="muted small">PackOut requires both the insured and the carrier, which is stricter than the Lovable insured-only Discard Authorization. These receipts are a MOCK SignaturePad demo, not a legal e-sign.</p>
+        </section>
+      )}
 
       <div className="card progress-card">
         <div className="progress-bar-wrap">

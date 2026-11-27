@@ -9,6 +9,11 @@ interface Room {
   photos: string[];
 }
 
+function fmtGps(lat: number, lng: number, fictional: boolean): string {
+  const n = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  return fictional ? `${n} (fictional GPS — not a live device fix)` : n;
+}
+
 export default function Job() {
   const { data } = useData("/api/job");
   const { data: claim } = useData<ClaimData>("/api/claim");
@@ -60,14 +65,50 @@ export default function Job() {
         <div>
           <h1 className="page-title">Job rooms</h1>
           <p className="page-desc">
-            Assignment intake, the inspection appointment, room placards, staging teams, and licensed intake photos.
+            Exterior-first gate first: required driveway / loading access, address, and entry photos with time and date.
+            Assignment intake, the inspection appointment, room placards, and staging teams are additions beyond the Lovable PackOut app, kept on this Job screen.
             Open-license CC BY 2.0 sample photos ({totalPhotos} total across {rooms.length} rooms, from photos/manifest.csv); no client photos.
           </p>
         </div>
       </div>
 
+      {ops?.exterior && (
+        <section className="card card-pad" aria-label="Exterior photos and address verification" data-testid="exterior-gate">
+          <header className="info-card-head">
+            <span className="info-card-icon"><IconPin size={17} /></span>
+            <h2 className="info-card-title">Exterior photos and address verification</h2>
+            <span className="badge badge-success">Complete</span>
+          </header>
+          <p className="page-desc" style={{ margin: 0 }}>
+            Required for a single-family house before interior work. These stills are licensed CC BY 2.0 samples standing in for the six required types — they are not photos of the fictional loss address, and they do not support a coverage or causation conclusion.
+          </p>
+          <dl className="kv">
+            <div><dt>Property type</dt><dd>Single-family house</dd></div>
+            <div><dt>Address confirmed</dt><dd>{ops.exterior.address_verification.address_confirmed ? "Yes" : "No"} by {clean(ops.exterior.address_verification.confirmed_by)} at {fmtDateTime(ops.exterior.address_verification.confirmed_at)}</dd></div>
+            <div><dt>Crew arrival</dt><dd>{fmtDateTime(ops.exterior.address_verification.crew_arrival_at)}</dd></div>
+            <div><dt>GPS</dt><dd>{fmtGps(ops.exterior.address_verification.gps_lat, ops.exterior.address_verification.gps_lng, ops.exterior.address_verification.gps_is_fictional)}</dd></div>
+            <div><dt>Discrepancy</dt><dd>{ops.exterior.address_verification.discrepancy_flag ? "Flagged" : "None recorded"}</dd></div>
+          </dl>
+          <div className="exterior-grid">
+            {ops.exterior.photos.map((photo) => (
+              <figure className="exterior-tile" key={photo.photo_type}>
+                <img src={"/" + photo.photo} alt={photo.label + " (licensed stand-in still)"} width={320} height={240} />
+                <figcaption>
+                  <strong>{photo.label}</strong>
+                  {photo.is_required ? <span className="pill">Required</span> : null}
+                  <span className="muted">{fmtDateTime(photo.captured_at)}</span>
+                  <span className="muted">{fmtGps(photo.gps_lat ?? 0, photo.gps_lng ?? 0, photo.gps_is_fictional)}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="muted small">{clean(ops.exterior.address_verification.notes)}</p>
+        </section>
+      )}
+
       {ops && (
         <div className="flow-stack">
+          <p className="addition-note">The cards below — assignment email, inspection appointment, room placards, and staging locations with teams — are additions beyond the Lovable PackOut app, kept on this Job screen for the seven-screen demo.</p>
           <section className="card card-pad" aria-label="Assignment intake">
             <header className="info-card-head">
               <span className="info-card-icon"><IconMail size={17} /></span>

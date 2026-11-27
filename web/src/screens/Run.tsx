@@ -49,7 +49,7 @@ export default function Run() {
         <div>
           <h1 className="page-title">Draft inventory run</h1>
           <p className="page-desc">
-            Sample drafts generated from Open Images labels. Live runs are planned for Gate 2 on Muse Ember (<span className="mono">muse-ember-1.0</span>), {data.batch_size} photos per request at 512 px.
+            Room-scan drafts use the Lovable shape: contents, condition, and materials_needed (boxes, wrap, picture boxes, wardrobe boxes, dish packs, tools, and labor or vendor) from a recorded muse-ember-1.0 call on licensed CC BY 2.0 stills. Item drafts below are the existing sample inventory. Live product-match runs used muse-ember-1.0, {data.batch_size} photos per request at 512 px.
           </p>
         </div>
       </div>
@@ -73,10 +73,10 @@ export default function Run() {
       </div>
 
       {ops && (
-        <section className="card card-pad" aria-label="Room materials takeoff" style={{ marginBottom: 20 }}>
+        <section className="card card-pad" aria-label="Room-scan materials needed" style={{ marginBottom: 20 }} data-testid="room-scan">
           <div className="page-head" style={{ marginBottom: 8 }}>
             <div>
-              <h2 className="info-card-title">Room materials takeoff</h2>
+              <h2 className="info-card-title">Room-scan materials needed</h2>
               <p className="page-desc" style={{ margin: "6px 0 0" }}>
                 {ops.materials.source} Approved by {clean(ops.materials.approved_by)} on {fmtDateTime(ops.materials.approved_at)}.
                 Counts are a person-approved estimate, not a live vendor order.
@@ -99,16 +99,22 @@ export default function Run() {
                   <span className="item-name">{room.room}</span>
                   <span className="badge badge-success">{room.status}</span>
                 </div>
-                <p className="materials-note">{room.contents_summary}</p>
+                <p className="materials-note"><span className="item-field-label">Contents:</span> {room.contents || room.contents_summary}</p>
+                <p className="materials-note"><span className="item-field-label">Condition:</span> {room.condition || room.condition_notes}</p>
                 <div className="materials-counts">
                   {MATERIAL_LABELS.map(({ key, label }) => (
                     <div key={key} className="materials-count">
                       <span>{label}</span>
-                      <strong>{room.materials[key]}</strong>
+                      <strong>{(room.materials_needed || room.materials)?.[key]}</strong>
                     </div>
                   ))}
                 </div>
-                <p className="materials-note">{room.condition_notes}</p>
+                {room.materials_needed?.tools?.length ? (
+                  <p className="materials-note"><span className="item-field-label">Tools:</span> {room.materials_needed.tools.join(", ")}</p>
+                ) : null}
+                {room.materials_needed?.labor_or_vendor ? (
+                  <p className="materials-note"><span className="item-field-label">Labor or vendor:</span> {room.materials_needed.labor_or_vendor}</p>
+                ) : null}
               </article>
             ))}
           </div>
