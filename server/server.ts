@@ -14,6 +14,7 @@ import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from ".
 import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
 import type { MatchLookupOptions } from "./product-match.ts";
+import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -188,6 +189,18 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     });
     if (path === "/api/job") return json(200, fixture("job"));
     if (path === "/api/claim") return json(200, fixture("claim"));
+    if (path === "/api/ops") {
+      const ops = fixture("ops");
+      const claim = fixture("claim");
+      const jobStatus = String(claim.job?.status ?? "active");
+      const packoutComplete = Boolean(claim.schedule?.packout_complete);
+      ops.placards = (ops.placards ?? []).map((p: RoomPlacard) => ({
+        ...p,
+        svg: renderPlacardSvg(p),
+        on_record: placardRemainsOnRecord(p, { status: jobStatus, packout_complete: packoutComplete }),
+      }));
+      return json(200, ops);
+    }
     if (path === "/api/run") {
       const run = fixture("run");
       run.items = run.items.map((i: any) => ({ ...i, status: state.status(i.id, i.status) }));
