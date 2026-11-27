@@ -1,5 +1,6 @@
-// Room materials takeoff: boxes, wrap, picture boxes, wardrobe boxes, and dish packs.
-// A person must approve every room before the estimate is used. Counts are integers >= 0.
+// Room-scan materials takeoff, shaped like Lovable's room scan: contents, condition,
+// and materials_needed (boxes, wrap, picture boxes, wardrobe boxes, dish packs, tools,
+// labor or vendor). A person must approve every room before the estimate is used.
 import { bannedSampleName } from "./assignment-intake.ts";
 
 export const MATERIAL_KEYS = ["boxes", "wrap", "picture_boxes", "wardrobe_boxes", "dish_packs"] as const;
@@ -8,12 +9,21 @@ export type MaterialCounts = Record<MaterialKey, number>;
 
 export type RoomTakeoffStatus = "draft" | "approved" | "edited";
 
+export interface MaterialsNeeded extends MaterialCounts {
+  tools: string[];
+  labor_or_vendor: string;
+}
+
 export interface RoomTakeoff {
   room: string;
+  contents: string;
+  condition: string;
+  materials_needed: MaterialsNeeded;
+  status: RoomTakeoffStatus;
+  /** @deprecated alias of contents, kept so older fixtures still type-check during the cutover */
   contents_summary: string;
   materials: MaterialCounts;
   condition_notes: string;
-  status: RoomTakeoffStatus;
 }
 
 export interface MaterialsTakeoff {
@@ -32,7 +42,45 @@ export function addCounts(a: MaterialCounts, b: MaterialCounts): MaterialCounts 
 }
 
 export function sumMaterials(rooms: RoomTakeoff[]): MaterialCounts {
-  return rooms.reduce((acc, r) => addCounts(acc, r.materials), emptyCounts());
+  return rooms.reduce((acc, r) => addCounts(acc, r.materials_needed), emptyCounts());
+}
+
+export function emptyNeeded(): MaterialsNeeded {
+  return { ...emptyCounts(), tools: [], labor_or_vendor: "" };
+}
+
+export function parseMaterialsNeeded(input: unknown): { ok: true; needed: MaterialsNeeded } | { ok: false; errors: string[] } {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, errors: ["materials_needed must be an object"] };
+  }
+  const raw = input as Record<string, unknown>;
+  const counts = parseCounts({
+    boxes: raw.boxes,
+    wrap: raw.wrap,
+    picture_boxes: raw.picture_boxes,
+    wardrobe_boxes: raw.wardrobe_boxes,
+    dish_packs: raw.dish_packs,
+  });
+  const errors: string[] = counts.ok ? [] : [...counts.errors];
+  const toolsRaw = raw.tools;
+  if (toolsRaw !== undefined && (!Array.isArray(toolsRaw) || toolsRaw.some((t) => typeof t !== "string"))) {
+    errors.push("tools must be an array of strings");
+  }
+  const labor = raw.labor_or_vendor;
+  if (labor !== undefined && typeof labor !== "string") errors.push("labor_or_vendor must be a string");
+  const allowed = new Set([...MATERIAL_KEYS, "tools", "labor_or_vendor"]);
+  for (const k of Object.keys(raw)) {
+    if (!allowed.has(k)) errors.push(`unknown materials_needed field: ${k}`);
+  }
+  if (errors.length) return { ok: false, errors };
+  return {
+    ok: true,
+    needed: {
+      ...(counts.ok ? counts.counts : emptyCounts()),
+      tools: Array.isArray(toolsRaw) ? toolsRaw.map((t) => String(t).trim()).filter(Boolean) : [],
+      labor_or_vendor: typeof labor === "string" ? labor.trim() : "",
+    },
+  };
 }
 
 export function parseCounts(input: unknown): { ok: true; counts: MaterialCounts } | { ok: false; errors: string[] } {
@@ -77,26 +125,35 @@ export function validateMaterialsTakeoff(
     else if (seen.has(room)) errors.push(`duplicate room: ${room}`);
     else if (!roomsInScope.includes(room)) errors.push(`room not in scope: ${room}`);
     else seen.add(room);
-    if (typeof r.contents_summary !== "string" || !r.contents_summary.trim()) {
-      errors.push(`${label} needs a contents summary`);
-    }
-    if (typeof r.condition_notes !== "string") errors.push(`${label} needs condition notes`);
-    if (bannedSampleName(String(r.contents_summary || "")) || bannedSampleName(String(r.condition_notes || "")) || bannedSampleName(room)) {
+    const contents = typeof r.contents === "string" && r.contents.trim()
+      ? r.contents.trim()
+      : typeof r.contents_summary === "string" ? r.contents_summary.trim() : "";
+    const condition = typeof r.condition === "string"
+      ? r.condition
+      : typeof r.condition_notes === "string" ? r.condition_notes : "";
+    if (!contents) errors.push(`${label} needs contents`);
+    if (typeof condition !== "string") errors.push(`${label} needs condition`);
+    if (bannedSampleName(contents) || bannedSampleName(condition) || bannedSampleName(room)) {
       errors.push(`${label} is not a fictional sample (banned name)`);
     }
     const status = r.status;
     if (status !== "draft" && status !== "approved" && status !== "edited") {
       errors.push(`${label} status must be draft, approved, or edited`);
     }
-    const parsed = parseCounts(r.materials);
+    const neededIn = r.materials_needed ?? r.materials;
+    const parsed = parseMaterialsNeeded(neededIn);
     if (!parsed.ok) errors.push(...parsed.errors.map((e) => `${label}: ${e}`));
-    if (room && parsed.ok && typeof r.contents_summary === "string" && typeof r.condition_notes === "string" && (status === "draft" || status === "approved" || status === "edited")) {
+    if (room && parsed.ok && contents && typeof condition === "string" && (status === "draft" || status === "approved" || status === "edited")) {
+      const counts = { boxes: parsed.needed.boxes, wrap: parsed.needed.wrap, picture_boxes: parsed.needed.picture_boxes, wardrobe_boxes: parsed.needed.wardrobe_boxes, dish_packs: parsed.needed.dish_packs };
       out.push({
         room,
-        contents_summary: r.contents_summary.trim(),
-        materials: parsed.counts,
-        condition_notes: r.condition_notes,
+        contents,
+        condition,
+        materials_needed: parsed.needed,
         status,
+        contents_summary: contents,
+        materials: counts,
+        condition_notes: condition,
       });
     }
   }
@@ -111,3 +168,41 @@ export function validateMaterialsTakeoff(
 export function materialsReadyForEstimate(takeoff: MaterialsTakeoff): boolean {
   return takeoff.rooms.length > 0 && takeoff.rooms.every((r) => r.status === "approved" || r.status === "edited");
 }
+
+export const roomScanSchema = {
+  name: "room_scan_materials",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["rooms"],
+    properties: {
+      rooms: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["room", "contents", "condition", "materials_needed"],
+          properties: {
+            room: { type: "string" },
+            contents: { type: "string" },
+            condition: { type: "string" },
+            materials_needed: {
+              type: "object",
+              additionalProperties: false,
+              required: ["boxes", "wrap", "picture_boxes", "wardrobe_boxes", "dish_packs", "tools", "labor_or_vendor"],
+              properties: {
+                boxes: { type: "integer", minimum: 0 },
+                wrap: { type: "integer", minimum: 0 },
+                picture_boxes: { type: "integer", minimum: 0 },
+                wardrobe_boxes: { type: "integer", minimum: 0 },
+                dish_packs: { type: "integer", minimum: 0 },
+                tools: { type: "array", items: { type: "string" } },
+                labor_or_vendor: { type: "string" },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;

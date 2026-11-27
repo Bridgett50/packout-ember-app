@@ -1,6 +1,6 @@
 {
   "mock": true,
-  "label": "MOCK full-flow ops fixture for a software demo: fictional assignment email, person-confirmed intake, inspection appointment, room materials takeoff, room placards, and staging teams. Not a live Muse Ember call. Not a real claim.",
+  "label": "MOCK full-flow ops fixture for a software demo: fictional assignment email, person-confirmed intake, inspection appointment, Lovable exterior-first gate with licensed stills as stand-ins, room-scan materials_needed, room placards, staging teams, packout-day check, and Discard Authorization. GPS is fictional. Not a real claim.",
   "intake": {
     "channel": "email",
     "received_at": "2026-11-13T09:14:00-06:00",
@@ -116,71 +116,98 @@
     "status": "approved",
     "approved_by": "Dana Whitfield (MOCK)",
     "approved_at": "2026-11-14T12:40:00-06:00",
-    "source": "MOCK fixture draft, approved by a person. Not a live Muse Ember call.",
+    "source": "MOCK fixture draft pending a recorded muse-ember-1.0 room-scan call. Approved by a person only after that live draft is saved. Not a live vendor order.",
     "rooms": [
       {
         "room": "Kitchen",
-        "contents_summary": "Kitchen contents in the sample drafts include dishware and nearby appliances from the licensed intake photos. (MOCK)",
-        "materials": {
+        "contents": "Kitchen contents in the sample drafts include dishware and nearby appliances from the licensed intake photos. (MOCK)",
+        "condition": "Sample drafts note kitchen items after a kitchen fire; a person still reviews every line. (MOCK)",
+        "materials_needed": {
           "boxes": 8,
           "wrap": 2,
           "picture_boxes": 0,
           "wardrobe_boxes": 0,
-          "dish_packs": 4
+          "dish_packs": 4,
+          "tools": [
+            "tape gun",
+            "packing paper",
+            "box cutter"
+          ],
+          "labor_or_vendor": "Kitchen pack crew; dish packer (MOCK)"
         },
-        "condition_notes": "Sample drafts note kitchen items after a kitchen fire; a person still reviews every line. (MOCK)",
         "status": "approved"
       },
       {
         "room": "Living room",
-        "contents_summary": "Living room contents in the sample drafts include a sectional couch, lamps, tables, and framed pieces from the licensed intake photos. (MOCK)",
-        "materials": {
+        "contents": "Living room contents in the sample drafts include a sectional couch, lamps, tables, and framed pieces from the licensed intake photos. (MOCK)",
+        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "materials_needed": {
           "boxes": 12,
           "wrap": 4,
           "picture_boxes": 6,
           "wardrobe_boxes": 0,
-          "dish_packs": 0
+          "dish_packs": 0,
+          "tools": [
+            "tape gun",
+            "furniture pads",
+            "picture box kit"
+          ],
+          "labor_or_vendor": "Living room pack crew; two-person lift for large furniture (MOCK)"
         },
-        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
         "status": "approved"
       },
       {
         "room": "Bedroom",
-        "contents_summary": "Bedroom contents in the sample drafts include a bed, clothing storage, and smaller personal items from the licensed intake photos. (MOCK)",
-        "materials": {
+        "contents": "Bedroom contents in the sample drafts include a bed, clothing storage, and smaller personal items from the licensed intake photos. (MOCK)",
+        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "materials_needed": {
           "boxes": 6,
           "wrap": 2,
           "picture_boxes": 1,
           "wardrobe_boxes": 3,
-          "dish_packs": 0
+          "dish_packs": 0,
+          "tools": [
+            "tape gun",
+            "wardrobe bar"
+          ],
+          "labor_or_vendor": "Bedroom pack crew (MOCK)"
         },
-        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
         "status": "approved"
       },
       {
         "room": "Office",
-        "contents_summary": "Office contents in the sample drafts include desks, electronics, and boxed records from the licensed intake photos. (MOCK)",
-        "materials": {
+        "contents": "Office contents in the sample drafts include desks, electronics, and boxed records from the licensed intake photos. (MOCK)",
+        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "materials_needed": {
           "boxes": 10,
           "wrap": 2,
           "picture_boxes": 0,
           "wardrobe_boxes": 0,
-          "dish_packs": 0
+          "dish_packs": 0,
+          "tools": [
+            "tape gun",
+            "cable ties"
+          ],
+          "labor_or_vendor": "Office pack crew (MOCK)"
         },
-        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
         "status": "approved"
       },
       {
         "room": "Laundry",
-        "contents_summary": "Laundry contents in the sample drafts include appliances and adjacent supplies from the licensed intake photos. (MOCK)",
-        "materials": {
+        "contents": "Laundry contents in the sample drafts include appliances and adjacent supplies from the licensed intake photos. (MOCK)",
+        "condition": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
+        "materials_needed": {
           "boxes": 4,
           "wrap": 1,
           "picture_boxes": 0,
           "wardrobe_boxes": 0,
-          "dish_packs": 0
+          "dish_packs": 0,
+          "tools": [
+            "tape gun",
+            "appliance straps"
+          ],
+          "labor_or_vendor": "Appliance crew (MOCK)"
         },
-        "condition_notes": "Sample drafts describe visible condition per photo; a person still reviews every line. (MOCK)",
         "status": "approved"
       }
     ],
@@ -282,5 +309,160 @@
         "Bedroom"
       ]
     }
-  ]
+  ],
+  "exterior": {
+    "address_verification": {
+      "status": "complete",
+      "address_confirmed": true,
+      "confirmed_by": "Marcus Oyelaran (MOCK)",
+      "confirmed_at": "2026-11-14T09:40:00-06:00",
+      "property_type": "single_family",
+      "crew_arrival_at": "2026-11-14T09:18:00-06:00",
+      "gps_lat": 45.0,
+      "gps_lng": -90.0,
+      "gps_accuracy": 12,
+      "gps_captured_at": "2026-11-14T09:18:00-06:00",
+      "gps_is_fictional": true,
+      "unit_number": null,
+      "notes": "MOCK fictional GPS, not a live device fix. Address confirmed against the fictional claim record.",
+      "discrepancy_flag": false
+    },
+    "photos": [
+      {
+        "photo_type": "front_elevation",
+        "label": "Front of house / front elevation",
+        "is_required": true,
+        "photo": "photos/damaged/2851513807.jpg",
+        "status": "captured",
+        "captured_at": "2026-11-14T09:20:00-06:00",
+        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "gps_lat": 45.0,
+        "gps_lng": -90.0,
+        "gps_is_fictional": true
+      },
+      {
+        "photo_type": "address_marker",
+        "label": "House number / address marker",
+        "is_required": true,
+        "photo": "photos/damaged/8087037016.jpg",
+        "status": "captured",
+        "captured_at": "2026-11-14T09:22:00-06:00",
+        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "gps_lat": 45.0,
+        "gps_lng": -90.0,
+        "gps_is_fictional": true
+      },
+      {
+        "photo_type": "street_view",
+        "label": "Street view / approach",
+        "is_required": true,
+        "photo": "photos/damaged/8305411748.jpg",
+        "status": "captured",
+        "captured_at": "2026-11-14T09:24:00-06:00",
+        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "gps_lat": 45.0,
+        "gps_lng": -90.0,
+        "gps_is_fictional": true
+      },
+      {
+        "photo_type": "main_entry",
+        "label": "Main entry door / access point",
+        "is_required": true,
+        "photo": "photos/damaged/6379729531.jpg",
+        "status": "captured",
+        "captured_at": "2026-11-14T09:26:00-06:00",
+        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "gps_lat": 45.0,
+        "gps_lng": -90.0,
+        "gps_is_fictional": true
+      },
+      {
+        "photo_type": "driveway_loading_access",
+        "label": "Driveway / loading access",
+        "is_required": true,
+        "photo": "photos/damaged/8304364831.jpg",
+        "status": "captured",
+        "captured_at": "2026-11-14T09:28:00-06:00",
+        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "gps_lat": 45.0,
+        "gps_lng": -90.0,
+        "gps_is_fictional": true
+      },
+      {
+        "photo_type": "front_yard_access",
+        "label": "Front yard / walkway / access path",
+        "is_required": true,
+        "photo": "photos/damaged/8304365121.jpg",
+        "status": "captured",
+        "captured_at": "2026-11-14T09:30:00-06:00",
+        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "gps_lat": 45.0,
+        "gps_lng": -90.0,
+        "gps_is_fictional": true
+      }
+    ]
+  },
+  "packout_day_match": {
+    "label": "Packout-day check against the initial inspection stills. Licensed sample stills standing in for two walks, not two visits to a real house.",
+    "source": "MOCK flags pending a recorded muse-ember-1.0 compare call.",
+    "flags": [
+      {
+        "id": "MOCK-FLAG-LIVING-001",
+        "room": "Living room",
+        "flag": "moved",
+        "summary": "A couch appears in a different setting than the inspection still.",
+        "reason": "Placeholder flag; replaced after the live muse-ember-1.0 compare.",
+        "inspection_photo": "photos/openimages/e916dd0b766b2f40.jpg",
+        "packout_photo": "photos/openimages/571e87b93aecab33.jpg",
+        "status": "draft"
+      },
+      {
+        "id": "MOCK-FLAG-BEDROOM-001",
+        "room": "Bedroom",
+        "flag": "matches_inspection",
+        "summary": "A bed is still in the bedroom stills.",
+        "reason": "Placeholder flag; replaced after the live muse-ember-1.0 compare.",
+        "inspection_photo": "photos/openimages/6c582f286b611dbb.jpg",
+        "packout_photo": "photos/openimages/15f0965b63397a40.jpg",
+        "status": "draft"
+      },
+      {
+        "id": "MOCK-FLAG-KITCHEN-001",
+        "room": "Kitchen",
+        "flag": "newly_damaged",
+        "summary": "The later kitchen still may show new damage relative to the inspection still.",
+        "reason": "Placeholder flag; replaced after the live muse-ember-1.0 compare.",
+        "inspection_photo": "photos/openimages/1c638bccdd166c99.jpg",
+        "packout_photo": "photos/damaged/8305411748.jpg",
+        "status": "draft"
+      }
+    ]
+  },
+  "discard_hold": {
+    "authorization_type": "discard",
+    "label": "Discard Authorization",
+    "description": "Required before any discard/non-packout item is disposed.",
+    "warning": "Discard / non-packout items stay out of packout inventory until authorized.",
+    "item": {
+      "id": "MOCK-DISCARD-001",
+      "room": "Kitchen",
+      "description": "Non-salvageable kitchen item set aside after the inspection (MOCK). Excluded from packout inventory until authorized.",
+      "photo": "photos/openimages/fcecb8614f1b8c70.jpg"
+    },
+    "insured_signoff": {
+      "status": "signed",
+      "signer": "Jordan Ellery (MOCK)",
+      "signed_at": "2026-11-14T13:10:00-06:00",
+      "method": "MOCK SignaturePad",
+      "role": "insured"
+    },
+    "carrier_signoff": {
+      "status": "signed",
+      "signer": "Avery Quinlan (MOCK)",
+      "signed_at": "2026-11-14T13:16:00-06:00",
+      "method": "MOCK SignaturePad",
+      "role": "adjuster"
+    },
+    "photo": "photos/openimages/fcecb8614f1b8c70.jpg"
+  }
 }
