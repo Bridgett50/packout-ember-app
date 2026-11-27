@@ -105,7 +105,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               match.status === "rejected" ? "Rejected" :
               match.status === "edited" ? (match.link_kind === "manual" ? "Manual URL" : "Edited match") :
               match.status === "unmatched" || !match.status ? "No store match yet, add a link" :
-              match.status === "search_fallback" ? "No store match yet, add a link" :
+              match.status === "search_fallback" ? "Price shown on Google Shopping" :
               "Auto-matched"
             }</span>
           </div>

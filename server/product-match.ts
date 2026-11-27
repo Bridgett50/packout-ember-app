@@ -12,6 +12,8 @@ import {
   resolveProductLink,
   isGoogleRedirectUrl,
   resolveStoreCandidate,
+  isSameStoreProductPage,
+  GOOGLE_SHOPPING_PRICE_LABEL,
   serperEnabled,
   type LiveCheck,
   type LiveOffer,
@@ -19,7 +21,7 @@ import {
 } from "./product-lookup.ts";
 import { emberPickCandidate, emberSearchPhrase, searchPhraseFromItem } from "./product-ember.ts";
 
-export type ProductMatchStatus = "auto_accepted" | "edited" | "rejected" | "unmatched";
+export type ProductMatchStatus = "auto_accepted" | "edited" | "rejected" | "unmatched" | "search_fallback";
 export type ProductLinkKind = "product_page" | "search" | "manual";
 export type ProductMatchAction = "approve" | "reject" | "edit" | "retry" | "lookup";
 
@@ -33,7 +35,7 @@ export interface ProductMatchItem {
 
 export interface MatchHistoryEntry {
   at: string;
-  action: "auto_matched" | "unmatched" | "edited" | "rejected" | "lookup_retry" | "manual_url";
+  action: "auto_matched" | "unmatched" | "edited" | "rejected" | "lookup_retry" | "manual_url" | "search_fallback";
   label: string;
   product_name?: string;
   link_url?: string;
@@ -121,6 +123,7 @@ function historyEntry(
   const labels: Record<MatchHistoryEntry["action"], string> = {
     auto_matched: "Auto-matched.",
     unmatched: "No store match yet, add a link.",
+    search_fallback: "Price shown on Google Shopping.",
     edited: "Reviewer edited the match.",
     rejected: "Reviewer rejected the match.",
     lookup_retry: "Looked up a replacement after a rejection.",
@@ -164,6 +167,39 @@ export function unmatchedMatch(item: ProductMatchItem, now?: () => Date, phrase?
 }
 
 /** Default replay path: no fictional catalog and no network. */
+
+export function googleShoppingMatch(
+  item: ProductMatchItem,
+  candidate: ShoppingCandidate,
+  googleUrl: string,
+  phrase: string,
+  reason: string | null,
+  now?: () => Date,
+): ProductMatch {
+  const match: ProductMatch = {
+    product_name: candidate.product_name,
+    model: candidate.model,
+    link_url: googleUrl,
+    link_kind: "search",
+    price: candidate.price,
+    price_source: GOOGLE_SHOPPING_PRICE_LABEL,
+    price_date: null,
+    price_as_of: null,
+    store: candidate.store,
+    status: "search_fallback",
+    auto_matched: false,
+    history: [],
+    search_phrase: phrase,
+    pick_reason: reason,
+    attribution: GOOGLE_SHOPPING_PRICE_LABEL,
+    source_kind: candidate.source_kind,
+    link_resolution: "direct",
+    live_check: null,
+  };
+  match.history = [historyEntry("search_fallback", match, now)];
+  return match;
+}
+
 export function suggestProductMatch(item: ProductMatchItem, options: MatchLookupOptions = {}): ProductMatch {
   return unmatchedMatch(item, options.now, options.searchPhrase);
 }
@@ -297,10 +333,15 @@ export async function lookupProductMatch(
     apiKey: options.serperKey ?? env.SERPER_API_KEY,
     creditLogPath: options.creditLogPath,
   });
-  if (!asHttps(resolved.url) || isGoogleRedirectUrl(resolved.url)) {
+  const googleLink = (isGoogleRedirectUrl(https) ? https : null) || (isGoogleRedirectUrl(candidate.link_url) ? asHttps(candidate.link_url) : null) || (isGoogleRedirectUrl(candidate.raw_link) ? asHttps(candidate.raw_link) : null);
+  const acceptable = isSameStoreProductPage(candidate.store, resolved.url);
+  if (!acceptable) {
     const retried = await retryAfterFailedCheck(item, phrase, candidates, [https, candidate.link_url, candidate.raw_link, resolved.url], options);
-    if (retried && retried.status !== "unmatched") return retried;
-    const missed = retried ?? unmatchedMatch(item, options.now, phrase);
+    if (retried && retried.status === "auto_accepted") return retried;
+    if (googleLink && candidate.price && candidate.price_value >= 0) {
+      return googleShoppingMatch(item, candidate, googleLink, phrase, reason, options.now);
+    }
+    const missed = retried && retried.status === "search_fallback" ? retried : unmatchedMatch(item, options.now, phrase);
     missed.pick_reason = missed.pick_reason || reason;
     return missed;
   }
@@ -313,7 +354,12 @@ export async function lookupProductMatch(
     });
   if (!check.ok) {
     const retried = await retryAfterFailedCheck(item, phrase, candidates, [https, candidate.link_url, candidate.raw_link, resolved.url], options);
-    if (retried && retried.status !== "unmatched") return retried;
+    if (retried && retried.status === "auto_accepted") return retried;
+    if (googleLink && candidate.price && candidate.price_value >= 0) {
+      const fallback = googleShoppingMatch(item, candidate, googleLink, phrase, reason, options.now);
+      fallback.live_check = check;
+      return fallback;
+    }
     const missed = retried ?? unmatchedMatch(item, options.now, phrase);
     missed.pick_reason = missed.pick_reason || reason;
     missed.live_check = missed.live_check ?? check;
@@ -346,6 +392,7 @@ export function productMatchLabel(match: ProductMatch): string {
   if (match.status === "rejected") return "Rejected";
   if (match.status === "edited") return match.link_kind === "manual" ? "Manual URL" : "Edited match";
   if (match.status === "unmatched") return "No store match yet, add a link";
+  if (match.status === "search_fallback") return "Price shown on Google Shopping";
   return "Auto-matched";
 }
 

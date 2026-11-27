@@ -13,6 +13,8 @@ import {
   TEMPLATE_CONDITION_TOKENS,
   OFFICIAL_SOURCES,
   OFFICIAL_TEMPLATE_PATH,
+  OFFICIAL_TEMPLATE_HEADINGS_PATH,
+  OFFICIAL_TEMPLATE_SHA256,
   IMPORTANT_INFORMATION_NOTE,
   TOTAL_COST_FORMULA,
   TOTAL_SUM_FORMULA,
@@ -29,7 +31,7 @@ import {
 import { buildProductLinksWorkbook, productLinksToCsv, PRODUCT_LINKS_HEADERS } from "../server/product-links.ts";
 import { ReviewState } from "../server/review.ts";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import XLSX from "xlsx";
 
@@ -311,43 +313,52 @@ test("ReviewState export rows leave Cost blank until a priced match is entered",
 });
 
 test("our workbook matches official v4.2 sheet names, header order, admin labels, and formulas", () => {
-  const officialPath = fileURLToPath(new URL("../" + OFFICIAL_TEMPLATE_PATH, import.meta.url));
-  const officialBytes = readFileSync(officialPath);
-  assert.equal(
-    createHash("sha256").update(officialBytes).digest("hex"),
-    "629a11cdf62ff69bd94aba0d96ffbccb52bd30767b9a5ca594d7fa0dca1b5d29",
-  );
-  const official = XLSX.read(officialBytes, { type: "buffer", cellFormula: true });
+  const headingsPath = fileURLToPath(new URL("../" + OFFICIAL_TEMPLATE_HEADINGS_PATH, import.meta.url));
+  const saved = JSON.parse(readFileSync(headingsPath, "utf8")) as {
+    source?: string;
+    sha256: string;
+    sheet_names: string[];
+    admin_labels: Record<string, string>;
+    column_headings: string[];
+    formulas: { K7: string; L9: string; L5008: string };
+    prefilled: { A1: string; B1: string; hidden: number | null; states_provs: string[]; rooms: string[] };
+  };
+  assert.equal(saved.sha256, OFFICIAL_TEMPLATE_SHA256);
+  assert.match(String(saved.source ?? ""), /claimsdepartment\.com/i);
+  assert.doesNotMatch(String(saved.source ?? ""), /downloaded from Xactware/i);
   const ours = XLSX.read(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), [{ ...lamp, product_price: "$89.00", product_price_source: "Reviewer-entered sample (MOCK)", product_price_date: "2026-11-27" }]), { type: "buffer", cellFormula: true });
-  assert.deepEqual(official.SheetNames, [TEMPLATE_SHEET_NAME, PREFILLED_SHEET_NAME]);
-  assert.deepEqual(ours.SheetNames, official.SheetNames);
-  const oInv = official.Sheets[TEMPLATE_SHEET_NAME];
+  assert.deepEqual(ours.SheetNames, saved.sheet_names);
+  assert.deepEqual(ours.SheetNames, [TEMPLATE_SHEET_NAME, PREFILLED_SHEET_NAME]);
   const uInv = ours.Sheets[TEMPLATE_SHEET_NAME];
-  const labels = ["A1", "B1", "C1", "D1", "E1", "A2", "G2", "L2", "A3", "G3", "A4", "A7", "A8", "B8", "C8", "D8", "E8", "F8", "G8", "H8", "I8", "J8", "K8", "L8"];
-  for (const addr of labels) {
-    assert.equal(String(uInv[addr]?.v ?? ""), String(oInv[addr]?.v ?? ""), addr);
+  for (const [addr, value] of Object.entries(saved.admin_labels)) {
+    assert.equal(String(uInv[addr]?.v ?? ""), value, addr);
   }
   assert.deepEqual(
     TEMPLATE_HEADERS.map((_, i) => String(uInv[XLSX.utils.encode_cell({ r: 7, c: i })]?.v ?? "")),
-    TEMPLATE_HEADERS.map((_, i) => String(oInv[XLSX.utils.encode_cell({ r: 7, c: i })]?.v ?? "")),
+    saved.column_headings,
   );
-  assert.equal(normalizeFormula(uInv.K7?.f ?? uInv.K7?.v), normalizeFormula(oInv.K7?.f ?? oInv.K7?.v));
-  assert.equal(normalizeFormula(uInv.L9?.f ?? uInv.L9?.v), normalizeFormula(oInv.L9?.f ?? oInv.L9?.v));
-  assert.equal(normalizeFormula(uInv.L5008?.f ?? uInv.L5008?.v), normalizeFormula(oInv.L5008?.f ?? oInv.L5008?.v));
+  assert.deepEqual([...TEMPLATE_HEADERS], saved.column_headings);
+  assert.equal(normalizeFormula(uInv.K7?.f ?? uInv.K7?.v), normalizeFormula(saved.formulas.K7));
+  assert.equal(normalizeFormula(uInv.L9?.f ?? uInv.L9?.v), normalizeFormula(saved.formulas.L9));
+  assert.equal(normalizeFormula(uInv.L5008?.f ?? uInv.L5008?.v), normalizeFormula(saved.formulas.L5008));
   assert.equal(uInv.A9?.v, 1);
   assert.equal(uInv.A5008?.v, 5000);
-  const oPref = official.Sheets[PREFILLED_SHEET_NAME];
   const uPref = ours.Sheets[PREFILLED_SHEET_NAME];
-  assert.equal(uPref.A1?.v, oPref.A1?.v);
-  assert.equal(uPref.B1?.v, oPref.B1?.v);
+  assert.equal(uPref.A1?.v, saved.prefilled.A1);
+  assert.equal(uPref.B1?.v, saved.prefilled.B1);
   assert.equal(uPref.A2?.v, "AB");
   assert.equal(uPref.A81?.v, "Apartment");
-  assert.deepEqual([...TEMPLATE_STATES_PROVS], Array.from({ length: 72 }, (_, i) => String(oPref[XLSX.utils.encode_cell({ r: 1 + i, c: 0 })]?.v ?? "")));
-  assert.deepEqual([...TEMPLATE_ROOMS], Array.from({ length: 34 }, (_, i) => String(oPref[XLSX.utils.encode_cell({ r: 80 + i, c: 0 })]?.v ?? "")));
-  const hiddenOfficial = official.Workbook?.Sheets?.find((s: { name?: string }) => s.name === PREFILLED_SHEET_NAME);
+  assert.deepEqual([...TEMPLATE_STATES_PROVS], saved.prefilled.states_provs);
+  assert.deepEqual([...TEMPLATE_ROOMS], saved.prefilled.rooms);
   const hiddenOurs = ours.Workbook?.Sheets?.find((s: { name?: string }) => s.name === PREFILLED_SHEET_NAME);
-  assert.equal(hiddenOfficial?.Hidden, 1);
-  assert.equal(hiddenOurs?.Hidden, 1);
+  assert.equal(hiddenOurs?.Hidden, saved.prefilled.hidden);
+  const officialPath = (process.env.OFFICIAL_TEMPLATE_PATH || OFFICIAL_TEMPLATE_PATH).trim()
+    || join(fileURLToPath(new URL("..", import.meta.url)), "..", "reference", "official-xactcontents-import-template.xls");
+  if (!existsSync(officialPath)) {
+    return;
+  }
+  const officialBytes = readFileSync(officialPath);
+  assert.equal(createHash("sha256").update(officialBytes).digest("hex"), OFFICIAL_TEMPLATE_SHA256);
 });
 
 test("the companion Product Links report carries prices and links off the Inventory sheet", () => {

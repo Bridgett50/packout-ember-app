@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T18:03:52.680Z",
+  "generated_at": "2026-11-27T18:19:32.224Z",
   "zone": "America/Chicago",
   "source": "Serper Shopping + Muse Ember (muse-ember-1.0) pick",
   "attribution": "Results via Serper (Google Shopping)",
@@ -7,15 +7,15 @@
   "holdout_used": false,
   "halted": null,
   "run_cap_usd": 0.5,
-  "serper_credits_before": 52,
-  "serper_credits_after": 57,
-  "serper_credits_used": 5,
-  "ember_calls_before": 104,
-  "ember_calls_after": 109,
-  "ember_calls_this_run": 5,
-  "ember_spent_usd_before": 0.13434871000000004,
-  "ember_spent_usd_after": 0.13501731100000003,
-  "ember_spent_usd_delta": 0.0006686,
+  "serper_credits_before": 98,
+  "serper_credits_after": 110,
+  "serper_credits_used": 12,
+  "ember_calls_before": 109,
+  "ember_calls_after": 122,
+  "ember_calls_this_run": 13,
+  "ember_spent_usd_before": 0.13501731100000003,
+  "ember_spent_usd_after": 0.13680881200000006,
+  "ember_spent_usd_delta": 0.0017915,
   "rows": [
     {
       "photo_id": "9fbfc457317811cf",
@@ -27,24 +27,31 @@
       "search_phrase": "modern white pleated table lamp on black metal",
       "candidates": [
         {
-          "product_name": "Pleated White Shade Table Lamp: Wavy Black Iron Stem, Adjustable Bedside Lighting",
-          "store": "Etsy - Seller",
-          "price": "$66.96",
-          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:3263934049128728301,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Threshold Expressive Black Metal Collection Table Lamp with Scalloped Linen",
+          "store": "Target",
+          "price": "$60.00",
+          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:17369410296491394310,gpcid:9824302303457134992,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Modern Curved Arm Table Lamp with Handmade White Pleated Fabric Shade Corrigan Studio",
-          "store": "Wayfair",
-          "price": "$162.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:14832902406839598311,gpcid:11864740113160119971,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Mainstays Metal Black Arch Table Lamp with White Fabric Lamp Shade",
+          "store": "Walmart",
+          "price": "$31.73",
+          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:8597423726218630896,gpcid:5027776943932027458,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Pleated Table Lamp \u2013 Pleated Shade Table Lamp Malane Lighting",
-          "store": "Malane lightings",
-          "price": "$475.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:15202300856574743679,gpcid:11621660425410704347,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Black and White Arc Task Table Lamp",
+          "store": "Kohl's",
+          "price": "$38.39",
+          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:7931604984194357563,gpcid:3651160048366254030,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "Seguin Metal Table Lamp",
+          "store": "crateandbarrel.com",
+          "price": "$229.00",
+          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:12941030452435908810,gpcid:14946993007349900172,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
@@ -53,32 +60,25 @@
           "price": "$108.00",
           "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:12910914504890460525,gpcid:862908903838148184,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
-        },
-        {
-          "product_name": "Pleated Table Lamp \u2013 Pleated Shade Table Lamp Malane Lighting",
-          "store": "Malane lightings",
-          "price": "$475.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:15202300856574743679,gpcid:11621660425410704347,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
         }
       ],
-      "status": "unmatched",
-      "product_name": "",
-      "store": null,
-      "link": "",
-      "raw_link": "",
-      "price": null,
-      "price_date": null,
-      "price_as_of": null,
-      "attribution": null,
-      "pick_reason": "Modern table lamp with white pleated fabric shade matches the described item and has a price.",
-      "link_resolution": null,
+      "status": "auto_accepted",
+      "product_name": "Threshold Expressive Black Metal Collection Table Lamp with Scalloped Linen",
+      "store": "Target",
+      "link": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
+      "raw_link": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
+      "price": "$60.00",
+      "price_date": "2026-11-27",
+      "price_as_of": "2026-11-27T18:18:58.145Z",
+      "attribution": "Results via Serper (Google Shopping)",
+      "pick_reason": "Black metal table lamp with light linen shade closest to white pleated shade on black frame.",
+      "link_resolution": "google_redirect",
       "live_check": {
-        "ok": false,
-        "status": 429,
-        "final_url": "https://www.wayfair.com/lighting/sb2/arched-white-shade-table-lamps-c416503-a76339~279419-a123805~390139.html",
-        "redirected_from_google": false,
-        "at": "2026-11-27T18:03:45.272Z"
+        "ok": true,
+        "status": 200,
+        "final_url": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
+        "redirected_from_google": true,
+        "at": "2026-11-27T18:18:58.145Z"
       }
     },
     {
@@ -88,61 +88,61 @@
       "description": "Table lamp with white domed shade and metal base, lit",
       "photo": "photos/openimages/c65bef1decbceb5b.jpg",
       "split": "tune",
-      "search_phrase": "white domed shade table lamp metal base",
+      "search_phrase": "white domed shade table lamp",
       "candidates": [
         {
           "product_name": "Sagebrook Home Metal Dome Table Lamp",
           "store": "Mathis Home",
           "price": "$225.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp+metal+base&prds=localAnnotatedOfferId:1,catalogid:11439161664852463309,gpcid:157260963522001030,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp&prds=localAnnotatedOfferId:1,catalogid:11439161664852463309,gpcid:157260963522001030,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Homeroots 27 Metal Table Lamp Dome Shade",
-          "store": "HomeRoots",
-          "price": "$131.70",
-          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp+metal+base&prds=localAnnotatedOfferId:1,catalogid:7481601790116896006,gpcid:35761579374438405,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
-        {
-          "product_name": "WOMO Dome Table Lamp",
-          "store": "WOMO Lighting Fixtures",
-          "price": "$266.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp+metal+base&prds=localAnnotatedOfferId:1,catalogid:15603765156282571442,gpcid:10551010481623593834,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
-        {
-          "product_name": "AllModern Sybil Bedside Lamp",
-          "store": "Wayfair",
+          "product_name": "Modern Dome Touch Kids Table Lamp",
+          "store": "Crate & Kids",
           "price": "$99.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp+metal+base&prds=localAnnotatedOfferId:1,catalogid:3431539446742376004,gpcid:10053912025698965986,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp&prds=localAnnotatedOfferId:1,catalogid:8802367084333195578,gpcid:15506957011451001561,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Umbra Table Lamp Brayden Studio Base",
-          "store": "Wayfair",
-          "price": "$59.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp+metal+base&prds=localAnnotatedOfferId:1,catalogid:17003846108516536136,gpcid:9017983512305654421,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Mainstays Dome Table Lamp with Gold Accents",
+          "store": "Walmart",
+          "price": "$10.97",
+          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp&prds=localAnnotatedOfferId:1,catalogid:17110054738548266390,gpcid:5784161409894337089,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "Great Choice Products Dome Table Lamp, White With Gold Accents",
+          "store": "Sears - Tekcom Shop USA",
+          "price": "$23.84",
+          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp&prds=localAnnotatedOfferId:1,catalogid:16495249011255455848,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "20\"-24\" Ronken White Textured Dome Table Lamp by World Market",
+          "store": "World Market",
+          "price": "$79.19",
+          "link": "https://www.google.com/search?ibp=oshop&q=white+domed+shade+table+lamp&prds=localAnnotatedOfferId:1,catalogid:8750277043709403610,gpcid:14818986138526891731,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         }
       ],
       "status": "auto_accepted",
       "product_name": "Sagebrook Home Metal Dome Table Lamp",
       "store": "Mathis Home",
-      "link": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/wood-27-inh-geometric-lamp/SGDS-50725.html?srsltid=AY6E9631j4-_g2Ao1aVvHBf0UBT9IZ7Fh4ME1BugIhHV1PFo66Sk8HgN",
-      "raw_link": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/wood-27-inh-geometric-lamp/SGDS-50725.html?srsltid=AY6E9631j4-_g2Ao1aVvHBf0UBT9IZ7Fh4ME1BugIhHV1PFo66Sk8HgN",
+      "link": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html?srsltid=AY6E961WHUYAmR8vvyCH9t7YdhPtrIOGfVzCrZ0TknZDkbFuDK5afZLS",
+      "raw_link": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html?srsltid=AY6E961WHUYAmR8vvyCH9t7YdhPtrIOGfVzCrZ0TknZDkbFuDK5afZLS",
       "price": "$225.00",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:03:51.804Z",
+      "price_as_of": "2026-11-27T18:19:03.742Z",
       "attribution": "Results via Serper (Google Shopping)",
-      "pick_reason": "Metal dome table lamp matches white domed shade and metal base description with numeric price.",
+      "pick_reason": "Metal dome table lamp matches white domed shade and metal base description.",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
         "status": 200,
-        "final_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/wood-27-inh-geometric-lamp/SGDS-50725.html?srsltid=AY6E9631j4-_g2Ao1aVvHBf0UBT9IZ7Fh4ME1BugIhHV1PFo66Sk8HgN",
+        "final_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html?srsltid=AY6E961WHUYAmR8vvyCH9t7YdhPtrIOGfVzCrZ0TknZDkbFuDK5afZLS",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:03:51.804Z"
+        "at": "2026-11-27T18:19:03.742Z"
       }
     },
     {
@@ -152,61 +152,61 @@
       "description": "Clear glass vase with brown vertical stripe accents, shown against light background",
       "photo": "photos/openimages/2b64b976ad4eb667.jpg",
       "split": "tune",
-      "search_phrase": "clear glass vase with brown vertical stripes",
+      "search_phrase": "clear glass vase with brown vertical stripe accents",
       "candidates": [
-        {
-          "product_name": "Sagebrook Home 11\" Bayle Medium Striped Glass Vase",
-          "store": "Metropolitan Furniture",
-          "price": "$64.80",
-          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripes&prds=localAnnotatedOfferId:1,catalogid:9679672592030862949,gpcid:1345615346405993646,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
-        {
-          "product_name": "13\" Bayle Large Striped Glass Vase",
-          "store": "Metropolitan Furniture",
-          "price": "$89.10",
-          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripes&prds=localAnnotatedOfferId:1,catalogid:10748745276107666209,gpcid:6203581584300246669,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
         {
           "product_name": "Striped Glass Vase",
           "store": "Galore Home",
           "price": "$22.95",
-          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripes&prds=localAnnotatedOfferId:1,catalogid:8595021911772304912,gpcid:1170354952970740690,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:8595021911772304912,gpcid:1170354952970740690,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Bloomingville Glass Vase with Stripes",
-          "store": "Blue Dahlia Designs",
-          "price": "$72.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripes&prds=localAnnotatedOfferId:1,catalogid:3068129930786538109,gpcid:10440896310080994876,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Decmode 12 inch Speckled Glass Vase with Brown Accents",
+          "store": "Walmart",
+          "price": "$27.55",
+          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:9840796628766779429,gpcid:9568479285009063318,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Striped Glass Vase, Coffee Finish for Modern Floral & Home D\u00e9cor, Wholesale",
-          "store": "Unlimited Containers",
-          "price": "$168.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripes&prds=localAnnotatedOfferId:1,catalogid:11667836756797512633,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Smoky Gray Amber Striped Glass Vase, Sculptural Modern Tabletop Decor",
+          "store": "Etsy - Seller",
+          "price": "$139.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:2988882637443425010,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "Glass Speckled Vase with Brown Accents",
+          "store": "Overstock",
+          "price": "$37.79",
+          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:915904569236186089,gpcid:7296820475112261899,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "Labserron Striped Glass Vase with Wooden Base 25cm Cylindrical Table Decor Centerpiece, Size: 9.8 x 3.8 x 3.8",
+          "store": "Walmart - Gymnture",
+          "price": "$29.80",
+          "link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:171154912358619059,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         }
       ],
       "status": "auto_accepted",
-      "product_name": "Striped Glass Vase, Coffee Finish for Modern Floral & Home D\u00e9cor, Wholesale",
-      "store": "Unlimited Containers",
-      "link": "https://www.unlimitedcontainers.com/products/glass-stripe-vase?srsltid=AY6E960xBbIpNX7heSsfKZLZXwsURD-59O7HXAa654faeMoFdKoxqzTX",
-      "raw_link": "https://www.unlimitedcontainers.com/products/glass-stripe-vase?srsltid=AY6E960xBbIpNX7heSsfKZLZXwsURD-59O7HXAa654faeMoFdKoxqzTX",
-      "price": "$168.00",
+      "product_name": "Striped Glass Vase",
+      "store": "Galore Home",
+      "link": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E961Pw5uVWYvHRBOXRj92Lsbjcj6lcDSeqnjjki8mrW1l3GnnyK96",
+      "raw_link": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E961Pw5uVWYvHRBOXRj92Lsbjcj6lcDSeqnjjki8mrW1l3GnnyK96",
+      "price": "$22.95",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:01:30.484Z",
+      "price_as_of": "2026-11-27T18:19:09.513Z",
       "attribution": "Results via Serper (Google Shopping)",
-      "pick_reason": "Striped glass vase with coffee/brown finish matches clear glass with brown vertical stripes",
+      "pick_reason": "Striped glass vase matches clear glass vase with brown vertical stripe accents",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
         "status": 200,
-        "final_url": "https://www.unlimitedcontainers.com/products/glass-stripe-vase?srsltid=AY6E960xBbIpNX7heSsfKZLZXwsURD-59O7HXAa654faeMoFdKoxqzTX",
+        "final_url": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E961Pw5uVWYvHRBOXRj92Lsbjcj6lcDSeqnjjki8mrW1l3GnnyK96",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:01:30.484Z"
+        "at": "2026-11-27T18:19:09.513Z"
       }
     },
     {
@@ -219,58 +219,58 @@
       "search_phrase": "bed with black upholstered headboard grey sheets and",
       "candidates": [
         {
-          "product_name": "Sleepy's Deluxe Upholstered Floorstanding Headboard",
-          "store": "Mattress Firm",
-          "price": "$899.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:9455078558142307142,gpcid:14381001780155175312,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Coaster Arini Panel Bed",
+          "store": "Atlantic Fine Furniture",
+          "price": "$508.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:5720811048467739984,gpcid:13625465892734597712,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Playday Upholstered Storage Platform Bed Contemporary Storage Beds MDF/Polyester by Bob's Discount Furniture",
-          "store": "Bob's Discount Furniture",
-          "price": "$1299.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:2254110835624089410,gpcid:10804880768035731356,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
-        {
-          "product_name": "Elison Platform Bed with Fabric Upholstered Headboard and Wooden Slats Latitude Run",
+          "product_name": "Eriksay Low Profile Upholstered Platform Bed with Wingback Headboard Wade Logan",
           "store": "Wayfair",
-          "price": "$193.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:956124048928257995,gpcid:13110206911089921889,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "price": "$153.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:1948458497562408060,gpcid:5377502755320257456,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Christopher Knight Home Farmhouse Wood Bed Frame with Gray Upholstered Headboard",
-          "store": "Home Depot",
-          "price": "$355.87",
-          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:5366037823820372401,gpcid:16474716524725918236,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Joss & Main Tilly Linen Upholstered Wingback Bed",
+          "store": "Joss & Main",
+          "price": "$1449.00",
+          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:5387924194882597393,gpcid:16213132536545264664,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Home Design Clayfell Toccoa Upholstered Panel Bed",
-          "store": "Bed Bath & Beyond",
-          "price": "$238.49",
-          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:15273931801197866022,gpcid:10664929546588135921,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Joss & Main Tilly Upholstered Wingback Bed",
+          "store": "Joss & Main",
+          "price": "$949.00",
+          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:4434755699448242564,gpcid:11725129317336769655,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "full Black bed with upholstered panels and glitter stripe, low - Profile and sophisticated bedroom decor upholstered full size Black bed with panel",
+          "store": "Wayfair",
+          "price": "$539.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:14533670742839162657,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         }
       ],
       "status": "auto_accepted",
-      "product_name": "Elison Platform Bed with Fabric Upholstered Headboard and Wooden Slats Latitude Run",
+      "product_name": "Eriksay Low Profile Upholstered Platform Bed with Wingback Headboard Wade Logan",
       "store": "Wayfair",
-      "link": "https://www.wayfair.com/furniture/pdp/latitude-run-elison-platform-bed-with-fabric-upholstered-headboard-and-wooden-slats-w001886733.html",
-      "raw_link": "https://www.wayfair.com/furniture/pdp/latitude-run-elison-platform-bed-with-fabric-upholstered-headboard-and-wooden-slats-w001886733.html",
-      "price": "$193.99",
+      "link": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
+      "raw_link": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
+      "price": "$153.99",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:01:37.630Z",
+      "price_as_of": "2026-11-27T18:19:21.516Z",
       "attribution": "Results via Serper (Google Shopping)",
-      "pick_reason": "Fabric upholstered platform bed with headboard matches the upholstered bed style and has a numeric price.",
+      "pick_reason": "Upholstered platform bed with wingback headboard matches the described bed type and has a numeric price.",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
         "status": 200,
-        "final_url": "https://www.wayfair.com/furniture/pdp/latitude-run-elison-platform-bed-with-fabric-upholstered-headboard-and-wooden-slats-w001886733.html",
+        "final_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:01:37.630Z"
+        "at": "2026-11-27T18:19:21.516Z"
       }
     },
     {
@@ -283,261 +283,263 @@
       "search_phrase": "tan upholstered loveseat sofa beside small dark wood",
       "candidates": [
         {
-          "product_name": "Ashley Luxe Calden Loveseat",
-          "store": "Ashley",
-          "price": "$1299.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:1126037426017939498,gpcid:17918812023371972965,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
-        {
-          "product_name": "Article Quinn Textured Fabric Loveseat Sofa with Cushions",
-          "store": "Article",
-          "price": "$1099.00",
-          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:2253237674679674280,gpcid:6545612926080345369,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-          "source_kind": "serper"
-        },
-        {
-          "product_name": "63\" Upholstered Sofas 2 Seater Couches Small Loveseat For Small Apartment Living Room Ebern Designs",
+          "product_name": "Bridgeview Leather Mid Century Modern Upholstered Square Arm Sofa or Loveseat George Oliver",
           "store": "Wayfair",
-          "price": "$349.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:1785111004831412115,gpcid:4991501114744776075,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "price": "$275.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:6539868780642568619,gpcid:6205952438445894003,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "VIG Furniture Arnaud Modern Tan Fabric + Brown Oak Loveseat Sofa",
-          "store": "LA Furniture",
-          "price": "$1135.20",
-          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:10756486204351501667,gpcid:16492321463160019293,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "Article Brown Loveseat Sofa 72\" Italian Leather Tufted Seat Walnut Legs",
+          "store": "Article",
+          "price": "$1599.00",
+          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:15162495773025262411,gpcid:11824031888873777527,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         },
         {
-          "product_name": "Ashley Chasemore Loveseat",
-          "store": "Ashley",
-          "price": "$749.99",
-          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:16701467025251165213,gpcid:13732083674899476414,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "product_name": "56.7\" Tufted Loveseat Sofa Mid Century Modern Love Seat Couches For Living Room George Oliver Upholstery",
+          "store": "Wayfair",
+          "price": "$219.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:11518261121756894395,gpcid:4155850676233736776,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "Christopher Knight Home 48.5 inch Upholstered Solid Loveseat",
+          "store": "Walmart",
+          "price": "$399.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:3678915292452101069,gpcid:5389551118963198492,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "source_kind": "serper"
+        },
+        {
+          "product_name": "Carmencita 65\" Linen Upholstered Square Arm Loveseat Wade Logan Upholstery",
+          "store": "Wayfair",
+          "price": "$296.99",
+          "link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:10777932476436631875,gpcid:9225276803159026586,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
           "source_kind": "serper"
         }
       ],
       "status": "auto_accepted",
-      "product_name": "VIG Furniture Arnaud Modern Tan Fabric + Brown Oak Loveseat Sofa",
-      "store": "LA Furniture",
-      "link": "https://www.lafurniturestore.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa.html?srsltid=AY6E963TbtCg48vKNhfIffFNt1qxwmTA7N8EJRF3AYidsGfiQc6eSNEQ",
-      "raw_link": "https://www.lafurniturestore.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa.html?srsltid=AY6E963TbtCg48vKNhfIffFNt1qxwmTA7N8EJRF3AYidsGfiQc6eSNEQ",
-      "price": "$1135.20",
+      "product_name": "Article Brown Loveseat Sofa 72\" Italian Leather Tufted Seat Walnut Legs",
+      "store": "Article",
+      "link": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan?srsltid=AY6E960jBqNtlQWQZnWr1hhZsOfSc7WD5WKu90Xq4t87uB96_QTDq-jc",
+      "raw_link": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan?srsltid=AY6E960jBqNtlQWQZnWr1hhZsOfSc7WD5WKu90Xq4t87uB96_QTDq-jc",
+      "price": "$1599.00",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:01:43.807Z",
+      "price_as_of": "2026-11-27T18:19:31.552Z",
       "attribution": "Results via Serper (Google Shopping)",
-      "pick_reason": "Tan fabric loveseat matches the tan upholstered loveseat description and has a numeric price.",
+      "pick_reason": "Brown tufted loveseat with walnut legs closest matches tan upholstered loveseat and dark wood side table.",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
-        "status": 200,
-        "final_url": "https://www.lafurniturestore.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa.html?srsltid=AY6E963TbtCg48vKNhfIffFNt1qxwmTA7N8EJRF3AYidsGfiQc6eSNEQ",
+        "status": 202,
+        "final_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan?srsltid=AY6E960jBqNtlQWQZnWr1hhZsOfSc7WD5WKu90Xq4t87uB96_QTDq-jc",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:01:43.807Z"
+        "at": "2026-11-27T18:19:31.552Z"
       }
     }
   ],
   "matches": {
     "item-040": {
-      "product_name": "",
+      "product_name": "Threshold Expressive Black Metal Collection Table Lamp with Scalloped Linen",
       "model": null,
-      "link_url": "",
+      "link_url": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
       "link_kind": "product_page",
-      "price": null,
-      "price_source": null,
-      "price_date": null,
-      "price_as_of": null,
-      "store": null,
-      "status": "unmatched",
-      "auto_matched": false,
+      "price": "$60.00",
+      "price_source": "Results via Serper (Google Shopping)",
+      "price_date": "2026-11-27",
+      "price_as_of": "2026-11-27T18:18:58.145Z",
+      "store": "Target",
+      "status": "auto_accepted",
+      "auto_matched": true,
       "history": [
         {
-          "at": "2026-11-27T18:03:45.907Z",
-          "action": "unmatched",
-          "label": "No store match yet, add a link.",
-          "product_name": "",
-          "link_url": "",
+          "at": "2026-11-27T18:18:59.834Z",
+          "action": "auto_matched",
+          "label": "Auto-matched.",
+          "product_name": "Threshold Expressive Black Metal Collection Table Lamp with Scalloped Linen",
+          "link_url": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
           "link_kind": "product_page",
-          "price": null,
-          "store": null
+          "price": "$60.00",
+          "store": "Target"
         }
       ],
       "search_phrase": "modern white pleated table lamp on black metal",
-      "pick_reason": "Modern table lamp with white pleated fabric shade matches the described item and has a price.",
-      "attribution": null,
-      "source_kind": null,
-      "link_resolution": null,
+      "pick_reason": "Black metal table lamp with light linen shade closest to white pleated shade on black frame.",
+      "attribution": "Results via Serper (Google Shopping)",
+      "source_kind": "serper",
+      "link_resolution": "google_redirect",
       "live_check": {
-        "ok": false,
-        "status": 429,
-        "final_url": "https://www.wayfair.com/lighting/sb2/arched-white-shade-table-lamps-c416503-a76339~279419-a123805~390139.html",
-        "redirected_from_google": false,
-        "at": "2026-11-27T18:03:45.272Z"
+        "ok": true,
+        "status": 200,
+        "final_url": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
+        "redirected_from_google": true,
+        "at": "2026-11-27T18:18:58.145Z"
       }
     },
     "item-043": {
       "product_name": "Sagebrook Home Metal Dome Table Lamp",
       "model": null,
-      "link_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/wood-27-inh-geometric-lamp/SGDS-50725.html?srsltid=AY6E9631j4-_g2Ao1aVvHBf0UBT9IZ7Fh4ME1BugIhHV1PFo66Sk8HgN",
+      "link_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html?srsltid=AY6E961WHUYAmR8vvyCH9t7YdhPtrIOGfVzCrZ0TknZDkbFuDK5afZLS",
       "link_kind": "product_page",
       "price": "$225.00",
       "price_source": "Results via Serper (Google Shopping)",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:03:51.804Z",
+      "price_as_of": "2026-11-27T18:19:03.742Z",
       "store": "Mathis Home",
       "status": "auto_accepted",
       "auto_matched": true,
       "history": [
         {
-          "at": "2026-11-27T18:03:52.680Z",
+          "at": "2026-11-27T18:19:04.627Z",
           "action": "auto_matched",
           "label": "Auto-matched.",
           "product_name": "Sagebrook Home Metal Dome Table Lamp",
-          "link_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/wood-27-inh-geometric-lamp/SGDS-50725.html?srsltid=AY6E9631j4-_g2Ao1aVvHBf0UBT9IZ7Fh4ME1BugIhHV1PFo66Sk8HgN",
+          "link_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html?srsltid=AY6E961WHUYAmR8vvyCH9t7YdhPtrIOGfVzCrZ0TknZDkbFuDK5afZLS",
           "link_kind": "product_page",
           "price": "$225.00",
           "store": "Mathis Home"
         }
       ],
-      "search_phrase": "white domed shade table lamp metal base",
-      "pick_reason": "Metal dome table lamp matches white domed shade and metal base description with numeric price.",
+      "search_phrase": "white domed shade table lamp",
+      "pick_reason": "Metal dome table lamp matches white domed shade and metal base description.",
       "attribution": "Results via Serper (Google Shopping)",
       "source_kind": "serper",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
         "status": 200,
-        "final_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/wood-27-inh-geometric-lamp/SGDS-50725.html?srsltid=AY6E9631j4-_g2Ao1aVvHBf0UBT9IZ7Fh4ME1BugIhHV1PFo66Sk8HgN",
+        "final_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html?srsltid=AY6E961WHUYAmR8vvyCH9t7YdhPtrIOGfVzCrZ0TknZDkbFuDK5afZLS",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:03:51.804Z"
+        "at": "2026-11-27T18:19:03.742Z"
       }
     },
     "item-014": {
-      "product_name": "Striped Glass Vase, Coffee Finish for Modern Floral & Home D\u00e9cor, Wholesale",
+      "product_name": "Striped Glass Vase",
       "model": null,
-      "link_url": "https://www.unlimitedcontainers.com/products/glass-stripe-vase?srsltid=AY6E960xBbIpNX7heSsfKZLZXwsURD-59O7HXAa654faeMoFdKoxqzTX",
+      "link_url": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E961Pw5uVWYvHRBOXRj92Lsbjcj6lcDSeqnjjki8mrW1l3GnnyK96",
       "link_kind": "product_page",
-      "price": "$168.00",
+      "price": "$22.95",
       "price_source": "Results via Serper (Google Shopping)",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:01:30.484Z",
-      "store": "Unlimited Containers",
+      "price_as_of": "2026-11-27T18:19:09.513Z",
+      "store": "Galore Home",
       "status": "auto_accepted",
       "auto_matched": true,
       "history": [
         {
-          "at": "2026-11-27T18:01:30.749Z",
+          "at": "2026-11-27T18:19:09.768Z",
           "action": "auto_matched",
           "label": "Auto-matched.",
-          "product_name": "Striped Glass Vase, Coffee Finish for Modern Floral & Home D\u00e9cor, Wholesale",
-          "link_url": "https://www.unlimitedcontainers.com/products/glass-stripe-vase?srsltid=AY6E960xBbIpNX7heSsfKZLZXwsURD-59O7HXAa654faeMoFdKoxqzTX",
+          "product_name": "Striped Glass Vase",
+          "link_url": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E961Pw5uVWYvHRBOXRj92Lsbjcj6lcDSeqnjjki8mrW1l3GnnyK96",
           "link_kind": "product_page",
-          "price": "$168.00",
-          "store": "Unlimited Containers"
+          "price": "$22.95",
+          "store": "Galore Home"
         }
       ],
-      "search_phrase": "clear glass vase with brown vertical stripes",
-      "pick_reason": "Striped glass vase with coffee/brown finish matches clear glass with brown vertical stripes",
+      "search_phrase": "clear glass vase with brown vertical stripe accents",
+      "pick_reason": "Striped glass vase matches clear glass vase with brown vertical stripe accents",
       "attribution": "Results via Serper (Google Shopping)",
       "source_kind": "serper",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
         "status": 200,
-        "final_url": "https://www.unlimitedcontainers.com/products/glass-stripe-vase?srsltid=AY6E960xBbIpNX7heSsfKZLZXwsURD-59O7HXAa654faeMoFdKoxqzTX",
+        "final_url": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E961Pw5uVWYvHRBOXRj92Lsbjcj6lcDSeqnjjki8mrW1l3GnnyK96",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:01:30.484Z"
+        "at": "2026-11-27T18:19:09.513Z"
       }
     },
     "item-015": {
-      "product_name": "Elison Platform Bed with Fabric Upholstered Headboard and Wooden Slats Latitude Run",
+      "product_name": "Eriksay Low Profile Upholstered Platform Bed with Wingback Headboard Wade Logan",
       "model": null,
-      "link_url": "https://www.wayfair.com/furniture/pdp/latitude-run-elison-platform-bed-with-fabric-upholstered-headboard-and-wooden-slats-w001886733.html",
+      "link_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
       "link_kind": "product_page",
-      "price": "$193.99",
+      "price": "$153.99",
       "price_source": "Results via Serper (Google Shopping)",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:01:37.630Z",
+      "price_as_of": "2026-11-27T18:19:21.516Z",
       "store": "Wayfair",
       "status": "auto_accepted",
       "auto_matched": true,
       "history": [
         {
-          "at": "2026-11-27T18:01:39.581Z",
+          "at": "2026-11-27T18:19:22.947Z",
           "action": "auto_matched",
           "label": "Auto-matched.",
-          "product_name": "Elison Platform Bed with Fabric Upholstered Headboard and Wooden Slats Latitude Run",
-          "link_url": "https://www.wayfair.com/furniture/pdp/latitude-run-elison-platform-bed-with-fabric-upholstered-headboard-and-wooden-slats-w001886733.html",
+          "product_name": "Eriksay Low Profile Upholstered Platform Bed with Wingback Headboard Wade Logan",
+          "link_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
           "link_kind": "product_page",
-          "price": "$193.99",
+          "price": "$153.99",
           "store": "Wayfair"
         }
       ],
       "search_phrase": "bed with black upholstered headboard grey sheets and",
-      "pick_reason": "Fabric upholstered platform bed with headboard matches the upholstered bed style and has a numeric price.",
+      "pick_reason": "Upholstered platform bed with wingback headboard matches the described bed type and has a numeric price.",
       "attribution": "Results via Serper (Google Shopping)",
       "source_kind": "serper",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
         "status": 200,
-        "final_url": "https://www.wayfair.com/furniture/pdp/latitude-run-elison-platform-bed-with-fabric-upholstered-headboard-and-wooden-slats-w001886733.html",
+        "final_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:01:37.630Z"
+        "at": "2026-11-27T18:19:21.516Z"
       }
     },
     "item-002": {
-      "product_name": "VIG Furniture Arnaud Modern Tan Fabric + Brown Oak Loveseat Sofa",
+      "product_name": "Article Brown Loveseat Sofa 72\" Italian Leather Tufted Seat Walnut Legs",
       "model": null,
-      "link_url": "https://www.lafurniturestore.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa.html?srsltid=AY6E963TbtCg48vKNhfIffFNt1qxwmTA7N8EJRF3AYidsGfiQc6eSNEQ",
+      "link_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan?srsltid=AY6E960jBqNtlQWQZnWr1hhZsOfSc7WD5WKu90Xq4t87uB96_QTDq-jc",
       "link_kind": "product_page",
-      "price": "$1135.20",
+      "price": "$1599.00",
       "price_source": "Results via Serper (Google Shopping)",
       "price_date": "2026-11-27",
-      "price_as_of": "2026-11-27T18:01:43.807Z",
-      "store": "LA Furniture",
+      "price_as_of": "2026-11-27T18:19:31.552Z",
+      "store": "Article",
       "status": "auto_accepted",
       "auto_matched": true,
       "history": [
         {
-          "at": "2026-11-27T18:01:44.043Z",
+          "at": "2026-11-27T18:19:32.223Z",
           "action": "auto_matched",
           "label": "Auto-matched.",
-          "product_name": "VIG Furniture Arnaud Modern Tan Fabric + Brown Oak Loveseat Sofa",
-          "link_url": "https://www.lafurniturestore.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa.html?srsltid=AY6E963TbtCg48vKNhfIffFNt1qxwmTA7N8EJRF3AYidsGfiQc6eSNEQ",
+          "product_name": "Article Brown Loveseat Sofa 72\" Italian Leather Tufted Seat Walnut Legs",
+          "link_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan?srsltid=AY6E960jBqNtlQWQZnWr1hhZsOfSc7WD5WKu90Xq4t87uB96_QTDq-jc",
           "link_kind": "product_page",
-          "price": "$1135.20",
-          "store": "LA Furniture"
+          "price": "$1599.00",
+          "store": "Article"
         }
       ],
       "search_phrase": "tan upholstered loveseat sofa beside small dark wood",
-      "pick_reason": "Tan fabric loveseat matches the tan upholstered loveseat description and has a numeric price.",
+      "pick_reason": "Brown tufted loveseat with walnut legs closest matches tan upholstered loveseat and dark wood side table.",
       "attribution": "Results via Serper (Google Shopping)",
       "source_kind": "serper",
       "link_resolution": "google_redirect",
       "live_check": {
         "ok": true,
-        "status": 200,
-        "final_url": "https://www.lafurniturestore.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa.html?srsltid=AY6E963TbtCg48vKNhfIffFNt1qxwmTA7N8EJRF3AYidsGfiQc6eSNEQ",
+        "status": 202,
+        "final_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan?srsltid=AY6E960jBqNtlQWQZnWr1hhZsOfSc7WD5WKu90Xq4t87uB96_QTDq-jc",
         "redirected_from_google": true,
-        "at": "2026-11-27T18:01:43.807Z"
+        "at": "2026-11-27T18:19:31.552Z"
       }
     }
   },
   "session": {
     "ember_calls_before_session": 82,
     "ember_spent_usd_before_session": 0.131554808,
-    "ember_calls_after": 109,
-    "ember_spent_usd_after": 0.135017311,
-    "ember_calls_this_session": 27,
-    "ember_spent_usd_this_session": 0.003462503,
-    "serper_credits_before_session": 34,
-    "serper_credits_after": 57,
-    "serper_credits_this_session": 23,
+    "ember_calls_after": 122,
+    "ember_spent_usd_after": 0.136808812,
+    "ember_calls_this_session": 40,
+    "ember_spent_usd_this_session": 0.005254004,
+    "ember_calls_this_proof": 13,
+    "ember_spent_usd_this_proof": 0.0017915,
+    "serper_credits_after": 110,
+    "serper_credits_this_proof": 12,
     "hard_stop_usd": 6.0,
     "run_cap_usd": 0.5,
     "halted": null,
-    "billing_error": false
+    "billing_error": false,
+    "same_store_product_page_rule": true
   }
 }
