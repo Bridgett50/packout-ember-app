@@ -10,6 +10,7 @@ import {
   checkAssertionCounts,
   checkBaselineNotLowered,
   findCopiedOutputs,
+  humanGoCovers,
 } from "../checkers/check-integrity.mjs";
 
 test("countAssertions counts assert and expect calls and ignores comments", () => {
@@ -64,6 +65,31 @@ test("baseline floors already in git cannot be lowered", () => {
   assert.equal(checkBaselineNotLowered({ "tests/a.test.ts": 10 }, head).length, 0);
   assert.equal(checkBaselineNotLowered({ "tests/a.test.ts": 11 }, head).length, 0);
   assert.equal(checkBaselineNotLowered({ "tests/a.test.ts": 10 }, null).length, 0);
+});
+
+
+test("a documented human Go may lower a test-file floor, but an undocumented drop still fails", () => {
+  const head = { "tests/a.test.ts": 10, "tests/b.test.ts": 4 };
+  const undocumented = { "tests/a.test.ts": 8, "tests/b.test.ts": 4 };
+  assert.ok(checkBaselineNotLowered(undocumented, head).length > 0);
+  const documented = {
+    files: { "tests/a.test.ts": 8, "tests/b.test.ts": 4 },
+    human_go: [{
+      date: "2026-11-27",
+      ref: "t2152u",
+      by: "Bridgett Sanders",
+      reason: "Logged owner Go for auto-accepted product matches. Not a frozen-hash change.",
+      files: ["tests/a.test.ts"],
+    }],
+  };
+  assert.equal(checkBaselineNotLowered(documented, head).length, 0);
+  assert.equal(humanGoCovers(documented, "tests/a.test.ts"), true);
+  assert.equal(humanGoCovers(documented, "tests/b.test.ts"), false);
+  const stillProtected = {
+    files: { "tests/a.test.ts": 8, "tests/b.test.ts": 2 },
+    human_go: documented.human_go,
+  };
+  assert.ok(checkBaselineNotLowered(stillProtected, head).length > 0);
 });
 
 test("the repo checker exits 0 on the current tree", () => {

@@ -126,7 +126,7 @@ export default function CustomerClaim() {
 
       <p className="fine-print">
         Status values: {data.status_options.join(", ")}. NEW marks fields the Lovable app does not store today. Signing the work
-        authorization, live customer and adjuster links, and pack-back are launch scope and are not built here.
+        authorization, live signed-in customer portals, and pack-back are launch scope and are not built here. A read-only tokenized adjuster share link is available from Export.
       </p>
     </section>
   );

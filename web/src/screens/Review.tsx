@@ -35,7 +35,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
   const [editingMatch, setEditingMatch] = useState(false);
   const [matchName, setMatchName] = useState(match.product_name ?? cleanTitle(item.description));
   const [matchModel, setMatchModel] = useState(match.model ?? item.model ?? "");
-  const [matchKind, setMatchKind] = useState(match.link_kind === "manual" ? "manual" : "search");
+  const [matchKind, setMatchKind] = useState(match.link_kind === "manual" ? "manual" : match.link_kind === "product_page" ? "product_page" : "search");
   const [matchUrl, setMatchUrl] = useState(match.link_kind === "manual" ? (match.link_url ?? "") : "");
   const [matchPrice, setMatchPrice] = useState(match.price ?? "");
   const [matchSource, setMatchSource] = useState(match.price_source ?? "");
@@ -98,10 +98,15 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
           <div className="product-match-head">
             <span className="item-field-label">Product match</span>
             <span className={`badge ${
-              match.status === "approved" ? "badge-success" :
-              match.status === "rejected" ? "badge-danger" : "badge-warn"
-            }`}>{match.status === "approved" ? "Approved" : match.status === "rejected" ? "Rejected" : "Suggested — not final"}</span>
-            {match.edited && match.status !== "approved" && <span className="badge badge-teal">Edited</span>}
+              match.status === "rejected" ? "badge-danger" :
+              match.status === "edited" ? "badge-teal" :
+              match.status === "search_fallback" ? "badge-warn" : "badge-success"
+            }`} data-testid={`product-match-label-${item.id}`}>{
+              match.status === "rejected" ? "Rejected" :
+              match.status === "edited" ? (match.link_kind === "manual" ? "Manual URL" : "Edited match") :
+              match.status === "search_fallback" ? "Search link — no product page" :
+              "Auto-matched"
+            }</span>
           </div>
           <div className="item-fields">
             <span><span className="item-field-label">Product:</span> {match.product_name || "—"}</span>
@@ -110,41 +115,31 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               <span className="item-field-label">Link:</span>{" "}
               {match.link_url ? (
                 <a href={match.link_url} target="_blank" rel="noreferrer">
-                  {match.link_kind === "manual" ? "Open product link" : "Search on Google Shopping"}
+                  {match.link_kind === "search" ? "Open search link (not a product page)" : "Open product page"}
                 </a>
               ) : "—"}
             </span>
             <span><span className="item-field-label">Price:</span> {match.price || "None yet"}</span>
+            {match.store && <span><span className="item-field-label">Store:</span> {match.store}</span>}
             {match.price && <span><span className="item-field-label">Source:</span> {match.price_source || "—"}</span>}
             {match.price && <span><span className="item-field-label">Date:</span> {match.price_date || "—"}</span>}
           </div>
-          <p className="product-match-note">Suggestion only until you approve, edit, or reject this match. Approving the inventory line does not approve the link.</p>
+          {Array.isArray(match.history) && match.history.length > 0 && (
+            <ol className="product-match-history" data-testid={`product-match-history-${item.id}`}>
+              {match.history.map((entry: any, index: number) => (
+                <li key={`${entry.at}-${index}`}>{entry.label}{entry.product_name ? ` (${entry.product_name})` : ""}</li>
+              ))}
+            </ol>
+          )}
+          <p className="product-match-note">Matches are auto-accepted. Reject a match to look up another, or enter a manual URL. Approving the inventory line does not change the match.</p>
           <div className="item-actions">
             <button type="button" className="btn btn-sm" onClick={() => setEditingMatch((v) => !v)}>
               <IconEdit size={14} />
-              {editingMatch ? "Close match" : "Edit match"}
+              {editingMatch ? "Close match" : "Change match"}
             </button>
-            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked || match.status === "rejected"} onClick={() => onProductMatch(item.id, { action: "reject" })}>
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked} onClick={() => onProductMatch(item.id, { action: "reject" })}>
               <IconClose size={14} />
-              Reject match
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-primary"
-              disabled={!acked || match.status === "approved"}
-              onClick={() => onProductMatch(item.id, {
-                action: "approve",
-                product_name: matchName.trim() || match.product_name,
-                model: matchModel.trim() || null,
-                link_kind: matchKind,
-                link_url: matchKind === "manual" ? matchUrl.trim() : match.link_url,
-                price: matchPrice.trim() || null,
-                price_source: matchSource.trim() || null,
-                price_date: matchDate.trim() || null,
-              })}
-            >
-              <IconCheck size={14} />
-              Approve match
+              Reject and look up again
             </button>
           </div>
         </div>
@@ -212,7 +207,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
       {editingMatch && (
         <div className="edit-drawer" data-testid={`product-match-edit-${item.id}`}>
           <div className="field-group">
-            <label htmlFor={`pm-name-${item.id}`}>Suggested product name</label>
+            <label htmlFor={`pm-name-${item.id}`}>Product name</label>
             <input id={`pm-name-${item.id}`} className="field-input" value={matchName} onChange={(e) => setMatchName(e.target.value)} />
           </div>
           <div className="field-group">
@@ -221,17 +216,18 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
           </div>
           <div className="field-group">
             <label htmlFor={`pm-kind-${item.id}`}>Link type</label>
-            <select id={`pm-kind-${item.id}`} className="field-input" value={matchKind} onChange={(e) => setMatchKind(e.target.value === "manual" ? "manual" : "search")}>
-              <option value="search">Generated Google Shopping search</option>
+            <select id={`pm-kind-${item.id}`} className="field-input" value={matchKind} onChange={(e) => setMatchKind(e.target.value)}>
+              <option value="product_page">Direct product page</option>
+              <option value="search">Shopping search (not a product page)</option>
               <option value="manual">Manual URL</option>
             </select>
           </div>
           <div className="field-group" style={{ gridColumn: matchKind === "manual" ? "1 / -1" : undefined }}>
-            <label htmlFor={`pm-url-${item.id}`}>{matchKind === "manual" ? "Manual product URL" : "Search link"}</label>
+            <label htmlFor={`pm-url-${item.id}`}>{matchKind === "manual" ? "Manual product URL" : matchKind === "search" ? "Search link" : "Product page URL"}</label>
             <input
               id={`pm-url-${item.id}`}
               className="field-input"
-              value={matchKind === "manual" ? matchUrl : (match.link_url ?? "")}
+              value={matchKind === "manual" ? matchUrl : (matchKind === "search" || matchKind === "product_page" ? (match.link_url ?? "") : matchUrl)}
               onChange={(e) => setMatchUrl(e.target.value)}
               readOnly={matchKind !== "manual"}
               placeholder="https://"
@@ -250,7 +246,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
             <input id={`pm-date-${item.id}`} className="field-input" type="date" value={matchDate} onChange={(e) => setMatchDate(e.target.value)} />
           </div>
           <div className="edit-footer">
-            <span className="muted" style={{ fontSize: 12 }}>Saving an edit keeps this as a suggestion. Approve the match to show it to the adjuster and include it in the spreadsheet export. No paid lookup and no scraping.</span>
+            <span className="muted" style={{ fontSize: 12 }}>Saving an edit updates the auto-accepted match and its history. A reject looks up a replacement. No paid lookup and no scraping.</span>
             <div className="item-actions">
               <button type="button" className="btn btn-sm" onClick={() => setEditingMatch(false)}>Cancel</button>
               <button
@@ -263,7 +259,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
                     product_name: matchName.trim() || match.product_name,
                     model: matchModel.trim() || null,
                     link_kind: matchKind,
-                    link_url: matchKind === "manual" ? matchUrl.trim() : match.link_url,
+                    link_url: matchKind === "manual" ? matchUrl.trim() : (matchUrl.trim() || match.link_url),
                     price: matchPrice.trim() || null,
                     price_source: matchSource.trim() || null,
                     price_date: matchDate.trim() || null,
