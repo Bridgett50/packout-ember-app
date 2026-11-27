@@ -231,6 +231,57 @@ write(
   ) + "\n",
 );
 
+if (!existsSync(`${RUNS}/scale.json`)) {
+  throw new Error("missing trace/runs/scale.json; the auditable export must include the 200-photo scale run");
+}
+const scale = JSON.parse(readFileSync(`${RUNS}/scale.json`, "utf8"));
+const itemGold: GoldLabel[] = (scale.item_drafts as any[]).map((d: any) => {
+  const row = manifest.get(d.image_id);
+  return { image_id: d.image_id, label: row?.label ?? d.gold_label, all_labels: row?.all_labels ?? [row?.label ?? d.gold_label] };
+});
+const itemPred: Prediction[] = (scale.item_drafts as any[])
+  .filter((d: any) => d.image_id && d.category)
+  .map((d: any) => ({ image_id: d.image_id, predicted_label: String(d.category) }));
+const scaleItemScore = scoreItemLabels(itemGold, itemPred);
+const damageGold: GoldLabel[] = (scale.damage_drafts as any[]).map((d: any) => {
+  const row = manifest.get(d.image_id);
+  return { image_id: d.image_id, label: row?.label ?? d.gold_label, all_labels: row?.all_labels ?? [row?.label ?? d.gold_label] };
+});
+const damagePred: Prediction[] = (scale.damage_drafts as any[])
+  .filter((d: any) => d.image_id && d.damage_type)
+  .map((d: any) => ({ image_id: d.image_id, predicted_label: String(d.damage_type) }));
+const scaleDamageFourType = scoreItemLabels(damageGold, damagePred);
+const scaleDamageMerged = scoreRoomDamage(damageGold, damagePred);
+const scaleOut = {
+  kind: "scale",
+  model: scale.model,
+  scored_by: "server/score.ts",
+  gold_source: "photos/manifest.csv (168 Open Images item photos and 32 room-damage photos)",
+  note: scale.note,
+  photos: scale.photos,
+  item_photos: scale.item_photos,
+  damage_photos: scale.damage_photos,
+  item_batches: scale.item_batches,
+  damage_batches: scale.damage_batches,
+  ms: scale.ms,
+  items_per_minute: scale.items_per_minute,
+  usage_totals: scale.usage_totals,
+  measured_usd_from_usage: scale.measured_usd_from_usage,
+  measured_usd_item: scale.measured_usd_item,
+  measured_usd_damage: scale.measured_usd_damage,
+  measured_usd_per_item: scale.measured_usd_per_item,
+  ledger_floor_usd_before: scale.ledger_floor_usd_before,
+  ledger_floor_usd_this_run: scale.ledger_floor_usd_this_run,
+  item_score: scaleItemScore,
+  damage_score_four_type: scaleDamageFourType,
+  damage_score_merged: scaleDamageMerged,
+  damage_rescore_note: "Rescored after merging Water damage and Flood damage into one type with official scoreRoomDamage, no new live calls. Room-damage types were tagged during sourcing; do not call the match counts accuracy.",
+  item_predictions: (scale.item_drafts as any[]).map((d: any) => slimDraft(d)),
+  damage_predictions: (scale.damage_drafts as any[]).map((d: any) => slimDraft(d)),
+};
+write(`${OUT}/scale-results.json`, JSON.stringify(scaleOut, null, 2) + "\n");
+console.log(`scale item ${scaleItemScore.correct}/${scaleItemScore.n} damage merged ${scaleDamageMerged.correct}/${scaleDamageMerged.n}`);
+
 if (existsSync(`${RUNS}/selfcheck.json`)) {
   const sc = JSON.parse(readFileSync(`${RUNS}/selfcheck.json`, "utf8"));
   const disagreements = (sc.results || []).filter((r: any) => r.disagree);
@@ -373,6 +424,7 @@ Current totals (from this export): ${entries.length} ledger rows, measured usage
 - \`ledger.csv\` — one row per call. \`cost_usd\` is the reservation-floor charge. \`measured_usd_from_usage\` is computed from returned tokens at Meta's published rates and is the figure to use for unit cost.
 - \`summary.json\` — call counts, flags, token totals, spend.
 - \`holdout-results.json\` — 118-photo item-type predictions, primary and any-correct-label scores, and misses.
+- \`scale-results.json\` — 200-photo scale run (168 item photos + 32 room-damage photos): timing, measured unit cost, frozen item-label scores and misses, and the room-damage four-type and merged Water/Flood rescore.
 - \`tune-results.json\` — 50-photo tune-split score (not the holdout headline).
 - \`selfcheck-summary.json\` — Feature B disagreement count.
 - \`pack-results.json\` — pack-agent tool logs, including rejection counts from each live scenario. pack-practice.json is the official Pack demo after the output limit was raised to 2000. pack-practice-first.json and pack-practice-second.json are earlier cut-off runs (both stopped on a call that used exactly 800 output tokens, the old limit; verified in ledger.csv). pack-practice-800-limit.json is the finished run from the same evening that came within 3 tokens of that 800 limit.

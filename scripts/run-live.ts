@@ -1,6 +1,6 @@
 // Live muse-ember-1.0 runner for calibration, the tune-split 50-photo run, Feature B self-check,
 // Feature D pack agent, Feature F ledger summary, and the item-label holdout.
-// Never prints secrets. No scale run. $6 hard stop and $5 spend alert enforced.
+// Never prints secrets. $6 hard stop and $5 spend alert enforced. The scale command runs the 200-photo licensed set.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -18,7 +18,7 @@ import {
   PHOTOS_PER_REQUEST,
   MAX_OUTPUT_TOKENS_LIMIT,
 } from "../server/config.ts";
-import { itemDraftSchema } from "../server/item-schema.ts";
+import { itemDraftSchema, ITEM_CATEGORIES } from "../server/item-schema.ts";
 import { roomDamageSchema, DAMAGE_TYPES } from "../server/room-damage-schema.ts";
 import { scoreItemLabels, type GoldLabel, type Prediction, type ScoreReport } from "../server/score.ts";
 import { attachDraftValidation, isPackableDraft, validateRoomDamageDraft } from "../server/draft-validate.ts";
@@ -176,6 +176,24 @@ function spendGuard(ledger: Ledger, nextWorst?: number) {
   }
   if (total >= SPEND_ALERT_USD) {
     throw new BudgetExceededError(`Spend alert: ledger $${spent.toFixed(4)} would reach the $${SPEND_ALERT_USD.toFixed(2)} alert. Stopping planned batches.`);
+  }
+}
+
+/** Planned cap for the 200-photo scale run (real incremental reservation floor). */
+const SCALE_RUN_CAP_USD = 0.50;
+
+function isBillingHalt(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b401\b|\b402\b|billing/i.test(msg);
+}
+
+function scaleRunGuard(ledger: Ledger, spentBefore: number) {
+  spendGuard(ledger);
+  const increment = ledger.totalUsd() + ledger.pendingUsd() - spentBefore;
+  if (increment >= SCALE_RUN_CAP_USD) {
+    throw new BudgetExceededError(
+      `Scale run cap: incremental ledger floor $${increment.toFixed(4)} would reach $${SCALE_RUN_CAP_USD.toFixed(2)}.`,
+    );
   }
 }
 
@@ -474,6 +492,137 @@ async function cmdHoldout() {
     return;
   }
   await runSplit("holdout", "holdout_item_draft", HOLDOUT_FILE, 2000);
+}
+
+
+async function cmdScale() {
+  const settings = readSettings();
+  const prior = new Ledger(settings.ledgerPath);
+  const spentBefore = prior.totalUsd();
+  const measuredBefore = prior.entries().reduce((s, e) => {
+    return s + measuredCost({
+      input_tokens: e.input_tokens,
+      cached_tokens: e.cached_tokens,
+      output_tokens: e.output_tokens,
+      reasoning_tokens: e.reasoning_tokens,
+    });
+  }, 0);
+  console.log(`scale precheck: ledger_floor_usd=${spentBefore.toFixed(6)} measured_usd_from_usage=${measuredBefore.toFixed(6)} this_run_cap_usd=${SCALE_RUN_CAP_USD.toFixed(2)} hard_stop_usd=${HARD_STOP_USD.toFixed(2)}`);
+  if (spentBefore + SCALE_RUN_CAP_USD >= HARD_STOP_USD) {
+    throw new BudgetExceededError("Scale run skipped: remaining headroom to the $6 hard stop is under the $0.50 this-run cap.");
+  }
+
+  const ctx = makeClient();
+  const manifest = loadManifest();
+  const itemPhotos = [...manifest.values()].filter((p) => (ITEM_CATEGORIES as readonly string[]).includes(p.label));
+  const damagePhotos = photosFor(loadIds(DAMAGE_FILE), manifest);
+  if (itemPhotos.length + damagePhotos.length !== 200) {
+    throw new Error(`scale expected 200 licensed photos (item + room-damage), got ${itemPhotos.length} item + ${damagePhotos.length} damage`);
+  }
+
+  const itemBatches = chunks(itemPhotos, PHOTOS_PER_REQUEST);
+  const damageBatches = chunks(damagePhotos, PHOTOS_PER_REQUEST);
+  console.log(`scale: ${itemPhotos.length} item photos in ${itemBatches.length} batches, ${damagePhotos.length} room-damage photos in ${damageBatches.length} batches, maxOutputTokens item=2000 damage=1500`);
+
+  const itemDrafts: any[] = [];
+  const damageDrafts: any[] = [];
+  const itemUsages: Usage[] = [];
+  const damageUsages: Usage[] = [];
+  const started = Date.now();
+
+  const runItemBatch = async (i: number, batch: typeof itemPhotos) => {
+    scaleRunGuard(ctx.ledger, spentBefore);
+    console.log(`scale item batch ${i + 1}/${itemBatches.length} (${batch.length} photos)`);
+    try {
+      const res = await draftBatch(ctx, "scale_item_draft", batch, 2000);
+      const last = ctx.ledger.entries().at(-1);
+      if (last?.usage_missing) throw new Error(`scale: usage_missing on item batch ${i + 1}; stopping.`);
+      if (last?.send_failed) throw new Error(`scale: send_failed on item batch ${i + 1}; stopping.`);
+      itemDrafts.push(...res.drafts);
+      itemUsages.push(res.usage);
+    } catch (e) {
+      if (isBillingHalt(e)) {
+        throw new Error(`scale stopped on billing/auth error (401, 402, or billing). No further calls.`);
+      }
+      throw e;
+    }
+  };
+
+  const runDamageBatch = async (i: number, batch: typeof damagePhotos) => {
+    scaleRunGuard(ctx.ledger, spentBefore);
+    console.log(`scale damage batch ${i + 1}/${damageBatches.length} (${batch.length} photos)`);
+    try {
+      const res = await draftDamageBatch(ctx, batch, 1500);
+      const last = ctx.ledger.entries().at(-1);
+      if (last?.usage_missing) throw new Error(`scale: usage_missing on damage batch ${i + 1}; stopping.`);
+      if (last?.send_failed) throw new Error(`scale: send_failed on damage batch ${i + 1}; stopping.`);
+      damageDrafts.push(...res.drafts);
+      damageUsages.push(res.usage);
+    } catch (e) {
+      if (isBillingHalt(e)) {
+        throw new Error(`scale stopped on billing/auth error (401, 402, or billing). No further calls.`);
+      }
+      throw e;
+    }
+  };
+
+  for (let i = 0; i < itemBatches.length; i++) await runItemBatch(i, itemBatches[i]);
+  for (let i = 0; i < damageBatches.length; i++) await runDamageBatch(i, damageBatches[i]);
+
+  const ms = Date.now() - started;
+  const itemGold: GoldLabel[] = itemPhotos.map((p) => ({ image_id: p.image_id, label: p.label, all_labels: p.all_labels }));
+  const itemPredictions: Prediction[] = itemDrafts
+    .filter((d) => d.image_id && d.category)
+    .map((d) => ({ image_id: d.image_id, predicted_label: String(d.category) }));
+  const itemScore = scoreItemLabels(itemGold, itemPredictions);
+
+  const damageGold: GoldLabel[] = damagePhotos.map((p) => ({ image_id: p.image_id, label: p.label, all_labels: p.all_labels }));
+  const damagePredictions: Prediction[] = damageDrafts
+    .filter((d) => d.image_id && d.damage_type)
+    .map((d) => ({ image_id: d.image_id, predicted_label: String(d.damage_type) }));
+  const damageScore = scoreItemLabels(damageGold, damagePredictions);
+
+  const itemMeasured = itemUsages.reduce((s, u) => s + measuredCost(u), 0);
+  const damageMeasured = damageUsages.reduce((s, u) => s + measuredCost(u), 0);
+  const measured = itemMeasured + damageMeasured;
+  const allUsages = [...itemUsages, ...damageUsages];
+  const spentAfter = ctx.ledger.totalUsd();
+  const out = {
+    kind: "scale",
+    model: EMBER_MODEL,
+    note: "200 licensed photos from photos/manifest.csv: 168 Open Images item photos scored with the frozen item-label eval (server/score.ts), plus 32 room-damage photos scored separately against our sourcing labels (not called item-type accuracy). Holdout and tune split files were not changed.",
+    photos: itemPhotos.length + damagePhotos.length,
+    item_photos: itemPhotos.length,
+    damage_photos: damagePhotos.length,
+    item_batches: itemBatches.length,
+    damage_batches: damageBatches.length,
+    maxOutputTokens_item: 2000,
+    maxOutputTokens_damage: 1500,
+    ms,
+    items_per_minute: (itemPhotos.length + damagePhotos.length) / (ms / 60_000),
+    usage_totals: usageTotals(allUsages),
+    measured_usd_from_usage: measured,
+    measured_usd_item: itemMeasured,
+    measured_usd_damage: damageMeasured,
+    measured_usd_per_item: measured / (itemPhotos.length + damagePhotos.length),
+    ledger_floor_usd: spentAfter,
+    ledger_floor_usd_before: spentBefore,
+    ledger_floor_usd_this_run: spentAfter - spentBefore,
+    item_score: itemScore,
+    damage_score: damageScore,
+    item_drafts: itemDrafts,
+    damage_drafts: damageDrafts,
+  };
+  writeJson(`${RUNS}/scale.json`, out);
+  printSpend(ctx.ledger, "scale", allUsages);
+  console.log(`scale item score ${formatScore(itemScore)} on ${itemPhotos.length} item photos`);
+  console.log(`scale item misses ${itemScore.misses.length}: ${itemScore.misses.map((m) => `${m.image_id} gold=${m.label} pred=${m.predicted_label}`).join("; ") || "(none)"}`);
+  if (itemScore.anyCorrectHits.length) {
+    console.log(`scale item any-correct secondary hits ${itemScore.anyCorrectHits.length}: ${itemScore.anyCorrectHits.map((h) => `${h.image_id} gold=${h.label} pred=${h.predicted_label}`).join("; ")}`);
+  }
+  console.log(`scale damage score ${formatScore(damageScore)} on ${damagePhotos.length} room-damage photos (sourcing labels, not item-type accuracy)`);
+  console.log(`scale damage misses ${damageScore.misses.length}: ${damageScore.misses.map((m) => `${m.image_id} gold=${m.label} pred=${m.predicted_label}`).join("; ") || "(none)"}`);
+  console.log(`scale timing ${out.items_per_minute.toFixed(4)} items/min over ${(ms / 1000).toFixed(1)}s; this_run measured_usd=${measured.toFixed(6)} floor_increment=${(spentAfter - spentBefore).toFixed(6)} usd/item_measured=${out.measured_usd_per_item.toFixed(8)}`);
 }
 
 async function cmdSelfcheck() {
@@ -841,6 +990,7 @@ async function main() {
     else if (cmd === "pack-practice") await cmdPack("practice");
     else if (cmd === "damage") await cmdDamage();
     else if (cmd === "holdout") await cmdHoldout();
+    else if (cmd === "scale") await cmdScale();
     else if (cmd === "status") cmdStatus();
     else {
       console.error(`unknown command ${cmd}`);
