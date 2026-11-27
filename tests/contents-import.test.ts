@@ -9,8 +9,15 @@ import {
   TEMPLATE_HEADERS,
   TEMPLATE_VERSION,
   TEMPLATE_SHEET_NAME,
+  PREFILLED_SHEET_NAME,
   TEMPLATE_CONDITION_TOKENS,
   OFFICIAL_SOURCES,
+  OFFICIAL_TEMPLATE_PATH,
+  IMPORTANT_INFORMATION_NOTE,
+  TOTAL_COST_FORMULA,
+  TOTAL_SUM_FORMULA,
+  TEMPLATE_STATES_PROVS,
+  TEMPLATE_ROOMS,
   buildContentsImportWorkbook,
   buildContentsImportSheet,
   headerRowFromSheet,
@@ -19,7 +26,12 @@ import {
   mapCondition,
   stateFromAddress,
 } from "../server/contents-import.ts";
+import { buildProductLinksWorkbook, productLinksToCsv, PRODUCT_LINKS_HEADERS } from "../server/product-links.ts";
 import { ReviewState } from "../server/review.ts";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import XLSX from "xlsx";
 
 const fictionalClaim = {
   customer: {
@@ -42,29 +54,52 @@ const lamp = {
   status: "draft",
 };
 
+function coerceCell(value: unknown) {
+  if (value != null && (typeof value === "number" || (typeof value === "object" && (value as { constructor?: { name?: string } }).constructor?.name === "Decimal"))) {
+    return Number(value);
+  }
+  return value;
+}
+
 function readWorkbook(buf: Buffer) {
   const dir = mkdtempSync(join(tmpdir(), "xc-"));
   const file = join(dir, "contents-import.xlsx");
   writeFileSync(file, buf);
   const py = `
 import json, openpyxl
-wb = openpyxl.load_workbook(${jsonPath(file)}, data_only=True)
-ws = wb.active
-max_column = ws.max_column
-headers = [ws.cell(8, c).value for c in range(1, (max_column or 0) + 1)]
-formulas = []
-for row in ws.iter_rows():
-    for cell in row:
-        if cell.value is not None and isinstance(cell.value, str) and str(cell.value).startswith("="):
-            formulas.append(cell.coordinate)
-        if getattr(cell, "data_type", "") == "f":
-            formulas.append(cell.coordinate)
+from openpyxl.utils import get_column_letter
+path = ${jsonPath(file)}
+wb = openpyxl.load_workbook(path, data_only=False)
+cached = openpyxl.load_workbook(path, data_only=True)
+ws = wb["Inventory"]
+cws = cached["Inventory"]
+headers = [ws.cell(8, c).value for c in range(1, 13)]
+def cell_num(ws, row, col):
+    v = ws.cell(row, col).value
+    if isinstance(v, (int, float)) or type(v).__name__ == "Decimal":
+        return float(v)
+    return v
+validations = []
+for dv in ws.data_validations.dataValidation:
+    validations.append({
+      "type": dv.type,
+      "operator": dv.operator,
+      "sqref": str(dv.sqref),
+      "formula1": dv.formula1,
+      "formula2": dv.formula2,
+      "showError": bool(dv.showErrorMessage),
+    })
+pref = wb["PrefilledInformation"] if "PrefilledInformation" in wb.sheetnames else None
 print(json.dumps({
+  "sheet_names": wb.sheetnames,
   "sheet": ws.title,
+  "prefilled_hidden": None if pref is None else pref.sheet_state,
+  "row1_hidden": bool(ws.row_dimensions[1].hidden),
+  "col_m_hidden": bool(getattr(ws.column_dimensions.get("M"), "hidden", False)),
   "a1": ws["A1"].value,
   "tokens": [ws.cell(1, c).value for c in range(2, 6)],
   "headers": headers,
-  "max_column": ws.max_column,
+  "max_column": max(c for row in ws.iter_rows(min_row=1, max_row=9, max_col=20) for c, cell in enumerate(row, start=1) if cell.value is not None),
   "insured": ws["E2"].value,
   "claim": ws["I2"].value,
   "adjuster": ws["E3"].value,
@@ -77,15 +112,26 @@ print(json.dumps({
   "g3": ws["G3"].value,
   "a4": ws["A4"].value,
   "a7": ws["A7"].value,
-  "k7": float(ws["K7"].value) if ws["K7"].value is not None else None,
-  "row9": [float(ws.cell(9, c).value) if isinstance(ws.cell(9, c).value, (int, float)) or type(ws.cell(9, c).value).__name__ == "Decimal" else ws.cell(9, c).value for c in range(1, 13)],
+  "k7": cell_num(cws, 7, 11),
+  "k7_formula": ws["K7"].value,
+  "l9_formula": ws["L9"].value,
+  "d9_format": ws["D9"].number_format,
+  "h9_format": ws["H9"].number_format or ws.column_dimensions["H"].number_format,
+  "i9_format": ws["I9"].number_format or (ws.cell(9, 9).number_format),
+  "row9": [cell_num(cws, 9, c) for c in range(1, 13)],
   "info": ws["D4"].value,
-  "formulas": formulas,
+  "validations": validations,
+  "states": [pref.cell(r, 1).value for r in range(2, 74)] if pref is not None else [],
+  "rooms": [pref.cell(r, 1).value for r in range(81, 115)] if pref is not None else [],
 }))
 `;
   const r = spawnSync("python3", ["-c", py], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr || r.stdout);
   return JSON.parse(r.stdout);
+}
+
+function normalizeFormula(value: unknown): string {
+  return String(value ?? "").replace(/^=/, "").replace(/\s+/g, "").toUpperCase();
 }
 
 function jsonPath(p: string) {
@@ -131,7 +177,11 @@ test("the .xlsx file type, sheet layout, and headers match the official template
   ]);
   assert.equal(buf.subarray(0, 2).toString("utf8"), "PK");
   const wb = readWorkbook(buf);
+  assert.deepEqual(wb.sheet_names, [TEMPLATE_SHEET_NAME, PREFILLED_SHEET_NAME]);
   assert.equal(wb.sheet, TEMPLATE_SHEET_NAME);
+  assert.equal(wb.prefilled_hidden, "hidden");
+  assert.equal(wb.row1_hidden, true);
+  assert.equal(wb.col_m_hidden, true);
   assert.equal(wb.a1, TEMPLATE_VERSION);
   assert.deepEqual(wb.tokens, ["Average", "Below Avg.", "Above Avg.", "New"]);
   assert.deepEqual(wb.headers, [...TEMPLATE_HEADERS]);
@@ -152,11 +202,27 @@ test("the .xlsx file type, sheet layout, and headers match the official template
   assert.equal(wb.row9[10], 89);
   assert.equal(wb.row9[11], 178);
   assert.equal(wb.k7, 178);
-  assert.deepEqual(wb.formulas, []);
-  assert.match(String(wb.info), /https:\/\/www\.google\.com\/search\?q=Acme\+L-200\+table\+lamp/);
-  assert.match(String(wb.info), /Reviewer-entered sample \(MOCK\)/);
-  assert.match(String(wb.info), /not an ESX/);
+  assert.equal(normalizeFormula(wb.k7_formula), normalizeFormula(TOTAL_SUM_FORMULA));
+  assert.equal(normalizeFormula(wb.l9_formula), normalizeFormula(TOTAL_COST_FORMULA(9)));
+  assert.equal(wb.d9_format, "@");
+  assert.equal(String(wb.info), IMPORTANT_INFORMATION_NOTE);
+  assert.doesNotMatch(String(wb.info), /https:\/\//);
+  assert.doesNotMatch(String(wb.info), /has not been run/);
   assert.doesNotMatch(String(wb.info), /the client|the client/i);
+  const links = productLinksToCsv([
+    {
+      ...lamp,
+      product_name: "Acme table lamp (MOCK)",
+      product_model: "L-200",
+      product_link: "https://www.google.com/search?q=Acme+L-200+table+lamp",
+      product_price: "$89.00",
+      product_price_source: "Reviewer-entered sample (MOCK)",
+      product_price_date: "2026-11-27",
+    },
+  ]);
+  assert.match(links, /Acme table lamp \(MOCK\)/);
+  assert.match(links, /https:\/\/www\.google\.com\/search\?q=Acme\+L-200\+table\+lamp/);
+  assert.match(links, /Reviewer-entered sample \(MOCK\)/);
 });
 
 test("helpers parse money, conditions, and a fictional state code", () => {
@@ -167,15 +233,17 @@ test("helpers parse money, conditions, and a fictional state code", () => {
   assert.equal(stateFromAddress("1428 Maplewood Terrace, Fairhaven, ZZ 00000 (MOCK)"), "ZZ");
 });
 
-test("unapproved product prices stay 0.00 and are not treated as official columns on the inventory sheet", () => {
+test("unpriced items leave Cost blank, not 0, and do not add unofficial Inventory columns", () => {
   const buf = buildContentsImportWorkbook(claimFromFixture(fictionalClaim), [{ ...lamp, qty: 1 }]);
   const wb = readWorkbook(buf);
-  assert.equal(wb.row9[10], 0);
-  assert.equal(wb.row9[11], 0);
+  assert.equal(wb.row9[10], null);
+  assert.equal(wb.row9[11], null);
   assert.equal(wb.headers.length, 12);
   assert.ok(!wb.headers.includes("Source Link"));
   assert.ok(!wb.headers.includes("product_link"));
-  assert.match(String(wb.info), /Unpriced item\(s\) exported as 0\.00/);
+  assert.equal(String(wb.info), IMPORTANT_INFORMATION_NOTE);
+  assert.doesNotMatch(String(wb.info), /0\.00/);
+  assert.equal(normalizeFormula(wb.l9_formula), normalizeFormula(TOTAL_COST_FORMULA(9)));
 });
 
 test("the confirmed export route returns the official-template workbook of approved lines only", async () => {
@@ -210,7 +278,12 @@ test("the confirmed export route returns the official-template workbook of appro
   assert.deepEqual(wb.headers, [...TEMPLATE_HEADERS]);
   assert.equal(wb.row9[4], first.description);
   assert.equal(wb.row9[10], 45);
-  assert.match(String(wb.info), /Sample floor lamp \(MOCK\)/);
+  assert.equal(String(wb.info), IMPORTANT_INFORMATION_NOTE);
+  assert.doesNotMatch(String(wb.info), /Sample floor lamp/);
+  const links = handle("GET", "/api/export.product-links.csv", "", { cookie });
+  assert.equal(links.status, 200, String(links.body));
+  assert.match(String(links.body), /Sample floor lamp \(MOCK\)/);
+  assert.match(String(links.body), /\$45\.00/);
 });
 
 test("ReviewState export rows carry an auto-accepted catalog price into the workbook", () => {
@@ -220,7 +293,8 @@ test("ReviewState export rows carry an auto-accepted catalog price into the work
   const rows = r.exportRows([lamp], []);
   const wb = readWorkbook(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), rows));
   assert.equal(wb.row9[10], 45);
-  assert.match(String(wb.info), /Example table lamp \(MOCK\)|Auto-accepted product matches/);
+  assert.equal(String(wb.info), IMPORTANT_INFORMATION_NOTE);
+  assert.match(productLinksToCsv(rows), /Example table lamp \(MOCK\)/);
   r.decideProductMatch(lamp, "edit", {
     product_name: "Acme table lamp (MOCK)",
     model: "L-200",
@@ -233,4 +307,66 @@ test("ReviewState export rows carry an auto-accepted catalog price into the work
   });
   const priced = readWorkbook(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), r.exportRows([lamp], [])));
   assert.equal(priced.row9[10], 89);
+});
+
+test("our workbook matches official v4.2 sheet names, header order, admin labels, and formulas", () => {
+  const officialPath = fileURLToPath(new URL("../" + OFFICIAL_TEMPLATE_PATH, import.meta.url));
+  const officialBytes = readFileSync(officialPath);
+  assert.equal(
+    createHash("sha256").update(officialBytes).digest("hex"),
+    "629a11cdf62ff69bd94aba0d96ffbccb52bd30767b9a5ca594d7fa0dca1b5d29",
+  );
+  const official = XLSX.read(officialBytes, { type: "buffer", cellFormula: true });
+  const ours = XLSX.read(buildContentsImportWorkbook(claimFromFixture(fictionalClaim), [{ ...lamp, product_price: "$89.00", product_price_source: "Reviewer-entered sample (MOCK)", product_price_date: "2026-11-27" }]), { type: "buffer", cellFormula: true });
+  assert.deepEqual(official.SheetNames, [TEMPLATE_SHEET_NAME, PREFILLED_SHEET_NAME]);
+  assert.deepEqual(ours.SheetNames, official.SheetNames);
+  const oInv = official.Sheets[TEMPLATE_SHEET_NAME];
+  const uInv = ours.Sheets[TEMPLATE_SHEET_NAME];
+  const labels = ["A1", "B1", "C1", "D1", "E1", "A2", "G2", "L2", "A3", "G3", "A4", "A7", "A8", "B8", "C8", "D8", "E8", "F8", "G8", "H8", "I8", "J8", "K8", "L8"];
+  for (const addr of labels) {
+    assert.equal(String(uInv[addr]?.v ?? ""), String(oInv[addr]?.v ?? ""), addr);
+  }
+  assert.deepEqual(
+    TEMPLATE_HEADERS.map((_, i) => String(uInv[XLSX.utils.encode_cell({ r: 7, c: i })]?.v ?? "")),
+    TEMPLATE_HEADERS.map((_, i) => String(oInv[XLSX.utils.encode_cell({ r: 7, c: i })]?.v ?? "")),
+  );
+  assert.equal(normalizeFormula(uInv.K7?.f ?? uInv.K7?.v), normalizeFormula(oInv.K7?.f ?? oInv.K7?.v));
+  assert.equal(normalizeFormula(uInv.L9?.f ?? uInv.L9?.v), normalizeFormula(oInv.L9?.f ?? oInv.L9?.v));
+  assert.equal(normalizeFormula(uInv.L5008?.f ?? uInv.L5008?.v), normalizeFormula(oInv.L5008?.f ?? oInv.L5008?.v));
+  assert.equal(uInv.A9?.v, 1);
+  assert.equal(uInv.A5008?.v, 5000);
+  const oPref = official.Sheets[PREFILLED_SHEET_NAME];
+  const uPref = ours.Sheets[PREFILLED_SHEET_NAME];
+  assert.equal(uPref.A1?.v, oPref.A1?.v);
+  assert.equal(uPref.B1?.v, oPref.B1?.v);
+  assert.equal(uPref.A2?.v, "AB");
+  assert.equal(uPref.A81?.v, "Apartment");
+  assert.deepEqual([...TEMPLATE_STATES_PROVS], Array.from({ length: 72 }, (_, i) => String(oPref[XLSX.utils.encode_cell({ r: 1 + i, c: 0 })]?.v ?? "")));
+  assert.deepEqual([...TEMPLATE_ROOMS], Array.from({ length: 34 }, (_, i) => String(oPref[XLSX.utils.encode_cell({ r: 80 + i, c: 0 })]?.v ?? "")));
+  const hiddenOfficial = official.Workbook?.Sheets?.find((s: { name?: string }) => s.name === PREFILLED_SHEET_NAME);
+  const hiddenOurs = ours.Workbook?.Sheets?.find((s: { name?: string }) => s.name === PREFILLED_SHEET_NAME);
+  assert.equal(hiddenOfficial?.Hidden, 1);
+  assert.equal(hiddenOurs?.Hidden, 1);
+});
+
+test("the companion Product Links report carries prices and links off the Inventory sheet", () => {
+  const items = [{
+    ...lamp,
+    product_name: "Acme table lamp (MOCK)",
+    product_model: "L-200",
+    product_link: "https://catalog.example.com/manual/acme-l-200",
+    product_price: "$89.00",
+    product_price_source: "Reviewer-entered sample (MOCK)",
+    product_price_date: "2026-11-27",
+    product_store: "Example Home Goods (MOCK)",
+  }];
+  const csv = productLinksToCsv(items);
+  assert.equal(csv.split("\n")[0], PRODUCT_LINKS_HEADERS.join(","));
+  assert.match(csv, /catalog\.example\.com\/manual\/acme-l-200/);
+  assert.match(csv, /Example Home Goods \(MOCK\)/);
+  const xlsx = buildProductLinksWorkbook(items);
+  const wb = XLSX.read(xlsx, { type: "buffer" });
+  assert.deepEqual(wb.SheetNames, ["Product Links"]);
+  const cell = wb.Sheets["Product Links"]["F3"];
+  assert.match(String(cell?.v ?? ""), /catalog\.example\.com/);
 });

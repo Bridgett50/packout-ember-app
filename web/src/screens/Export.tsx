@@ -24,7 +24,7 @@ export default function Export() {
         <div>
           <h1 className="page-title">Export inventory</h1>
           <p className="page-desc">
-            The CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Auto-accepted product matches (name, model, a direct product page or a clearly marked search link, price, store, source, and date) are included as CSV columns. A separate Excel workbook follows the official XactContents Import Template v4.2 so an adjuster can upload it in Xactimate Desktop. A live import into Xactimate has not been run here, and this repository never builds an ESX file.
+            The inventory CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. The official-template contents import workbook follows XactContents Import Template v4.2 and does not add unofficial columns. Product links, prices, stores, and dates are in a separate Product Links report and on the adjuster share page. This repository never builds an ESX file. A live import into Xactimate has not been run here. The download is .xlsx; if a live import rejects .xlsx, paste the values into the official .xls template.
           </p>
         </div>
       </div>
@@ -89,6 +89,18 @@ export default function Export() {
             >
               <IconDownload size={16} />
               Download contents import (.xlsx)
+            </a>
+            <a
+              className="btn btn-primary"
+              href="/api/export.product-links.xlsx"
+              download="packout-ember-product-links.xlsx"
+            >
+              <IconDownload size={16} />
+              Download product links (.xlsx)
+            </a>
+            <a className="btn" href="/api/export.product-links.csv" download="packout-ember-product-links.csv">
+              <IconDownload size={16} />
+              Download product links (.csv)
             </a>
           </div>
         )}
