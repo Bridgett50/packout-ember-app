@@ -82,7 +82,7 @@ export interface AddressVerificationView {
 export interface PackoutDayFlagView {
   id: string;
   room: string;
-  flag: "moved" | "newly_damaged" | "matches_inspection" | "needs_closer_look";
+  flag: "moved" | "newly_damaged" | "matches_inspection" | "needs_closer_look" | "different_room_check_pairing";
   summary: string;
   reason: string;
   inspection_photo: string;
@@ -195,6 +195,26 @@ export interface ExportPreviewLineView {
   paid_or_sponsored: boolean;
 }
 
+
+export interface ExportViewLine {
+  id: string;
+  room: string;
+  description: string;
+  internal_note: string | null;
+  product_link: string | null;
+  product_store: string | null;
+  product_price: string | null;
+}
+
+export interface ExportView {
+  label: string;
+  audience: "carrier" | "insured";
+  hidden_internal_notes: number;
+  hidden_paid_links: number;
+  paid_links_note: string;
+  lines: ExportViewLine[];
+}
+
 export interface OpsData {
   mock: boolean;
   label: string;
@@ -229,12 +249,15 @@ export interface OpsData {
     flags: PackoutDayFlagView[];
   };
   discard_hold?: DiscardHoldView;
+  discard_hold_cleared?: boolean;
+  consent_packet_complete?: boolean;
   paper_labels?: PaperQrLabelView[];
   custody_events?: CustodyEventView[];
   packback?: { label: string; boxes: PackbackBoxView[] };
   consent_packet?: ConsentPacketView;
   estimate_plan?: EstimatePlanView;
   export_preview?: ExportPreviewLineView[];
+  export_views?: { carrier: ExportView; insured: ExportView };
   placards: RoomPlacardView[];
   staging: StagingLocationView[];
 }

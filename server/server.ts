@@ -17,6 +17,7 @@ import type { MatchLookupOptions } from "./product-match.ts";
 import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
 import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
+import { assembleOpsPayload } from "./ops-payload.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -194,18 +195,21 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/ops") {
       const ops = fixture("ops");
       const claim = fixture("claim");
+      const assembled = assembleOpsPayload(ops, claim);
+      if (!assembled.ok) return json(500, { error: "Ops safety checks failed.", errors: assembled.errors });
+      const body = assembled.body as typeof ops;
       const jobStatus = String(claim.job?.status ?? "active");
       const packoutComplete = Boolean(claim.schedule?.packout_complete);
-      ops.placards = (ops.placards ?? []).map((p: RoomPlacard) => ({
+      body.placards = (body.placards ?? []).map((p: RoomPlacard) => ({
         ...p,
         svg: renderPlacardSvg(p),
         on_record: placardRemainsOnRecord(p, { status: jobStatus, packout_complete: packoutComplete }),
       }));
-      ops.paper_labels = (ops.paper_labels ?? []).map((l: PaperQrLabel) => ({
+      body.paper_labels = (body.paper_labels ?? []).map((l: PaperQrLabel) => ({
         ...l,
         svg: renderPaperQrSvg(l),
       }));
-      return json(200, ops);
+      return json(200, body);
     }
     if (path === "/api/run") {
       const run = fixture("run");

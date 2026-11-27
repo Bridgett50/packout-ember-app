@@ -301,6 +301,17 @@ export default function Review() {
   const [items, setItems] = useState<any[] | null>(null);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
   const [filter, setFilter] = useState<"all" | "closer" | "confident" | "reviewed">("all");
+  const [flagDecisions, setFlagDecisions] = useState<Record<string, "draft" | "accepted" | "rejected">>({});
+  useEffect(() => {
+    if (!ops?.packout_day_match) return;
+    setFlagDecisions((prev) => {
+      const next = { ...prev };
+      for (const f of ops.packout_day_match!.flags) {
+        if (!(f.id in next)) next[f.id] = f.status;
+      }
+      return next;
+    });
+  }, [ops]);
 
   useEffect(() => {
     if (!data) return;
@@ -369,7 +380,7 @@ export default function Review() {
         <div>
           <h1 className="page-title">Review drafts</h1>
           <p className="page-desc">
-            Human approval still unlocks each inventory draft. The packout-day check flags moved or newly damaged items beside the original inspection stills. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
+            Human approval still unlocks each inventory draft. The packout-day check shows inspection stills beside later stills; a person has to accept or reject each flag. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
           </p>
         </div>
       </div>
@@ -382,12 +393,15 @@ export default function Review() {
           </header>
           <p className="page-desc" style={{ margin: 0 }}>{ops.packout_day_match.label} {ops.packout_day_match.source}</p>
           <div className="compare-stack">
-            {ops.packout_day_match.flags.map((flag: PackoutDayFlagView) => (
+            {ops.packout_day_match.flags.map((flag: PackoutDayFlagView) => {
+              const status = flagDecisions[flag.id] ?? flag.status;
+              const flagLabel = flag.flag === "different_room_check_pairing" ? "different room, check the pairing" : flag.flag.replace(/_/g, " ");
+              return (
               <article key={flag.id} className="compare-pair" data-flag={flag.flag}>
                 <div className="item-title-line">
                   <span className="item-name">{flag.room}</span>
-                  <span className={`badge ${flag.flag === "newly_damaged" || flag.flag === "moved" ? "badge-warn" : "badge-teal"}`}>{flag.flag.replace(/_/g, " ")}</span>
-                  <span className="badge">{flag.status}</span>
+                  <span className={`badge ${flag.flag === "newly_damaged" || flag.flag === "moved" ? "badge-warn" : "badge-teal"}`}>{flagLabel}</span>
+                  <span className="badge">{status}</span>
                 </div>
                 <p className="materials-note">{flag.summary}</p>
                 <div className="compare-photos">
@@ -401,8 +415,14 @@ export default function Review() {
                   </figure>
                 </div>
                 <p className="muted small">{flag.reason}</p>
+                <div className="item-actions" style={{ marginTop: 8 }}>
+                  <button type="button" className="btn btn-sm" data-testid={`flag-accept-${flag.id}`} disabled={status === "accepted"} onClick={() => setFlagDecisions((d) => ({ ...d, [flag.id]: "accepted" }))}>Accept</button>
+                  <button type="button" className="btn btn-sm" data-testid={`flag-reject-${flag.id}`} disabled={status === "rejected"} onClick={() => setFlagDecisions((d) => ({ ...d, [flag.id]: "rejected" }))}>Reject</button>
+                </div>
+                <p className="muted small">Accept or reject stays in this browser session in replay; it is not written back to the fixture.</p>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -412,7 +432,7 @@ export default function Review() {
           <header className="info-card-head">
             <span className="info-card-icon"><IconCheckCircle size={17} /></span>
             <h2 className="info-card-title">{ops.discard_hold.label}</h2>
-            <span className="badge badge-success">Cleared (both sign-offs)</span>
+            <span className={ops.discard_hold_cleared ? "badge badge-success" : "badge badge-warn"} data-testid="discard-cleared-badge">{ops.discard_hold_cleared ? "Cleared (both sign-offs)" : "Hold: needs both sign-offs plus a photo"}</span>
             <span className="mock-tag">MOCK</span>
           </header>
           <p className="page-desc" style={{ margin: 0 }}>{ops.discard_hold.description}</p>

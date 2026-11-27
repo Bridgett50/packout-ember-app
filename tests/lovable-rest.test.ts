@@ -137,17 +137,20 @@ test("Carrier Review hides internal notes and strips paid links from the adjuste
   assert.equal(insured.lines[0].internal_note, null);
 });
 
-test("Trace committed figures keep the 147-call summary and add the two later flow calls from the results file", () => {
+test("Trace committed figures use the 149-call export, which includes the two later flow calls", () => {
   const trace = loadCommittedTrace();
-  assert.equal(trace.committed.calls, 147);
-  assert.equal(trace.committed.measured_usd_from_usage, 0.056743996000000005);
-  assert.equal(trace.committed.ledger_floor_usd, 0.223866813);
+  assert.equal(trace.committed.calls, 149);
+  assert.equal(trace.committed.measured_usd_from_usage, 0.057838896);
+  assert.equal(trace.committed.ledger_floor_usd, 0.230259713);
   assert.equal(trace.later_flow.ok, true);
   assert.equal(trace.later_flow.calls, 2);
   assert.equal(trace.later_flow.measured_usd_from_usage, 0.0010949);
   assert.deepEqual(trace.later_flow.rows.map((r) => r.feature), ["room-scan-materials", "packout-day-match"]);
   assert.equal(trace.later_flow.rows[0].response_id, "resp_6b09eb9fc9e8280cd4ec40a2");
   assert.equal(trace.later_flow.rows[1].response_id, "resp_6b09eba17407046286cf437f");
+  assert.equal(trace.later_flow.rows[0].time, "2026-11-27T14:44:15-06:00");
+  assert.equal(trace.later_flow.rows[1].time, "2026-11-27T14:44:17-06:00");
+  assert.notEqual(trace.later_flow.rows[0].time, trace.later_flow.rows[1].time);
 });
 
 test("GET /api/ops includes paper QR SVGs, pack-back boxes, the consent packet, and the estimate plan", async () => {
@@ -163,12 +166,63 @@ test("GET /api/ops includes paper QR SVGs, pack-back boxes, the consent packet, 
   assert.equal(body.carrier_rules ?? null, null);
 });
 
-test("GET /api/trace includes the committed 147-call export and the two later flow calls", async () => {
+test("GET /api/trace includes the committed 149-call export and the two later flow calls", async () => {
   const { handle } = await import("../server/server.ts");
   const r = handle("GET", "/api/trace");
   assert.equal(r.status, 200);
   const body = JSON.parse(String(r.body));
-  assert.equal(body.committed.calls, 147);
+  assert.equal(body.committed.calls, 149);
   assert.equal(body.later_flow.calls, 2);
   assert.equal(body.later_flow.measured_usd_from_usage, 0.0010949);
+});
+
+test("GET /api/ops runs the discard, pack-back, consent, and export-view checks and omits raw internal notes", async () => {
+  const { handle } = await import("../server/server.ts");
+  const r = handle("GET", "/api/ops");
+  assert.equal(r.status, 200);
+  const body = JSON.parse(String(r.body));
+  assert.equal(body.discard_hold_cleared, true);
+  assert.equal(body.consent_packet_complete, true);
+  assert.ok(body.export_views);
+  assert.equal(body.export_views.carrier.audience, "carrier");
+  assert.equal(body.export_views.carrier.hidden_internal_notes, 2);
+  assert.ok(body.export_views.carrier.lines.every((l: { internal_note: string | null }) => l.internal_note === null));
+  assert.ok(body.export_views.insured.lines.every((l: { internal_note: string | null }) => l.internal_note === null));
+  assert.equal(body.export_preview, undefined);
+  const raw = String(r.body);
+  assert.equal(raw.includes("Crew only:"), false);
+  assert.equal(raw.includes("confirm shade color"), false);
+});
+
+test("assembleOpsPayload returns an error when a live safety check fails, and reports a well-formed uncleared hold as not cleared", async () => {
+  const { assembleOpsPayload } = await import("../server/ops-payload.ts");
+  const ops = JSON.parse(readFileSync(new URL("../data/fixtures/ops.json", import.meta.url), "utf8"));
+  const claim = JSON.parse(readFileSync(new URL("../data/fixtures/claim.json", import.meta.url), "utf8"));
+  const uncleared = structuredClone(ops);
+  uncleared.discard_hold.carrier_signoff.status = "pending";
+  uncleared.discard_hold.carrier_signoff.signed_at = null;
+  const held = assembleOpsPayload(uncleared, claim);
+  assert.equal(held.ok, true);
+  if (held.ok) assert.equal(held.body.discard_hold_cleared, false);
+  const broken = structuredClone(ops);
+  broken.discard_hold.photo = "";
+  const failed = assembleOpsPayload(broken, claim);
+  assert.equal(failed.ok, false);
+});
+
+test("canAdvance requires a licensed photo and still blocks a closed box", async () => {
+  const { canAdvance, validatePackbackBoxes } = await import("../server/packback.ts");
+  const ops = JSON.parse(readFileSync(new URL("../data/fixtures/ops.json", import.meta.url), "utf8"));
+  const claim = JSON.parse(readFileSync(new URL("../data/fixtures/claim.json", import.meta.url), "utf8"));
+  const roomsInScope: string[] = claim.schedule.rooms_in_scope;
+  const parsed = validatePackbackBoxes(ops.packback.boxes, roomsInScope);
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const openBox = parsed.boxes[0];
+  assert.equal(canAdvance(openBox).ok, false);
+  assert.equal(canAdvance(openBox, "").ok, false);
+  const withPhoto = canAdvance(openBox, "photos/openimages/80a17b76041f644e.jpg");
+  assert.equal(withPhoto.ok, true);
+  const closed = { ...openBox, current_status: "closed" as const };
+  assert.equal(canAdvance(closed, "photos/openimages/80a17b76041f644e.jpg").ok, false);
 });

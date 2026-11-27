@@ -1,6 +1,6 @@
 # Photo attribution
 
-This repo holds 200 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added) and 32 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
+This repo holds 206 CC BY 2.0 demo photos: 168 Open Images Dataset V7 validation photos (92 baseline + 76 added), 32 Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood), and 6 Flickr CC BY 2.0 exterior stills (house front, house number, street, front door, driveway, and yard). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (`muse-ember-1.0`) is the only model used in the product/run path. No client photos are used anywhere in this project.
 
 Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).
 
@@ -204,3 +204,15 @@ Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigure
 - 9102938402: "cement floor and adhesive" by Jo Naylor, https://www.flickr.com/photos/pandora_6666/9102938402/, CC BY 2.0. Label: Water damage. (photos/damaged/9102938402.jpg)
 - 3759659365: "Water Damage 2009" by mrwynd, https://www.flickr.com/photos/mrwynd/3759659365/, CC BY 2.0. Label: Water damage. (photos/damaged/3759659365.jpg)
 - 80846109: "Theres a hole in my Ceiling dear lisa dear Lisa" by Les Chatfield, https://www.flickr.com/photos/elsie/80846109/, CC BY 2.0. Label: Water damage. (photos/damaged/80846109.jpg)
+
+## Exterior gate stills (added Nov 27, 2026, CT)
+
+These six photos were added so the exterior-first gate shows real outdoor stills of the required types. They are licensed samples, not photographs of the fictional loss address.
+
+- 4670406821: "Three gables, 10 windows, blue shutters, yellow house in Washington Park neighborhood, Seattle, Washington, USA" by Wonderlane, https://www.flickr.com/photos/71401718@N00/4670406821, CC BY 2.0. Label: House. (photos/exterior/4670406821.jpg)
+- 2530788268: "30" by Andreas Levers, https://www.flickr.com/photos/96dpi/2530788268, CC BY 2.0. Label: House number. (photos/exterior/2530788268.jpg)
+- 870427245: "A good neighbor" by Allan Ferguson, https://www.flickr.com/photos/99129911@N00/870427245, CC BY 2.0. Label: Street. (photos/exterior/870427245.jpg)
+- 3716836335: "House near NMU" by Michael Kumm, https://www.flickr.com/photos/73319630@N00/3716836335, CC BY 2.0. Label: Front door. (photos/exterior/3716836335.jpg)
+- 3325245595: "Harrogate Residential" by Brian Bullock, https://www.flickr.com/photos/35947765@N07/3325245595, CC BY 2.0. Label: Driveway. (photos/exterior/3325245595.jpg)
+- 6409092729: "MacCallum House" by Prayitno, https://www.flickr.com/photos/prayitnophotography/6409092729, CC BY 2.0. Label: Yard. (photos/exterior/6409092729.jpg)
+

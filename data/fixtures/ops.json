@@ -116,7 +116,7 @@
     "status": "approved",
     "approved_by": "Dana Whitfield (MOCK)",
     "approved_at": "2026-11-27T14:50:00-06:00",
-    "source": "Recorded muse-ember-1.0 room-scan draft on licensed CC BY 2.0 stills (response resp_6b09eb9fc9e8280cd4ec40a2, measured $0.000663 of a $0.001095 two-call run). Then approved by Dana Whitfield (MOCK). Counts are a person-approved estimate, not a live vendor order.",
+    "source": "Recorded muse-ember-1.0 room-scan draft on licensed CC BY 2.0 stills (response resp_6b09eb9fc9e8280cd4ec40a2, measured $0.000663 of a $0.001095 two-call run). Then approved by Dana Whitfield (MOCK). Counts are a MOCK approval estimate, not a live vendor order.",
     "rooms": [
       {
         "room": "Kitchen",
@@ -335,10 +335,10 @@
         "photo_type": "front_elevation",
         "label": "Front of house / front elevation",
         "is_required": true,
-        "photo": "photos/damaged/2851513807.jpg",
+        "photo": "photos/exterior/4670406821.jpg",
         "status": "captured",
         "captured_at": "2026-11-14T09:20:00-06:00",
-        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "notes": "Licensed CC BY 2.0 exterior still from photos/manifest.csv, standing in for this required exterior type. It shows the named outdoor subject, not an indoor room. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
         "gps_lat": 45.0,
         "gps_lng": -90.0,
         "gps_is_fictional": true
@@ -347,10 +347,10 @@
         "photo_type": "address_marker",
         "label": "House number / address marker",
         "is_required": true,
-        "photo": "photos/damaged/8087037016.jpg",
+        "photo": "photos/exterior/2530788268.jpg",
         "status": "captured",
         "captured_at": "2026-11-14T09:22:00-06:00",
-        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "notes": "Licensed CC BY 2.0 exterior still from photos/manifest.csv, standing in for this required exterior type. It shows the named outdoor subject, not an indoor room. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
         "gps_lat": 45.0,
         "gps_lng": -90.0,
         "gps_is_fictional": true
@@ -359,10 +359,10 @@
         "photo_type": "street_view",
         "label": "Street view / approach",
         "is_required": true,
-        "photo": "photos/damaged/8305411748.jpg",
+        "photo": "photos/exterior/870427245.jpg",
         "status": "captured",
         "captured_at": "2026-11-14T09:24:00-06:00",
-        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "notes": "Licensed CC BY 2.0 exterior still from photos/manifest.csv, standing in for this required exterior type. It shows the named outdoor subject, not an indoor room. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
         "gps_lat": 45.0,
         "gps_lng": -90.0,
         "gps_is_fictional": true
@@ -371,10 +371,10 @@
         "photo_type": "main_entry",
         "label": "Main entry door / access point",
         "is_required": true,
-        "photo": "photos/damaged/6379729531.jpg",
+        "photo": "photos/exterior/3716836335.jpg",
         "status": "captured",
         "captured_at": "2026-11-14T09:26:00-06:00",
-        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "notes": "Licensed CC BY 2.0 exterior still from photos/manifest.csv, standing in for this required exterior type. It shows the named outdoor subject, not an indoor room. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
         "gps_lat": 45.0,
         "gps_lng": -90.0,
         "gps_is_fictional": true
@@ -383,10 +383,10 @@
         "photo_type": "driveway_loading_access",
         "label": "Driveway / loading access",
         "is_required": true,
-        "photo": "photos/damaged/8304364831.jpg",
+        "photo": "photos/exterior/3325245595.jpg",
         "status": "captured",
         "captured_at": "2026-11-14T09:28:00-06:00",
-        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "notes": "Licensed CC BY 2.0 exterior still from photos/manifest.csv, standing in for this required exterior type. It shows the named outdoor subject, not an indoor room. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
         "gps_lat": 45.0,
         "gps_lng": -90.0,
         "gps_is_fictional": true
@@ -395,10 +395,10 @@
         "photo_type": "front_yard_access",
         "label": "Front yard / walkway / access path",
         "is_required": true,
-        "photo": "photos/damaged/8304365121.jpg",
+        "photo": "photos/exterior/6409092729.jpg",
         "status": "captured",
         "captured_at": "2026-11-14T09:30:00-06:00",
-        "notes": "Licensed CC BY 2.0 sample still from photos/manifest.csv, standing in for this required exterior type. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
+        "notes": "Licensed CC BY 2.0 exterior still from photos/manifest.csv, standing in for this required exterior type. It shows the named outdoor subject, not an indoor room. Documented demo timestamp. Not a photo of the fictional loss address. No coverage or causation conclusion.",
         "gps_lat": 45.0,
         "gps_lng": -90.0,
         "gps_is_fictional": true
@@ -407,14 +407,14 @@
   },
   "packout_day_match": {
     "label": "Packout-day check against the initial inspection stills. Licensed sample stills standing in for two walks, not two visits to a real house.",
-    "source": "Recorded muse-ember-1.0 compare of inspection vs later licensed stills (response resp_6b09eba17407046286cf437f, measured $0.000432 of a $0.001095 two-call run). Flags are shown as returned, including when the later still does not match the intended pair. A person has not yet accepted or rejected each flag. Licensed sample stills standing in for two walks, not two visits to a real house.",
+    "source": "A recorded muse-ember-1.0 compare (response resp_6b09eba17407046286cf437f, measured $0.000432 of a $0.001095 two-call run) used licensed stills of different rooms for the Living room and Bedroom pairs and said the furniture and layout did not match. Those flags are labeled \"different room, check the pairing\" rather than presented as items that were moved. The Kitchen later still was replaced so it is no longer a reused exterior-gate floor photo; that pair is also labeled for a person to check, and is not a new Ember result. A person still has to accept or reject each flag. Licensed sample stills standing in for two walks, not two visits to a real house.",
     "flags": [
       {
         "id": "MOCK-FLAG-LIVING-001",
         "room": "Living room",
-        "flag": "moved",
-        "summary": "Furniture and room layout do not match between stills.",
-        "reason": "Inspection shows a teal sectional sofa with orange and yellow cushions and a floor lamp; packout shows a tan loveseat, side table, plant, and brick fireplace with no matching furniture or layout.",
+        "flag": "different_room_check_pairing",
+        "summary": "different room, check the pairing",
+        "reason": "These licensed stills show different rooms and furniture (a teal sectional with colorful cushions versus a tan loveseat, side table, and brick fireplace). They are not two visits to the same living room. The recorded Ember compare (resp_6b09eba17407046286cf437f) also found no matching furniture or layout.",
         "inspection_photo": "photos/openimages/e916dd0b766b2f40.jpg",
         "packout_photo": "photos/openimages/571e87b93aecab33.jpg",
         "status": "draft"
@@ -422,9 +422,9 @@
       {
         "id": "MOCK-FLAG-BEDROOM-001",
         "room": "Bedroom",
-        "flag": "moved",
-        "summary": "Bed and room contents do not match between stills.",
-        "reason": "Inspection shows a close view of a bed with black headboard and grey bedding; packout shows a colorful room with a single built-in bed, white drawers, and orange shelf with no matching bed or layout.",
+        "flag": "different_room_check_pairing",
+        "summary": "different room, check the pairing",
+        "reason": "These licensed stills show different rooms and beds (a close view of a bed with a black headboard and grey bedding versus a colorful room with a built-in bed, white drawers, and an orange shelf). They are not two visits to the same bedroom. The recorded Ember compare (resp_6b09eba17407046286cf437f) also found no matching bed or layout.",
         "inspection_photo": "photos/openimages/6c582f286b611dbb.jpg",
         "packout_photo": "photos/openimages/15f0965b63397a40.jpg",
         "status": "draft"
@@ -432,11 +432,11 @@
       {
         "id": "MOCK-FLAG-KITCHEN-001",
         "room": "Kitchen",
-        "flag": "needs_closer_look",
-        "summary": "Packout floor damage is visible but inspection still does not show the floor.",
-        "reason": "Inspection shows only a close-up of a microwave with no floor visible; packout shows a parquet floor with dark staining, so the floor cannot be compared to the inspection still.",
+        "flag": "different_room_check_pairing",
+        "summary": "different room, check the pairing",
+        "reason": "The later still was replaced so it is no longer a reused exterior-gate floor photo. These licensed stills show different kitchen subjects (two different microwave close-ups). They are not two visits to the same kitchen, and this pair was not re-run through Ember.",
         "inspection_photo": "photos/openimages/1c638bccdd166c99.jpg",
-        "packout_photo": "photos/damaged/8305411748.jpg",
+        "packout_photo": "photos/openimages/fcecb8614f1b8c70.jpg",
         "status": "draft"
       }
     ]

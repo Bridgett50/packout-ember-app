@@ -58,9 +58,11 @@ function signoffOk(s: PackbackSignoff | null): boolean {
   return Boolean(s && s.status === "signed" && s.signed_at && ISO_OFFSET.test(s.signed_at) && s.signer.trim());
 }
 
-export function canAdvance(box: PackbackBox): { ok: true } | { ok: false; reason: string } {
+export function canAdvance(box: PackbackBox, photo?: string): { ok: true } | { ok: false; reason: string } {
   const stage = PACKBACK_STAGES.find((s) => s.status === box.current_status);
   if (!stage || !stage.next_status) return { ok: false, reason: "Box is already Closed" };
+  const still = (photo ?? "").trim();
+  if (!still.startsWith("photos/")) return { ok: false, reason: "A photo is required to advance this box" };
   return { ok: true };
 }
 

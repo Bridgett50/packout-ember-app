@@ -79,7 +79,7 @@ export default function Run() {
               <h2 className="info-card-title">Room-scan materials needed</h2>
               <p className="page-desc" style={{ margin: "6px 0 0" }}>
                 {ops.materials.source} Approved by {clean(ops.materials.approved_by)} on {fmtDateTime(ops.materials.approved_at)}.
-                Counts are a person-approved estimate, not a live vendor order.
+                Counts are a MOCK approval estimate, not a live vendor order.
               </p>
             </div>
             <span className="badge badge-success">{ops.materials.status}</span>

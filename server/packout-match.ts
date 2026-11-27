@@ -3,8 +3,16 @@
 // Original inspection photos must be shown beside the later stills.
 import { bannedSampleName } from "./assignment-intake.ts";
 
-export const MATCH_FLAGS = ["moved", "newly_damaged", "matches_inspection", "needs_closer_look"] as const;
+export const MATCH_FLAGS = ["moved", "newly_damaged", "matches_inspection", "needs_closer_look", "different_room_check_pairing"] as const;
 export type MatchFlag = (typeof MATCH_FLAGS)[number];
+
+export const MATCH_FLAG_LABEL: Record<MatchFlag, string> = {
+  moved: "moved",
+  newly_damaged: "newly damaged",
+  matches_inspection: "matches inspection",
+  needs_closer_look: "needs closer look",
+  different_room_check_pairing: "different room, check the pairing",
+};
 
 export interface PackoutDayFlag {
   id: string;
@@ -75,7 +83,7 @@ export const packoutDaySchema = {
           properties: {
             pair_index: { type: "integer", minimum: 0 },
             room: { type: "string" },
-            flag: { type: "string", enum: ["moved", "newly_damaged", "matches_inspection", "needs_closer_look"] },
+            flag: { type: "string", enum: ["moved", "newly_damaged", "matches_inspection", "needs_closer_look", "different_room_check_pairing"] },
             summary: { type: "string" },
             reason: { type: "string" },
           },

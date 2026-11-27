@@ -71,6 +71,16 @@ export function fmtDateTime(iso: string): string {
   return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}, ${clock(Number(m[4]), m[5])} ${zoneLabel(m[7])}`;
 }
 
+/** Same as fmtDateTime, but include seconds when the timestamp has them (Trace per-call times). */
+export function fmtDateTimeWithSeconds(iso: string): string {
+  const m = DT.exec(iso);
+  if (!m) return iso;
+  const ampm = Number(m[4]) >= 12 ? "PM" : "AM";
+  const h12 = Number(m[4]) % 12 === 0 ? 12 : Number(m[4]) % 12;
+  const clock = m[6] ? `${h12}:${m[5]}:${m[6]} ${ampm}` : `${h12}:${m[5]} ${ampm}`;
+  return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}, ${clock} ${zoneLabel(m[7])}`;
+}
+
 /** Format a same-day range as e.g. "Nov 14, 2026, 10:00 AM–12:00 PM CT". */
 export function fmtTimeRange(startIso: string, endIso: string): string {
   const a = DT.exec(startIso);
