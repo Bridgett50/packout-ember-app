@@ -13,7 +13,8 @@
     "tests/server.test.ts": 52,
     "tests/share.test.ts": 39,
     "tests/spend.test.ts": 135,
-    "tests/lovable-flow.test.ts": 52
+    "tests/lovable-flow.test.ts": 52,
+    "tests/lovable-rest.test.ts": 70
   },
   "human_go": [
     {
