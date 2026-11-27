@@ -1,0 +1,601 @@
+{
+  "generated_at": "2026-11-27T17:47:59.638Z",
+  "zone": "America/Chicago",
+  "source": "Serper Shopping candidate proof",
+  "attribution": "Results via Serper (Google Shopping)",
+  "limitation": "The packout-ember .env (MODEL_API_KEY) was not present on this box, so the Muse Ember search-phrase and pick calls were not run. This file lists real Serper candidates and one live page check per candidate. It does not record an Auto-matched Ember pick.",
+  "split": "tune",
+  "holdout_used": false,
+  "serper_credits_before": 0,
+  "serper_credits_after": 33,
+  "serper_credits_used": 33,
+  "ember_spent_usd_delta": 0,
+  "rows": [
+    {
+      "photo_id": "9fbfc457317811cf",
+      "item_id": "item-040",
+      "category": "Lamp",
+      "description": "Modern white pleated table lamp on black metal frame",
+      "photo": "photos/openimages/9fbfc457317811cf.jpg",
+      "split": "tune",
+      "search_phrase": "modern white pleated table lamp on black metal",
+      "search_phrase_source": "code fallback (brand/model or plain words); Muse Ember phrase call was not run because MODEL_API_KEY was not available on this box",
+      "ember_pick": null,
+      "candidates": [
+        {
+          "product_name": "Pleated White Shade Table Lamp: Wavy Black Iron Stem, Adjustable Bedside Lighting",
+          "store": "Etsy - Seller",
+          "price": "$66.96",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:3263934049128728301,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.etsy.com/market/wavy_metal_lamp",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 403,
+            "final_url": "https://www.etsy.com/market/wavy_metal_lamp",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:49:53.504Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Modern Artistic LED Table Lamp with White Pleated Shade",
+          "store": "Homebaa.com",
+          "price": "$259.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:8705973837505645319,gpcid:11431535241675236041,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.homebaa.com/products/modern-artistic-led-table-lamp-with-white-pleated-shade?srsltid=AY6E962KGzBxt5xTyKnG6jy54O1IbqLeZ0ZX95wfIHqDfzeMMLouBTix",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.homebaa.com/products/modern-artistic-led-table-lamp-with-white-pleated-shade?srsltid=AY6E962KGzBxt5xTyKnG6jy54O1IbqLeZ0ZX95wfIHqDfzeMMLouBTix",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:00.959Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Modern Curved Arm Table Lamp with Handmade White Pleated Fabric Shade Corrigan Studio",
+          "store": "Wayfair",
+          "price": "$162.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:14832902406839598311,gpcid:11864740113160119971,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.wayfair.com/lighting/sb1/corrigan-studio-table-lamps-c416503-a76494~36990.html",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.wayfair.com/lighting/sb1/corrigan-studio-table-lamps-c416503-a76494~36990.html",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:02.571Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Pleated Table Lamp – Pleated Shade Table Lamp Malane Lighting",
+          "store": "Malane lightings",
+          "price": "$475.00",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:15202300856574743679,gpcid:11621660425410704347,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://malanelighting.com/products/pleated-table-lamp?srsltid=AY6E962cI4HxH6de6cuY3MYcHkyZZ7Esf1we5VQ2sGVL-idM8AWVo7Cd",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://malanelighting.com/products/pleated-table-lamp?srsltid=AY6E962cI4HxH6de6cuY3MYcHkyZZ7Esf1we5VQ2sGVL-idM8AWVo7Cd",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:05.434Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Livabliss Leynar 18\"H x 12\"W 12\"D Modern Metallic - Brass Table Lamps",
+          "store": "Mark & Day",
+          "price": "$108.00",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=modern+white+pleated+table+lamp+on+black+metal&prds=localAnnotatedOfferId:1,catalogid:12910914504890460525,gpcid:862908903838148184,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.lowes.com/pd/Livabliss-Leynar-18H-x-12W-x-12D-Accent-Table-Lamp/5017843997",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 403,
+            "final_url": "https://www.lowes.com/pd/Livabliss-Leynar-18H-x-12W-x-12D-Accent-Table-Lamp/5017843997",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:07.956Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        }
+      ],
+      "resolved_example": {
+        "product_name": "Pleated White Shade Table Lamp: Wavy Black Iron Stem, Adjustable Bedside Lighting",
+        "store": "Etsy - Seller",
+        "price": "$66.96",
+        "link": "https://www.etsy.com/market/wavy_metal_lamp",
+        "live_check": {
+          "ok": false,
+          "status": 403,
+          "final_url": "https://www.etsy.com/market/wavy_metal_lamp",
+          "redirected_from_google": false,
+          "at": "2026-11-27T17:49:53.504Z"
+        },
+        "note": "First Serper Shopping result whose Google Shopping viewer URL resolved to a merchant page via one Serper web search. Not an Ember pick; MODEL_API_KEY was not available on this box."
+      }
+    },
+    {
+      "photo_id": "c65bef1decbceb5b",
+      "item_id": "item-043",
+      "category": "Lamp",
+      "description": "Table lamp with white domed shade and metal base, lit",
+      "photo": "photos/openimages/c65bef1decbceb5b.jpg",
+      "split": "tune",
+      "search_phrase": "table lamp with white domed shade and metal",
+      "search_phrase_source": "code fallback (brand/model or plain words); Muse Ember phrase call was not run because MODEL_API_KEY was not available on this box",
+      "ember_pick": null,
+      "candidates": [
+        {
+          "product_name": "Hampton Bay Eastcott 15 in. Table Lamp",
+          "store": "Home Depot",
+          "price": "$19.97",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=table+lamp+with+white+domed+shade+and+metal&prds=localAnnotatedOfferId:1,catalogid:12647078544678958943,gpcid:41004578023605240,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp-Brushed-Nickel-Finish-24416-001/338696179",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp-Brushed-Nickel-Finish-24416-001/338696179",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:10.183Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Better Homes & Gardens Modern Dome Touch On/Off Table Lamp",
+          "store": "Walmart",
+          "price": "$67.63",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=table+lamp+with+white+domed+shade+and+metal&prds=localAnnotatedOfferId:1,catalogid:9786550345827494657,gpcid:3175260653848956540,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.walmart.com/ip/Better-Homes-Gardens-18-Modern-Dome-Touch-On-Off-Table-Lamp-Brass/1223617025",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.walmart.com/ip/Better-Homes-Gardens-18-Modern-Dome-Touch-On-Off-Table-Lamp-Brass/1223617025",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:12.222Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Mainstays Metal Black Arch Table Lamp with White Fabric Lamp Shade",
+          "store": "Walmart",
+          "price": "$29.92",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=table+lamp+with+white+domed+shade+and+metal&prds=localAnnotatedOfferId:1,catalogid:16805958945118982969,gpcid:5027776943932027458,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.walmart.com/ip/Mainstays-16-75-H-Metal-Black-Arch-Table-Lamp-with-White-Fabric-Lamp-Shade/2744618799",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.walmart.com/ip/Mainstays-16-75-H-Metal-Black-Arch-Table-Lamp-with-White-Fabric-Lamp-Shade/2744618799",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:15.960Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "360 Lighting Felix Modern Accent Table Lamps 19 inch High Set of 2 White Metal Mushroom Dome Shade for Bedroom Living Room Bedside Nightstand Office",
+          "store": "Target",
+          "price": "$119.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=table+lamp+with+white+domed+shade+and+metal&prds=localAnnotatedOfferId:1,catalogid:11566557695883325503,gpcid:6173362049129067876,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.target.com/p/360-lighting-felix-modern-accent-table-lamps-19-high-set-of-2-white-metal-mushroom-dome-shade-for-bedroom-living-room-bedside-nightstand-office-kids/-/A-83946103",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.target.com/p/360-lighting-felix-modern-accent-table-lamps-19-high-set-of-2-white-metal-mushroom-dome-shade-for-bedroom-living-room-bedside-nightstand-office-kids/-/A-83946103",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:18.718Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Hampton Bay Corbin 17.5 Modern 1-Light Table Lamp with Metal Dome Shade and AC Outlet on Base",
+          "store": "Home Depot",
+          "price": "$26.97",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=table+lamp+with+white+domed+shade+and+metal&prds=localAnnotatedOfferId:1,catalogid:1468909452590622127,gpcid:3700398516527444508,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.homedepot.com/p/Hampton-Bay-Corbin-17-5-in-White-Modern-1-Light-Table-Lamp-with-Metal-Dome-Shade-and-AC-Outlet-on-Base-24252-001/326202781",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.homedepot.com/p/Hampton-Bay-Corbin-17-5-in-White-Modern-1-Light-Table-Lamp-with-Metal-Dome-Shade-and-AC-Outlet-on-Base-24252-001/326202781",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:20.730Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        }
+      ],
+      "resolved_example": {
+        "product_name": "Hampton Bay Eastcott 15 in. Table Lamp",
+        "store": "Home Depot",
+        "price": "$19.97",
+        "link": "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp-Brushed-Nickel-Finish-24416-001/338696179",
+        "live_check": {
+          "ok": true,
+          "status": 200,
+          "final_url": "https://www.homedepot.com/p/Hampton-Bay-Eastcott-15-in-Table-Lamp-Brushed-Nickel-Finish-24416-001/338696179",
+          "redirected_from_google": false,
+          "at": "2026-11-27T17:50:10.183Z"
+        },
+        "note": "First Serper Shopping result whose Google Shopping viewer URL resolved to a merchant page via one Serper web search. Not an Ember pick; MODEL_API_KEY was not available on this box."
+      }
+    },
+    {
+      "photo_id": "2b64b976ad4eb667",
+      "item_id": "item-014",
+      "category": "Vase",
+      "description": "Clear glass vase with brown vertical stripe accents, shown against light background",
+      "photo": "photos/openimages/2b64b976ad4eb667.jpg",
+      "split": "tune",
+      "search_phrase": "clear glass vase with brown vertical stripe accents",
+      "search_phrase_source": "code fallback (brand/model or plain words); Muse Ember phrase call was not run because MODEL_API_KEY was not available on this box",
+      "ember_pick": null,
+      "candidates": [
+        {
+          "product_name": "Striped Glass Vase",
+          "store": "Galore Home",
+          "price": "$22.95",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:8595021911772304912,gpcid:1170354952970740690,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E963ezGeWyuYSYC2MxHAlKGj1_u2li4TZjXird9XFQrlH63CccZ-n",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E963ezGeWyuYSYC2MxHAlKGj1_u2li4TZjXird9XFQrlH63CccZ-n",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:22.583Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Decmode 12 inch Speckled Glass Vase with Brown Accents",
+          "store": "Walmart",
+          "price": "$27.55",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:9840796628766779429,gpcid:9568479285009063318,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.walmart.com/reviews/product/5028608227",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.walmart.com/reviews/product/5028608227",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:23.840Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Smoky Gray Amber Striped Glass Vase, Sculptural Modern Tabletop Decor",
+          "store": "Etsy - Seller",
+          "price": "$139.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:2988882637443425010,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.etsy.com/listing/4570783617/smoky-gray-amber-striped-glass-vase",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 403,
+            "final_url": "https://www.etsy.com/listing/4570783617/smoky-gray-amber-striped-glass-vase",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:26.095Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Glass Speckled Vase with Brown Accents",
+          "store": "Overstock",
+          "price": "$37.79",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:915904569236186089,gpcid:7296820475112261899,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.ebay.com/itm/125863966787",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 500,
+            "final_url": "https://www.ebay.com/splashui/challenge?ap=1&appName=orch&ru=https%3A%2F%2Fwww.ebay.com%2Fitm%2F125863966787&iid=bdae01b8-c864-4544-be5e-352df71c229f&iim=pMTcyLw&iia=sgjU5LjCZ&iiz=wFVg5Ljg*nto",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:28.934Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Artistic Glass Vase with Vertical Striped Pattern for Home Decor – Modern Chic Flower Vase for Table Styling, Hallway, or Shelf Accent –",
+          "store": "Wayfair",
+          "price": "$134.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=clear+glass+vase+with+brown+vertical+stripe+accents&prds=localAnnotatedOfferId:1,catalogid:3765689161776189806,gpcid:3384006906802418918,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.wayfair.com/keyword.php?keyword=elegant+vase",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 429,
+            "final_url": "https://www.wayfair.com/keyword.php?keyword=elegant+vase",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:31.760Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        }
+      ],
+      "resolved_example": {
+        "product_name": "Striped Glass Vase",
+        "store": "Galore Home",
+        "price": "$22.95",
+        "link": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E963ezGeWyuYSYC2MxHAlKGj1_u2li4TZjXird9XFQrlH63CccZ-n",
+        "live_check": {
+          "ok": true,
+          "status": 200,
+          "final_url": "https://galorehome.com/products/grain-striped-glass-vase?srsltid=AY6E963ezGeWyuYSYC2MxHAlKGj1_u2li4TZjXird9XFQrlH63CccZ-n",
+          "redirected_from_google": false,
+          "at": "2026-11-27T17:50:22.583Z"
+        },
+        "note": "First Serper Shopping result whose Google Shopping viewer URL resolved to a merchant page via one Serper web search. Not an Ember pick; MODEL_API_KEY was not available on this box."
+      }
+    },
+    {
+      "photo_id": "6c582f286b611dbb",
+      "item_id": "item-015",
+      "category": "Bed",
+      "description": "Bed with black upholstered headboard, grey sheets and two grey pillows against white wall",
+      "photo": "photos/openimages/6c582f286b611dbb.jpg",
+      "split": "tune",
+      "search_phrase": "bed with black upholstered headboard grey sheets and",
+      "search_phrase_source": "code fallback (brand/model or plain words); Muse Ember phrase call was not run because MODEL_API_KEY was not available on this box",
+      "ember_pick": null,
+      "candidates": [
+        {
+          "product_name": "Coaster Arini Panel Bed",
+          "store": "Atlantic Fine Furniture",
+          "price": "$508.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:5720811048467739984,gpcid:13625465892734597712,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.furniturepick.com/arini-panel-bed-coaster-furniture-co-224300q-bed.html?srsltid=AY6E963i2QlPoI8AX2RzdQuZWURFMuZaFxeQ8PWQxmP7adE2HWFDdB3Q",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.furniturepick.com/arini-panel-bed-coaster-furniture-co-224300q-bed.html?srsltid=AY6E963i2QlPoI8AX2RzdQuZWURFMuZaFxeQ8PWQxmP7adE2HWFDdB3Q",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:35.457Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Zuraleus Upholstered Panel Bed",
+          "store": "NFM",
+          "price": "$274.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:17305325309194609717,gpcid:3100412407314032196,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.nfm.com/ashley-zuraleus-queen-upholstered-panel-bed-in-matte-black-and-chrome-68961663/68961663.html",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 503,
+            "final_url": "https://www.nfm.com/ashley-zuraleus-queen-upholstered-panel-bed-in-matte-black-and-chrome-68961663/68961663.html",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:37.649Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Sleepy's Deluxe Upholstered Floorstanding Headboard",
+          "store": "Mattress Firm",
+          "price": "$899.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:9455078558142307142,gpcid:14381001780155175312,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.mattressfirm.com/deluxe-upholstered-floorstanding-headboard/5637657576.p",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 403,
+            "final_url": "https://www.mattressfirm.com/deluxe-upholstered-floorstanding-headboard/5637657576.p",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:38.950Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Burton Bed With Upholstered Headboard",
+          "store": "English Elm",
+          "price": "$512.00",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:16771455203541547779,gpcid:13985517948098166726,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://englishelm.com/products/english-elm-burton-charcoal-upholstered-queen-bed-with-padded-headboard-rounded-corners-modern-black-frame?srsltid=AY6E963Et6MLu2cvAyWjv1k8U-BTTv4MiKGLPD6nNH7yAbDChfc8gELa",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://englishelm.com/products/english-elm-burton-charcoal-upholstered-queen-bed-with-padded-headboard-rounded-corners-modern-black-frame?srsltid=AY6E963Et6MLu2cvAyWjv1k8U-BTTv4MiKGLPD6nNH7yAbDChfc8gELa",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:40.098Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Dunphy Upholstered Platform Bed with Adjustable Headboard Willa Arlo Interiors",
+          "store": "Wayfair",
+          "price": "$205.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=bed+with+black+upholstered+headboard+grey+sheets+and&prds=localAnnotatedOfferId:1,catalogid:10174521616565666315,gpcid:2863200398412501082,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.wayfair.com/furniture/pdp/willa-arlo-interiors-dunphy-upholstered-platform-bed-with-adjustable-headboard-w100143383.html",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.wayfair.com/furniture/pdp/willa-arlo-interiors-dunphy-upholstered-platform-bed-with-adjustable-headboard-w100143383.html",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:41.291Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        }
+      ],
+      "resolved_example": {
+        "product_name": "Coaster Arini Panel Bed",
+        "store": "Atlantic Fine Furniture",
+        "price": "$508.99",
+        "link": "https://www.furniturepick.com/arini-panel-bed-coaster-furniture-co-224300q-bed.html?srsltid=AY6E963i2QlPoI8AX2RzdQuZWURFMuZaFxeQ8PWQxmP7adE2HWFDdB3Q",
+        "live_check": {
+          "ok": true,
+          "status": 200,
+          "final_url": "https://www.furniturepick.com/arini-panel-bed-coaster-furniture-co-224300q-bed.html?srsltid=AY6E963i2QlPoI8AX2RzdQuZWURFMuZaFxeQ8PWQxmP7adE2HWFDdB3Q",
+          "redirected_from_google": false,
+          "at": "2026-11-27T17:50:35.457Z"
+        },
+        "note": "First Serper Shopping result whose Google Shopping viewer URL resolved to a merchant page via one Serper web search. Not an Ember pick; MODEL_API_KEY was not available on this box."
+      }
+    },
+    {
+      "photo_id": "571e87b93aecab33",
+      "item_id": "item-002",
+      "category": "Couch",
+      "description": "Tan upholstered loveseat/sofa beside a small dark wood side table, in front of windows and a houseplant",
+      "photo": "photos/openimages/571e87b93aecab33.jpg",
+      "split": "tune",
+      "search_phrase": "tan upholstered loveseat sofa beside small dark wood",
+      "search_phrase_source": "code fallback (brand/model or plain words); Muse Ember phrase call was not run because MODEL_API_KEY was not available on this box",
+      "ember_pick": null,
+      "candidates": [
+        {
+          "product_name": "Article Upholstered Loveseat Sofa Tufted Seat Walnut Legs Bolster Cushions",
+          "store": "Article",
+          "price": "$1099.00",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:9142732237054953809,gpcid:9557255839373950296,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.article.com/c/w44-26-dmp-sofa-loveseats?srsltid=AY6E9617xEv0D0qNaBsh5uZ5EM5434kElQdQe_HtjYiiqIYdUAH5wRLa",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 202,
+            "final_url": "https://www.article.com/c/w44-26-dmp-sofa-loveseats?srsltid=AY6E9617xEv0D0qNaBsh5uZ5EM5434kElQdQe_HtjYiiqIYdUAH5wRLa",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:53.448Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "VIG Furniture Arnaud Modern Tan Fabric + Brown Oak Loveseat Sofa",
+          "store": "GEG Comfort",
+          "price": "$1103.00",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:10756486204351501667,gpcid:16492321463160019293,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://gegcomfort.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa-vgod-zw-25109-2s-tan/?srsltid=AY6E962N_5eDvBGPMzzATq6yvyNnBdf_InA9xk8c84qgmQA_joeEeiTY",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://gegcomfort.com/arnaud-modern-tan-fabric-brown-oak-loveseat-sofa-vgod-zw-25109-2s-tan/?srsltid=AY6E962N_5eDvBGPMzzATq6yvyNnBdf_InA9xk8c84qgmQA_joeEeiTY",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:56.819Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "63\" Upholstered Sofas 2 Seater Couches Small Loveseat For Small Apartment Living Room Ebern Designs",
+          "store": "Wayfair",
+          "price": "$349.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:1785111004831412115,gpcid:4991501114744776075,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.wayfair.com/pdp/ebern-designs-63-upholstered-sofa-2-seater-couches-small-loveseat-for-small-apartment-living-room-w114765796.html",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": false,
+            "status": 429,
+            "final_url": "https://www.wayfair.com/pdp/ebern-designs-63-upholstered-sofa-2-seater-couches-small-loveseat-for-small-apartment-living-room-w114765796.html",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:50:58.890Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "World Market Leanna Channel Tufted Loveseat",
+          "store": "World Market",
+          "price": "$629.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:9507938216686776080,gpcid:14739212252065032188,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.worldmarket.com/p/leanna-channel-tufted-loveseat-105277.html?srsltid=AY6E963le3D69tfjVGbmbtuJPEXyu2oJ0grgls5tcIWp_d7E7oQ6erew",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.worldmarket.com/p/leanna-channel-tufted-loveseat-105277.html?srsltid=AY6E963le3D69tfjVGbmbtuJPEXyu2oJ0grgls5tcIWp_d7E7oQ6erew",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:51:00.241Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        },
+        {
+          "product_name": "Llappuil 69 inch Loveseat Sofa, Upholstered Couch with 2 Throw Pillows for Living Room, Linen Brown",
+          "store": "Walmart - LLappuil Home",
+          "price": "$139.99",
+          "raw_link": "https://www.google.com/search?ibp=oshop&q=tan+upholstered+loveseat+sofa+beside+small+dark+wood&prds=localAnnotatedOfferId:1,catalogid:11562418082672112220,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+          "link": "https://www.walmart.com/ip/LLappuil-69-Loveseat-Sofa-Upholstered-Couch-with-2-Throw-Pillows-for-Living-Room-Linen-Brown/20290804823",
+          "link_resolution": "google_redirect",
+          "redirected_from_google": true,
+          "live_check": {
+            "ok": true,
+            "status": 200,
+            "final_url": "https://www.walmart.com/ip/LLappuil-69-Loveseat-Sofa-Upholstered-Couch-with-2-Throw-Pillows-for-Living-Room-Linen-Brown/20290804823",
+            "redirected_from_google": false,
+            "at": "2026-11-27T17:51:03.616Z"
+          },
+          "attribution": "Results via Serper (Google Shopping)",
+          "resolved_to_store": true
+        }
+      ],
+      "resolved_example": {
+        "product_name": "Article Upholstered Loveseat Sofa Tufted Seat Walnut Legs Bolster Cushions",
+        "store": "Article",
+        "price": "$1099.00",
+        "link": "https://www.article.com/c/w44-26-dmp-sofa-loveseats?srsltid=AY6E9617xEv0D0qNaBsh5uZ5EM5434kElQdQe_HtjYiiqIYdUAH5wRLa",
+        "live_check": {
+          "ok": true,
+          "status": 202,
+          "final_url": "https://www.article.com/c/w44-26-dmp-sofa-loveseats?srsltid=AY6E9617xEv0D0qNaBsh5uZ5EM5434kElQdQe_HtjYiiqIYdUAH5wRLa",
+          "redirected_from_google": false,
+          "at": "2026-11-27T17:50:53.448Z"
+        },
+        "note": "First Serper Shopping result whose Google Shopping viewer URL resolved to a merchant page via one Serper web search. Not an Ember pick; MODEL_API_KEY was not available on this box."
+      }
+    }
+  ],
+  "resolution_note": "Serper Shopping links in this run were Google Shopping viewer URLs. Each candidate was resolved with one Serper web search (not HTML scraping). Muse Ember phrase and pick calls were not run because MODEL_API_KEY was not present."
+}

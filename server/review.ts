@@ -1,15 +1,30 @@
 // R9: a person approves every line and every box. Nothing becomes approved unless it was shown first.
 // Replay mode keeps these decisions in memory only.
 import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import {
   type ProductMatch,
   type ProductMatchItem,
   type ProductMatchDecision,
+  type MatchLookupOptions,
   suggestProductMatch,
   applyProductMatchDecision,
+  applyProductMatchDecisionAsync,
   approvedProductExport,
   productMatchLabel,
 } from "./product-match.ts";
+
+
+function seededMatch(id: string): ProductMatch | undefined {
+  const path = process.env.PRODUCT_MATCH_SEED;
+  if (!path || !existsSync(path)) return undefined;
+  try {
+    const raw = JSON.parse(readFileSync(path, "utf8")) as { matches?: Record<string, ProductMatch> };
+    return raw.matches?.[id];
+  } catch {
+    return undefined;
+  }
+}
 
 export class ApprovalError extends Error {}
 
@@ -34,7 +49,7 @@ export class ReviewState {
   getShareToken(): string | null { return this.shareToken; }
   setShareToken(token: string | null) { this.shareToken = token; }
   // True once this session has any shown-ack, line decision, or box approval.
-  // Auto-accepted catalog matches, filled when the list is loaded, are not review activity.
+  // Auto-filled unmatched placeholders, filled when the list is loaded, are not review activity.
   hasReviewActivity(): boolean {
     return this.shownItems.size > 0 || this.decisions.size > 0 || this.approvedBoxes.size > 0;
   }
@@ -109,19 +124,46 @@ export class ReviewState {
   productMatchFor(item: DraftItem): ProductMatch {
     const existing = this.productMatches.get(item.id);
     if (existing) return existing;
+    const seeded = seededMatch(item.id);
+    if (seeded) {
+      this.productMatches.set(item.id, seeded);
+      return seeded;
+    }
     const match = suggestProductMatch(item as unknown as ProductMatchItem);
     this.productMatches.set(item.id, match);
     return match;
   }
 
-  // Owner Go t2152u: matches are auto-accepted. The reviewer rejects or edits one.
+  setProductMatch(id: string, match: ProductMatch) {
+    this.productMatches.set(id, match);
+    this.exportConfirmed = false;
+  }
+
+  // Owner Go t2152u / t2158s9830: a found store match is auto-accepted. The reviewer rejects or edits one.
   // Line approval still does not change the match. A rejection looks up a replacement.
   decideProductMatch(item: DraftItem | undefined, action: ProductMatchDecision["action"], patch: Omit<ProductMatchDecision, "action"> = {}): ProductMatch {
     if (!item) throw new ApprovalError("Unknown line.");
-    const verb = action === "edit" ? "edited" : action === "retry" ? "looked up again" : action + "d";
+    const verb = action === "edit" ? "edited" : action === "retry" || action === "lookup" ? "looked up again" : action + "d";
     if (!this.shownItems.has(item.id)) throw new ApprovalError(`${item.id} has not been shown on the Review screen, so its product match cannot be ${verb}.`);
     const current = this.productMatchFor(item);
     const result = applyProductMatchDecision(item as unknown as ProductMatchItem, current, { action, ...patch });
+    if (!result.ok) throw new ApprovalError(result.error);
+    this.productMatches.set(item.id, result.match);
+    this.exportConfirmed = false;
+    return result.match;
+  }
+
+  async decideProductMatchAsync(
+    item: DraftItem | undefined,
+    action: ProductMatchDecision["action"],
+    patch: Omit<ProductMatchDecision, "action"> = {},
+    options: MatchLookupOptions = {},
+  ): Promise<ProductMatch> {
+    if (!item) throw new ApprovalError("Unknown line.");
+    const verb = action === "edit" ? "edited" : action === "retry" || action === "lookup" ? "looked up again" : action + "d";
+    if (!this.shownItems.has(item.id)) throw new ApprovalError(`${item.id} has not been shown on the Review screen, so its product match cannot be ${verb}.`);
+    const current = this.productMatchFor(item);
+    const result = await applyProductMatchDecisionAsync(item as unknown as ProductMatchItem, current, { action, ...patch }, options);
     if (!result.ok) throw new ApprovalError(result.error);
     this.productMatches.set(item.id, result.match);
     this.exportConfirmed = false;

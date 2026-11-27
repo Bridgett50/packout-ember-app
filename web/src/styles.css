@@ -1379,3 +1379,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: 12px;
   color: var(--ink-muted);
 }
+
+.bestbuy-attribution {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bestbuy-logo {
+  height: 18px;
+  width: auto;
+  background: #0046be;
+  padding: 2px 6px;
+  border-radius: 2px;
+}

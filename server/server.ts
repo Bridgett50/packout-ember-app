@@ -11,6 +11,9 @@ import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import
 import { buildProductLinksWorkbook, productLinksToCsv } from "./product-links.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
 import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from "./share.ts";
+import { EmberClient } from "./ember-client.ts";
+import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
+import type { MatchLookupOptions } from "./product-match.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -178,6 +181,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/status") return json(200, {
       mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,
       hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
+      productLookup: liveProductLookupEnabled(),
+      serperEnabled: serperEnabled(),
+      bestBuyEnabled: bestBuyEnabled(),
+      serperCreditsUsed: countSerperCredits(),
     });
     if (path === "/api/job") return json(200, fixture("job"));
     if (path === "/api/claim") return json(200, fixture("claim"));
@@ -233,8 +240,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
         const action = parsedBody.action;
-        if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry") {
-          return json(400, { error: "Body must include action: reject, edit, retry, or approve." });
+        if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
+          return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
         }
         const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
         const product_match = review!.decideProductMatch(item, action, {
@@ -247,6 +254,14 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
           price_date: parsedBody.price_date,
           store: parsedBody.store,
         });
+        return json(200, { id: parsedBody.id, product_match });
+      }
+      if (path === "/api/review/product-lookup" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
+        const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+        const product_match = review!.decideProductMatch(item, "lookup");
         return json(200, { id: parsedBody.id, product_match });
       }
       const bm = path.match(/^\/api\/pack\/box\/([A-Za-z0-9_-]+)\/approve$/);
@@ -394,15 +409,98 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
   return { status: 404, type: "application/json", body: JSON.stringify({ error: "not found" }) };
 }
 
+function productLookupOptions(): MatchLookupOptions {
+  const enabled = liveProductLookupEnabled();
+  let ember: EmberClient | null = null;
+  if (enabled && settings.mode !== "replay" && settings.liveEnabled && settings.hasKey) {
+    try {
+      ember = new EmberClient({
+        mode: settings.mode,
+        liveEnabled: settings.liveEnabled,
+        hasPasscode: settings.hasPasscode,
+        apiKey: process.env.MODEL_API_KEY,
+        apiBase: settings.apiBase,
+        ledger,
+      });
+    } catch {
+      ember = null;
+    }
+  }
+  return {
+    allowLive: enabled,
+    fetchImpl: enabled ? fetch : undefined,
+    ember,
+  };
+}
+
+function headerOf(headers: HeaderMap, name: string): string {
+  const target = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) return Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
+  }
+  return "";
+}
+
+export async function handleRequest(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): Promise<HandleResult> {
+  const path = url.split("?")[0];
+  const liveRoute = method === "POST" && (path === "/api/review/product-match" || path === "/api/review/product-lookup");
+  if (!liveRoute || !liveProductLookupEnabled()) return handle(method, url, body, headers, remoteAddress);
+
+  const review = lookupSession(headers);
+  const json = (status: number, data: unknown): HandleResult => ({ status, type: "application/json", body: JSON.stringify(data) });
+  if (!review) return json(403, { error: "Missing or invalid review token." });
+  let parsedBody: Record<string, any> = {};
+  const ct = headerOf(headers, "content-type").split(";")[0].trim().toLowerCase();
+  if (ct !== "application/json") return json(415, { error: "Content-Type must be application/json." });
+  if (body.trim() !== "") {
+    try {
+      const v = JSON.parse(body);
+      if (!v || typeof v !== "object" || Array.isArray(v)) return json(400, { error: "JSON body must be an object." });
+      parsedBody = v;
+    } catch {
+      return json(400, { error: "Malformed JSON body." });
+    }
+  }
+  const expected = review.getReviewToken();
+  const provided = typeof parsedBody.reviewToken === "string" ? parsedBody.reviewToken : headerOf(headers, "x-review-token");
+  if (!expected || !provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
+  if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
+  const action = path === "/api/review/product-lookup" ? "lookup" : parsedBody.action;
+  if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
+    return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
+  }
+  const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+  try {
+    const product_match = await review.decideProductMatchAsync(item, action, {
+      product_name: parsedBody.product_name,
+      model: parsedBody.model,
+      link_url: parsedBody.link_url,
+      link_kind: parsedBody.link_kind,
+      price: parsedBody.price,
+      price_source: parsedBody.price_source,
+      price_date: parsedBody.price_date,
+      store: parsedBody.store,
+    }, productLookupOptions());
+    return json(200, { id: parsedBody.id, product_match });
+  } catch (e) {
+    if (e instanceof ApprovalError) return json(409, { error: e.message });
+    throw e;
+  }
+}
+
 if (process.argv[1]?.endsWith("server.ts")) {
   const { host, port } = listenAddress();
   createServer((req, res) => {
     let body = "";
     req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
     req.on("end", () => {
-      const r = handle(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "");
-      res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
-      res.end(r.body);
+      void handleRequest(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "").then((r) => {
+        res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
+        res.end(r.body);
+      }).catch(() => {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Internal error." }));
+      });
     });
   }).listen(port, host, () => console.log(`PackOut Ember (${settings.mode} mode) on http://${host}:${port}`));
 }

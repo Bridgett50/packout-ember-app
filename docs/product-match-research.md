@@ -6,6 +6,25 @@ This note is in our own words. No third-party source code is copied into the pro
 
 Owner decision (Bridgett, t2152u, Nov 27, 2026, CT): matches should work like Scanlily. A match is auto-accepted. The reviewer only rejects or changes one. A rejected match triggers a new lookup or a manual URL.
 
+
+
+## Shipped approach after owner Go t2158s9830 (Nov 27, 2026, CT)
+
+The fictional `product-catalog.json` demo catalog was removed from the app, the Review UI, and fixtures used on the demo path. MOCK remains only for fictional customer and claim names.
+
+Live lookup, when `PRODUCT_LOOKUP=serper` or `live` and `SERPER_API_KEY` is set, follows this pipeline (R1: only Muse Ember is the AI):
+
+1. Muse Ember writes a short search phrase (brand and model when readable, otherwise plain words).
+2. Serper Shopping (`POST https://google.serper.dev/shopping`) returns the top 5 results.
+3. Muse Ember picks one result in a text-only call, with a reason.
+4. Code checks for an https link and a numeric price, resolves a Google redirect when Serper returns one (and records which), does one live page check, and saves source, price, and a price-as-of timestamp.
+5. A passing match is auto-accepted with an Auto-matched label. A rejection triggers a new lookup. Edit history is kept.
+6. When there is no match, the UI shows "No store match yet, add a link" and cost stays blank. The app never invents a product, link, or price.
+
+An optional Best Buy Products API adapter runs only when `BESTBUY_API_KEY` is set and is skipped when unset. When it is enabled, the UI shows the Best Buy logo and does not keep Best Buy prices longer than 72 hours (Best Buy API terms, https://developer.bestbuy.com/legal). Serper results are attributed as "Results via Serper (Google Shopping)".
+
+Default replay and CI leave `PRODUCT_LOOKUP` unset. Tests inject shopping payloads and a picker; they do not call the live APIs.
+
 ## What we need
 
 PackOut already has an Ember description, category, optional brand and model, and a photo. We usually do not have a barcode. The demo must stay fictional and $0. Checkers and default replay must not call the network.
@@ -90,7 +109,7 @@ No single clear open-source "Shelf" project was found that already does descript
 
 Use a three-layer matcher, in this order:
 
-1. **Demo / default replay (this is what judges and CI run).** A committed fictional product catalog (`data/fixtures/product-catalog.json`, MOCK) is matched to the Ember description, category, brand, and model. A hit returns a direct `catalog.example.com` product page, a MOCK price, a store name, and a catalog date. No network, no paid key, no live retailer terms. If nothing in the catalog matches, fall back to a Google Shopping search link, clearly marked as a search, not a product page.
+1. **Demo / default replay (superseded by t2158s9830).** The committed fictional product catalog was removed. Replay now shows "No store match yet, add a link" and leaves cost blank unless a reviewer enters a manual URL. Live Serper lookup is off unless `PRODUCT_LOOKUP` is set.
 
 2. **Documented live lookup, off by default.** A pluggable client can call UPCitemdb's free trial search/lookup, and barcode-only Open Products Facts, when a human turns that path on. Tests cover it with a fake `fetch`. Default replay, checkers, and this $0 session do not call those APIs. If they ever run, we stay inside published rate limits, send a real User-Agent, and record the merchant, price, date, and whether the link is a direct page or a redirect.
 

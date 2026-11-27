@@ -90,9 +90,16 @@ export function renderSharePage(snapshot: ShareSnapshot): string {
         <p><strong>${escapeHtml(row.product_name || "No product match")}</strong>${row.product_model ? ` · ${escapeHtml(row.product_model)}` : ""}</p>
         <p>${link}</p>
         <p>${escapeHtml(price)}</p>
+        ${row.product_price_source ? `<p class="source">${escapeHtml(row.product_price_source)}</p>` : ""}
       </div>
     </article>`;
   }).join("\n");
+  const usesSerper = snapshot.rows.some((row) => /Serper/i.test(row.product_price_source || ""));
+  const usesBestBuy = snapshot.rows.some((row) => /Best Buy/i.test(row.product_price_source || ""));
+  const attribution = [
+    usesSerper ? "Results via Serper (Google Shopping)." : "",
+    usesBestBuy ? "Source: Best Buy. Best Buy prices are fetched live and are not kept longer than 72 hours." : "",
+  ].filter(Boolean).join(" ");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -111,6 +118,7 @@ export function renderSharePage(snapshot: ShareSnapshot): string {
     .thumb.missing { display: flex; align-items: center; justify-content: center; color: #666; font-size: 13px; }
     h1, h2 { font-weight: 600; margin: 0; }
     .meta, p { margin: 8px 0 0; }
+    .source, .attribution { font-size: 13px; color: #5a5348; }
     a { color: #1a4f73; }
     @media (max-width: 640px) { .card { grid-template-columns: 1fr; } .thumb { width: 100%; height: 200px; } }
   </style>
@@ -123,6 +131,7 @@ export function renderSharePage(snapshot: ShareSnapshot): string {
   <main>
     <div class="banner">This is a read-only PackOut Ember demo page with fictional MOCK inventory. It is not a signed-in portal and not a live insurance claim.</div>
     ${rows || "<p>No approved inventory lines were shared.</p>"}
+    ${attribution ? `<p class="attribution">${escapeHtml(attribution)}</p>` : ""}
   </main>
 </body>
 </html>
