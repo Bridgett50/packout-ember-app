@@ -1,7 +1,7 @@
 {
   "files": {
     "tests/check-integrity.test.ts": 27,
-    "tests/contents-import.test.ts": 57,
+    "tests/contents-import.test.ts": 97,
     "tests/core.test.ts": 33,
     "tests/draft-validate.test.ts": 31,
     "tests/pack-tools.test.ts": 14,

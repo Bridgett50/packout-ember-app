@@ -8,6 +8,7 @@ import { readSettings, assertLiveDemoStorage, listenAddress, HARD_STOP_USD, LIVE
 import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
 import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import.ts";
+import { buildProductLinksWorkbook, productLinksToCsv } from "./product-links.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
 import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from "./share.ts";
 
@@ -328,6 +329,36 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         body,
         headers: {
           "Content-Disposition": 'attachment; filename="packout-ember-contents-import.xlsx"',
+          ...(outHeaders ?? {}),
+        },
+      };
+    }
+    if (path === "/api/export.product-links.xlsx" && method === "GET") {
+      if (!state.isExportConfirmed()) {
+        return json(409, { error: "Export must be confirmed on the Export screen before downloading the product links report." });
+      }
+      const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
+      return {
+        status: 200,
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        body: buildProductLinksWorkbook(rows),
+        headers: {
+          "Content-Disposition": 'attachment; filename="packout-ember-product-links.xlsx"',
+          ...(outHeaders ?? {}),
+        },
+      };
+    }
+    if (path === "/api/export.product-links.csv" && method === "GET") {
+      if (!state.isExportConfirmed()) {
+        return json(409, { error: "Export must be confirmed on the Export screen before downloading the product links report." });
+      }
+      const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
+      return {
+        status: 200,
+        type: "text/csv",
+        body: productLinksToCsv(rows),
+        headers: {
+          "Content-Disposition": 'attachment; filename="packout-ember-product-links.csv"',
           ...(outHeaders ?? {}),
         },
       };
