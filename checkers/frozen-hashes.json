@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256",
+  "encoding": "utf8-normalized-lf",
+  "files": {
+    "data/splits/holdout.txt": "be271a58b5af6172a78b292f90c7bdc6c327990a1e2e6981e31a599927c2756d",
+    "data/splits/tune.txt": "b3ac8b2122c6cf100ba471d244ba02fb19ca418aaa638a4223b26738dd86debf",
+    "data/splits/room-damage.txt": "a5206bc42a0066a3faff0190c36ccc6e94441f2372d6406a8880521c2050d661",
+    "photos/manifest.csv": "8a98183709f127cd6ae4d6e5321c52a7b1f41901bf5f1e2441abcd19855c4a41",
+    "server/score.ts": "b5cb6b418c7f236b81435808dd0f842a8fd4679a5da9f6e2159fb219b87bbc41"
+  }
+}

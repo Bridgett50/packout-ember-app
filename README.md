@@ -55,7 +55,7 @@ Live calls need all of these: `APP_MODE=private` (or `live-demo` plus `LIVE_PASS
 - `prompts/`: the fixed system prompts. Their hashes are recorded in the trace.
 - `photos/`: the CC BY 2.0 demo photos (`photos/openimages/` and `photos/damaged/`), manifest, attribution, license checks, and visual-review logs.
 - `scripts/`: photo sourcing, live runs (`scripts/run-live.ts`), and the Gate 2 audit export (`scripts/export-gate2-run.ts`). Replay fixtures live in `data/fixtures/`; the committed export is `data/gate2-run/`.
-- `checkers/`: the read-only no-slop checkers.
+- `checkers/`: the read-only no-slop checkers, including `checkers/check-integrity.mjs` (R18), which pins the frozen holdout and tune splits, labels, and scoring code and rejects dropped test assertions.
 - `tests/`: the unit tests.
 
 ## License
