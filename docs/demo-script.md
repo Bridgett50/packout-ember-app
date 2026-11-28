@@ -72,18 +72,68 @@ From reviewing Meta's official winners post (`https://dev.meta.ai/resources/blog
   - Total measured spend & unit cost from Muse usage ($0.058055196 total across 150 calls in `data/gate2-run/summary.json`, including $0.0010949 for the two Job/Run/Review flow calls in `data/gate2-run/lovable-flow-results.json` and $0.0002163 for the later same-room-type packout-day call in `data/gate2-run/same-room-packout-day-results.json`, already included in that 150-call export; scale-run unit cost $0.0000923655 per photo in `data/gate2-run/scale-results.json`)
   - Model: `muse-ember-1.0` only
   - Public GitHub repo: `github.com/Bridgett50/packout-ember-app`
-  - Live Replay URL on Render: `[DEPLOYED AFTER OWNER GO]`
+  - Public GitHub repo only in this cut (a live Replay URL is added only after it is deployed). A Meta Billing screenshot is not in this cut; spend figures on screen come from `data/gate2-run/summary.json`.
 - **Narration:**
   > "Seven screens, one model—Muse Ember—and a person approving every line and box. After this ships, PackOut can be paid when the insured buys a replacement from their own replace screen, and can show vetted Sponsored help for housing, movers, storage, and cleanup. Ember never picks a match for a commission, and those paid links never go in the adjuster packet. That money model is a roadmap, not built in this demo. Try the Replay demo and read the full trace and holdout misses in the repo below."
 
 ---
 
+
+---
+
+## Spoken narration for the assembled cut (Nov 27, 2026, CT)
+
+The quoted paragraphs in the shot-by-shot script above are the full source wording. The 3:00 official cap cannot fit that wording at a clear speaking pace, so the assembled video uses this tightened spoken cut. Voice says in plain words what muse-ember-1.0 is looking at and deciding. Exact measured costs and response IDs appear in burned-in captions and on-screen callouts, traced to data/gate2-run/. This cut is a $0 replay of already-recorded live calls. Captions follow the wording below (captions also print the dollar amounts and IDs).
+
+Assembled files (v1 kept untouched):
+- v1 stills cut: submission/video/packout-ember-demo.mp4 (170.164 s, Piper en_US-kristin-medium)
+- v2 screen-recording cut: submission/video/packout-ember-demo-v2.mp4 (173.733 s / 2:54, 1920x1080 H.264, Piper en_GB-cori-high, no music). Same spoken words as below.
+
+### 0:00 Job
+> "This is a zero-dollar replay of PackOut Ember on muse-ember-1.0 — the live calls were already recorded. The spend cap is 6 dollars, inside the 10 dollar hackathon cap. Licensed stills stand in for a fictional loss: Jordan Ellery, claim MOCK-CLM-2026-000417. Assignment intake and the inspection appointment are MOCK confirmed."
+
+### 0:26 Customer & Claim
+> "The consent packet uses MOCK SignaturePad receipts, not legal e-signs. Send to carrier is a recorded MOCK send. Carrier rules are never auto-applied."
+
+### 0:36 Run
+> "On Run, muse-ember-1.0 looks at room photos and drafts contents, condition, and materials needed. The recorded room-scan cost and response ID are on the callout. Dana Whitfield's approval is a MOCK estimate, not a vendor order. A later scale run covered 200 photos. On holdout, Ember typed 97 of 118 item photos." (data/gate2-run/scale-results.json, data/gate2-run/holdout-results.json)
+
+Callout (room-scan): measured $0.0006626, resp_6b09eb9fc9e8280cd4ec40a2, 2:44:15 PM CT Nov 27, 2026, data/gate2-run/lovable-flow-results.json.
+Callout (scale / holdout): scale 200 photos, 68 seconds, ~177 items/min, measured $0.0184731, $0.0000923655 per item photo (data/gate2-run/scale-results.json); holdout 97 of 118, measured $0.010980788 (data/gate2-run/holdout-results.json).
+
+### 0:59 Review
+> "On Review, Ember compares inspection stills with later stills and flags what changed. The first packout-day compare cost and response ID are on the callout. A person later relabeled Living, Bedroom, and Kitchen as different room, check the pairing. The Kitchen pair was not re-run. We then ran one same-room-type compare on two credited Bedroom stills. Ember's own flag is different room, check the pairing. Cost and response ID are on the callout. A person can accept or reject. Discard needs both MOCK sign-offs. On this replay job, product lines have no store match yet. When Ember auto-matches a link, it is labeled similar item, not the exact item."
+
+Callout (first packout-day): measured $0.0004323, resp_6b09eba17407046286cf437f, 2:44:17 PM CT Nov 27, 2026, lovable-flow-results.json.
+Callout (same-room-type): measured $0.0002163, resp_6b0a10b19de605ab49b44225, 5:22:26 PM CT Nov 27, 2026, same-room-packout-day-results.json. Ember's flag: different_room_check_pairing. Licensed tune-set stand-ins, not two visits to the same house.
+Callout (product lookup): ledger totals only — 17 product-search-phrase $0.000739400; 23 product-pick $0.002951640. This replay job has no store match yet; no per-item response ID is shown.
+
+### 1:42 Pack
+> "Pack uses paper QR labels and a chain of custody. Pack-back is a later phase. Ember can call tools on drafted items, one item per box. A checker refused duplicate IDs. The official pack-practice run was 7 muse-ember-1.0 calls. The measured total and first and last response IDs are on the callout."
+
+Callout (official pack-practice): 7 pack_agent calls at 6:02 PM CT Nov 25, 2026, measured $0.002174088, first resp_6b07771c3bd7b64f21ff4ec3, last resp_6b07772527a579f7ad794fdf, ledger.csv; tool log in pack-practice.json.
+
+### 2:02 Export
+> "Export hides crew-only notes on the server. There are no paid links in this demo. A person still confirms before anything leaves."
+
+### 2:10 Trace / cost summary
+> "Cost summary, from the official ledger: 150 recorded muse-ember-1.0 calls. The measured total is on the callout. Hard stop 6 dollars, inside the 10 dollar hackathon cap. That includes the room-scan, both packout-day compares, and the pack-practice run. Public links hide names and addresses. The app never stores serials or coverage amounts."
+
+Callout (cost summary): 150 calls, measured $0.058055196, reservation floor $0.231925813, $6 hard stop inside the $10 cap, ledger.csv and summary.json.
+
+### 2:34 Close (held through 2:54 in v2)
+> "Seven screens, one model, muse-ember-1.0 — the money model is a roadmap, not built. The public repo is Bridgett50 packout-ember-app on GitHub."
+
+End card shows https://github.com/Bridgett50/packout-ember-app, @ 11ba459, 150 calls, measured $0.058055196, and the $6 hard stop. No undeployed Replay URL is promised.
+
 ## Production & Publishing Notes (Free Tools on Box, Only After Owner Go)
-- **Capture:** Playwright / headless Chrome at `1920x1080` against a recorded Replay / seeded Gate 2 run (`$0`).
-- **Editing & subtitles:** `ffmpeg` cuts/joins clips and burns in `.srt` captions so silent reviewers can follow every beat.
-- **Voiceover:** Piper (local, free open-source TTS) or Bridgett's own recording. No background music unless a confirmed free-license track is attached and credited.
-- **YouTube description template:**
+- **Capture (v2):** Playwright + headless Chrome at 1920x1080 records the live replay app (APP_MODE=replay) on packout-ember-app @ 11ba459 as it clicks the seven screens, scrolls, opens the Ember result card, clicks Accept, shows Discard Authorization, Pack stages, Export Carrier vs Insured views, and Trace. $0; no new Ember calls. Dense Run and Pack-agent-log moments use in-page zoom/highlight on the relevant cost and tool-check lines rather than a full-screen raw JSON dump. v1 was a stills slideshow and is kept on disk, unmodified.
+- **Editing & subtitles:** ffmpeg composites the recording with cost callouts, a caption bar, an end card, and burned-in captions so silent reviewers can follow every beat. Captions match this spoken cut and print the recorded costs and response IDs.
+- **Voiceover:** Piper (local, MIT-licensed engine). v2 uses the public-domain en_GB-cori-high voice (LibriVox-sourced, trained from scratch; model card license: public domain), slightly retimed (length-scale 1.08). v1 used en_US-kristin-medium (also public domain). The Lessac voice was rejected (research-only licence) and is not used. No music. Credits: submission/video/CREDITS-AND-LICENSES-v2.txt.
+- **Gaps, not invented:** no Meta Billing screenshot; no live Replay URL; this replay job does not show an "Auto-matched: similar item" badge (the cut shows "No store match yet" and states the labeling rule).
+- **YouTube / form:** do not upload to YouTube or submit the hackathon form until Bridgett's Go. Drive copy is a working file only.
+- **YouTube description template (only after Go):**
   - Title: `PackOut Ember — AI Insurance Contents Packout on Muse Ember (muse-ember-1.0)`
-  - Chapters: `0:00 Hook & Job`, `0:15 Customer & Claim`, `0:30 Bulk Drafts (Run)`, `1:00 Self-Check & Human Review`, `1:25 Pack Agent Tool Loop`, `2:05 Export & Mapping Validator`, `2:25 Trace, Holdout & Limits`, `2:45 Close`
+  - Chapters: `0:00 Job`, `0:26 Customer & Claim`, `0:36 Run`, `0:59 Review`, `1:42 Pack`, `2:02 Export`, `2:10 Trace / cost summary`, `2:34 Close`
   - Model used: `muse-ember-1.0` via Meta Model API (all AI steps; no other models)
-  - Public repo & Replay URL (added only after Bridgett's Go on Dec 1).
+  - Public repo: https://github.com/Bridgett50/packout-ember-app
