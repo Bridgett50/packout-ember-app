@@ -125,9 +125,11 @@ export function canDeleteAccount(c: Cancellation | null, today: string, holds: H
 
 // ---- 40. Support ----
 export interface SupportInfo { owner: string; hours: string; incidentEmail: string; backupPath: string }
+/** Support owner named by the company owner (Nov 29, 2026). Name only; hours and contacts are still unpublished. */
+export const DEFAULT_SUPPORT: SupportInfo = { owner: "Bridgett Sanders", hours: "", incidentEmail: "", backupPath: "" };
 export function supportGaps(s: SupportInfo): string[] {
   const g: string[] = [];
-  if (!s.owner.trim()) g.push("Support owner not named yet (Bridgett names this person).");
+  if (!s.owner.trim()) g.push("Support owner not named yet.");
   if (!s.hours.trim()) g.push("Support hours not published yet.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.incidentEmail.trim())) g.push("Security incident contact email not set.");
   if (!s.backupPath.trim()) g.push("Backup delivery path when email fails is not set.");

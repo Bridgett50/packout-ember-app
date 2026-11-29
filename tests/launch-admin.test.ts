@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   LEGAL_DOCS, canCreateJob, canDeleteAccount, canExport, can, deletionBlocked, exportDaysLeft, invite, placeHold, releaseHold, removeUser,
-  signupErrors, slugId, startCancellation, supportGaps, DEFAULT_RETENTION, type Hold, type Member,
+  signupErrors, slugId, DEFAULT_SUPPORT, startCancellation, supportGaps, DEFAULT_RETENTION, type Hold, type Member,
 } from "../web/src/launch/logic/admin.ts";
 
 const acceptAll = LEGAL_DOCS.map((d) => ({ doc: d.id, version: d.version, at: "t" }));
@@ -78,5 +78,10 @@ test("cancellation keeps a 30-day export window and still refuses deletion of he
 
 test("support card reports every unset field instead of inventing a support owner", () => {
   assert.equal(supportGaps({ owner: "", hours: "", incidentEmail: "", backupPath: "" }).length, 4);
+  assert.equal(DEFAULT_SUPPORT.owner, "Bridgett Sanders");
+  assert.deepEqual(Object.values({ ...DEFAULT_SUPPORT, owner: "" }), ["", "", "", ""], "default carries a name only, no contact details");
+  assert.ok(!supportGaps(DEFAULT_SUPPORT).some((g) => /owner/i.test(g)));
+  assert.equal(supportGaps(DEFAULT_SUPPORT).length, 3);
+  assert.equal(supportGaps({ ...DEFAULT_SUPPORT, owner: "   " }).length, 4);
   assert.deepEqual(supportGaps({ owner: "Named person", hours: "Mon-Fri 9-5 CT", incidentEmail: "security@company.example", backupPath: "Printed packet by courier" }), []);
 });
