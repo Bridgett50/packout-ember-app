@@ -2,6 +2,8 @@
 
 Public repository: https://github.com/Bridgett50/packout-ember-app
 
+Demo video: https://drive.google.com/file/d/1rLSpjl90kroe5nrXuq9rZmaBMYd92W83/view (recorded before the v2.1 review fixes; a re-recorded cut will replace this link).
+
 **Gate 2 is open as of Nov 25, 2026 (CT), after owner Go at 1:31 PM CT.** Live `muse-ember-1.0` calls are made with `scripts/run-live.ts` (`checkers/gate.json` has `"liveCallsAllowed": true`). In replay mode the seven screens load a $0 replay of that live run (`data/fixtures/*.json`, labeled `replay: true`) built from the 50-photo tune, self-check, and pack results; Customer & Claim stays fictional MOCK sample data (`data/fixtures/claim.json`). The auditable run export is `data/gate2-run/`. HTTP `/api/live/*` is not the owner-run path.
 
 PackOut Ember is being built for the Muse Ember Hackathon (Cerebral Valley and Meta, Nov 23 to Dec 2, 2026; https://cerebralvalley.ai/e/muse-ember-hackathon/details). The goal: after a fire or flood, turn room photos into a reviewed, boxed contents inventory, with every AI step on Muse Ember (`muse-ember-1.0`) through the Meta Model API (`https://api.meta.ai/v1`) and a person approving every line and box. All AI item drafts stay labeled as drafts needing human approval.
@@ -27,7 +29,7 @@ What exists now:
 
 - Pack-agent rejection rules and per-line draft validation are unit-tested in `tests/pack-tools.test.ts` and `tests/draft-validate.test.ts`.
 
-What does not exist yet: a live import of the contents workbook into installed Xactimate, a deployment, and the demo video. The seven screens now replay the Gate 2 tune/self-check/pack results; live item-draft, self-check, pack-agent, room-damage, and ledger-export paths exist in `scripts/run-live.ts`. The Job/Run/Review room-scan and packout-day compare path is `scripts/run-lovable-flow.ts`. Every live item draft is validated in `server/draft-validate.ts` before it can be packed; invalid lines are routed to Review.
+What does not exist yet: a live import of the contents workbook into installed Xactimate, and a deployment. The demo video link is at the top of this file. The seven screens now replay the Gate 2 tune/self-check/pack results; live item-draft, self-check, pack-agent, room-damage, and ledger-export paths exist in `scripts/run-live.ts`. The Job/Run/Review room-scan and packout-day compare path is `scripts/run-lovable-flow.ts`. Every live item draft is validated in `server/draft-validate.ts` before it can be packed; invalid lines are routed to Review.
 
 ## Full product: all 41 App Map screens (merged)
 
