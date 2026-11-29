@@ -24,9 +24,10 @@ import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
-  catalogFor, createJobRecord, isDemoJob, jobIdFrom,
+  catalogFor, createJobRecord, DEMO_JOB_ID, jobIdFrom,
 } from "./jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
+import { addExteriorPhoto, applyStoredExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -150,13 +151,12 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
   const path = url.split("?")[0];
   const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
   const currentJobId = jobIdFrom({ "x-packout-job": headerValue(headers, "x-packout-job") }, query);
-  const catalog = catalogFor(currentJobId);
-  const loadFx = fixture;
-  const jobFx = () => catalog.kind === "blank" ? catalog.job : loadFx("job");
-  const claimFx = () => catalog.kind === "blank" ? catalog.claim : loadFx("claim");
-  const opsFx = () => catalog.kind === "blank" ? catalog.ops : loadFx("ops");
-  const runFx = () => catalog.kind === "blank" ? catalog.run : loadFx("run");
-  const packFx = () => catalog.kind === "blank" ? catalog.pack : loadFx("pack");
+  const catalog = fixturesFor(currentJobId);
+  const jobFx = () => catalog.kind === "blank" ? catalog.job : catalog.kind === "demo" ? catalog.job : fixture("job");
+  const claimFx = () => catalog.kind === "blank" ? catalog.claim : catalog.kind === "demo" ? catalog.claim : fixture("claim");
+  const opsFx = () => catalog.kind === "blank" ? catalog.ops : catalog.kind === "demo" ? catalog.ops : fixture("ops");
+  const runFx = () => catalog.kind === "blank" ? catalog.run : catalog.kind === "demo" ? catalog.run : fixture("run");
+  const packFx = () => catalog.kind === "blank" ? catalog.pack : catalog.kind === "demo" ? catalog.pack : fixture("pack");
 
   if (path.startsWith("/api/")) {
     let review = lookupSession(headers);
@@ -248,6 +248,23 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       serperCreditsUsed: countSerperCredits(),
     });
     if (path === "/api/job") return json(200, jobFx());
+    if (path === "/api/job/exterior/options" && method === "GET") return json(200, exteriorOptions());
+    if (path === "/api/job/exterior/photo" && method === "POST") {
+      try {
+        return json(200, addExteriorPhoto(currentJobId, parsedBody));
+      } catch (e) {
+        if (e instanceof ExteriorError) return json(e.status, { error: e.message });
+        throw e;
+      }
+    }
+    if (path === "/api/job/exterior/confirm-address" && method === "POST") {
+      try {
+        return json(200, confirmExteriorAddress(currentJobId, parsedBody));
+      } catch (e) {
+        if (e instanceof ExteriorError) return json(e.status, { error: e.message });
+        throw e;
+      }
+    }
     if (path === "/api/claim") return json(200, claimFx());
     if (path === "/api/ops") {
       const ops = opsFx();
@@ -378,8 +395,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (!company) return json(400, { error: "company (the active company id) is required." });
         const ttl = typeof parsedBody.ttlHours === "number" ? parsedBody.ttlHours : 72;
         try {
-          const link = portals.create(review!, role, ttl, typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : "staff", company);
-          return json(200, { token: link.token, role: link.role, path: `/portal/${link.token}`, expiresAt: link.expiresAt });
+          const link = portals.create(review!, role, ttl, typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : "staff", company, currentJobId);
+          return json(200, { token: link.token, role: link.role, path: `/portal/${link.token}`, expiresAt: link.expiresAt, jobId: link.jobId });
         } catch (e) {
           return json(400, { error: (e as Error).message });
         }
@@ -413,10 +430,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
         const rows = review!.adjusterShareRows(runFx().items);
-        if (rows.length === 0) return json(409, { error: "Approve at least one inventory line before creating an adjuster share link." });
-        const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)", review!);
+        if (rows.length === 0 && catalog.kind !== "blank") return json(409, { error: "Approve at least one inventory line before creating an adjuster share link." });
+        const snapshot = shares.create(rows, shareClaimLabel(claimFx()), review!, currentJobId);
         review!.setShareToken(snapshot.token);
-        return json(200, { token: snapshot.token, path: `/share/${snapshot.token}`, revoked: false });
+        return json(200, { token: snapshot.token, path: `/share/${snapshot.token}`, revoked: false, jobId: snapshot.jobId });
       }
       if (path === "/api/share/revoke" && method === "POST") {
         const tokErr = checkReviewToken();
@@ -438,7 +455,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!company) return json(400, { error: "company (the active company id) is required." });
       const now = Date.now();
       return json(200, {
-        links: portals.listFor(review, company).map((l) => ({ token: l.token, role: l.role, path: `/portal/${l.token}`, createdAt: l.createdAt, expiresAt: l.expiresAt, revokedAt: l.revokedAt, live: !l.revokedAt && Date.parse(l.expiresAt) > now })),
+        links: portals.listFor(review, company).map((l) => ({ token: l.token, role: l.role, path: `/portal/${l.token}`, jobId: l.jobId, createdAt: l.createdAt, expiresAt: l.expiresAt, revokedAt: l.revokedAt, live: !l.revokedAt && Date.parse(l.expiresAt) > now })),
         audit: portals.auditFor(review, company).slice(-100),
         reviewToken: review.getReviewToken(),
       });
@@ -455,7 +472,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if ((action === "upload") !== (method === "POST") || (action !== "upload" && method !== "GET")) return json(405, { error: "Method not allowed." });
       const acc = portals.access(pv[1], action);
       if (!acc.ok) return json(acc.status, { error: acc.reason });
-      const fx = { claim: claimFx(), job: jobFx(), run: runFx(), pack: { boxes: appPackBoxes(packFx(), runFx().items) }, ops: opsFx() };
+      const scoped = fixturesFor(acc.link.jobId || DEMO_JOB_ID);
+      if (scoped.kind === "missing") return json(404, { error: "Unknown job." });
+      const fx = { claim: scoped.claim, job: scoped.job, run: scoped.run, pack: { boxes: appPackBoxes(scoped.pack, scoped.run.items) }, ops: scoped.ops };
       if (action === "upload") {
         const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
         const r = portals.submitUpload(acc.link, parsedBody, fx.claim.schedule.rooms_in_scope, today);
@@ -492,7 +511,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         reviewToken: state.getReviewToken(),
         adjusterShare: state.adjusterShareRows(run.items),
         export_views: approvedExportViews(approvedRows),
-        shareLink: share ? { token: share.token, path: `/share/${share.token}`, revoked: share.revoked } : null,
+        shareLink: share ? { token: share.token, path: `/share/${share.token}`, revoked: share.revoked, jobId: share.jobId } : null,
+        allowEmptyShare: catalog.kind === "blank",
       });
     }
     if (path === "/api/export.csv" && method === "GET") {
@@ -581,6 +601,23 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
   const index = resolveStatic("/index.html", ROOT);
   if (index && /^\/[a-z0-9/_-]*$/i.test(path) && !path.startsWith("/api/") && !path.startsWith("/photos/")) return { status: 200, type: "text/html", body: readFileSync(index) };
   return { status: 404, type: "application/json", body: JSON.stringify({ error: "not found" }) };
+}
+
+
+function fixturesFor(jobId: string) {
+  const cat = catalogFor(jobId);
+  if (cat.kind === "missing") return { kind: "missing" as const, id: jobId, job: null as any, claim: null as any, ops: null as any, run: null as any, pack: null as any };
+  if (cat.kind === "blank") {
+    return { kind: "blank" as const, id: cat.id, job: cat.job, claim: cat.claim, ops: applyStoredExterior(cat.ops, cat.id), run: cat.run, pack: cat.pack };
+  }
+  return { kind: "demo" as const, id: DEMO_JOB_ID, job: fixture("job"), claim: fixture("claim"), ops: fixture("ops"), run: fixture("run"), pack: fixture("pack") };
+}
+
+function shareClaimLabel(claim: { customer?: { insured_name?: string }; claim?: { claim_number?: string } }): string {
+  const name = String(claim?.customer?.insured_name ?? "").trim();
+  const num = String(claim?.claim?.claim_number ?? "").trim();
+  const label = [name, num].filter(Boolean).join(" · ");
+  return label || "Fictional PackOut Ember claim (MOCK)";
 }
 
 function productLookupOptions(): MatchLookupOptions {

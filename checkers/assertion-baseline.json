@@ -10,6 +10,7 @@
     "tests/flow-ops.test.ts": 80,
     "tests/gtm-pr5-review.test.ts": 60,
     "tests/gtm-rest.test.ts": 55,
+    "tests/gtm-v23c.test.ts": 62,
     "tests/jobs-blank.test.ts": 27,
     "tests/launch-access.test.ts": 46,
     "tests/launch-admin.test.ts": 59,
