@@ -1,4 +1,4 @@
-// Companion Product Links report. Not part of the official XactContents Inventory sheet.
+// Companion Product Links report, kept apart from the PackOut contents workbook.
 // Holds auto-accepted product pages, search fallbacks, prices, stores, and dates.
 import { csvCell } from "../web/src/launch/logic/csv.ts";
 import { buildXlsx, newSheet, setCell } from "./xlsx.ts";
@@ -80,7 +80,7 @@ export function buildProductLinksWorkbook(items: ContentsImportItem[]): Buffer {
   const sheet = newSheet(PRODUCT_LINKS_SHEET_NAME);
   sheet.colWidths = [10, 18, 42, 28, 14, 42, 16, 12, 28, 32, 14, 28, 42];
   PRODUCT_LINKS_HEADERS.forEach((header, i) => setCell(sheet, i + 1, 1, header));
-  setCell(sheet, 1, 2, "PackOut Ember companion report (MOCK). This is not an official XactContents Inventory sheet.");
+  setCell(sheet, 1, 2, "PackOut Ember companion report (MOCK). Product links, prices, stores, and dates for approved lines.");
   productLinkRows(items).forEach((row, i) => {
     const r = i + 3;
     setCell(sheet, 1, r, { v: row.item_number, numFmt: "int" });

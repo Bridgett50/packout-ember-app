@@ -27,7 +27,7 @@ export default function Export() {
         <div>
           <h1 className="page-title">Export inventory</h1>
           <p className="page-desc">
-            The official-template contents import workbook follows XactContents Import Template v4.2 and does not add unofficial columns. Use Carrier Review (hides internal notes) for the adjuster packet; paid or Sponsored links are never included in that packet. The inventory CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Ordinary product links, prices, stores, and dates are in a separate Product Links report. This repository never builds an ESX file. A live import into Xactimate has not been run here. The download is .xlsx; if a live import rejects .xlsx, paste the values into the official .xls template.
+            The contents workbook uses PackOut's own column names; to bring it into an estimating system, download that system's own import template and paste the values in. Use Carrier Review (hides internal notes) for the adjuster packet; paid or Sponsored links are never included in that packet. The inventory CSV contains only lines approved on Review. A box ID appears only for boxes approved on Pack. Ordinary product links, prices, stores, and dates are in a separate Product Links report. This repository never builds an ESX file. A live import into Xactimate has not been run here.
           </p>
         </div>
       </div>
@@ -125,11 +125,11 @@ export default function Export() {
             </a>
             <a
               className="btn btn-primary"
-              href="/api/export.contents-import.xlsx"
-              download="packout-ember-contents-import.xlsx"
+              href="/api/export.contents.xlsx"
+              download="packout-ember-contents.xlsx"
             >
               <IconDownload size={16} />
-              Download contents import (.xlsx)
+              Download contents workbook (.xlsx)
             </a>
             <a
               className="btn btn-primary"

@@ -427,9 +427,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         ...(outHeaders ? { headers: outHeaders } : {}),
       };
     }
-    if (path === "/api/export.contents-import.xlsx" && method === "GET") {
+    if (path === "/api/export.contents.xlsx" && method === "GET") {
       if (!state.isExportConfirmed()) {
-        return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents import workbook." });
+        return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents workbook." });
       }
       const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
       const body = buildContentsImportWorkbook(claimFromFixture(fixture("claim")), rows);
@@ -438,7 +438,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         body,
         headers: {
-          "Content-Disposition": 'attachment; filename="packout-ember-contents-import.xlsx"',
+          "Content-Disposition": 'attachment; filename="packout-ember-contents.xlsx"',
           ...(outHeaders ?? {}),
         },
       };

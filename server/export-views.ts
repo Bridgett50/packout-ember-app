@@ -1,4 +1,4 @@
-// Carrier Review vs insured views for the XactContents export preview.
+// Carrier Review vs insured views for the export preview.
 // Carrier Review hides internal notes (Lovable reports.tsx). Paid or Sponsored
 // links never appear in the adjuster packet.
 import { bannedSampleName } from "./assignment-intake.ts";
