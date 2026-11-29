@@ -329,8 +329,12 @@ export default function Review() {
   }, []);
 
   const onSaveEdit = useCallback((id: string, patch: Record<string, unknown>) => {
-    setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, ...patch, edited: true } : i) : prev);
-  }, []);
+    post(`/api/review/${id}/edit`, { reviewToken: token, ...patch }).then((res) => {
+      if (res && res.id === id) {
+        setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, ...res, edited: true } : i) : prev);
+      }
+    });
+  }, [token]);
 
   const onProductMatch = useCallback((id: string, body: Record<string, unknown>) => {
     post("/api/review/product-match", { id, reviewToken: token, ...body }).then((res) => {

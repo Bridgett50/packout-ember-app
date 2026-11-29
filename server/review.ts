@@ -41,8 +41,41 @@ export class ReviewState {
   private exportConfirmed = false;
   private productMatches = new Map<string, ProductMatch>();
   private shareToken: string | null = null;
+  private edits = new Map<string, Record<string, unknown>>();
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
+
+  itemWithEdits<T extends DraftItem>(item: T): T {
+    const patch = this.edits.get(item.id);
+    return patch ? { ...item, ...patch, edited: true } : item;
+  }
+
+  editItem(item: DraftItem | undefined, patch: Record<string, unknown>): DraftItem {
+    if (!item) throw new ApprovalError("Unknown line.");
+    const allowed = ["description", "category", "condition_observed", "qty", "est_value", "brand", "model"] as const;
+    const next: Record<string, unknown> = { ...(this.edits.get(item.id) ?? {}) };
+    for (const key of allowed) {
+      if (!(key in patch)) continue;
+      const value = patch[key];
+      if (key === "qty") {
+        const n = typeof value === "number" ? value : Number.parseInt(String(value), 10);
+        if (!Number.isFinite(n) || n < 1) throw new ApprovalError("Quantity must be at least 1.");
+        next.qty = Math.floor(n);
+        continue;
+      }
+      if (value == null) continue;
+      const s = String(value).trim();
+      if (key === "description" && !s) throw new ApprovalError("Description cannot be empty.");
+      if (s) next[key] = s;
+    }
+    if (typeof next.description !== "string" && typeof item.description === "string") {
+      // keep existing
+    }
+    this.edits.set(item.id, next);
+    this.exportConfirmed = false;
+    return this.itemWithEdits(item);
+  }
+
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
   getReviewToken(): string | null { return this.reviewToken; }
   isExportConfirmed(): boolean { return this.exportConfirmed; }
@@ -168,14 +201,15 @@ export class ReviewState {
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
       .map((i) => {
-        const match = this.productMatchFor(i);
+        const edited = this.itemWithEdits(i);
+        const match = this.productMatchFor(edited);
         const exported = approvedProductExport(match);
         return {
-          id: i.id,
-          room: String(i.room ?? ""),
-          description: String(i.description ?? ""),
-          category: String(i.category ?? ""),
-          photo: String(i.photo ?? ""),
+          id: edited.id,
+          room: String(edited.room ?? ""),
+          description: String(edited.description ?? ""),
+          category: String(edited.category ?? ""),
+          photo: String(edited.photo ?? ""),
           link_kind: match.link_kind,
           match_label: productMatchLabel(match),
           match_reason: match.pick_reason ?? "",
@@ -197,6 +231,9 @@ export class ReviewState {
     for (const b of boxes) if (this.approvedBoxes.has(b.box_id)) for (const id of b.items) boxOf.set(id, b.box_id);
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
-      .map((i) => ({ ...i, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatchFor(i)) }));
+      .map((i) => {
+        const edited = this.itemWithEdits(i);
+        return { ...edited, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatchFor(edited)) };
+      });
   }
 }
