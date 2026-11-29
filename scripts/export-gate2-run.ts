@@ -329,7 +329,7 @@ if (existsSync(`${RUNS}/damage.json`)) {
         scored_by: "server/score.ts",
         gold_source: "data/splits/room-damage.txt and photos/manifest.csv",
         label_source:
-          "These damage types were tagged by Grok Bot during photo sourcing, not by an outside person. Do not call the match counts accuracy.",
+          "These damage types were tagged by Grok Bot during photo sourcing (a build-time data prep tool, never called by the app), not by an outside person. Do not call the match counts accuracy.",
         note: "No new live damage run. The four-type comparison uses the original Water damage and Flood damage tags. The merged figure is a rescore of those same drafts after combining Water and Flood into one type.",
         photos: damage.photos,
         batches: damage.batches,

@@ -44,11 +44,11 @@ export function canExport(_s: PayStatus): boolean { return true; }
 // ---- 32. Users and roles ----
 export const ROLES = ["Owner", "Admin", "Office", "Field lead", "Crew", "Read-only"] as const;
 export type Role = (typeof ROLES)[number];
-export type Permission = "manage_company" | "manage_users" | "billing" | "approve_items" | "send_packages" | "capture" | "view";
+export type Permission = "manage_company" | "manage_users" | "billing" | "approve_items" | "send_packages" | "capture" | "view" | "create_jobs";
 export const PERMISSIONS: Record<Role, Permission[]> = {
-  "Owner": ["manage_company", "manage_users", "billing", "approve_items", "send_packages", "capture", "view"],
-  "Admin": ["manage_users", "approve_items", "send_packages", "capture", "view"],
-  "Office": ["approve_items", "send_packages", "view"],
+  "Owner": ["manage_company", "manage_users", "billing", "approve_items", "send_packages", "capture", "view", "create_jobs"],
+  "Admin": ["manage_users", "approve_items", "send_packages", "capture", "view", "create_jobs"],
+  "Office": ["approve_items", "send_packages", "view", "create_jobs"],
   "Field lead": ["approve_items", "capture", "view"],
   "Crew": ["capture", "view"],
   "Read-only": ["view"],
@@ -106,7 +106,25 @@ export function deletionBlocked(holds: Hold[], jobId: string): string | null {
 
 // ---- 39. Leaving ----
 export const EXPORT_WINDOW_DAYS = 30;
-export const LEAVING_BUNDLE = ["Estimating spreadsheet", "PDF packets", "CSV inventories", "Photo ZIP", "Signed contracts", "Invoices", "Audit trail"];
+export const LEAVING_EXPORT_LABEL = "Download this company's saved form data (JSON)";
+/** Files the cancellation button does not build; each names where it is downloaded. */
+export const LEAVING_ALSO_DOWNLOAD = [
+  "Inventory CSV, contents workbook (.xlsx), and Product Links report (Export screen, after Confirm export)",
+  "Signed Work Authorization, Direct Pay, and Certificate of Satisfaction PDFs (screen 1, screen 33, screen 16)",
+  "NFIP contents schedule CSV (screen 25)",
+  "Audit bundle of logs, holds, members, and signatures (screen 29)",
+];
+
+/** The one JSON file the cancellation button creates: every saved launch record for this company, nothing else. */
+export function leavingExport(entries: [string, string][], tenant: string, exportedAt: string) {
+  const prefix = `packout.launch.${tenant}.`;
+  const data: Record<string, unknown> = {};
+  for (const [k, raw] of entries) {
+    if (!k.startsWith(prefix)) continue;
+    try { data[k.slice(prefix.length)] = JSON.parse(raw); } catch { data[k.slice(prefix.length)] = raw; }
+  }
+  return { exported_at: exportedAt, company: tenant, files: [`packout-export-${tenant}.json (this company's saved launch-screen form data)`], data };
+}
 
 export interface Cancellation { requestedAt: string; windowEnds: string }
 export function startCancellation(today: string): Cancellation {

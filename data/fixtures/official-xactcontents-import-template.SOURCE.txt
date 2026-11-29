@@ -1,7 +1,0 @@
-XactContents Import Template.xls, Template Version 4.2, Author: Xactware Inc.
-Publicly reposted at:
-https://claimsdepartment.com/contents-submission-links
-Downloaded Nov 27, 2026, 11:11 AM CT.
-SHA-256 629a11cdf62ff69bd94aba0d96ffbccb52bd30767b9a5ca594d7fa0dca1b5d29
-Official download path (requires installed Xactimate): Estimate > XactContents > Import > Download Template.
-This copy is kept only so tests can compare sheet names, headers, admin labels, and formulas. It is not authored by PackOut Ember.

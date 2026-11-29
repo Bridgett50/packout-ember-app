@@ -85,3 +85,28 @@ test("support card reports every unset field instead of inventing a support owne
   assert.equal(supportGaps({ ...DEFAULT_SUPPORT, owner: "   " }).length, 4);
   assert.deepEqual(supportGaps({ owner: "Named person", hours: "Mon-Fri 9-5 CT", incidentEmail: "security@company.example", backupPath: "Printed packet by courier" }), []);
 });
+
+test("B9: the cancellation export lists only the file it creates; other downloads are named with where they live", async () => {
+  const { LEAVING_EXPORT_LABEL, LEAVING_ALSO_DOWNLOAD, leavingExport } = await import("../web/src/launch/logic/admin.ts");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(LEAVING_EXPORT_LABEL, "Download this company's saved form data (JSON)");
+  const out = leavingExport([
+    ["packout.launch.harbor-lane-demo.rates", '{"a":1}'],
+    ["packout.launch.harbor-lane-demo.members", "[]"],
+    ["packout.launch.other-co.rates", '{"a":2}'],
+    ["packout.platform.tenants", "[]"],
+    ["packout.launch.harbor-lane-demo.broken", "{not json"],
+  ], "harbor-lane-demo", "2026-11-29 08:00:00 CST");
+  assert.equal(out.company, "harbor-lane-demo");
+  assert.deepEqual(Object.keys(out.data).sort(), ["broken", "members", "rates"]);
+  assert.deepEqual(out.data.rates, { a: 1 });
+  assert.equal(out.data.broken, "{not json", "unreadable values are kept as text, not dropped");
+  assert.deepEqual(out.files, ["packout-export-harbor-lane-demo.json (this company's saved launch-screen form data)"]);
+  for (const item of LEAVING_ALSO_DOWNLOAD) assert.match(item, /\((Export screen|screen \d+)/, item);
+  const all = [...LEAVING_ALSO_DOWNLOAD, ...out.files].join(" ");
+  assert.doesNotMatch(all, /photo ZIP|Photo ZIP|Invoices/);
+  const screen = readFileSync(new URL("../web/src/launch/screens/Admin.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(screen, /What the export includes/);
+  assert.doesNotMatch(screen, /photo ZIP/i);
+  assert.match(screen, /What you should also download/);
+});

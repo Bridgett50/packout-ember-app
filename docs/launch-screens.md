@@ -1,6 +1,6 @@
 # PackOut full product: the 41 App Map screens
 
-Branch `full-product`. Every numbered screen on the PackOut App Map can be opened from the **Full product** section of the sidebar (or the "Full product…" menu on a phone), and **All 41 App Map screens** lists each one with a link. Seven map screens were already part of the hackathon build (Job, Customer & Claim, Run, Review, Pack, Export, Trace); the rest live in `web/src/launch/` so the seven-screen hackathon check stays as it was.
+Merged to `main` in commit `41f093a` (pull request #1). Every numbered screen on the PackOut App Map can be opened from the **Full product** section of the sidebar (or the "Full product…" menu on a phone), and **All 41 App Map screens** lists each one with a link. Seven map screens were already part of the hackathon build (Job, Customer & Claim, Run, Review, Pack, Export, Trace); the rest live in `web/src/launch/` so the seven-screen hackathon check stays as it was.
 
 Every launch screen opens with a **Works now / Not connected yet** box. Anything that needs an outside service (email, payments, hosted sign-in) says so on the screen instead of pretending.
 

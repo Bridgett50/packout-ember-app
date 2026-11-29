@@ -778,7 +778,7 @@ async function cmdPack(scenario: "fresh" | "resume" | "fill-open" | "practice" =
     }
     boxes.push({ box_id: "box-standard-1", size: "large", fragile: false, items: already.map((i) => i.id) });
     if (scenario === "fill-open") {
-      startingNote = `This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: ${already.map((i) => i.id).join(", ")}. Prefer filling the already-open box before creating a new one, which is how a crew works when one carton is already open. The tool checker will reject any move that breaks the packing rules (one item per box; a fragile item must not go in a non-fragile box). If a tool rejects a move, repair and continue.`;
+      startingNote = `This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: ${already.map((i) => i.id).join(", ")}. Prefer filling the already-open box before creating a new one, which is how a crew works when one carton is already open. The tool checker will reject any move that breaks the packing rules (an item can be in only one box; a box holds at most 12 items; a fragile item must not go in a non-fragile box). If a tool rejects a move, repair and continue.`;
     } else {
       startingNote = `This room is mid-pack. box-standard-1 already exists (large, non-fragile) and already holds: ${already.map((i) => i.id).join(", ")}. Do not assign those items again. Use the existing box when the rules allow. Create a new box only when the rules require it (a fragile item must not go in a non-fragile box).`;
     }

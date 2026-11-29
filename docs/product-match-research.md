@@ -104,7 +104,7 @@ No single clear open-source "Shelf" project was found that already does descript
 
 ### 11. ClaimVision (Loving Grace, earlier work)
 
-- Our own earlier export already keeps prices off an official XactContents Inventory sheet unless a source exists, and it does not invent an ESX. That official-template rule still stands. Product links still do not have a column on Import Template v4.2, so they stay in Important Information and in our CSV / share view.
+- Our own export keeps prices blank unless a source exists, and it does not invent an ESX. Product links stay in the companion Product Links report and in our CSV / share view. (Update Nov 29, 2026, CT: the contents workbook now uses PackOut's own column names; the earlier vendor-template layout was removed from the repository.)
 
 ## Approach we are picking, and why
 
@@ -126,5 +126,5 @@ We are not copying Homebox, Grocy, or Snipe-IT code (AGPL in two of those cases,
 - Wikidata almost never has a current shelf price.
 - We cannot truthfully claim a live Amazon or Walmart product page and price without a paid API or a terms-breaking scrape.
 - A live import of the Excel workbook into installed Xactimate still has not been run.
-- The official XactContents Import Template v4.2 still has no product-link column.
+- The contents workbook uses PackOut's own column names; product links stay in the companion report.
 

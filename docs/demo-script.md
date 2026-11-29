@@ -51,19 +51,19 @@ On packout day, Ember compares what it sees now with the inspection photos, flag
 
 ### 1:45 | `Pack` tools, QR, custody, pack-back
 
-Ember packs with tools, one item per box, and when a duplicate box number came up, the checker refused it. Each box gets a QR label and a chain of custody, from the house to storage and back home in pack-back.
+Ember packs with tools: the lamps, vases, and clocks shared one fragile box, the two keyboards shared another, and the couch, piano, and bed were pad-wrapped. When Ember tried to create the same two boxes a second time, the checker refused it. Each box gets a QR label and a chain of custody, from the house to storage and back home in pack-back.
 
-**Sources:** duplicate box refusal is in `data/fixtures/pack.json` and `data/gate2-run/pack-practice.json`: on turn 3 Ember retried `create_box` for `box-fragile-1` and `box-standard-1`, and the checker rejected both (`rejected: box already exists`). Visible as `li.timeline-item.bad` on Pack.
+**Sources:** box contents are in `data/gate2-run/pack-practice.json` (`box-fragile-1` holds item-001 to item-006: two lamps, two vases, two clocks; `box-standard-1` holds item-007 and item-008: two keyboards; `padWrapped` is item-009 couch, item-010 piano, item-011 bed). The packing rule in `server/pack-tools.ts` is: an item can be in only one box, and a box stops at 12 items. Duplicate box refusal is in `data/fixtures/pack.json` and `data/gate2-run/pack-practice.json`: on turn 3 Ember retried `create_box` for `box-fragile-1` and `box-standard-1`, and the checker rejected both (`rejected: box already exists`). Visible as `li.timeline-item.bad` on Pack.
 
 **Picture:** zoom the rejected tool-log steps so "rejected: box already exists" is readable, then paper QR labels, chain of custody, and pack-back.
 
 ### 2:10 | `Export` carrier vs family
 
-Export builds the carrier's file in the XactContents format, with crew notes kept off it, and a separate view for the family.
+Export builds the carrier's spreadsheet in PackOut's own columns, with crew notes kept off it, and a separate view for the family.
 
-**Sources:** Export page copy "official-template contents import workbook follows XactContents Import Template v4.2"; `server/contents-import.ts`; `tests/contents-import.test.ts`; `data/official-xactcontents-v42-headings.json`. Download is `.xlsx`. This repository never builds an ESX file. A live import into Xactimate has not been run. The export gate may stay Locked until a Review line is approved (0 approved in this replay unless a line was approved in the session). The intro text still names the format. Carrier Review hides crew notes; Insured view is the family view.
+**Sources:** Export page copy "The contents workbook uses PackOut's own column names"; `server/contents-import.ts`; `tests/contents-import.test.ts`. Download is `.xlsx`. This repository never builds an ESX file. A live import into Xactimate has not been run. The export gate may stay Locked until a Review line is approved (0 approved in this replay unless a line was approved in the session). The intro text still names the format. Carrier Review hides crew notes; Insured view is the family view.
 
-**Picture:** highlight the XactContents intro copy, then Carrier Review, then Insured view.
+**Picture:** highlight the contents workbook intro copy, then Carrier Review, then Insured view.
 
 ### 2:25 | `Trace`, then close card
 

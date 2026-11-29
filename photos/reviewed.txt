@@ -1,4 +1,4 @@
-# Photos looked at at full size and kept (Gate 1 visual review 6, Nov 24, 2026, CT, by Grok Bot). The sourcing script picks only from this list.
+# Photos looked at at full size and kept (Gate 1 visual review 6, Nov 24, 2026, CT, by Grok Bot, a build-time data prep tool, never called by the app). The sourcing script picks only from this list.
 45577cf10f4eac50
 02d3d8579d152a67
 06df78346e1d333e
@@ -199,7 +199,7 @@ cbc8443a05cf29cc
 9102938402
 3759659365
 80846109
-# Exterior-gate stills looked at at full size and kept (Nov 27, 2026, CT, by Grok Bot).
+# Exterior-gate stills looked at at full size and kept (Nov 27, 2026, CT, by Grok Bot, a build-time data prep tool, never called by the app).
 4670406821
 2530788268
 870427245

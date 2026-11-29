@@ -25,7 +25,7 @@ test("date helpers reject impossible dates and count calendar days across months
 
 test("carrier answers prefill from job state and staff edits are attributed", () => {
   const a = prefillCarrierAnswers({ jobStatus: "active", storageLocation: "Vault 12, Example Storage (MOCK)", xlsxTemplateVerified: false });
-  assert.match(a[0].answer, /not been verified/);
+  assert.match(a[0].answer, /has not been tested/);
   assert.match(a[1].answer, /Not yet/);
   assert.match(a[2].answer, /Vault 12/);
   assert.match(prefillCarrierAnswers({ jobStatus: "active", storageLocation: null, xlsxTemplateVerified: true })[2].answer, /No storage entry/);
@@ -111,15 +111,23 @@ test("FEMA and SBA files: number formats, appeal window, page stamps, and never 
 });
 
 test("preservation has no trash-out button; campus keeps lists separate with a required institution rule; government refuses certification claims", () => {
-  const item = { id: "i1", description: "Sofa", action: "" as const, stateLawRef: "", beforePhoto: false, afterPhoto: false, done: false };
+  const photo = { id: "ph-1", name: "before.jpg", sha256: "b".repeat(64), takenAt: "2026-11-29T14:00:00.000Z" };
+  const item = { id: "i1", description: "Sofa", action: "" as const, stateLawRef: "", beforePhoto: null, afterPhoto: null, done: false };
   assert.equal(preservationErrors("", item).length, 3);
-  assert.match(preservationErrors("freddie_1013", { ...item, action: "move_secure", beforePhoto: true })[0], /not available/);
-  assert.match(preservationErrors("fha_4000_1", { ...item, action: "remove_state_law", beforePhoto: true })[0], /state law/);
-  assert.match(preservationErrors("fha_4000_1", { ...item, action: "move_secure", beforePhoto: true, done: true })[0], /after photo/);
-  assert.deepEqual(preservationErrors("fannie_mae_2025_06", { ...item, action: "move_secure", beforePhoto: true }), []);
+  assert.match(preservationErrors("freddie_1013", { ...item, action: "move_secure", beforePhoto: photo })[0], /not available/);
+  assert.match(preservationErrors("fha_4000_1", { ...item, action: "remove_state_law", beforePhoto: photo })[0], /state law/);
+  assert.match(preservationErrors("fha_4000_1", { ...item, action: "move_secure", beforePhoto: photo, done: true })[0], /after photo/);
+  assert.deepEqual(preservationErrors("fannie_mae_2025_06", { ...item, action: "move_secure", beforePhoto: photo }), []);
   assert.match(campusErrors({ institutionRuleRef: "", items: [] })[0], /no default/i);
   assert.match(campusErrors({ institutionRuleRef: "Policy 7.2", items: [{ id: "a", description: "", owner: "student" }, { id: "a", description: "", owner: "institution" }] })[0], /twice/);
   assert.deepEqual(govErrors({ roleEnforcement: true, retentionScheduleName: "City records schedule", federalRecords: false, naraReference: "", notes: "" }), []);
   assert.match(govErrors({ roleEnforcement: true, retentionScheduleName: "X", federalRecords: true, naraReference: "", notes: "" })[0], /NARA/);
   assert.match(govErrors({ roleEnforcement: true, retentionScheduleName: "X", federalRecords: false, naraReference: "", notes: "We are FedRAMP ready" })[0], /makes none/);
+});
+
+test("B6 follow-up: the Xactimate FAQ answer says PackOut's own columns and no tested import", () => {
+  const a = prefillCarrierAnswers({ jobStatus: "active", storageLocation: null, xlsxTemplateVerified: false }).find((x) => x.id === "xactimate")!;
+  assert.match(a.answer, /PackOut's own columns/);
+  assert.match(a.answer, /A live import has not been tested/);
+  assert.doesNotMatch(a.answer, /built for import/);
 });
