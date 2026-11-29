@@ -58,6 +58,7 @@ test("store: links expire, revoke, and refuse unknown tokens; TTL is bounded; au
 
 test("end to end: drafts never reach portals; approvals do; uploads go through review; revoke kills access", async () => {
   const { handle } = await import("../server/server.ts");
+  const CO = "harbor-lane-demo";
   // Staff session.
   const rev = handle("GET", "/api/review");
   const cookie = (rev.headers?.["Set-Cookie"] ?? "").split(";")[0];
@@ -65,8 +66,8 @@ test("end to end: drafts never reach portals; approvals do; uploads go through r
   const reviewToken = JSON.parse(String(rev.body)).reviewToken;
   assert.equal(handle("POST", "/api/portal/links", JSON.stringify({ role: "customer" }), H).status, 403, "review token required");
   assert.equal(handle("POST", "/api/portal/links", JSON.stringify({ role: "owner", reviewToken }), H).status, 400);
-  const cust = JSON.parse(String(handle("POST", "/api/portal/links", JSON.stringify({ role: "customer", ttlHours: 24, reviewToken }), H).body));
-  const adj = JSON.parse(String(handle("POST", "/api/portal/links", JSON.stringify({ role: "adjuster", ttlHours: 24, reviewToken }), H).body));
+  const cust = JSON.parse(String(handle("POST", "/api/portal/links", JSON.stringify({ role: "customer", ttlHours: 24, reviewToken, company: CO }), H).body));
+  const adj = JSON.parse(String(handle("POST", "/api/portal/links", JSON.stringify({ role: "adjuster", ttlHours: 24, reviewToken, company: CO }), H).body));
   assert.match(cust.path, /^\/portal\/[a-f0-9]{64}$/);
 
   // Nothing approved yet: both portals show zero items and no draft-only fields.
@@ -97,12 +98,12 @@ test("end to end: drafts never reach portals; approvals do; uploads go through r
   assert.equal(JSON.parse(String(view(cust.token).body)).uploads[0].status, "in_review");
 
   // Staff queue: send back needs a note; approve shows it to the adjuster.
-  const q = JSON.parse(String(handle("GET", "/api/portal/queue", "", H).body));
+  const q = JSON.parse(String(handle("GET", `/api/portal/queue?company=${CO}`, "", H).body));
   assert.equal(q.uploads.length, 1);
   assert.equal(handle("GET", "/api/portal/queue", "", JSON_HDR).body, JSON.stringify({ uploads: [] }), "no session, no queue");
-  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "send_back", note: "", reviewToken }), H).status, 409);
-  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "approve", reviewToken }), H).status, 200);
-  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "approve", reviewToken }), H).status, 409, "no double decision");
+  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "send_back", note: "", reviewToken, company: CO }), H).status, 409);
+  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "approve", reviewToken, company: CO }), H).status, 200);
+  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "approve", reviewToken, company: CO }), H).status, 409, "no double decision");
   const av2 = JSON.parse(String(view(adj.token).body));
   assert.equal(av2.uploads.length, 1);
   assert.equal(av2.uploads[0].status, undefined, "adjuster does not see internal review status");
@@ -115,11 +116,59 @@ test("end to end: drafts never reach portals; approvals do; uploads go through r
   assert.equal(handle("POST", `/api/portal/v/${adj.token}`, "{}", JSON_HDR).status, 405);
 
   // Revoke: every later request is refused.
-  assert.equal(handle("POST", "/api/portal/revoke", JSON.stringify({ token: adj.token, reviewToken }), H).status, 200);
+  assert.equal(handle("POST", "/api/portal/revoke", JSON.stringify({ token: adj.token, reviewToken, company: CO }), H).status, 200);
   assert.equal(view(adj.token).status, 410);
   assert.equal(handle("GET", `/api/portal/v/${adj.token}/inventory.csv`).status, 410);
   assert.equal(view("0".repeat(64)).status, 404);
-  const links = JSON.parse(String(handle("GET", "/api/portal/links", "", H).body));
+  const links = JSON.parse(String(handle("GET", `/api/portal/links?company=${CO}`, "", H).body));
   assert.equal(links.links.find((l: any) => l.token === adj.token).live, false);
   assert.ok(links.audit.some((e: any) => e.action === "download inventory.csv"));
+});
+
+test("B10: live links, uploads, and the review queue are scoped to the company that created them", async () => {
+  const { handle } = await import("../server/server.ts");
+  const rev = handle("GET", "/api/review", "", {}, "10.10.0.7");
+  const cookie = (rev.headers?.["Set-Cookie"] ?? "").split(";")[0];
+  const H = { ...JSON_HDR, cookie };
+  const reviewToken = JSON.parse(String(rev.body)).reviewToken;
+  const make = (company: unknown, role = "customer") => handle("POST", "/api/portal/links", JSON.stringify({ role, ttlHours: 24, reviewToken, company }), H);
+  assert.equal(make(undefined).status, 400, "a company id is required");
+  assert.equal(make("../x").status, 400, "company ids are slugs");
+  const a = JSON.parse(String(make("harbor-lane-demo").body));
+  const aAdj = JSON.parse(String(make("harbor-lane-demo", "adjuster").body));
+  const b = JSON.parse(String(make("other-co").body));
+  const list = (company: string) => JSON.parse(String(handle("GET", `/api/portal/links?company=${company}`, "", H).body));
+  assert.deepEqual(list("harbor-lane-demo").links.map((l: any) => l.token).sort(), [a.token, aAdj.token].sort());
+  assert.deepEqual(list("other-co").links.map((l: any) => l.token), [b.token]);
+  assert.ok(list("other-co").audit.every((e: any) => e.token === `${b.token.slice(0, 8)}…`), "audit is per company too");
+  assert.equal(handle("GET", "/api/portal/links", "", H).status, 400, "listing needs a company id");
+
+  // Company B's session cannot revoke company A's link, even in the same browser session.
+  assert.equal(handle("POST", "/api/portal/revoke", JSON.stringify({ token: a.token, reviewToken, company: "other-co" }), H).status, 404);
+  assert.equal(handle("GET", `/api/portal/v/${a.token}`).status, 200);
+
+  // An upload on company B's customer link shows only in company B's queue, and never on company A's adjuster link.
+  assert.equal(handle("POST", `/api/portal/v/${b.token}/upload`, JSON.stringify(upload()), JSON_HDR).status, 200);
+  const qa = JSON.parse(String(handle("GET", "/api/portal/queue?company=harbor-lane-demo", "", H).body));
+  const qb = JSON.parse(String(handle("GET", "/api/portal/queue?company=other-co", "", H).body));
+  assert.equal(qa.uploads.length, 0);
+  assert.equal(qb.uploads.length, 1);
+  const upId = qb.uploads[0].id;
+  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "approve", reviewToken, company: "harbor-lane-demo" }), H).status, 404, "company A cannot decide company B's upload");
+  assert.equal(handle("POST", "/api/portal/queue/decide", JSON.stringify({ id: upId, decision: "approve", reviewToken, company: "other-co" }), H).status, 200);
+  assert.equal(JSON.parse(String(handle("GET", `/api/portal/v/${aAdj.token}`).body)).uploads.length, 0, "company A's adjuster never sees company B's upload");
+  const store = new PortalStore<object>();
+  const owner = {};
+  const x = store.create(owner, "customer", 5, "Dana", "harbor-lane-demo");
+  assert.equal(store.revoke(owner, x.token, "other-co"), null);
+  assert.equal(store.listFor(owner, "other-co").length, 0);
+  assert.equal(store.listFor(owner, "harbor-lane-demo").length, 1);
+});
+
+test("B10: the staff screens send the active company on every live-link and queue call", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../web/src/launch/screens/Portals.tsx", import.meta.url), "utf8");
+  assert.match(src, /\/api\/portal\/links\?company=/);
+  assert.match(src, /\/api\/portal\/queue\?company=/);
+  assert.equal((src.match(/reviewToken, company \}/g) ?? []).length, 4, "create, revoke, approve, send back");
 });
