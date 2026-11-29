@@ -114,3 +114,19 @@ test("large furniture cannot go in a carton and must be pad-wrapped instead", ()
   const pianoWrap = execPackTool("pad_wrap_item", { item_id: "item-004" }, s.items, s.boxes, s.flags, s.finished, s.padWrapped);
   assert.equal(pianoWrap, "Piano pad-wrapped for move (not boxed)");
 });
+
+test("B1: the recorded Pack demo puts several items in one box, and no doc or prompt claims one item per box", async () => {
+  const { readFileSync } = await import("node:fs");
+  const log = JSON.parse(readFileSync(new URL("../data/gate2-run/pack-practice.json", import.meta.url), "utf8"));
+  const fragile = log.boxes.find((b: PackBox) => b.box_id === "box-fragile-1");
+  const standard = log.boxes.find((b: PackBox) => b.box_id === "box-standard-1");
+  assert.equal(fragile.items.length, 6);
+  assert.equal(standard.items.length, 2);
+  assert.deepEqual(log.padWrapped, ["item-009", "item-010", "item-011"]);
+  for (const f of ["../docs/demo-script.md", "../scripts/run-live.ts", "../README.md", "../docs/full-product-demo-notes.md"]) {
+    assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), "utf8"), /one item per box/i, f);
+  }
+  const script = readFileSync(new URL("../docs/demo-script.md", import.meta.url), "utf8");
+  assert.match(script, /lamps, vases, and clocks shared one fragile box/);
+  assert.match(script, /pad-wrapped/);
+});

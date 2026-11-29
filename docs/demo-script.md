@@ -51,9 +51,9 @@ On packout day, Ember compares what it sees now with the inspection photos, flag
 
 ### 1:45 | `Pack` tools, QR, custody, pack-back
 
-Ember packs with tools, one item per box, and when a duplicate box number came up, the checker refused it. Each box gets a QR label and a chain of custody, from the house to storage and back home in pack-back.
+Ember packs with tools: the lamps, vases, and clocks shared one fragile box, the two keyboards shared another, and the couch, piano, and bed were pad-wrapped. When Ember tried to create the same two boxes a second time, the checker refused it. Each box gets a QR label and a chain of custody, from the house to storage and back home in pack-back.
 
-**Sources:** duplicate box refusal is in `data/fixtures/pack.json` and `data/gate2-run/pack-practice.json`: on turn 3 Ember retried `create_box` for `box-fragile-1` and `box-standard-1`, and the checker rejected both (`rejected: box already exists`). Visible as `li.timeline-item.bad` on Pack.
+**Sources:** box contents are in `data/gate2-run/pack-practice.json` (`box-fragile-1` holds item-001 to item-006: two lamps, two vases, two clocks; `box-standard-1` holds item-007 and item-008: two keyboards; `padWrapped` is item-009 couch, item-010 piano, item-011 bed). The packing rule in `server/pack-tools.ts` is: an item can be in only one box, and a box stops at 12 items. Duplicate box refusal is in `data/fixtures/pack.json` and `data/gate2-run/pack-practice.json`: on turn 3 Ember retried `create_box` for `box-fragile-1` and `box-standard-1`, and the checker rejected both (`rejected: box already exists`). Visible as `li.timeline-item.bad` on Pack.
 
 **Picture:** zoom the rejected tool-log steps so "rejected: box already exists" is readable, then paper QR labels, chain of custody, and pack-back.
 
