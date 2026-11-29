@@ -24,3 +24,7 @@ trace/exports/
 photos/raw/
 *.log
 .DS_Store
+
+# Outside review reports live in /workspace/pastes, never in the repo folder (the checkers read every file).
+REVIEW-*.md
+*-REVIEW-*.md
