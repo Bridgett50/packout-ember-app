@@ -1,5 +1,7 @@
 // Screen 24 improvement: one project hub that reads the saved signatures, field records, rates, and export counts for this job.
 import { useState } from "react";
+import { post } from "../../api.ts";
+import { DEMO_JOB_ID, setActiveJob, useActiveJob } from "../../active-job.ts";
 import { useData } from "../../useData.ts";
 import { Card, Errors, Honest, Kpis, Ok, Page, Status, Text } from "../kit.tsx";
 import { useJob } from "../job.ts";
@@ -33,6 +35,8 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
   const [jobName, setJobName] = useState("");
   const [jobErr, setJobErr] = useState<string[]>([]);
   const access = useAccess();
+  const activeJob = useActiveJob();
+  const isDemo = activeJob === DEMO_JOB_ID;
   if (!claim) return <div className="skeleton-card" />;
   let totals = null; try { totals = bothTotals(rates, usage, att ? profiles.find((p) => p.id === att.profileId) ?? null : null, att); } catch { totals = null; }
   const critical = claim.schedule.client_instructions.filter((i) => i.severity !== "info");
@@ -41,7 +45,7 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
   );
   return (
     <Page id={24} title={`Project home · ${clean(claim.customer.insured_name)}`} desc="Everything about this job in one place: claim, signatures, totals, field records, and portals." gate="Claim workflow">
-      <Honest works="Summary read from this company's saved signatures, field records, rates and totals, and approved-item counts. Hold package send (here, or Hold sending on screens 2 and 11) blocks approval on Payment instructions (2) and Carrier package (11). New job checks the plan status and the acting member." notYet="New jobs are saved in this browser per company; the demo claim stays the one shown here until a hosted database is connected." />
+      <Honest works="Summary read from this company's saved signatures, field records, rates and totals, and approved-item counts. Hold package send (here, or Hold sending on screens 2 and 11) blocks approval on Payment instructions (2) and Carrier package (11). New job checks the plan status and the acting member." notYet="Create job opens a blank claim in this session: no photos, no rooms, and no inventory. The seeded Jordan Ellery claim stays on the Demo job. Job records live in this browser and this server process; they are not a hosted database." />
       <Kpis items={[
         { label: "Approved items", value: exp?.approvedCount ?? "…" },
         { label: "Company total", value: totals ? usd(totals.company.totalCents) : "…" },
@@ -69,16 +73,39 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
         <Card title="Rooms">
           <p className="small">In scope: {claim.schedule.rooms_in_scope.join(", ")}</p>
           <p className="small muted">Excluded: {claim.schedule.rooms_excluded.join(", ") || "none"}</p>
-          <button type="button" className="btn btn-sm" onClick={() => go("hackathon:Run")}>Start capture</button>
+          <button type="button" className="btn btn-sm" onClick={() => go(isDemo ? "hackathon:Run" : "hackathon:Job")}>{isDemo ? "Open recorded capture" : "Start capture"}</button>
         </Card>
         <Card title="New job">
           <Text label="Job name" value={jobName} onChange={setJobName} placeholder="Fairhaven contents (MOCK)" />
           <Errors list={jobErr} />
           <button type="button" className="btn btn-sm btn-primary" onClick={() => {
-            try { setJobs(createJob(jobs, jobName, access, nowCentral())); setJobName(""); setJobErr([]); } catch (e) { setJobErr([(e as Error).message]); }
+            try {
+              const next = createJob(jobs, jobName, access, nowCentral());
+              const rec = next[next.length - 1];
+              setJobs(next);
+              void post("/api/jobs", { id: rec.id, name: rec.name, createdBy: rec.createdBy }).then((server: { id?: string }) => {
+                setActiveJob(server.id ?? rec.id);
+              });
+              setActiveJob(rec.id);
+              setJobName("");
+              setJobErr([]);
+            } catch (e) { setJobErr([(e as Error).message]); }
           }}>Create job</button>
-          {jobs.length > 0 && <ul className="launch-log">{jobs.map((j) => <li key={j.id}>{j.name} · {j.createdAt} · {j.createdBy}</li>)}</ul>}
-          {jobs.length > 0 && <Ok>Saved. A failed payment would block new jobs but never exporting these.</Ok>}
+          <ul className="launch-log">
+            <li>
+              <button type="button" className="launch-link" onClick={() => setActiveJob(DEMO_JOB_ID)}>
+                Demo job (MOCK){isDemo ? " · open now" : ""}
+              </button>
+            </li>
+            {jobs.map((j) => (
+              <li key={j.id}>
+                <button type="button" className="launch-link" onClick={() => setActiveJob(j.id)}>
+                  {j.name} · {j.createdAt} · {j.createdBy}{activeJob === j.id ? " · open now" : ""}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {jobs.length > 0 && <Ok>This job is open as a blank claim in this session. A failed payment would block new jobs but never exporting these.</Ok>}
         </Card>
         <Card title="Portals and packages">
           <div className="launch-actions">

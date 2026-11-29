@@ -1,0 +1,188 @@
+// In-memory jobs for this process. The seeded "demo" job keeps the recorded fixtures.
+// Any other job id is a blank claim: no photos, no inventory, exterior not complete.
+export const DEMO_JOB_ID = "demo";
+
+export interface PackOutJob {
+  id: string;
+  name: string;
+  kind: "demo" | "blank";
+  createdAt: string;
+  createdBy: string;
+}
+
+const jobs = new Map<string, PackOutJob>();
+
+function nowIso(): string {
+  return new Date().toISOString();
+}
+
+export function isDemoJob(id: string | null | undefined): boolean {
+  return !id || id === DEMO_JOB_ID;
+}
+
+export function jobIdFrom(headers: Record<string, string | string[] | undefined>, query: URLSearchParams): string {
+  const raw = headers["x-packout-job"] ?? headers["X-PackOut-Job"];
+  const header = Array.isArray(raw) ? raw[0] : raw;
+  const id = (header || query.get("job") || DEMO_JOB_ID).trim();
+  return id || DEMO_JOB_ID;
+}
+
+export function createJobRecord(input: { id?: string; name?: string; createdBy?: string }): PackOutJob {
+  const name = String(input.name ?? "").trim();
+  if (!name) throw new Error("Name the job.");
+  const id = String(input.id ?? `job-${cryptoRandom()}`).trim().toLowerCase();
+  if (!/^[a-z0-9-]{1,60}$/.test(id) || id === DEMO_JOB_ID) throw new Error("Job id must be a short slug, and cannot be the demo job.");
+  const rec: PackOutJob = {
+    id,
+    name: name.slice(0, 120),
+    kind: "blank",
+    createdAt: nowIso(),
+    createdBy: String(input.createdBy ?? "").trim().toLowerCase(),
+  };
+  jobs.set(id, rec);
+  return rec;
+}
+
+export function getJob(id: string): PackOutJob {
+  if (isDemoJob(id)) return { id: DEMO_JOB_ID, name: "Demo job (MOCK)", kind: "demo", createdAt: "demo", createdBy: "demo" };
+  const existing = jobs.get(id);
+  if (existing) return existing;
+  // Unknown ids still open as a blank job so a server restart does not strand the browser's saved id.
+  if (!/^[a-z0-9-]{1,60}$/.test(id)) throw new Error("Unknown job.");
+  const rec: PackOutJob = { id, name: "New job (MOCK)", kind: "blank", createdAt: nowIso(), createdBy: "" };
+  jobs.set(id, rec);
+  return rec;
+}
+
+function cryptoRandom(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+export function blankJobPayload(job: PackOutJob) {
+  return {
+    mock: true,
+    label: "Blank job — no photos captured yet",
+    replay: false,
+    job: { name: job.name, rooms: [] as { name: string; photos: string[] }[] },
+  };
+}
+
+export function blankClaim(job: PackOutJob) {
+  const insured = job.name.replace(/\s*\(MOCK\)\s*$/i, "").trim() || "New job";
+  return {
+    mock: true,
+    label: "Blank job (MOCK) — fields are empty until a person fills them",
+    status_options: ["active", "on hold", "completed", "archived"],
+    job: {
+      status: "active",
+      company: "Not assigned (MOCK)",
+      project_manager: "Not assigned (MOCK)",
+      field_lead: "Not assigned (MOCK)",
+      crew: [] as string[],
+      rules_profile: "Not assigned (MOCK)",
+    },
+    customer: {
+      insured_name: `${insured} (MOCK)`,
+      phone: "",
+      email: "",
+      co_insured: "",
+      loss_address: "Not entered (MOCK)",
+      return_address: "",
+    },
+    claim: {
+      claim_number: "Not assigned (MOCK)",
+      policy_number: "Not assigned (MOCK)",
+      date_of_loss: "",
+      type_of_loss: "",
+      carrier: "Not assigned (MOCK)",
+      carrier_portal_reference: "",
+      mortgage_payee: "",
+      invoice_total_to_bill: "",
+    },
+    adjuster: { name: "Not assigned (MOCK)", email: "", phone: "" },
+    schedule: {
+      packout_start: "",
+      packback_target: "",
+      storage: "",
+      rooms_in_scope: [] as string[],
+      rooms_excluded: [] as string[],
+      client_instructions: [] as unknown[],
+      work_authorization_status: "not started",
+      direct_pay_status: "not started",
+      inspection_appointment: null,
+    },
+    new_fields: [] as string[],
+  };
+}
+
+export function blankOps() {
+  return {
+    mock: true,
+    label: "Blank job — capture has not started",
+    intake: {
+      channel: "none",
+      received_at: "",
+      from: "",
+      to: "",
+      subject: "",
+      raw_email: "",
+      draft: {},
+      confirmations: [] as unknown[],
+      confirmed_at: "",
+      confirmed_by: "",
+      status: "not started",
+    },
+    materials: {
+      status: "draft",
+      approved_by: "",
+      approved_at: "",
+      source: "",
+      rooms: [] as unknown[],
+      totals: { boxes: 0, wrap: 0, picture_boxes: 0, wardrobe_boxes: 0, dish_packs: 0 },
+    },
+    placards: [] as unknown[],
+    staging: [] as unknown[],
+    exterior: {
+      address_verification: {
+        status: "not_started",
+        address_confirmed: false,
+        confirmed_by: "",
+        confirmed_at: "",
+        property_type: "single_family",
+        crew_arrival_at: "",
+        gps_lat: null,
+        gps_lng: null,
+        gps_is_fictional: true,
+        discrepancy_flag: false,
+        notes: "No exterior photos yet. Capture for this job starts here.",
+      },
+      photos: [] as unknown[],
+    },
+    packout_day_match: { label: "", source: "", flags: [] as unknown[] },
+    discard_hold_cleared: false,
+    consent_packet_complete: false,
+  };
+}
+
+export function blankRun() {
+  return { mock: true, label: "Blank job — no inventory run yet", items: [] as unknown[] };
+}
+
+export function blankPack() {
+  return { mock: true, label: "Blank job — no boxes yet", boxes: [] as unknown[], padWrappedLines: [] as unknown[], reviewToken: null as string | null };
+}
+
+export function catalogFor(jobId: string) {
+  if (isDemoJob(jobId)) return { kind: "demo" as const, id: DEMO_JOB_ID };
+  const rec = getJob(jobId);
+  return {
+    kind: "blank" as const,
+    id: rec.id,
+    rec,
+    job: blankJobPayload(rec),
+    claim: blankClaim(rec),
+    ops: blankOps(),
+    run: blankRun(),
+    pack: blankPack(),
+  };
+}
