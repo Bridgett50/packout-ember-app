@@ -25,7 +25,7 @@ test("date helpers reject impossible dates and count calendar days across months
 
 test("carrier answers prefill from job state and staff edits are attributed", () => {
   const a = prefillCarrierAnswers({ jobStatus: "active", storageLocation: "Vault 12, Example Storage (MOCK)", xlsxTemplateVerified: false });
-  assert.match(a[0].answer, /not been verified/);
+  assert.match(a[0].answer, /has not been tested/);
   assert.match(a[1].answer, /Not yet/);
   assert.match(a[2].answer, /Vault 12/);
   assert.match(prefillCarrierAnswers({ jobStatus: "active", storageLocation: null, xlsxTemplateVerified: true })[2].answer, /No storage entry/);
@@ -123,4 +123,11 @@ test("preservation has no trash-out button; campus keeps lists separate with a r
   assert.deepEqual(govErrors({ roleEnforcement: true, retentionScheduleName: "City records schedule", federalRecords: false, naraReference: "", notes: "" }), []);
   assert.match(govErrors({ roleEnforcement: true, retentionScheduleName: "X", federalRecords: true, naraReference: "", notes: "" })[0], /NARA/);
   assert.match(govErrors({ roleEnforcement: true, retentionScheduleName: "X", federalRecords: false, naraReference: "", notes: "We are FedRAMP ready" })[0], /makes none/);
+});
+
+test("B6 follow-up: the Xactimate FAQ answer says PackOut's own columns and no tested import", () => {
+  const a = prefillCarrierAnswers({ jobStatus: "active", storageLocation: null, xlsxTemplateVerified: false }).find((x) => x.id === "xactimate")!;
+  assert.match(a.answer, /PackOut's own columns/);
+  assert.match(a.answer, /A live import has not been tested/);
+  assert.doesNotMatch(a.answer, /built for import/);
 });
