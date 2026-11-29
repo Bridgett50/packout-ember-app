@@ -9,7 +9,7 @@ const notes = [];
 for (const f of repoFiles().filter((f) => /^(server|web\/src)\/.*\.(ts|tsx)$/.test(f))) {
   read(f).split("\n").forEach((line, i) => {
     if (/^\s*(\/\/|\*|\{?\/\*)/.test(line)) return; // comments may name the rule
-    if (/approve[-_ ]?(all|confident)/i.test(line)) problems.push(`${f}:${i + 1}: bulk approval route or button (R9)`);
+    if (/approve[-_ ]?(all|confident|listed)/i.test(line)) problems.push(`${f}:${i + 1}: bulk approval route or button (R9)`);
   });
 }
 if (!/resolveStatic\(/.test(read("server/server.ts"))) problems.push("server/server.ts does not serve files through resolveStatic (R15)");
@@ -36,7 +36,7 @@ const expect = (label, r, status) => { if (r.status !== status) problems.push(`$
 
 expect("POST without Content-Type: application/json", handle("POST", `/api/review/${run.items[0].id}/approve`, "{}"), 415);
 expect("POST approve without a review token", handle("POST", `/api/review/${run.items[0].id}/approve`, "{}", JSON_HDR), 403);
-expect("POST approve-listed without a review token", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [run.items[0].id] }), JSON_HDR), 403);
+expect("POST /api/review/approve-listed (bulk route must not exist)", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [run.items[0].id] }), JSON_HDR), 404);
 expect("POST /api/review/approve-confident (bulk route must not exist)", handle("POST", "/api/review/approve-confident", "{}", JSON_HDR), 404);
 if (box) expect("POST box approve without a review token", handle("POST", `/api/pack/box/${box.box_id}/approve`, "{}", JSON_HDR), 403);
 else problems.push("data/fixtures/pack.json has no boxes to approve (R9)");
@@ -51,11 +51,7 @@ expect("POST approve after GET /api/review but before shown-ack", handle("POST",
 if (box) expect("POST box approve with token before Pack listed it", handle("POST", `/api/pack/box/${box.box_id}/approve`, JSON.stringify({ reviewToken }), sessHdr), 409);
 expect("POST /api/export/confirm with token but no approved lines", handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken }), sessHdr), 409);
 
-const needs = run.items.find((i) => i.needs_review);
-if (needs) {
-  handle("POST", "/api/review/shown", JSON.stringify({ id: needs.id, reviewToken }), sessHdr);
-  expect("POST approve-listed with a line that needs a closer look", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [needs.id], reviewToken }), sessHdr), 409);
-}
-notes.push("approval probes: 415 non-JSON POST, missing review token (403), shown-ack required, bulk route, unlisted box, unconfirmed export, needs-a-closer-look line");
+expect("POST /api/review/approve-listed with a session still 404", handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [run.items[0].id], reviewToken }), sessHdr), 404);
+notes.push("approval probes: 415 non-JSON POST, missing review token (403), shown-ack required, no bulk route, unlisted box, unconfirmed export");
 
 report("check-server (R9 approvals, R15 static confinement)", problems, notes);

@@ -262,13 +262,6 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         review!.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
         return json(200, { id: m[1], status: review!.status(m[1]) });
       }
-      if (path === "/api/review/approve-listed" && method === "POST") {
-        const tokErr = checkReviewToken();
-        if (tokErr) return tokErr;
-        const ids = parsedBody.ids;
-        if (!Array.isArray(ids)) return json(400, { error: "Body must be JSON: {\"ids\": [...], \"reviewToken\": \"...\"}" });
-        return json(200, { approved: review!.approveListed(ids, fixture("run").items) });
-      }
       if (path === "/api/review/product-match" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;

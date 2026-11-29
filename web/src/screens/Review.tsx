@@ -371,9 +371,6 @@ export default function Review() {
 
   const closer = visible.filter((i: any) => i.needs_review);
   const confident = visible.filter((i: any) => !i.needs_review);
-  const confidentDrafts = items.filter((i: any) => !i.needs_review && i.status === "draft");
-  const allConfidentAcked = confidentDrafts.every((i: any) => ackedIds.has(i.id));
-
   return (
     <section className="group-section">
       <div className="page-head">
@@ -521,7 +518,7 @@ export default function Review() {
             <div className="group-section">
               <div className="group-head">
                 <h2 className="group-title">Confident lines ({confident.length})</h2>
-                <span className="muted" style={{ fontSize: 13 }}>Approve individually or confirm the listed confident lines together</span>
+                <span className="muted" style={{ fontSize: 13 }}>Approve each confident line on its own</span>
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {confident.map((i: any) => (
@@ -533,32 +530,6 @@ export default function Review() {
         </>
       )}
 
-      {confidentDrafts.length > 0 && (
-        <div className="bulk-bar">
-          <div>
-            <strong>{confidentDrafts.length} confident draft lines remaining</strong>
-            <div className="muted" style={{ fontSize: 13 }}>
-              {allConfidentAcked
-                ? "All listed confident lines have been rendered and are ready for batch approval."
-                : "Scroll or wait a moment for all listed lines to register as shown."}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!allConfidentAcked}
-            onClick={() => post("/api/review/approve-listed", { ids: confidentDrafts.map((i: any) => i.id), reviewToken: token }).then((res) => {
-              if (Array.isArray(res?.approved)) {
-                const done = new Set(res.approved);
-                setItems((prev) => prev ? prev.map((i) => done.has(i.id) ? { ...i, status: "approved" } : i) : prev);
-              }
-            })}
-          >
-            <IconCheck size={16} />
-            Approve {confidentDrafts.length} confident lines listed above
-          </button>
-        </div>
-      )}
     </section>
   );
 }
