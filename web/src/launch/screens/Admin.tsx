@@ -7,7 +7,7 @@ import { useTenantProfile, todayCT } from "../job.ts";
 import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, nowCentral } from "../store.ts";
 import {
   DEFAULT_SUPPORT,
-  EXPORT_WINDOW_DAYS, LEAVING_BUNDLE, LEGAL_DOCS, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
+  EXPORT_WINDOW_DAYS, LEAVING_ALSO_DOWNLOAD, LEAVING_EXPORT_LABEL, LEGAL_DOCS, leavingExport, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
   releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
   type Cancellation, type Hold, type Member, type PayStatus, type Role, type SupportInfo, type Tenant,
 } from "../logic/admin.ts";
@@ -186,21 +186,20 @@ export function LeavingScreen() {
   const block = canDeleteAccount(c, today, holds);
   return (
     <Page id={39} title="Cancellation and export" desc={`At least ${EXPORT_WINDOW_DAYS} days to export everything after cancelling. Records under legal hold are never deleted.`} gate="Company admin">
-      <Honest works="Export window countdown, a full export of this company's saved data, and a deletion gate that honors the window and legal holds." />
+      <Honest works="Export window countdown, one JSON file of this company's saved launch-screen form data, and a deletion gate that honors the window and legal holds." notYet="A single bundle of every file (spreadsheets, PDFs, photos) is not built; download those from the screens listed below." />
       <Kpis items={[{ label: "Export window", value: c ? `${exportDaysLeft(c, today)} days left` : "Not started" }, { label: "Window ends", value: c?.windowEnds ?? "—" }, { label: "Jobs on hold", value: holds.filter((h) => h.onHold).length }]} />
-      <Card title="What the export includes"><ul className="launch-list">{LEAVING_BUNDLE.map((b) => <li key={b}>{b}</li>)}</ul></Card>
+      <Card title="What you should also download from Export and the signing screens"><ul className="launch-list">{LEAVING_ALSO_DOWNLOAD.map((b) => <li key={b}>{b}</li>)}</ul></Card>
       <div className="launch-actions">
         <button type="button" className="btn btn-primary" onClick={() => {
           if (!c) setC(startCancellation(today));
-          const prefix = `packout.launch.${activeTenant()}.`;
-          const dump: Record<string, unknown> = {};
-          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(prefix)) dump[k.slice(prefix.length)] = JSON.parse(localStorage.getItem(k)!); }
-          download(`packout-export-${activeTenant()}-${today}.json`, JSON.stringify({ exported_at: nowCentral(), company: activeTenant(), data: dump }, null, 2), "application/json");
-        }}>Start export</button>
+          const entries: [string, string][] = [];
+          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; entries.push([k, localStorage.getItem(k) ?? ""]); }
+          download(`packout-export-${activeTenant()}.json`, JSON.stringify(leavingExport(entries, activeTenant(), nowCentral()), null, 2), "application/json");
+        }}>{LEAVING_EXPORT_LABEL}</button>
         <button type="button" className="btn btn-danger-soft" onClick={() => setMsg(block ?? "Deletion would be allowed now. Contact support to complete it; PackOut never deletes automatically.")}>Request deletion</button>
       </div>
       {msg && <p className="launch-note">{msg}</p>}
-      <p className="small muted">Server-side exports (inventory CSV, workbooks, photo ZIP) stay available on the Export screen during the window.</p>
+      <p className="small muted">The inventory CSV, contents workbook, and Product Links report stay available on the Export screen during the window.</p>
     </Page>
   );
 }
