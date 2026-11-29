@@ -66,3 +66,17 @@ test("every launch screen file shows an honest works-now / not-connected label",
     assert.match(readFileSync(new URL(f, dir), "utf8"), /<Honest/, `${f} has no Honest label`);
   }
 });
+
+test("B2/B3: no doc calls the merged 41-screen app a draft, and the app never says no live Muse Ember call was made", () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  for (const f of ["README.md", "docs/launch-screens.md", "docs/full-product-demo-notes.md"]) {
+    const text = read(f);
+    assert.doesNotMatch(text, /draft until/i, f);
+    assert.doesNotMatch(text, /branch `full-product`/i, f);
+  }
+  assert.match(read("README.md"), /41 App Map screens are on `main`/);
+  const app = read("web/src/App.tsx");
+  assert.doesNotMatch(app, /no live Muse Ember call/i);
+  assert.match(app, /fictional sample data/);
+  assert.match(app, /replay of recorded Muse Ember calls/);
+});

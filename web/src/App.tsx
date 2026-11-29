@@ -147,7 +147,7 @@ function Workspace() {
               <span>PackOut</span>
             </span>
             <span className="job-heading">{jobTitle}</span>
-            <span className="sample-badge" title="Fixture preview data; no live Muse Ember call has been made yet">
+            <span className="sample-badge" title="The claim on screen is fictional sample data. The Trace screen is a replay of recorded Muse Ember calls.">
               <span className="sample-dot" />
               Sample data
             </span>
