@@ -1,5 +1,8 @@
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
+import { displayBoxLabel, displayLineLabel } from "../labels.ts";
+import { useAccess } from "../launch/access.ts";
+import { actionBlock } from "../launch/logic/access.ts";
 import { IconBox, IconCheck, IconTag, IconPin } from "../components/Icons.tsx";
 import { clean, fmtDateTime } from "../claim.ts";
 import { placardDataUrl, type OpsData, type PackbackBoxView } from "../ops.ts";
@@ -26,6 +29,8 @@ const PACKBACK_ORDER = ["at_storage", "in_cleaning", "ready_for_packback", "load
 export default function Pack() {
   const { data, reload } = useData("/api/pack");
   const { data: ops } = useData<OpsData>("/api/ops");
+  const access = useAccess();
+  const approveBlock = actionBlock(access, "approve_items");
   if (!data) {
     return (
       <section className="skeleton-stack" aria-label="Loading pack boxes">
@@ -139,9 +144,9 @@ export default function Pack() {
                 <div>
                   <div className="item-title-line">
                     <IconBox size={18} />
-                    <h2 className="room-name">Box {b.box_id}</h2>
+                    <h2 className="room-name">Box {displayBoxLabel(b.box_id)}</h2>
                   </div>
-                  <p className="room-sub">Size: {b.size}{b.fragile ? " · Fragile handling" : ""}</p>
+                  <p className="room-sub">Size: {b.size}{b.fragile ? " · Fragile handling" : ""} · <span className="mono muted">{b.box_id}</span></p>
                 </div>
                 <span className={`badge ${approved ? "badge-success" : "badge-neutral"}`}>{b.status}</span>
               </div>
@@ -151,7 +156,7 @@ export default function Pack() {
                   <li key={l.id} className="box-line">
                     <span>
                       <strong>{l.category}</strong> · {String(l.description ?? "").replace(/^MOCK draft:\s*/i, "")}{" "}
-                      <span className="mono muted small">pack {l.source_id} · Review {l.id}</span>
+                      <span className="mono muted small">pack {l.source_id} · Review {displayLineLabel(l.id)}</span>
                     </span>
                     <span className={`badge ${l.status === "approved" ? "badge-success" : l.status === "rejected" ? "badge-danger" : "badge-warn"}`}>
                       {l.status}
@@ -163,12 +168,12 @@ export default function Pack() {
               {!approved && (
                 <button
                   type="button"
-                  className={`btn ${ready ? "btn-primary" : ""}`}
-                  disabled={!ready}
+                  className={`btn ${ready && !approveBlock ? "btn-primary" : ""}`}
+                  disabled={!ready || Boolean(approveBlock)}
                   onClick={() => post(`/api/pack/box/${b.box_id}/approve`, { reviewToken: data.reviewToken }).then(reload)}
                 >
                   <IconCheck size={16} />
-                  {ready ? `Approve box ${b.box_id}` : "Approve every item in this box on Review first"}
+                  {approveBlock ? approveBlock : ready ? `Approve box ${displayBoxLabel(b.box_id)}` : "Approve every item in this box on Review first"}
                 </button>
               )}
             </div>

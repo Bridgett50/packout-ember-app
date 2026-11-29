@@ -28,14 +28,21 @@ export function packageSendBlock(ctx: AccessContext): string | null {
 
 export interface JobRecord { id: string; name: string; createdAt: string; createdBy: string }
 
+export function jobNameSaved(name: string): { name: string; shortened: boolean } {
+  const trimmed = name.trim();
+  if (trimmed.length <= 120) return { name: trimmed, shortened: false };
+  return { name: trimmed.slice(0, 120), shortened: true };
+}
+
 /** New jobs need an active plan and a member allowed to create jobs. Existing jobs can always be exported. */
 export function createJob(jobs: JobRecord[], name: string, ctx: AccessContext, at: string, id = `job-${jobs.length + 1}`): JobRecord[] {
   const pay = canCreateJob(ctx.payStatus);
   if (!pay.ok) throw new Error(pay.reason);
   const block = actionBlock(ctx, "create_jobs");
   if (block) throw new Error(block);
-  if (!name.trim()) throw new Error("Name the job.");
-  return [...jobs, { id, name: name.trim().slice(0, 120), createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
+  const saved = jobNameSaved(name);
+  if (!saved.name) throw new Error("Name the job.");
+  return [...jobs, { id, name: saved.name, createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
 }
 
 /** The approve buttons on screens 2 and 11 only log an approval; the app never sends the email. */

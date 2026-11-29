@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
+import { useAccess } from "../launch/access.ts";
+import { actionBlock } from "../launch/logic/access.ts";
 import { IconCheck, IconDownload, IconShield } from "../components/Icons.tsx";
 import { type ExportViewLine } from "../ops.ts";
 
@@ -8,6 +10,8 @@ export default function Export() {
   const { data, reload } = useData("/api/export");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [audience, setAudience] = useState<"carrier" | "insured">("carrier");
+  const access = useAccess();
+  const exportBlock = actionBlock(access, "approve_items");
 
   if (!data) {
     return (
@@ -110,15 +114,18 @@ export default function Export() {
         </div>
 
         {!data.exportConfirmed ? (
+          <>
+          {exportBlock && <p className="page-desc" role="status">{exportBlock} Confirm export is limited to roles that can approve items.</p>}
           <button
             type="button"
             className="btn btn-primary"
-            disabled={!canConfirm}
+            disabled={!canConfirm || Boolean(exportBlock)}
             onClick={() => setConfirmOpen(true)}
           >
             <IconCheck size={16} />
-            {canConfirm ? "Confirm export" : "Approve a line on Review first"}
+            {exportBlock ? exportBlock : canConfirm ? "Confirm export" : "Approve a line on Review first"}
           </button>
+          </>
         ) : (
           <div className="item-actions">
             <a className="btn btn-primary" href="/api/export.csv" download="packout-ember-export.csv">

@@ -1593,3 +1593,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .portal-items img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .portal-items figcaption { padding: 8px 10px; font-size: 12px; color: var(--ink-secondary); }
 .launch-page .mono, .portal-page .mono { overflow-wrap: anywhere; word-break: break-all; }
+
+
+/* GTM-12: keep the MOCK badge and claim header inside a 375px phone width. */
+.acting-as { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; min-width: 0; }
+.acting-as-label { font-size: 11px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+@media (max-width: 400px) {
+  .claim-header, .claim-header-main, .item-title-line { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+  .mock-tag, .badge, .badge-wrap { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+  .item-row { overflow: hidden; }
+}

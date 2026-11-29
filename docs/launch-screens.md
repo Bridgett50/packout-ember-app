@@ -29,7 +29,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **5 · Outside inspection.** Done when: every elevation/access photo is present (with time and SHA-256 fingerprint), weather and access are recorded, and the pre-existing damage question is answered before the step can finish. Tests: `tests/launch-field.test.ts`.
 
-**8 · Storage since date of loss.** Done when: the custody log starts on the date of loss and refuses backdating, future dates, and anything after disposal; each entry records the handoff and storage method. Tests: `tests/launch-field.test.ts`.
+**8 · Storage since date of loss.** Done when: the custody log starts on the date of loss and refuses backdating, future dates, and anything after disposal; Add entry refuses a date before the date of loss instead of appending it first. Tests: `tests/launch-field.test.ts`, `tests/gtm-rest.test.ts`.
 
 **10 · Crew proof of purchase.** Done when: a receipt cannot be saved without a photo, vendor, date, amount, and what it is for; future dates and nonsense amounts are refused; the running total adds up in cents. Tests: `tests/launch-field.test.ts`.
 
@@ -39,7 +39,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **9 · Scope-change log.** Done when: every change needs a category and reason, each change gets its own e-signed change order, and an unsigned change blocks billing. Tests: `tests/launch-field.test.ts`, `tests/launch-esign.test.ts`.
 
-**24 · Project home.** Done when: it shows a live summary (approved items, totals, signatures, links) read from the other screens for the active company. Also served by the hackathon Customer & Claim screen.
+**24 · Project home.** Done when: it shows a live summary (approved items, totals, signatures, links) read from the other screens for the active company. Create job opens a blank claim in this session (no photos or inventory); Start capture on that job goes to Job. The seeded Jordan Ellery claim stays on the Demo job. A name longer than 120 characters is shortened and the shortening is shown. Also served by the hackathon Customer & Claim screen. Tests: `tests/jobs-blank.test.ts`, `tests/gtm-rest.test.ts`.
 
 ### Pack-back
 
@@ -61,7 +61,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **3 · Carrier questions.** Done when: answers are pre-filled from the job's state and every staff edit records who and when. Tests: `tests/launch-packages.test.ts`.
 
-**11 · Carrier or program package.** Done when: the package lists what is ready and what is missing (signed authorizations, invoice, spreadsheet, photos), and files are planned into emails that each stay under the size limit (counting attachment encoding), using few emails and never attaching an oversize file. Tests: `tests/launch-packages.test.ts`.
+**11 · Carrier or program package.** Done when: the package lists what is ready and what is missing (signed authorizations, invoice, spreadsheet, photos), Check readiness states those missing reasons on the screen, and files are planned into emails that each stay under the size limit (counting attachment encoding), using few emails and never attaching an oversize file. Tests: `tests/launch-packages.test.ts`, `tests/gtm-rest.test.ts`.
 
 **12 · Proof of Loss exhibits.** Done when: dates are checked (never before the request; never marked submitted without the insured's own signature date) and the exhibit list is generated. PackOut does not file or sign it. Tests: `tests/launch-packages.test.ts`.
 
@@ -77,11 +77,11 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 ### Company admin
 
-**30 · Tenant signup.** Done when: a company needs a business-domain email, a confirmed mailbox, valid states, and acceptance of every legal document at its current version; duplicate companies are refused; each company gets its own storage. Tests: `tests/launch-admin.test.ts`. Not connected: emailed confirmation code, hosted database.
+**30 · Tenant signup.** Done when: a company needs a business-domain email, a confirmed mailbox, valid states, and acceptance of every legal document at its current version; duplicate companies are refused; each company gets its own storage; the signup email is stored as that company's Owner; the new company becomes the active company. Tests: `tests/launch-admin.test.ts`, `tests/gtm-rest.test.ts`. Not connected: emailed confirmation code, hosted database.
 
 **31 · Subscription and billing.** Done when: a failed payment blocks new jobs but never blocks exporting existing jobs. Tests: `tests/launch-admin.test.ts`. Not connected: live card billing.
 
-**32 · Users and roles.** Done when: only Owners/Admins manage users, only an Owner adds or removes an Owner, the last Owner cannot be removed, and removal takes effect at once. Tests: `tests/launch-admin.test.ts`. Not connected: hosted sign-in ("Acting as" stands in).
+**32 · Users and roles.** Done when: only Owners/Admins manage users, only an Owner adds or removes an Owner, the last Owner cannot be removed, and removal takes effect at once. Acting as is also in the sidebar so a person can switch member without leaving the current screen. Review, Pack, and Export refuse Crew approvals when role checks are on; the server reads the browser-sent acting role until hosted sign-in is connected. Tests: `tests/launch-admin.test.ts`, `tests/gtm-rest.test.ts`. Not connected: hosted sign-in.
 
 **36 · Sender setup.** Done when: a live DNS lookup reports SPF, DKIM (at your selector), and DMARC for your domain; free-mail domains are refused. Tests: `tests/launch-billing.test.ts` (fake DNS answers, timeout). Not connected: mailbox ownership code.
 
@@ -93,7 +93,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 ### Program modules
 
-**26 · FEMA IHP personal-property file, 41 · SBA loan support, 27 · Investor personal-property log, 28 · College tenant mode, 29 · Government tenant mode.** Done when: FEMA and SBA files check number formats, show the appeal window, stamp pages, and never apply for anyone; the preservation log has no trash-out button and needs a named profile (Freddie Mac 1013 is listed but disabled); campus mode keeps separate lists and requires the institution's own rule reference; government mode refuses certification claims. Tests: `tests/launch-packages.test.ts`.
+**26 · FEMA IHP personal-property file, 41 · SBA loan support, 27 · Investor personal-property log, 28 · College tenant mode, 29 · Government tenant mode.** Done when: FEMA and SBA files check number formats, show the appeal window, stamp pages, and never apply for anyone; the preservation log has no trash-out button and needs a named profile (Freddie Mac 1013 is listed but disabled); campus mode keeps separate lists, requires the institution's own rule reference, and Save mode stores a timestamp with that company's record; government mode refuses certification claims. Tests: `tests/launch-packages.test.ts`.
 
 ### Already in the hackathon screens
 

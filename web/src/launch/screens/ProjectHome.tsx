@@ -7,7 +7,7 @@ import { Card, Errors, Honest, Kpis, Ok, Page, Status, Text } from "../kit.tsx";
 import { useJob } from "../job.ts";
 import { useLaunch, nowCentral } from "../store.ts";
 import { useAccess } from "../access.ts";
-import { createJob, type JobRecord } from "../logic/access.ts";
+import { createJob, jobNameSaved, type JobRecord } from "../logic/access.ts";
 import type { SignState } from "../logic/esign.ts";
 import type { Receipt, ScopeChange, DiscardLine, CustodyEntry, MoldFlag } from "../logic/field.ts";
 import { bothTotals, type Attachment, type RateCard, type RulesProfile, type Usage, DEMO_PROFILES, DEMO_RATE_CARD } from "../logic/billing.ts";
@@ -34,6 +34,7 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
   const [jobs, setJobs] = useLaunch<JobRecord[]>("jobs", []);
   const [jobName, setJobName] = useState("");
   const [jobErr, setJobErr] = useState<string[]>([]);
+  const [jobNotice, setJobNotice] = useState("");
   const access = useAccess();
   const activeJob = useActiveJob();
   const isDemo = activeJob === DEMO_JOB_ID;
@@ -77,12 +78,14 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
         </Card>
         <Card title="New job">
           <Text label="Job name" value={jobName} onChange={setJobName} placeholder="Fairhaven contents (MOCK)" />
-          <Errors list={jobErr} />
+          <Errors list={jobErr} />{jobNotice ? <Ok>{jobNotice}</Ok> : null}
           <button type="button" className="btn btn-sm btn-primary" onClick={() => {
             try {
+              const saved = jobNameSaved(jobName);
               const next = createJob(jobs, jobName, access, nowCentral());
               const rec = next[next.length - 1];
               setJobs(next);
+              setJobNotice(saved.shortened ? "The name was shortened to 120 characters." : "");
               void post("/api/jobs", { id: rec.id, name: rec.name, createdBy: rec.createdBy }).then((server: { id?: string }) => {
                 setActiveJob(server.id ?? rec.id);
               });

@@ -2,6 +2,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
 import { post, postQuiet } from "../api.ts";
 import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
+import { displayLineLabel } from "../labels.ts";
+import { useAccess } from "../launch/access.ts";
+import { actionBlock } from "../launch/logic/access.ts";
 import { clean, fmtDateTime } from "../claim.ts";
 import { type OpsData, type PackoutDayFlagView } from "../ops.ts";
 import MockSignaturePad from "../components/MockSignaturePad.tsx";
@@ -18,7 +21,7 @@ function cleanCondition(s: string) {
 // R9: every line is rendered and acked on screen before it can be approved. There is no "approve all".
 // The list and review token are loaded once; approve/reject updates local state and does not reload
 // /api/review (which would be chatty and, before token stability, could 403/409 on a fast second click).
-function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch }: {
+function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch, canApprove, lookupOff }: {
   item: any;
   reviewToken: string;
   acked: boolean;
@@ -26,6 +29,8 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
   onAct: (id: string, action: "approve" | "reject") => void;
   onSaveEdit: (id: string, patch: Record<string, unknown>) => void;
   onProductMatch: (id: string, body: Record<string, unknown>) => void;
+  canApprove: boolean;
+  lookupOff: boolean;
 }) {
   const sent = useRef(false);
   const [editing, setEditing] = useState(false);
@@ -78,6 +83,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
       <div className="item-main">
         <div className="item-title-line">
           <span className="item-name">{cleanTitle(item.description)}</span>
+          <span className="mono muted small">{displayLineLabel(item.id)}</span>
           <span className={`badge ${pct >= 80 ? "badge-teal" : "badge-warn"}`}>{pct}% conf</span>
           {item.high_value && <span className="badge badge-warn">High value</span>}
           {item.edited && <span className="badge badge-teal">Edited</span>}
@@ -154,6 +160,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
             <button type="button" className="btn btn-sm" disabled={!acked} onClick={() => onProductMatch(item.id, { action: "lookup" })}>
               Look up store match
             </button>
+            {lookupOff && <p className="product-match-note" data-testid="lookup-off">Store lookup is off in this session. Add a link yourself, or run with lookup enabled.</p>}
             <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked || match.status === "unmatched"} onClick={() => onProductMatch(item.id, { action: "reject" })}>
               <IconClose size={14} />
               Reject and look up again
@@ -169,11 +176,11 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               <IconEdit size={14} />
               {editing ? "Close" : "Edit"}
             </button>
-            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked} onClick={() => onAct(item.id, "reject")}>
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked || !canApprove} onClick={() => onAct(item.id, "reject")}>
               <IconClose size={14} />
               Reject
             </button>
-            <button type="button" className="btn btn-sm btn-primary" disabled={!acked} onClick={() => onAct(item.id, "approve")}>
+            <button type="button" className="btn btn-sm btn-primary" disabled={!acked || !canApprove} onClick={() => onAct(item.id, "approve")}>
               <IconCheck size={14} />
               Approve
             </button>
@@ -297,6 +304,11 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
 export default function Review() {
   const { data } = useData("/api/review");
   const { data: ops } = useData<OpsData>("/api/ops");
+  const { data: status } = useData("/api/status");
+  const access = useAccess();
+  const approveBlock = actionBlock(access, "approve_items");
+  const canApprove = !approveBlock;
+  const lookupOff = status ? status.productLookup === false : false;
   const [token, setToken] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
@@ -380,6 +392,7 @@ export default function Review() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Review drafts</h1>
+          {approveBlock ? <p className="page-desc" role="status">{approveBlock} Crew cannot approve items on Review.</p> : null}
           <p className="page-desc">
             Human approval still unlocks each inventory draft. The packout-day check shows inspection stills beside later stills; a person has to accept or reject each flag. Ember's own recorded flag is labeled as Ember's result. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
           </p>
@@ -512,7 +525,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {closer.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} canApprove={canApprove} lookupOff={lookupOff} />
                 ))}
               </ul>
             </div>
@@ -526,7 +539,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {confident.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} canApprove={canApprove} lookupOff={lookupOff} />
                 ))}
               </ul>
             </div>

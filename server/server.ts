@@ -26,6 +26,7 @@ import { assembleOpsPayload } from "./ops-payload.ts";
 import {
   catalogFor, createJobRecord, isDemoJob, jobIdFrom,
 } from "./jobs.ts";
+import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -205,6 +206,13 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       }
     }
 
+    const role = headerValue(headers, "x-packout-role");
+    const rbacOn = headerValue(headers, "x-packout-rbac").toLowerCase() !== "false";
+    if (role && rbacOn) {
+      const perm = requiredPerm(path, method);
+      if (perm && !roleAllows(role, perm)) return json(403, { error: roleDeniedMessage(role, perm) });
+    }
+
     if (path === "/api/jobs" && method === "POST") {
       try {
         const rec = createJobRecord({
@@ -323,6 +331,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (path === "/api/review/product-lookup" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
+        if (!liveProductLookupEnabled()) {
+          return json(409, { error: "Store lookup is off in this session. Add a link yourself, or run with lookup enabled." });
+        }
         if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
         const item = runFx().items.find((i: any) => i.id === parsedBody.id);
         const product_match = review!.decideProductMatch(item, "lookup");

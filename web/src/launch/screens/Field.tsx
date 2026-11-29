@@ -6,7 +6,7 @@ import { useJob, todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid } from "../store.ts";
 import {
   AUTHORIZER_ROLES, CUSTODY_KINDS, CUSTODY_LABEL, EXTERIOR_SLOTS, MOLD_WORDING, canSendMold, decideMold, exteriorReady, proposeErrors, transition,
-  validateCustodyLog, validateReceipt, type CustodyEntry, type DiscardLine, type DiscardStatus, type ExteriorInspection, type MoldFlag, type Receipt,
+  addCustodyEntry, validateCustodyLog, validateReceipt, type CustodyEntry, type DiscardLine, type DiscardStatus, type ExteriorInspection, type MoldFlag, type Receipt,
 } from "../logic/field.ts";
 import { checkInk } from "../logic/esign.ts";
 import { usd, toCents } from "../logic/money.ts";
@@ -85,6 +85,7 @@ export function CustodyScreen() {
   const [entries, setEntries] = useLaunch<CustodyEntry[]>("custody-dol", []);
   const blank: CustodyEntry = { id: "", date: "", kind: "at_property", location: "", method: "", by: "", condition: "", handoffPhoto: null, notes: "" };
   const [e, setE] = useState<CustodyEntry>(blank);
+  const [addErr, setAddErr] = useState<string[]>([]);
   const errs = validateCustodyLog(dol, entries, todayCT());
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
   return (
@@ -102,9 +103,9 @@ export function CustodyScreen() {
         </div>
         {e.kind === "prior_vendor" && <PhotoPick label="Signed handoff photo" photo={e.handoffPhoto} onPick={(p) => setE({ ...e, handoffPhoto: p })} />}
         <Text label="Notes" value={e.notes} onChange={(v) => setE({ ...e, notes: v })} area />
-        <button type="button" className="btn btn-primary" onClick={() => { setEntries([...entries, { ...e, id: uid("cu") }]); setE(blank); }}>Add entry</button>
+        <button type="button" className="btn btn-primary" onClick={() => { const r = addCustodyEntry(entries, { ...e, id: uid("cu") }, dol); if (!r.ok) { setAddErr([r.error]); return; } setAddErr([]); setEntries(r.entries); setE(blank); }}>Add entry</button>
       </Card>
-      <Errors list={errs} />
+      <Errors list={[...addErr, ...errs]} />
       {sorted.length > 0 && (
         <Card title="Timeline">
           <ol className="launch-timeline">{sorted.map((x) => (
