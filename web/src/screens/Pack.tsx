@@ -150,7 +150,8 @@ export default function Pack() {
                 {b.lines.map((l: any) => (
                   <li key={l.id} className="box-line">
                     <span>
-                      <strong className="mono">{l.id}</strong> · {String(l.description ?? "").replace(/^MOCK draft:\s*/i, "")}
+                      <strong>{l.category}</strong> · {String(l.description ?? "").replace(/^MOCK draft:\s*/i, "")}{" "}
+                      <span className="mono muted small">pack {l.source_id} · Review {l.id}</span>
                     </span>
                     <span className={`badge ${l.status === "approved" ? "badge-success" : l.status === "rejected" ? "badge-danger" : "badge-warn"}`}>
                       {l.status}
@@ -174,6 +175,15 @@ export default function Pack() {
           );
         })}
       </div>
+
+      {Array.isArray(data.padWrappedLines) && data.padWrappedLines.length > 0 && (
+        <div className="card card-pad group-section" data-testid="pad-wrapped">
+          <h2 className="room-name">Pad-wrapped, not boxed</h2>
+          <p className="room-sub">
+            {data.padWrappedLines.map((l: any) => `${l.category} (pack ${l.source_id} · Review ${l.id})`).join(", ")}. Box lines are the pack log's own items, each tied to the Review line for the same photo.
+          </p>
+        </div>
+      )}
 
       <div className="card card-pad group-section">
         <div>

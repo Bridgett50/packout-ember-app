@@ -5,13 +5,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ReviewState, ApprovalError } from "../server/review.ts";
 import { toCsv } from "../server/export.ts";
+import { appPackBoxes } from "../server/pack-items.ts";
 
 const run = JSON.parse(readFileSync("data/fixtures/run.json", "utf8"));
 const pack = JSON.parse(readFileSync("data/fixtures/pack.json", "utf8"));
 const items = run.items;
 const confident = items.filter((i: any) => !i.needs_review);
 const closer = items.filter((i: any) => i.needs_review);
-const box = pack.boxes[0];
+const boxes = appPackBoxes(pack, items);
+const box = boxes[0];
 
 test("a line that was never shown cannot be approved, alone or in a list", () => {
   const r = new ReviewState();
@@ -36,7 +38,7 @@ test("a box is final only after its own approval, which needs every line approve
   const r = new ReviewState();
   r.markShown(items);
   assert.throws(() => r.approveBox(box), ApprovalError);
-  r.markBoxesShown(pack.boxes);
+  r.markBoxesShown(boxes);
   assert.throws(() => r.approveBox(box), ApprovalError);
   for (const id of box.items) r.decide(items.find((i: any) => i.id === id), "approve");
   r.approveBox(box);
@@ -48,15 +50,15 @@ test("a box is final only after its own approval, which needs every line approve
 test("export holds approved lines only; box_id is blank until the box is approved", () => {
   const r = new ReviewState();
   r.markShown(items);
-  r.markBoxesShown(pack.boxes);
+  r.markBoxesShown(boxes);
   for (const id of box.items) r.decide(items.find((i: any) => i.id === id), "approve");
   const other = items.find((i: any) => !box.items.includes(i.id));
   r.decide(other, "reject");
-  let rows = r.exportRows(items, pack.boxes);
+  let rows = r.exportRows(items, boxes);
   assert.deepEqual(rows.map((x) => x.id).sort(), [...box.items].sort());
   assert.ok(rows.every((x) => x.box_id === ""));
   r.approveBox(box);
-  rows = r.exportRows(items, pack.boxes);
+  rows = r.exportRows(items, boxes);
   assert.ok(rows.every((x) => x.box_id === box.box_id));
   const csv = toCsv(rows as any);
   assert.match(csv.split("\n")[0], /,status,box_id,product_name,product_model,product_link,product_price,product_price_source,product_price_date,product_store$/);

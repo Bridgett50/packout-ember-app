@@ -1,4 +1,5 @@
 // PackOut Ember API server. Default mode is replay: it serves recorded/MOCK data and cannot call Muse Ember.
+import { appPackBoxes, boxLines, padWrappedLines } from "./pack-items.ts";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -301,7 +302,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (bm && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        review!.approveBox(fixture("pack").boxes.find((b: any) => b.box_id === bm[1]));
+        review!.approveBox(appPackBoxes(fixture("pack"), fixture("run").items).find((b) => b.box_id === bm[1]));
         return json(200, { box_id: bm[1], status: review!.boxStatus(bm[1]) });
       }
       if (path === "/api/export/confirm" && method === "POST") {
@@ -310,7 +311,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const run = fixture("run");
         const pack = fixture("pack");
         review!.confirmExport(run.items);
-        return json(200, { ...review!.exportStats(run.items, pack.boxes), reviewToken: review!.getReviewToken() });
+        return json(200, { ...review!.exportStats(run.items, appPackBoxes(pack, run.items)), reviewToken: review!.getReviewToken() });
       }
       // Launch: role-split live portal links (customer 14, adjuster 13) and the insured-upload review queue (18).
       if (path === "/api/portal/links" && method === "POST") {
@@ -399,7 +400,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if ((action === "upload") !== (method === "POST") || (action !== "upload" && method !== "GET")) return json(405, { error: "Method not allowed." });
       const acc = portals.access(pv[1], action);
       if (!acc.ok) return json(acc.status, { error: acc.reason });
-      const fx = { claim: fixture("claim"), job: fixture("job"), run: fixture("run"), pack: fixture("pack"), ops: fixture("ops") };
+      const fx = { claim: fixture("claim"), job: fixture("job"), run: fixture("run"), pack: { boxes: appPackBoxes(fixture("pack"), fixture("run").items) }, ops: fixture("ops") };
       if (action === "upload") {
         const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
         const r = portals.submitUpload(acc.link, parsedBody, fx.claim.schedule.rooms_in_scope, today);
@@ -414,11 +415,15 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     }
 
     if (path === "/api/pack" && method === "GET") {
+      // Box cards list the pack log's own items, each tied to the Review line for the same photo (server/pack-items.ts).
       const pack = fixture("pack");
-      state.markBoxesShown(pack.boxes);
-      const items = new Map(fixture("run").items.map((i: any) => [i.id, i]));
-      pack.boxes = pack.boxes.map((b: any) => ({ ...b, status: state.boxStatus(b.box_id), lines: b.items.map((id: string) => ({ id, description: (items.get(id) as any)?.description, status: state.status(id) })) }));
-      return json(200, { ...pack, reviewToken: state.getReviewToken() });
+      const runItems = fixture("run").items;
+      state.markBoxesShown(appPackBoxes(pack, runItems));
+      pack.boxes = pack.boxes.map((b: any) => {
+        const app = appPackBoxes({ ...pack, boxes: [b] }, runItems)[0];
+        return { ...app, source_items: b.items, status: state.boxStatus(b.box_id), lines: boxLines(pack, runItems, b).map((l) => ({ ...l, status: state.status(l.id) })) };
+      });
+      return json(200, { ...pack, padWrappedLines: padWrappedLines(pack, runItems), reviewToken: state.getReviewToken() });
     }
     if (path === "/api/export" && method === "GET") {
       const run = fixture("run");
@@ -426,7 +431,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       const shareToken = state.getShareToken();
       const share = shareToken ? shares.get(shareToken) : undefined;
       return json(200, {
-        ...state.exportStats(run.items, pack.boxes),
+        ...state.exportStats(run.items, appPackBoxes(pack, run.items)),
         reviewToken: state.getReviewToken(),
         adjusterShare: state.adjusterShareRows(run.items),
         shareLink: share ? { token: share.token, path: `/share/${share.token}`, revoked: share.revoked } : null,
@@ -439,7 +444,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       return {
         status: 200,
         type: "text/csv",
-        body: toCsv(state.exportRows<any>(fixture("run").items, fixture("pack").boxes)),
+        body: toCsv(state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items))),
         ...(outHeaders ? { headers: outHeaders } : {}),
       };
     }
@@ -447,7 +452,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents workbook." });
       }
-      const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
+      const rows = state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items));
       const body = buildContentsImportWorkbook(claimFromFixture(fixture("claim")), rows);
       return {
         status: 200,
@@ -463,7 +468,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading the product links report." });
       }
-      const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
+      const rows = state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items));
       return {
         status: 200,
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -478,7 +483,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading the product links report." });
       }
-      const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
+      const rows = state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items));
       return {
         status: 200,
         type: "text/csv",
