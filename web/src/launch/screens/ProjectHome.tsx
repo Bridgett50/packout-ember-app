@@ -41,7 +41,7 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
   );
   return (
     <Page id={24} title={`Project home · ${clean(claim.customer.insured_name)}`} desc="Everything about this job in one place: claim, signatures, totals, field records, and portals." gate="Claim workflow">
-      <Honest works="Summary read from this company's saved signatures, field records, rates and totals, and approved-item counts. Hold package send blocks Approve and send on Payment instructions (2) and Carrier package (11). New job checks the plan status and the acting member." notYet="New jobs are saved in this browser per company; the demo claim stays the one shown here until a hosted database is connected." />
+      <Honest works="Summary read from this company's saved signatures, field records, rates and totals, and approved-item counts. Hold package send (here, or Hold sending on screens 2 and 11) blocks approval on Payment instructions (2) and Carrier package (11). New job checks the plan status and the acting member." notYet="New jobs are saved in this browser per company; the demo claim stays the one shown here until a hosted database is connected." />
       <Kpis items={[
         { label: "Approved items", value: exp?.approvedCount ?? "…" },
         { label: "Company total", value: totals ? usd(totals.company.totalCents) : "…" },

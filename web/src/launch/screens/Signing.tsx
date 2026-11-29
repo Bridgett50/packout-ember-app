@@ -4,7 +4,7 @@ import { Card, Check, Errors, Honest, Ok, Page, Select, SignaturePad, Status, Te
 import { useJob, todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid } from "../store.ts";
 import { useAccess } from "../access.ts";
-import { actionBlock, packageSendBlock } from "../logic/access.ts";
+import { actionBlock, APPROVE_LABEL, holdChange, packageSendBlock } from "../logic/access.ts";
 import {
   ESIGN_DISCLOSURES, VERIFICATION_LABEL, accessCode, addSignature, docHash, giveConsent, missingSigners, newSignState, signedPdf, status, verifySigned,
   type SignableDoc, type SignState, type SignerRole, type VerificationMethod,
@@ -147,7 +147,8 @@ export function PayInstructionsScreen() {
   const { header, tenant } = useJob();
   const [wa] = useLaunch<SignState | null>("sign-work-auth", null);
   const [dp] = useLaunch<SignState | null>("sign-direct-pay", null);
-  const [log, setLog] = useLaunch<{ at: string; action: "approved" | "held"; by: string }[]>("pay-instructions-log", []);
+  const [log, setLog] = useLaunch<{ at: string; action: string; by: string }[]>("pay-instructions-log", []);
+  const [hold, setHold] = useLaunch<boolean>("hold-package-send", false);
   const [by, setBy] = useState("");
   const access = useAccess();
   const sendBlock = packageSendBlock(access);
@@ -167,10 +168,10 @@ export function PayInstructionsScreen() {
         <Errors list={sendBlock ? [...check.blockers, sendBlock] : check.blockers} />
         <div className="launch-form"><Text label="Approved by" value={by} onChange={setBy} /></div>
         <div className="launch-actions">
-          <button type="button" className="btn btn-primary" disabled={!check.ready || !by.trim() || Boolean(sendBlock)} onClick={() => !packageSendBlock(access) && setLog([...log, { at: nowCentral(), action: "approved", by: by.trim() }])}>Approve and send</button>
-          <button type="button" className="btn" disabled={!by.trim()} onClick={() => setLog([...log, { at: nowCentral(), action: "held", by: by.trim() }])}>Hold</button>
+          <button type="button" className="btn btn-primary" disabled={!check.ready || !by.trim() || Boolean(sendBlock)} onClick={() => !packageSendBlock(access) && setLog([...log, { at: nowCentral(), action: "approved", by: by.trim() }])}>{APPROVE_LABEL}</button>
+          <button type="button" className="btn" disabled={!by.trim()} onClick={() => { const c = holdChange(hold, by, nowCentral()); setHold(c.hold); setLog([...log, { at: c.entry.at, action: c.entry.action, by: by.trim() }]); }}>{hold ? "Release hold" : "Hold sending"}</button>
         </div>
-        {log.length > 0 && <ul className="launch-log">{log.map((l, i) => <li key={i}>{l.at} · {l.action} by {l.by}{l.action === "approved" ? " · ready to send from your business mailbox" : ""}</li>)}</ul>}
+        {log.length > 0 && <ul className="launch-log">{log.map((l, i) => <li key={i}>{l.at} · {l.action}{l.action === "approved" ? ` by ${l.by}` : ""}{l.action === "approved" ? " · ready to send from your business mailbox" : ""}</li>)}</ul>}
       </Card>
     </Page>
   );
