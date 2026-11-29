@@ -108,3 +108,12 @@ test("v2.1 review small fixes: exact cost figures, plain signup checkbox, dated 
   assert.match(read("docs/game-plan.txt"), /plan as of Nov 24, updated in places/);
   assert.match(read("README.md"), /someone who rewrites both a signature and its stored fingerprint is not caught/);
 });
+
+test("v2.1 re-review leftovers: no stale comment, no vendor-format line in the script, damage lines say 'those tags', reviews stay out of the repo", () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  assert.doesNotMatch(read("web/src/screens/CustomerClaim.tsx"), /not built here/);
+  assert.doesNotMatch(read("docs/demo-script.md"), /intro text still names the format/);
+  for (const f of ["README.md", "data/gate2-run/damage-results.json", "scripts/export-gate2-run.ts"]) assert.doesNotMatch(read(f), /our own labels/i, f);
+  assert.match(read(".gitignore"), /^REVIEW-\*\.md$/m);
+  assert.deepEqual(readdirSync(new URL("../", import.meta.url)).filter((f) => /REVIEW-.*\.md$/i.test(f)), []);
+});
