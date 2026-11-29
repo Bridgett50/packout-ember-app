@@ -19,6 +19,8 @@ export interface PortalLink<O = unknown> {
   owner: O;
   /** Company (tenant) id from the company switcher. Lists, revokes, queues, and adjuster views never cross companies. */
   company: string;
+  /** Job the link was created for. Recipient views use this job, not the request's active job. */
+  jobId: string;
 }
 
 export interface PortalUpload extends InsuredUploadInput {
@@ -49,13 +51,13 @@ export class PortalStore<O = unknown> {
 
   private now(): string { return this.clock().toISOString(); }
 
-  create(owner: O, role: PortalRole, ttlHours: number, createdBy: string, company = ""): PortalLink<O> {
+  create(owner: O, role: PortalRole, ttlHours: number, createdBy: string, company = "", jobId = ""): PortalLink<O> {
     if (role !== "customer" && role !== "adjuster") throw new Error("Role must be customer or adjuster.");
     if (!Number.isFinite(ttlHours) || ttlHours < 1 || ttlHours > MAX_TTL_HOURS) throw new Error(`Link lifetime must be 1 to ${MAX_TTL_HOURS} hours.`);
     const token = randomBytes(32).toString("hex");
     const created = this.clock();
     const link: PortalLink<O> = {
-      token, role, owner, company, createdBy: String(createdBy || "staff").slice(0, 100),
+      token, role, owner, company, jobId, createdBy: String(createdBy || "staff").slice(0, 100),
       createdAt: created.toISOString(), expiresAt: new Date(created.getTime() + Math.round(ttlHours * 3_600_000)).toISOString(), revokedAt: null,
     };
     this.links.set(token, link);

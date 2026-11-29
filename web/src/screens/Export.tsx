@@ -12,6 +12,7 @@ export default function Export() {
   const [audience, setAudience] = useState<"carrier" | "insured">("carrier");
   const access = useAccess();
   const exportBlock = actionBlock(access, "approve_items");
+  const shareBlock = actionBlock(access, "send_packages");
 
   if (!data) {
     return (
@@ -206,6 +207,7 @@ export default function Export() {
             </table>
           </div>
         )}
+        {shareBlock && <p className="muted" style={{ marginTop: 12 }}>{shareBlock}</p>}
         <div className="item-actions" style={{ marginTop: 16 }} data-testid="adjuster-share-link">
           {data.shareLink && !data.shareLink.revoked ? (
             <>
@@ -216,7 +218,8 @@ export default function Export() {
               <button
                 type="button"
                 className="btn btn-sm btn-danger-soft"
-                onClick={() => post("/api/share/revoke", { reviewToken: data.reviewToken, token: data.shareLink.token }).then(() => reload())}
+                disabled={Boolean(shareBlock)}
+                onClick={() => { if (shareBlock) return; void post("/api/share/revoke", { reviewToken: data.reviewToken, token: data.shareLink.token }).then(() => reload()); }}
               >
                 Revoke link
               </button>
@@ -225,8 +228,8 @@ export default function Export() {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!data.adjusterShare || data.adjusterShare.length === 0}
-              onClick={() => post("/api/share", { reviewToken: data.reviewToken }).then(() => reload())}
+              disabled={Boolean(shareBlock) || (!(data.adjusterShare && data.adjusterShare.length > 0) && !data.allowEmptyShare)}
+              onClick={() => { if (shareBlock) return; void post("/api/share", { reviewToken: data.reviewToken }).then(() => reload()); }}
             >
               Create adjuster share link
             </button>

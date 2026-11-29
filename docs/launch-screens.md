@@ -39,7 +39,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **9 · Scope-change log.** Done when: every change needs a category and reason, each change gets its own e-signed change order, and an unsigned change blocks billing. Tests: `tests/launch-field.test.ts`, `tests/launch-esign.test.ts`.
 
-**24 · Project home.** Done when: it shows a live summary (approved items, totals, signatures, links) read from the other screens for the active company. Create job opens a blank claim in this session (no photos or inventory) on the default Starter MOCK trial; a failed or cleared plan still blocks new jobs. Start capture on that job goes to Job. The seeded Jordan Ellery claim stays on the Demo job. A name longer than 120 characters is shortened and the shortening is shown. Also served by the hackathon Customer & Claim screen. Tests: `tests/jobs-blank.test.ts`, `tests/gtm-rest.test.ts`.
+**24 · Project home.** Done when: it shows a live summary (approved items, totals, signatures, links) read from the other screens for the active company. Create job opens a blank claim in this session (no photos or inventory) on the default Starter MOCK trial; a failed or cleared plan still blocks new jobs. Start capture on that job goes to Job, where the exterior gate can be completed by attaching the six required licensed stand-in stills with time and date and confirming the address (who and when). The seeded Jordan Ellery claim stays on the Demo job. A name longer than 120 characters is shortened and the shortening is shown. Also served by the hackathon Customer & Claim screen. Tests: `tests/jobs-blank.test.ts`, `tests/gtm-rest.test.ts`, `tests/gtm-v23c.test.ts`.
 
 ### Pack-back
 
@@ -69,11 +69,11 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 ### Portals
 
-**13 · Adjuster live portal, 14 · Customer live portal.** Done when: a link is random, time-limited (1 to 720 hours), revocable at once, and checked on every request; each view shows only approved records (never drafts); every open and download is logged. Tests: `tests/launch-portal.test.ts` (revoked, expired, wrong token, drafts never appear end to end).
+**13 · Adjuster live portal, 14 · Customer live portal.** Done when: a link is random, time-limited (1 to 720 hours), revocable at once, and checked on every request; each view shows only approved records (never drafts) for the job the link was created for, not a default seeded demo; every open and download is logged. Creating or revoking a link requires send_packages (Crew is refused). Tests: `tests/launch-portal.test.ts` (revoked, expired, wrong token, drafts never appear end to end), `tests/gtm-v23c.test.ts`.
 
 **17 · Upload for the adjuster.** Done when: the insured can upload a photo or receipt through their link; type and size are checked; only a small preview and the SHA-256 of the original are sent; uploads wait in the company's queue. Tests: `tests/launch-portal.test.ts`. Not connected: in-portal messages.
 
-**18 · Tenant review queue.** Done when: each upload is approved or rejected by a company user with a reason, and only approved uploads become visible to the adjuster. Tests: `tests/launch-portal.test.ts`.
+**18 · Tenant review queue.** Done when: each upload is approved or rejected by a company user with a reason, and only approved uploads become visible to the adjuster. Queue decisions require approve_items (Crew is refused). Tests: `tests/launch-portal.test.ts`, `tests/gtm-v23c.test.ts`.
 
 ### Company admin
 
@@ -81,7 +81,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **31 · Subscription and billing.** Done when: a failed payment blocks new jobs but never blocks exporting existing jobs. Tests: `tests/launch-admin.test.ts`. Not connected: live card billing.
 
-**32 · Users and roles.** Done when: only Owners/Admins manage users, only an Owner adds or removes an Owner, the last Owner cannot be removed, and removal takes effect at once. Acting as is also in the sidebar so a person can switch member without leaving the current screen. Review, Pack, and Export refuse Crew approvals when role checks are on; the server reads the browser-sent acting role until hosted sign-in is connected. Tests: `tests/launch-admin.test.ts`, `tests/gtm-rest.test.ts`. Not connected: hosted sign-in.
+**32 · Users and roles.** Done when: only Owners/Admins manage users, only an Owner adds or removes an Owner, the last Owner cannot be removed, and removal takes effect at once. Acting as is also in the sidebar so a person can switch member without leaving the current screen. Review, Pack, and Export refuse Crew approvals when role checks are on; creating or revoking an adjuster share or portal link requires send_packages, and portal queue decisions require approve_items. The server reads the browser-sent acting role until hosted sign-in is connected, and denies the request when checks are on and the role header is missing. Tests: `tests/launch-admin.test.ts`, `tests/gtm-rest.test.ts`, `tests/gtm-v23c.test.ts`. Not connected: hosted sign-in.
 
 **36 · Sender setup.** Done when: a live DNS lookup reports SPF, DKIM (at your selector), and DMARC for your domain; free-mail domains are refused. Tests: `tests/launch-billing.test.ts` (fake DNS answers, timeout). Not connected: mailbox ownership code.
 

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useData } from "../useData.ts";
+import { post } from "../api.ts";
 import { clean, fmtDateTime, fmtTimeRange, type ClaimData } from "../claim.ts";
 import { placardDataUrl, type OpsData, type RoomPlacardView } from "../ops.ts";
+import { REQUIRED_EXTERIOR_STILLS } from "../exterior-stills.ts";
 import { IconCamera, IconChevronLeft, IconChevronRight, IconClose, IconMail, IconPin, IconTag } from "../components/Icons.tsx";
 
 interface Room {
@@ -18,7 +20,7 @@ function fmtGps(lat: number | null | undefined, lng: number | null | undefined, 
 export default function Job() {
   const { data } = useData("/api/job");
   const { data: claim } = useData<ClaimData>("/api/claim");
-  const { data: ops } = useData<OpsData>("/api/ops");
+  const { data: ops, reload: reloadOps } = useData<OpsData>("/api/ops");
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -62,6 +64,10 @@ export default function Job() {
   const exteriorComplete = Boolean(
     ops?.exterior?.address_verification.address_confirmed && (ops.exterior.photos?.length ?? 0) >= 6,
   );
+  const exteriorStarted = Boolean(
+    ops?.exterior?.address_verification.address_confirmed || (ops?.exterior?.photos?.length ?? 0) > 0,
+  );
+  const exteriorBadge = exteriorComplete ? "Complete" : exteriorStarted ? "In progress" : "Not started";
 
   return (
     <section className="group-section">
@@ -83,11 +89,19 @@ export default function Job() {
           <header className="info-card-head">
             <span className="info-card-icon"><IconPin size={17} /></span>
             <h2 className="info-card-title">Exterior photos and address verification</h2>
-            <span className={exteriorComplete ? "badge badge-success" : "badge"}>{exteriorComplete ? "Complete" : "Not started"}</span>
+            <span className={exteriorComplete ? "badge badge-success" : "badge"}>{exteriorBadge}</span>
           </header>
           <p className="page-desc" style={{ margin: 0 }}>
             Required for a single-family house before interior work. These stills are licensed CC BY 2.0 samples standing in for the six required types — they are not photos of the fictional loss address, and they do not support a coverage or causation conclusion.
           </p>
+
+          {!exteriorComplete && (
+            <ExteriorGateForm
+              photos={ops.exterior.photos}
+              confirmed={ops.exterior.address_verification.address_confirmed}
+              onSaved={() => reloadOps()}
+            />
+          )}
           <dl className="kv">
             <div><dt>Property type</dt><dd>Single-family house</dd></div>
             <div><dt>Address confirmed</dt><dd>{ops.exterior.address_verification.address_confirmed ? "Yes" : "No"}{ops.exterior.address_verification.confirmed_by ? ` by ${clean(ops.exterior.address_verification.confirmed_by)}` : ""}{ops.exterior.address_verification.confirmed_at ? ` at ${fmtDateTime(ops.exterior.address_verification.confirmed_at)}` : ""}</dd></div>
@@ -328,5 +342,123 @@ export default function Job() {
         </div>
       )}
     </section>
+  );
+}
+
+function toCentralOffset(local: string): string {
+  const trimmed = local.trim();
+  if (/[+-]\d{2}:\d{2}$/.test(trimmed) || trimmed.endsWith("Z")) return trimmed;
+  const withSec = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed) ? `${trimmed}:00` : trimmed;
+  return `${withSec}-06:00`;
+}
+
+function ExteriorGateForm({
+  photos,
+  confirmed,
+  onSaved,
+}: {
+  photos: { photo_type: string }[];
+  confirmed: boolean;
+  onSaved: () => void;
+}) {
+  const captured = new Set(photos.map((p) => p.photo_type));
+  const missing = REQUIRED_EXTERIOR_STILLS.filter((r) => !captured.has(r.type));
+  const [photoType, setPhotoType] = useState<string>(missing[0]?.type ?? REQUIRED_EXTERIOR_STILLS[0].type);
+  const selected = REQUIRED_EXTERIOR_STILLS.find((r) => r.type === photoType) ?? REQUIRED_EXTERIOR_STILLS[0];
+  const [photo, setPhoto] = useState<string>(selected.photo);
+  const [capturedAt, setCapturedAt] = useState("");
+  const [confirmedBy, setConfirmedBy] = useState("");
+  const [confirmedAt, setConfirmedAt] = useState("");
+  useEffect(() => {
+    setPhoto(selected.photo);
+  }, [selected.photo]);
+
+  return (
+    <div className="exterior-form">
+      {missing.length > 0 && (
+        <form
+          className="exterior-form-block"
+          data-testid="exterior-add-photo"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!capturedAt) return;
+            const res = await post("/api/job/exterior/photo", {
+              photo_type: photoType,
+              photo,
+              captured_at: toCentralOffset(capturedAt),
+              notes: "Licensed CC BY 2.0 stand-in still (MOCK).",
+            });
+            if (!res.error) {
+              setCapturedAt("");
+              onSaved();
+            }
+          }}
+        >
+          <p className="materials-note">Add a licensed CC BY 2.0 stand-in still for each required type, with the time and date it was captured. Device photos are not stored on the server. The six types are Front of house / front elevation, House number / address marker, Street view / approach, Main entry door / access point, Driveway / loading access, and Front yard / walkway / access path.</p>
+          <label className="exterior-field">
+            <span>Photo type</span>
+            <select value={photoType} onChange={(e) => setPhotoType(e.target.value)}>
+              {missing.map((r) => (
+                <option key={r.type} value={r.type}>{r.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="exterior-field">
+            <span>Licensed stand-in still</span>
+            <select value={photo} onChange={(e) => setPhoto(e.target.value)}>
+              {REQUIRED_EXTERIOR_STILLS.map((r) => (
+                <option key={r.photo} value={r.photo}>{r.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="exterior-field">
+            <span>Captured at (time and date)</span>
+            <input type="datetime-local" required value={capturedAt} onChange={(e) => setCapturedAt(e.target.value)} />
+          </label>
+          <label className="exterior-field">
+            <span>Or choose a local file to set the captured time (the file itself is not uploaded)</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const d = new Date(file.lastModified || Date.now());
+                const pad = (n: number) => String(n).padStart(2, "0");
+                setCapturedAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+              }}
+            />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={!capturedAt}>Add exterior photo</button>
+        </form>
+      )}
+      {!confirmed && (
+        <form
+          className="exterior-form-block"
+          data-testid="exterior-confirm-address"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!confirmedBy || !confirmedAt) return;
+            const res = await post("/api/job/exterior/confirm-address", {
+              confirmed_by: confirmedBy,
+              confirmed_at: toCentralOffset(confirmedAt),
+              notes: "Address confirmed against the fictional claim record (MOCK). GPS is fictional.",
+            });
+            if (!res.error) onSaved();
+          }}
+        >
+          <p className="materials-note">Confirm the loss address. Record who confirmed it and when. GPS on this demo path is fictional.</p>
+          <label className="exterior-field">
+            <span>Confirmed by</span>
+            <input type="text" required value={confirmedBy} onChange={(e) => setConfirmedBy(e.target.value)} placeholder="Alex Rivera (MOCK)" />
+          </label>
+          <label className="exterior-field">
+            <span>Confirmed at (time and date)</span>
+            <input type="datetime-local" required value={confirmedAt} onChange={(e) => setConfirmedAt(e.target.value)} />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={!confirmedBy || !confirmedAt}>Confirm address</button>
+        </form>
+      )}
+    </div>
   );
 }
