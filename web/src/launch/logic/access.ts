@@ -37,3 +37,14 @@ export function createJob(jobs: JobRecord[], name: string, ctx: AccessContext, a
   if (!name.trim()) throw new Error("Name the job.");
   return [...jobs, { id, name: name.trim().slice(0, 120), createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
 }
+
+/** The approve buttons on screens 2 and 11 only log an approval; the app never sends the email. */
+export const APPROVE_LABEL = "Approve (you send the email yourself)";
+
+/** Hold / Release on screens 2 and 11 flips the same company hold as the Project home checkbox. */
+export function holdChange(current: boolean, by: string, at: string): { hold: boolean; entry: { at: string; action: string } } {
+  const who = by.trim() || "unknown";
+  return current
+    ? { hold: false, entry: { at, action: `hold released by ${who}` } }
+    : { hold: true, entry: { at, action: `hold on: package send blocked by ${who} until released` } };
+}
