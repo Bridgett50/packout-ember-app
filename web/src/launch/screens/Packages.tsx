@@ -63,8 +63,9 @@ export function PackageScreen() {
   const plan = planSplit(files, limit, compress);
   const access = useAccess();
   const [hold, setHold] = useLaunch<boolean>("hold-package-send", false);
+  const [invoiceGenerated] = useLaunch<boolean>("both-totals-generated", false);
   const sendBlock = packageSendBlock(access);
-  const ready = packageReadiness({ approvedPhotos: exp?.approvedCount ?? 0, spreadsheetReady: (exp?.approvedCount ?? 0) > 0, templateVerified: false, invoiceReady: true, workAuthSigned: Boolean(wa?.completedAt), directPaySigned: Boolean(dp?.completedAt), senderVerified: tenant.sender_verified, tooLarge: plan.tooLarge.length });
+  const ready = packageReadiness({ approvedPhotos: exp?.approvedCount ?? 0, spreadsheetReady: (exp?.approvedCount ?? 0) > 0, templateVerified: false, invoiceReady: invoiceGenerated, workAuthSigned: Boolean(wa?.completedAt), directPaySigned: Boolean(dp?.completedAt), senderVerified: tenant.sender_verified, tooLarge: plan.tooLarge.length });
   const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
   return (
     <Page id={11} title="Carrier or program package" desc="Readiness checklist plus a compress-and-split planner so every email stays under the size limit. Never a shared-drive link." gate="Packages">

@@ -31,7 +31,7 @@ notes.push(`${ATTACKS.length} traversal and dotfile probes`);
 
 const run = JSON.parse(read("data/fixtures/run.json"));
 const box = JSON.parse(read("data/fixtures/pack.json")).boxes?.[0];
-const JSON_HDR = { "content-type": "application/json" };
+const JSON_HDR = { "content-type": "application/json", "x-packout-role": "Owner", "x-packout-rbac": "true", "x-packout-actor": "owner@harborlane.example" };
 const expect = (label, r, status) => { if (r.status !== status) problems.push(`${label} returned ${r.status}, expected ${status} (R9)`); };
 
 expect("POST without Content-Type: application/json", handle("POST", `/api/review/${run.items[0].id}/approve`, "{}"), 415);
@@ -46,7 +46,7 @@ expect("GET /api/export.csv before confirm-export", handle("GET", "/api/export.c
 const revRes = handle("GET", "/api/review");
 const cookie = revRes.headers?.["Set-Cookie"]?.split(";")[0] || "";
 const reviewToken = JSON.parse(String(revRes.body)).reviewToken;
-const sessHdr = { "content-type": "application/json", cookie };
+const sessHdr = { ...JSON_HDR, cookie };
 expect("POST approve after GET /api/review but before shown-ack", handle("POST", `/api/review/${run.items[0].id}/approve`, JSON.stringify({ reviewToken }), sessHdr), 409);
 if (box) expect("POST box approve with token before Pack listed it", handle("POST", `/api/pack/box/${box.box_id}/approve`, JSON.stringify({ reviewToken }), sessHdr), 409);
 expect("POST /api/export/confirm with token but no approved lines", handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken }), sessHdr), 409);

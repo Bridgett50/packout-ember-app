@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const src = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 
@@ -87,6 +88,7 @@ test("GTM-11: Look up store match tells the reviewer when lookup is off", async 
     cookie,
     "content-type": "application/json",
     "x-review-token": review.reviewToken,
+    ...OWNER_ROLE_HDR,
   });
   assert.equal(r.status, 409);
   assert.match(String(r.body), /Store lookup is off/i);

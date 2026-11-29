@@ -8,6 +8,7 @@
     "tests/csv-guard.test.ts": 27,
     "tests/draft-validate.test.ts": 31,
     "tests/flow-ops.test.ts": 80,
+    "tests/gtm-pr5-review.test.ts": 60,
     "tests/gtm-rest.test.ts": 55,
     "tests/jobs-blank.test.ts": 27,
     "tests/launch-access.test.ts": 46,

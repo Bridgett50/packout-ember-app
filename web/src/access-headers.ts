@@ -1,4 +1,5 @@
 import { DEFAULT_TENANT } from "./launch/store.ts";
+import { DEFAULT_ACTOR, DEFAULT_MEMBERS } from "./launch/access.ts";
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -9,21 +10,28 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-/** Acting role headers for Review, Pack, and Export. Omitted when no member is stored yet. */
+/** Acting role headers for Review, Pack, and Export. Falls back to the demo Owner when no member is stored yet. */
 export function accessHeaders(): Record<string, string> {
   try {
     const tenant = localStorage.getItem("packout.launch.activeTenant") || DEFAULT_TENANT;
-    const actor = readJson<string>(`packout.launch.${tenant}.acting-as`, "");
-    const members = readJson<{ email: string; role: string; active?: boolean }[]>(`packout.launch.${tenant}.members`, []);
+    const actor = String(readJson<string>(`packout.launch.${tenant}.acting-as`, DEFAULT_ACTOR) || DEFAULT_ACTOR);
+    const members = readJson<{ email: string; role: string; active?: boolean }[]>(`packout.launch.${tenant}.members`, DEFAULT_MEMBERS);
     const gov = readJson<{ roleEnforcement?: boolean }>(`packout.launch.${tenant}.government`, { roleEnforcement: true });
-    const role = members.find((m) => m.email === actor && m.active !== false)?.role ?? "";
+    const list = members.length ? members : DEFAULT_MEMBERS;
+    const role = list.find((m) => m.email === actor && m.active !== false)?.role
+      ?? list.find((m) => m.email === DEFAULT_ACTOR && m.active !== false)?.role
+      ?? "";
     if (!role) return {};
     return {
-      "X-PackOut-Actor": String(actor),
+      "X-PackOut-Actor": actor || DEFAULT_ACTOR,
       "X-PackOut-Role": String(role),
       "X-PackOut-Rbac": gov.roleEnforcement === false ? "false" : "true",
     };
   } catch {
-    return {};
+    return {
+      "X-PackOut-Actor": DEFAULT_ACTOR,
+      "X-PackOut-Role": "Owner",
+      "X-PackOut-Rbac": "true",
+    };
   }
 }

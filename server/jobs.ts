@@ -43,15 +43,9 @@ export function createJobRecord(input: { id?: string; name?: string; createdBy?:
   return rec;
 }
 
-export function getJob(id: string): PackOutJob {
+export function getJob(id: string): PackOutJob | null {
   if (isDemoJob(id)) return { id: DEMO_JOB_ID, name: "Demo job (MOCK)", kind: "demo", createdAt: "demo", createdBy: "demo" };
-  const existing = jobs.get(id);
-  if (existing) return existing;
-  // Unknown ids still open as a blank job so a server restart does not strand the browser's saved id.
-  if (!/^[a-z0-9-]{1,60}$/.test(id)) throw new Error("Unknown job.");
-  const rec: PackOutJob = { id, name: "New job (MOCK)", kind: "blank", createdAt: nowIso(), createdBy: "" };
-  jobs.set(id, rec);
-  return rec;
+  return jobs.get(id) ?? null;
 }
 
 function cryptoRandom(): string {
@@ -175,6 +169,7 @@ export function blankPack() {
 export function catalogFor(jobId: string) {
   if (isDemoJob(jobId)) return { kind: "demo" as const, id: DEMO_JOB_ID };
   const rec = getJob(jobId);
+  if (!rec) return { kind: "missing" as const, id: jobId };
   return {
     kind: "blank" as const,
     id: rec.id,

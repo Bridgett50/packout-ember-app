@@ -189,6 +189,10 @@ function Workspace() {
             </span>
           </div>
 
+          <div className="topbar-acting">
+            <ActingAs />
+          </div>
+
           <div className="topbar-right">
             <span className="model-chip" title={status?.model ?? "muse-ember-1.0"}>
               <IconSpark size={14} />

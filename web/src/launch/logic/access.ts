@@ -1,7 +1,8 @@
 // Who may do what on the launch screens, in one place. Pure rules; the screens read them through ../access.ts.
 // Removal always blocks. Role checks apply when "Enforce role-based access" is on (Government mode, on by default).
-// These checks run in this browser for the launch screens only; until hosted sign-in is connected, the server
-// does not know who is acting. The seven hackathon screens (Review, Pack, Export) are a single-reviewer demo path.
+// Launch screens check the acting member in this browser. Review, Pack, and Export also send the acting role
+// header to the server, which refuses approvals when role checks are on and the role cannot approve, or when
+// the role header is missing. Until hosted sign-in is connected, the server trusts the browser-sent role.
 import { PERMISSIONS, canCreateJob, type Member, type PayStatus, type Permission } from "./admin.ts";
 
 export interface AccessContext { members: Member[]; actor: string; rbacEnforced: boolean; payStatus: PayStatus; holdPackageSend: boolean }

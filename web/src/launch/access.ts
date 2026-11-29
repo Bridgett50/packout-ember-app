@@ -9,7 +9,7 @@ export const DEFAULT_MEMBERS: Member[] = [{ email: "owner@harborlane.example", r
 export const DEFAULT_ACTOR = "owner@harborlane.example";
 export const DEFAULT_GOV: GovMode = { roleEnforcement: true, retentionScheduleName: "", federalRecords: false, naraReference: "", notes: "" };
 export interface Subscription { plan: string; status: PayStatus; receipts: { at: string; note: string }[] }
-export const DEFAULT_SUBSCRIPTION: Subscription = { plan: "", status: "none", receipts: [] };
+export const DEFAULT_SUBSCRIPTION: Subscription = { plan: "Starter", status: "active", receipts: [{ at: "demo", note: "Starter MOCK trial (sample). Not a live charge." }] };
 
 export function useAccess(): AccessContext {
   const [members] = useLaunch<Member[]>("members", DEFAULT_MEMBERS);

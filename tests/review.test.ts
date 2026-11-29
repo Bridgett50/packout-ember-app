@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { ReviewState, ApprovalError } from "../server/review.ts";
 import { toCsv } from "../server/export.ts";
 import { appPackBoxes } from "../server/pack-items.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const run = JSON.parse(readFileSync("data/fixtures/run.json", "utf8"));
 const pack = JSON.parse(readFileSync("data/fixtures/pack.json", "utf8"));
@@ -64,7 +65,7 @@ test("export holds approved lines only; box_id is blank until the box is approve
 
 test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 415 non-JSON POST, and Confirm export gate", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
   // POST without Content-Type: application/json -> 415
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}").status, 415);
@@ -82,7 +83,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   const tokenA = JSON.parse(String(revA.body)).reviewToken;
   assert.ok(cookieA.startsWith("pe_session="));
   assert.ok(typeof tokenA === "string" && tokenA.length > 10);
-  const hdrA = { "content-type": "application/json", cookie: cookieA };
+  const hdrA = { "content-type": "application/json", ...OWNER_ROLE_HDR, cookie: cookieA };
 
   // GET /api/review alone is NOT enough: approval before shown-ack returns 409
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 409);
@@ -113,7 +114,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.notEqual(cookieA, cookieB);
   const runB = JSON.parse(String(handle("GET", "/api/run", "", { cookie: cookieB }).body));
   assert.ok(runB.items.every((i: any) => i.status === "draft"));
-  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenB }), { "content-type": "application/json", cookie: cookieB }).status, 409);
+  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenB }), { "content-type": "application/json", ...OWNER_ROLE_HDR, cookie: cookieB }).status, 409);
 
   // Export CSV still refused for Visitor A until explicit Confirm export
   assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
@@ -131,7 +132,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
 
 test("C1: sessions are created only on GET /api/review; 1000 cookieless /api/status calls do not evict an active session", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
   const statusNoCookie = handle("GET", "/api/status");
   assert.equal(statusNoCookie.status, 200);
@@ -164,7 +165,7 @@ test("C8: GET /api/review keeps the same review token; a second approve with the
   const cookie = first.headers!["Set-Cookie"].split(";")[0];
   const token = JSON.parse(String(first.body)).reviewToken;
   const items = JSON.parse(String(first.body)).items.filter((i: any) => !i.needs_review);
-  const hdr = { "content-type": "application/json", cookie };
+  const hdr = { "content-type": "application/json", ...OWNER_ROLE_HDR, cookie };
 
   const second = handle("GET", "/api/review", "", { cookie });
   assert.equal(JSON.parse(String(second.body)).reviewToken, token);
@@ -182,7 +183,7 @@ test("C8: GET /api/review keeps the same review token; a second approve with the
 
 test("B1: 1001 cookieless GET /api/review do not evict an active reviewed session; new-session creates are capped per IP", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
   const rev = handle("GET", "/api/review", "", {}, "203.0.113.1");
   const cookie = rev.headers!["Set-Cookie"].split(";")[0];
@@ -243,7 +244,7 @@ test("R9: 30 distinct X-Forwarded-For values from one socket without TRUST_PROXY
 
 test("GTM-1: there is no approve-all or approve-listed control on Review or on the server", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[0].id] }), JSON_HDR).status, 404);
   assert.equal(handle("POST", "/api/review/approve-confident", JSON.stringify({ ids: [confident[0].id] }), JSON_HDR).status, 404);
   const ui = readFileSync("web/src/screens/Review.tsx", "utf8");
@@ -258,7 +259,7 @@ test("GTM-1: there is no approve-all or approve-listed control on Review or on t
 
 test("GTM-3: a Review Save changes edit appears in the CSV, contents rows, and export preview", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   const rev = handle("GET", "/api/review");
   const cookie = rev.headers!["Set-Cookie"].split(";")[0];
   const body = JSON.parse(String(rev.body));
