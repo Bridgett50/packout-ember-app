@@ -89,7 +89,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **39 · Cancellation and export.** Done when: cancelling starts a 30-day export window, a full export of the company's saved data is available, and deletion waits for the window and any holds. Tests: `tests/launch-admin.test.ts`.
 
-**40 · Support and incident contact.** Done when: missing support details are shown as gaps and incidents are logged with dates. Tests: `tests/launch-admin.test.ts`. Open: no support owner is named yet.
+**40 · Support and incident contact.** Done when: missing support details are shown as gaps and incidents are logged with dates. Tests: `tests/launch-admin.test.ts`. Support owner: Bridgett Sanders. Still open: support hours, incident email, and backup delivery path.
 
 ### Program modules
 
@@ -107,4 +107,4 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 - Messages inside the portals.
 - Customer pickup and alternate delivery address.
 - Freddie Mac 1013 form.
-- A named support owner.
+- Published support hours, security incident email, and backup delivery path (the support owner is Bridgett Sanders).

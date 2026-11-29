@@ -6,6 +6,7 @@ import { Card, Check, Errors, Honest, Kpis, Ok, Page, Select, Status, Text, down
 import { useTenantProfile, todayCT } from "../job.ts";
 import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, nowCentral } from "../store.ts";
 import {
+  DEFAULT_SUPPORT,
   EXPORT_WINDOW_DAYS, LEAVING_BUNDLE, LEGAL_DOCS, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
   releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
   type Cancellation, type Hold, type Member, type PayStatus, type Role, type SupportInfo, type Tenant,
@@ -204,13 +205,13 @@ export function LeavingScreen() {
 }
 
 export function SupportScreen() {
-  const [s, setS] = useLaunch<SupportInfo>("support", { owner: "", hours: "", incidentEmail: "", backupPath: "" });
+  const [s, setS] = useLaunch<SupportInfo>("support", DEFAULT_SUPPORT);
   const [incident, setIncident] = useLaunch<{ at: string; text: string }[]>("incidents", []);
   const [text, setText] = useState("");
   const gaps = supportGaps(s);
   return (
     <Page id={40} title="Support and incident contact" desc="Named support owner, published hours, security incident contact, and a backup delivery path when email fails." gate="Company admin">
-      <Honest works="Support card with gaps shown, and a dated incident log." notYet="No support owner is named yet; Bridgett names this person." />
+      <Honest works="Support card with gaps shown, and a dated incident log." notYet="Support hours, a security incident email, and a backup delivery path are not published yet." />
       <Card title="Support details">
         <div className="launch-form">
           <Text label="Support owner" value={s.owner} onChange={(v) => setS({ ...s, owner: v })} />

@@ -36,7 +36,7 @@ On the `full-product` branch, every numbered screen on the PackOut App Map opens
 - Portals: revocable, time-limited customer and adjuster links that show approved records only, insured uploads, and a company review queue (`server/portal-links.ts`).
 - Company admin and programs: signup with separate storage per company, plan status, users and roles, sender DNS check (`server/sender-dns.ts`), legal hold, cancellation export window, support card, FEMA, SBA, preservation, campus, and government modules.
 
-Each launch screen shows **Works now / Not connected yet**. Not connected yet: sending email, emailed one-time codes and IP capture on signatures, live card billing, hosted database and sign-in (launch data stays in the browser per company; links stay in server memory until restart), portal messages, customer pickup, the Freddie Mac 1013 form, and a named support owner. Acceptance criteria and test names per screen: `docs/launch-screens.md`. Demo walkthrough: `docs/full-product-demo-notes.md`.
+Each launch screen shows **Works now / Not connected yet**. Not connected yet: sending email, emailed one-time codes and IP capture on signatures, live card billing, hosted database and sign-in (launch data stays in the browser per company; links stay in server memory until restart), portal messages, customer pickup, the Freddie Mac 1013 form, and published support hours and contacts (the support owner is Bridgett Sanders). Acceptance criteria and test names per screen: `docs/launch-screens.md`. Demo walkthrough: `docs/full-product-demo-notes.md`.
 
 ## Rules
 
