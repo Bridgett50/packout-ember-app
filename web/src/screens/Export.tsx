@@ -2,11 +2,10 @@ import { useState } from "react";
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
 import { IconCheck, IconDownload, IconShield } from "../components/Icons.tsx";
-import { type OpsData, type ExportViewLine } from "../ops.ts";
+import { type ExportViewLine } from "../ops.ts";
 
 export default function Export() {
   const { data, reload } = useData("/api/export");
-  const { data: ops } = useData<OpsData>("/api/ops");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [audience, setAudience] = useState<"carrier" | "insured">("carrier");
 
@@ -50,22 +49,25 @@ export default function Export() {
         </div>
       </div>
 
-      {ops?.export_views && (
+      {data.export_views && (
         <section className="card card-pad" aria-label="Carrier and insured export views" data-testid="export-views" style={{ marginBottom: 20 }}>
           <header className="info-card-head">
             <span className="info-card-icon"><IconShield size={17} /></span>
-            <h2 className="info-card-title">{ops.export_views[audience].label}</h2>
+            <h2 className="info-card-title">{data.export_views[audience].label}</h2>
           </header>
           <div className="tabs" role="tablist" aria-label="Export audience">
             <button type="button" role="tab" aria-selected={audience === "carrier"} className={`tab-btn${audience === "carrier" ? " active" : ""}`} onClick={() => setAudience("carrier")}>Carrier Review</button>
             <button type="button" role="tab" aria-selected={audience === "insured"} className={`tab-btn${audience === "insured" ? " active" : ""}`} onClick={() => setAudience("insured")}>Insured view</button>
           </div>
           <p className="page-desc" style={{ margin: "10px 0 0" }}>
-            {ops.export_views[audience].hidden_internal_notes} internal note(s) are hidden in this view.
-            {ops.export_views[audience].paid_links_note} There are no paid or Sponsored links in this demo (the money model is a roadmap, not built). Ordinary pricing-support links may appear in the Insured view and on the Product Links report; they are not tagged as paid.
+            {data.export_views[audience].hidden_internal_notes} internal note(s) are hidden in this view.
+            {data.export_views[audience].paid_links_note} There are no paid or Sponsored links in this demo (the money model is a roadmap, not built). Ordinary pricing-support links may appear in the Insured view and on the Product Links report; they are not tagged as paid.
           </p>
+          {data.export_views[audience].lines.length === 0 && (
+            <p className="page-desc">Approve a line on Review to preview what the carrier or the insured will see. This preview uses the same approved lines as the download.</p>
+          )}
           <ul className="export-preview-list">
-            {ops.export_views[audience].lines.map((line: ExportViewLine) => {
+            {data.export_views[audience].lines.map((line: ExportViewLine) => {
               return (
                 <li key={line.id} className="compare-pair">
                   <div className="item-title-line">

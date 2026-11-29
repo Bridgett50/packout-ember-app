@@ -3,7 +3,7 @@
 import { validateDiscardHold } from "./discard-hold.ts";
 import { validatePackbackBoxes } from "./packback.ts";
 import { validateConsentPacket } from "./consent-packet.ts";
-import { projectExportView, validateExportPreview } from "./export-views.ts";
+import { validateExportPreview } from "./export-views.ts";
 
 export function assembleOpsPayload(
   ops: Record<string, unknown>,
@@ -39,10 +39,6 @@ export function assembleOpsPayload(
       ...rest,
       discard_hold_cleared: discard.cleared,
       consent_packet_complete: consent.complete,
-      export_views: {
-        carrier: projectExportView(preview.lines, "carrier"),
-        insured: projectExportView(preview.lines, "insured"),
-      },
     },
   };
 }

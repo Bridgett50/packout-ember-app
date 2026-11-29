@@ -17,7 +17,7 @@
     "tests/launch-portal.test.ts": 77,
     "tests/launch-shell.test.ts": 40,
     "tests/lovable-flow.test.ts": 52,
-    "tests/lovable-rest.test.ts": 97,
+    "tests/lovable-rest.test.ts": 111,
     "tests/pack-boxes.test.ts": 25,
     "tests/pack-tools.test.ts": 20,
     "tests/pack-turn.test.ts": 29,
