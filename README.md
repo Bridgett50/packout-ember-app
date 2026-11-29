@@ -26,9 +26,9 @@ What exists now:
 
 What does not exist yet: a live import of the contents workbook into installed Xactimate, a deployment, and the demo video. The seven screens now replay the Gate 2 tune/self-check/pack results; live item-draft, self-check, pack-agent, room-damage, and ledger-export paths exist in `scripts/run-live.ts`. The Job/Run/Review room-scan and packout-day compare path is `scripts/run-lovable-flow.ts`. Every live item draft is validated in `server/draft-validate.ts` before it can be packed; invalid lines are routed to Review.
 
-## Full product: all 41 App Map screens (branch `full-product`, draft until owner Go)
+## Full product: all 41 App Map screens (merged)
 
-On the `full-product` branch, every numbered screen on the PackOut App Map opens from the **Full product** sidebar section (a "Full product…" menu on phones). The seven hackathon screens above are unchanged; the other screens live in `web/src/launch/`, and **All 41 App Map screens** links each number to its screen (`tests/launch-shell.test.ts` checks that none is missing).
+The 41 App Map screens are on `main` as of merge commit `41f093a` (pull request #1). Every numbered screen on the PackOut App Map opens from the **Full product** sidebar section (a "Full product…" menu on phones). The seven hackathon screens above are unchanged; the other screens live in `web/src/launch/`, and **All 41 App Map screens** links each number to its screen (`tests/launch-shell.test.ts` checks that none is missing).
 
 - Claim workflow: Work Authorization and Direct Pay e-signing with electronic-records consent, a visible-ink check, tamper detection, and a signed PDF with a completion certificate; payment-instructions package; outside inspection; custody since the date of loss; crew receipts; possible resulting damage with a wording guard; non-salvageable gate; scope-change log with signed change orders; project home.
 - Pack-back: options, return scan checklist, Certificate of Satisfaction.
