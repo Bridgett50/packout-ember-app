@@ -2,6 +2,7 @@
 // NFIP contents schedule (25), and the return checklist scan (20). Pure rules, no network.
 import { daysBetween, deadline, isIsoDate, type Deadline } from "./dates.ts";
 import { toCents } from "./money.ts";
+import { csvCell } from "./csv.ts";
 
 // ---- 3. Carrier questions ----
 export interface CarrierAnswer { id: string; question: string; answer: string; source: string; editedBy: string; editedAt: string }
@@ -109,11 +110,6 @@ export function nfipPolDeadline(dateOfLoss: string, today: string, extension?: s
   return deadline(dateOfLoss, 60, today, extension);
 }
 
-function csvCell(v: string | number): string {
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
 
 export function nfipCsv(lines: NfipLine[], claimNumber: string): string {
   const rows = [["Claim", "Line", "Quantity", "Description", "Actual cash value (each)", "Amount of loss", "Receipt attached"]];

@@ -1,5 +1,6 @@
 // Companion Product Links report. Not part of the official XactContents Inventory sheet.
 // Holds auto-accepted product pages, search fallbacks, prices, stores, and dates.
+import { csvCell } from "../web/src/launch/logic/csv.ts";
 import { buildXlsx, newSheet, setCell } from "./xlsx.ts";
 import { productFieldsFor, type ContentsImportItem } from "./contents-import.ts";
 import { productMatchLabel } from "./product-match.ts";
@@ -68,15 +69,11 @@ export function productLinkRows(items: ContentsImportItem[]): ProductLinkRow[] {
 
 export function productLinksToCsv(items: ContentsImportItem[]): string {
   const rows = productLinkRows(items);
-  const q = (v: unknown) => {
-    const s = v == null ? "" : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const keys: (keyof ProductLinkRow)[] = [
     "item_number", "room", "description", "product_name", "model", "link",
     "link_kind", "price", "store", "source", "date", "match_label", "match_reason",
   ];
-  return [PRODUCT_LINKS_HEADERS.join(","), ...rows.map((row) => keys.map((k) => q(row[k])).join(","))].join("\n") + "\n";
+  return [PRODUCT_LINKS_HEADERS.join(","), ...rows.map((row) => keys.map((k) => csvCell(row[k])).join(","))].join("\n") + "\n";
 }
 
 export function buildProductLinksWorkbook(items: ContentsImportItem[]): Buffer {

@@ -10,8 +10,9 @@ const COLS: (keyof ExportItem)[] = [
   "id", "room", "description", "category", "brand", "model", "serial_number", "condition_observed", "status", "box_id",
   "product_name", "product_model", "product_link", "product_price", "product_price_source", "product_price_date", "product_store",
 ];
+import { csvCell } from "../web/src/launch/logic/csv.ts";
+
 export function toCsv(items: ExportItem[], onlyApproved = true): string {
   const rows = items.filter((i) => !onlyApproved || i.status === "approved");
-  const q = (v: unknown) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  return [COLS.join(","), ...rows.map((r) => COLS.map((c) => q(r[c])).join(","))].join("\n") + "\n";
+  return [COLS.join(","), ...rows.map((r) => COLS.map((c) => csvCell(r[c])).join(","))].join("\n") + "\n";
 }
