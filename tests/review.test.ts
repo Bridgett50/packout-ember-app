@@ -15,22 +15,19 @@ const closer = items.filter((i: any) => i.needs_review);
 const boxes = appPackBoxes(pack, items);
 const box = boxes[0];
 
-test("a line that was never shown cannot be approved, alone or in a list", () => {
+test("a line that was never shown cannot be approved", () => {
   const r = new ReviewState();
   assert.throws(() => r.decide(items[0], "approve"), ApprovalError);
-  assert.throws(() => r.approveListed([confident[0].id], items), ApprovalError);
   assert.equal(r.status(items[0].id), "draft");
 });
 
-test("listed approval takes only shown, confident lines; a line that needs a closer look refuses the whole list", () => {
+test("a shown line can be approved on its own; a closer-look line is still decided one at a time", () => {
   const r = new ReviewState();
   r.markShown(items);
   assert.ok(closer.length > 0 && confident.length > 1);
-  assert.throws(() => r.approveListed([confident[0].id, closer[0].id], items), ApprovalError);
-  assert.equal(r.status(confident[0].id), "draft");
-  assert.throws(() => r.approveListed([], items), ApprovalError);
-  assert.throws(() => r.approveListed(["item-999"], items), ApprovalError);
-  r.approveListed([confident[0].id], items);
+  r.decide(items.find((i: any) => i.id === closer[0].id), "approve");
+  assert.equal(r.status(closer[0].id), "approved");
+  r.decide(items.find((i: any) => i.id === confident[0].id), "approve");
   assert.equal(r.status(confident[0].id), "approved");
 });
 
@@ -106,11 +103,8 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: closer[0].id, reviewToken: tokenA }), hdrA).status, 200);
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[1].id, reviewToken: tokenA }), hdrA).status, 200);
 
-  // Closer item still cannot be approved via approve-listed
-  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [closer[0].id], reviewToken: tokenA }), hdrA).status, 409);
-
-  // Shown confident line can be approved
-  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[1].id], reviewToken: tokenA }), hdrA).status, 200);
+  // Shown confident line is approved one at a time (the list route is gone)
+  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
 
   // Visitor B has isolated state: Visitor A's approval & shown-ack do not apply to Visitor B
   const revB = handle("GET", "/api/review");
@@ -245,4 +239,19 @@ test("R9: 30 distinct X-Forwarded-For values from one socket without TRUST_PROXY
   }
   assert.equal(created, 20);
   assert.equal(limited, 10);
+});
+
+test("GTM-1: there is no approve-all or approve-listed control on Review or on the server", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json" };
+  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[0].id] }), JSON_HDR).status, 404);
+  assert.equal(handle("POST", "/api/review/approve-confident", JSON.stringify({ ids: [confident[0].id] }), JSON_HDR).status, 404);
+  const ui = readFileSync("web/src/screens/Review.tsx", "utf8");
+  assert.doesNotMatch(ui, /approve-listed/);
+  assert.doesNotMatch(ui, /Approve \$\{.*\} confident lines/);
+  assert.doesNotMatch(ui, /confirm the listed confident lines together/);
+  const server = readFileSync("server/server.ts", "utf8");
+  assert.doesNotMatch(server, /approve-listed/);
+  const reviewSrc = readFileSync("server/review.ts", "utf8");
+  assert.doesNotMatch(reviewSrc, /approveListed/);
 });

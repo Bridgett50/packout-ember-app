@@ -88,22 +88,6 @@ export class ReviewState {
     if (decision === "reject") for (const [b, ids] of this.approvedBoxes) if (ids.includes(item.id)) this.approvedBoxes.delete(b);
   }
 
-  // Approves a list of confident lines the person was looking at. Refuses the whole list if any line was not
-  // shown, needs a closer look (low confidence or high value), or is unknown. There is no "approve all".
-  approveListed(ids: string[], items: DraftItem[]): string[] {
-    if (!Array.isArray(ids) || ids.length === 0) throw new ApprovalError("No lines listed.");
-    const byId = new Map(items.map((i) => [i.id, i]));
-    for (const id of ids) {
-      const it = byId.get(id);
-      if (!it) throw new ApprovalError(`Unknown line ${id}.`);
-      if (!this.shownItems.has(id)) throw new ApprovalError(`${id} has not been shown on the Review screen.`);
-      if (it.needs_review) throw new ApprovalError(`${id} needs a closer look and must be approved on its own.`);
-    }
-    for (const id of ids) this.decisions.set(id, "approved");
-    this.exportConfirmed = false;
-    return ids;
-  }
-
   // A box is final only after a person approves it on the Pack screen, and only if every line in it is approved.
   approveBox(box: Box | undefined) {
     if (!box) throw new ApprovalError("Unknown box.");
