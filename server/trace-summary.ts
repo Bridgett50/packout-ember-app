@@ -7,6 +7,19 @@ import { readFileSync, existsSync } from "node:fs";
 const SUMMARY = "data/gate2-run/summary.json";
 const LATER = "data/gate2-run/lovable-flow-results.json";
 const SAME_ROOM = "data/gate2-run/same-room-packout-day-results.json";
+const EXCERPT = "data/fixtures/trace.json";
+
+export function excerptFloor(entries: { cost_usd?: number }[] = []) {
+  const calls = entries.length;
+  const floor_usd = entries.reduce((sum, e) => sum + Number(e.cost_usd ?? 0), 0);
+  return {
+    source: EXCERPT,
+    calls,
+    floor_usd,
+    of_calls: 150,
+    note: `${calls} of 150 calls. These reservation-floor row costs add to $${floor_usd.toFixed(9)}. That sum is not the 150-call measured total or the 150-call floor. Do not add later-flow or same-room badges to this excerpt total; those calls are already in the 150-call export.`,
+  };
+}
 
 type TraceCallRow = {
   feature: string;
@@ -44,6 +57,7 @@ export function loadCommittedTrace(): {
     note: string;
     rows: Array<TraceCallRow>;
   };
+  excerpt: ReturnType<typeof excerptFloor>;
 } {
   if (!existsSync(SUMMARY) || !existsSync(LATER) || !existsSync(SAME_ROOM)) {
     throw new Error("Committed Gate 2 summary or later-flow or same-room packout-day results file is missing.");
@@ -128,5 +142,8 @@ export function loadCommittedTrace(): {
       note: "One recorded muse-ember-1.0 packout-day compare on Nov 27, 2026, 5:22:26 PM CT of two licensed tune-set bedroom stills. Ember's flag is in data/fixtures/ops.json. This row is included in the 150-call export; do not add its measured spend twice. This call used the current packout-day schema, which includes different_room_check_pairing; the earlier packout-day call in lovable-flow-results.json was answered under the four-flag schema.",
       rows: sameRows,
     },
+    excerpt: excerptFloor(
+      existsSync(EXCERPT) ? (JSON.parse(readFileSync(EXCERPT, "utf8")).entries ?? []) : [],
+    ),
   };
 }

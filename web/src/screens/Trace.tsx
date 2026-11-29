@@ -17,6 +17,8 @@ export default function Trace() {
   const committed = data.committed;
   const later = data.later_flow;
   const sameRoom = data.same_room_packout;
+  const excerptFloorSum = rows.reduce((sum: number, e: { cost_usd?: number }) => sum + Number(e.cost_usd ?? 0), 0);
+  const excerpt = data.excerpt;
 
   return (
     <section className="group-section">
@@ -25,7 +27,7 @@ export default function Trace() {
           <h1 className="page-title">Spend &amp; model trace</h1>
           <p className="page-desc">
             Every live Muse Ember call logs prompt hash, token counts, and USD cost. Costs use Meta's published rates.
-            The committed export in data/gate2-run/summary.json has 150 calls, including the two later Job/Run/Review flow calls and the later same-room-type packout-day call. Those calls are also listed below with their per-call times from the ledger. Do not add their measured spend on top of the 150-call total.
+            The committed export in data/gate2-run/summary.json has 150 calls, including the two later Job/Run/Review flow calls and the later same-room-type packout-day call. Those calls are also listed below with their per-call times from the ledger. Do not add their measured spend on top of the 150-call total. The timeline is a reservation-floor excerpt; its visible row costs add to the excerpt sum, which is not the 150-call measured total or floor.
           </p>
         </div>
       </div>
@@ -51,6 +53,11 @@ export default function Trace() {
               <span className="kpi-hint">Measured ${Number(sameRoom.measured_usd_from_usage).toFixed(7)} · already included in the 150-call export (data/gate2-run/same-room-packout-day-results.json)</span>
             </div>
           )}
+          <div className="kpi-card" data-testid="trace-excerpt-sum">
+            <span className="kpi-label">Excerpt shown below</span>
+            <strong className="kpi-value">{rows.length} of {committed.calls} calls</strong>
+            <span className="kpi-hint">Reservation-floor row sum ${excerptFloorSum.toFixed(9)}{excerpt?.note ? `. ${excerpt.note}` : ". This is not the 150-call measured total or floor. Do not add later-flow badges to this sum; those calls are already in the 150-call export."}</span>
+          </div>
           <div className="kpi-card">
             <span className="kpi-label">This machine's ledger</span>
             <strong className="kpi-value">{live.length}</strong>
@@ -73,7 +80,7 @@ export default function Trace() {
                       <strong>{e.feature}</strong>
                       <span className="badge badge-teal">{e.model}</span>
                     </div>
-                    <span className="badge badge-success mono">${Number(e.measured_usd).toFixed(7)}</span>
+                    <span className="badge badge-success mono" title="Already in the 150-call total (do not add)">${Number(e.measured_usd).toFixed(7)} · already in the 150-call total (do not add)</span>
                   </div>
                   <div className="item-fields">
                     <span><span className="item-field-label">Input:</span> {e.input_tokens}</span>
@@ -104,7 +111,7 @@ export default function Trace() {
                       <span className="badge badge-teal">{e.model}</span>
                       <span className="badge badge-teal">Ember's result</span>
                     </div>
-                    <span className="badge badge-success mono">${Number(e.measured_usd).toFixed(7)}</span>
+                    <span className="badge badge-success mono" title="Already in the 150-call total (do not add)">${Number(e.measured_usd).toFixed(7)} · already in the 150-call total (do not add)</span>
                   </div>
                   <div className="item-fields">
                     <span><span className="item-field-label">Input:</span> {e.input_tokens}</span>
@@ -123,11 +130,11 @@ export default function Trace() {
       <div className="card card-pad group-section">
         <div className="gallery-head">
           <div>
-            <h2 className="room-name">{live.length ? "This machine's ledger timeline" : "Trace timeline (committed excerpt)"}</h2>
+            <h2 className="room-name">{live.length ? "This machine's ledger timeline" : `Trace timeline (committed excerpt, ${rows.length} of 150 calls)`}</h2>
             <p className="room-sub">
               {live.length
-                ? "Ordered as recorded in the local ledger (Central Time). Reservation-floor cost_usd is shown on each row; measured usage for later flow calls is in the card above."
-                : "Replay excerpt from data/fixtures/trace.json. Audit the committed export in data/gate2-run/summary.json and ledger.csv, plus the later calls in data/gate2-run/lovable-flow-results.json."}
+                ? `Ordered as recorded in the local ledger (Central Time). Reservation-floor cost_usd is shown on each row; the visible row costs add to $${excerptFloorSum.toFixed(9)}. Measured usage for later flow calls is in the card above and is already in the 150-call total (do not add).`
+                : `Replay excerpt from data/fixtures/trace.json: ${rows.length} of 150 calls. The visible reservation-floor row costs add to $${excerptFloorSum.toFixed(9)}. That sum is not the 150-call measured total or floor. Audit the committed export in data/gate2-run/summary.json and ledger.csv.`}
             </p>
           </div>
         </div>
