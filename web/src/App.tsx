@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useData } from "./useData.ts";
 import Job from "./screens/Job.tsx";
 import CustomerClaim from "./screens/CustomerClaim.tsx";
@@ -13,6 +13,8 @@ import { HubScreen } from "./launch/screens/Hub.tsx";
 import { ProjectHomeScreen } from "./launch/screens/ProjectHome.tsx";
 import { PortalPage } from "./launch/screens/Portals.tsx";
 import { CompanySwitcher } from "./launch/screens/Admin.tsx";
+import { ActingAs } from "./launch/ActingAs.tsx";
+import { hashFor, parseHash } from "./route.ts";
 import {
   BrandMark,
   IconActivity,
@@ -47,17 +49,50 @@ export default function App() {
   return <Workspace />;
 }
 
+function initialRoute(): { screen: Name; launch: string | null } {
+  if (typeof window === "undefined") return { screen: "Job", launch: null };
+  const r = parseHash(window.location.hash);
+  return { screen: r.screen, launch: r.launch };
+}
+
 function Workspace() {
-  const [screen, setScreen] = useState<Name>("Job");
+  const start = initialRoute();
+  const [screen, setScreen] = useState<Name>(start.screen);
   // Launch (full product) screen key, or null when one of the seven hackathon screens is showing.
-  const [launch, setLaunch] = useState<string | null>(null);
+  const [launch, setLaunch] = useState<string | null>(start.launch);
   const [fullOpen, setFullOpen] = useState(true);
-  const go = (key: string) => {
-    if (key.startsWith("hackathon:")) { setScreen(key.slice(10) as Name); setLaunch(null); }
-    else setLaunch(key);
+  const apply = (nextScreen: Name, nextLaunch: string | null, push: boolean) => {
+    setScreen(nextScreen);
+    setLaunch(nextLaunch);
+    if (typeof window !== "undefined") {
+      const hash = hashFor(nextScreen, nextLaunch);
+      if (window.location.hash !== hash) {
+        if (push) window.history.pushState({ packout: true }, "", hash);
+        else window.history.replaceState({ packout: true }, "", hash);
+      }
+    }
     window.scrollTo?.(0, 0);
   };
-  const pick = (name: Name) => { setScreen(name); setLaunch(null); };
+  const go = (key: string) => {
+    if (key.startsWith("hackathon:")) apply(key.slice(10) as Name, null, true);
+    else apply(screen, key, true);
+  };
+  const pick = (name: Name) => apply(name, null, true);
+  useEffect(() => {
+    const onPop = () => {
+      const r = parseHash(window.location.hash);
+      setScreen(r.screen);
+      setLaunch(r.launch);
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onPop);
+    if (!window.location.hash) window.history.replaceState({ packout: true }, "", hashFor(screen, launch));
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onPop);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { data: status } = useData("/api/status");
   const { data: jobData } = useData("/api/job");
   const Screen = SCREENS[screen];
@@ -111,6 +146,7 @@ function Workspace() {
           {fullOpen && (
             <>
               <CompanySwitcher />
+              <ActingAs />
               <button type="button" className={`launch-nav-btn${launch === "map" ? " active" : ""}`} onClick={() => go("map")}>All 41 App Map screens</button>
               {SECTIONS.map((sec) => (
                 <div key={sec.title} className="launch-nav-group">

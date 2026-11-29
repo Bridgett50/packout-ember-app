@@ -33,6 +33,8 @@ What does not exist yet: a live import of the contents workbook into installed X
 
 ## Full product: all 41 App Map screens (merged)
 
+Create job opens a blank in-session claim (the seeded demo claim stays on the Demo job). The browser Back button follows `#/review` (and `#/launch/…`) routes. Review, Pack, and Export check the acting role when role checks are on. The Trace screen labels the excerpt row-sum so those visible reservation-floor costs are not mistaken for the 150-call headline.
+
 The 41 App Map screens are on `main` as of merge commit `41f093a` (pull request #1). Every numbered screen on the PackOut App Map opens from the **Full product** sidebar section (a "Full product…" menu on phones). The seven hackathon screens above are unchanged; the other screens live in `web/src/launch/`, and **All 41 App Map screens** links each number to its screen (`tests/launch-shell.test.ts` checks that none is missing).
 
 - Claim workflow: Work Authorization and Direct Pay e-signing with electronic-records consent, a visible-ink check, a tamper check that catches edits to the document or the ink after signing (it is on this device, so someone who rewrites both a signature and its stored fingerprint is not caught), and a signed PDF with a completion certificate; payment-instructions package; outside inspection; custody since the date of loss; crew receipts; possible resulting damage with a wording guard; non-salvageable gate; scope-change log with signed change orders; project home.

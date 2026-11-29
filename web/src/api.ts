@@ -1,7 +1,8 @@
 import { jobHeaders } from "./active-job.ts";
+import { accessHeaders } from "./access-headers.ts";
 
 export async function get<T = any>(path: string): Promise<T> {
-  const r = await fetch(path, { credentials: "same-origin", headers: jobHeaders() });
+  const r = await fetch(path, { credentials: "same-origin", headers: { ...jobHeaders(), ...accessHeaders() } });
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 }
@@ -10,7 +11,7 @@ export async function post<T = any>(path: string, body: unknown = {}): Promise<T
   const r = await fetch(path, {
     method: "POST",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...jobHeaders() },
+    headers: { "Content-Type": "application/json", ...jobHeaders(), ...accessHeaders() },
     body: JSON.stringify(body),
   });
   const data = await r.json();
@@ -22,7 +23,7 @@ export async function postQuiet(path: string, body: unknown = {}): Promise<boole
   const r = await fetch(path, {
     method: "POST",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...jobHeaders() },
+    headers: { "Content-Type": "application/json", ...jobHeaders(), ...accessHeaders() },
     body: JSON.stringify(body),
   });
   return r.ok;

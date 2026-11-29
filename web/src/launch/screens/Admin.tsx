@@ -4,11 +4,11 @@ import { useState } from "react";
 import { get } from "../../api.ts";
 import { Card, Check, Errors, Honest, Kpis, Ok, Page, Select, Status, Text, download } from "../kit.tsx";
 import { useTenantProfile, todayCT } from "../job.ts";
-import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, nowCentral } from "../store.ts";
+import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, writeStore, nowCentral } from "../store.ts";
 import {
   DEFAULT_SUPPORT,
   EXPORT_WINDOW_DAYS, LEAVING_ALSO_DOWNLOAD, LEAVING_EXPORT_LABEL, LEGAL_DOCS, leavingExport, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
-  releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
+  ownerMembers, releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
   type Cancellation, type Hold, type Member, type PayStatus, type Role, type SupportInfo, type Tenant,
 } from "../logic/admin.ts";
 import { DEFAULT_ACTOR, DEFAULT_MEMBERS, DEFAULT_SUBSCRIPTION, type Subscription } from "../access.ts";
@@ -53,13 +53,17 @@ export function SignupScreen() {
         <Check label="I confirm I control this business mailbox (no email code is sent yet)" checked={t.emailConfirmed} onChange={(v) => setT({ ...t, emailConfirmed: v })} />
         {LEGAL_DOCS.map((d) => <Check key={d.id} label={`I accept the ${d.label} (${d.version})`} checked={t.acceptances.some((a) => a.doc === d.id)} onChange={(v) => setT({ ...t, acceptances: v ? [...t.acceptances.filter((a) => a.doc !== d.id), { doc: d.id, version: d.version, at: nowCentral() }] : t.acceptances.filter((a) => a.doc !== d.id) })} />)}
         <Errors list={err} />
-        {created && <Ok>Created {created}. It starts empty; switch to it to set it up.</Ok>}
+        {created && <Ok>Created {created}. It is now the active company and you are its Owner. It starts empty; switched to it.</Ok>}
         <button type="button" className="btn btn-primary" onClick={() => {
           const e = signupErrors(t, list.map((x) => x.id));
           setErr(e);
           if (e.length) return;
           const rec: Tenant = { ...t, id: slugId(t.legalName), createdAt: nowCentral() };
+          const owner = rec.businessEmail.trim().toLowerCase();
+          writeStore("members", ownerMembers(owner), rec.id);
+          writeStore("acting-as", owner, rec.id);
           writePlatform("tenants", [...list, rec]);
+          setActiveTenant(rec.id);
           setCreated(rec.dba || rec.legalName);
         }}>Create company</button>
       </Card>
@@ -94,7 +98,7 @@ export function UsersScreen() {
   const [err, setErr] = useState<string[]>([]);
   return (
     <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone blocks them at once from the launch actions that check access: company signatures, package and payment-instruction sends, live links, the upload queue, and new jobs." gate="Company admin">
-      <Honest works="Invite, role permissions, Owner protections, and immediate removal. The launch actions listed above ask who is acting before they run; with Enforce role-based access on (Government mode, on by default) they also check the role." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply, and the checks run in this browser. The seven hackathon screens (Review, Pack, Export) are a single-reviewer demo and do not check users." />
+      <Honest works="Invite, role permissions, Owner protections, and immediate removal. The launch actions listed above ask who is acting before they run; with Enforce role-based access on (Government mode, on by default) they also check the role." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply, and the checks run in this browser. Review, Pack, and Export also send the acting role to the server and refuse Crew approvals when role checks are on. The server trusts the browser-sent role until hosted sign-in is connected." />
       <Card title="Acting as">
         <Select label="Member" value={actor} onChange={setActor} options={members.filter((m) => m.active).map((m) => ({ value: m.email, label: `${m.email} (${m.role})` }))} />
       </Card>

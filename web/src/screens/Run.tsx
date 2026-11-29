@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useData } from "../useData.ts";
+import { DEMO_JOB_ID, useActiveJob } from "../active-job.ts";
 import { IconSearch } from "../components/Icons.tsx";
 import { MATERIAL_LABELS, type OpsData } from "../ops.ts";
 import { clean, fmtDateTime } from "../claim.ts";
@@ -12,6 +13,7 @@ function cleanTitle(s: string) {
 export default function Run() {
   const { data } = useData("/api/run");
   const { data: ops } = useData<OpsData>("/api/ops");
+  const isDemo = useActiveJob() === DEMO_JOB_ID;
   const [roomFilter, setRoomFilter] = useState("All");
   const [query, setQuery] = useState("");
 
@@ -49,6 +51,7 @@ export default function Run() {
         <div>
           <h1 className="page-title">Draft inventory run</h1>
           <p className="page-desc">
+            {isDemo ? <>This is the seeded demo claim (Jordan Ellery / MOCK-CLM-2026-000417), not a new job. </> : null}
             Room-scan drafts use the Lovable shape: contents, condition, and materials_needed (boxes, wrap, picture boxes, wardrobe boxes, dish packs, tools, and labor or vendor) from a recorded muse-ember-1.0 call on licensed CC BY 2.0 stills. Item drafts below are the existing sample inventory. Live product-match runs used muse-ember-1.0, {data.batch_size} photos per request at 512 px.
           </p>
         </div>

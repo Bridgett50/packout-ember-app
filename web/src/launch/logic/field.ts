@@ -74,6 +74,13 @@ export const CUSTODY_LABEL: Record<CustodyKind, string> = {
 
 export interface CustodyEntry { id: string; date: string; kind: CustodyKind; location: string; method: string; by: string; condition: string; handoffPhoto: PhotoRef | null; notes: string }
 
+export function addCustodyEntry(entries: CustodyEntry[], entry: CustodyEntry, dateOfLoss: string): { ok: true; entries: CustodyEntry[] } | { ok: false; error: string } {
+  if (dateOfLoss && isIsoDate(entry.date) && daysBetween(dateOfLoss, entry.date) < 0) {
+    return { ok: false, error: `Entry dated ${entry.date} is before the date of loss (${dateOfLoss}).` };
+  }
+  return { ok: true, entries: [...entries, entry] };
+}
+
 export function validateCustodyLog(dateOfLoss: string, entries: CustodyEntry[], today: string): string[] {
   const errs: string[] = [];
   if (!isIsoDate(dateOfLoss)) return ["Date of loss is missing on the claim."];
