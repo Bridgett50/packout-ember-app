@@ -255,3 +255,47 @@ test("GTM-1: there is no approve-all or approve-listed control on Review or on t
   const reviewSrc = readFileSync("server/review.ts", "utf8");
   assert.doesNotMatch(reviewSrc, /approveListed/);
 });
+
+test("GTM-3: a Review Save changes edit appears in the CSV, contents rows, and export preview", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json" };
+  const rev = handle("GET", "/api/review");
+  const cookie = rev.headers!["Set-Cookie"].split(";")[0];
+  const body = JSON.parse(String(rev.body));
+  const token = body.reviewToken;
+  const item = body.items.find((i: { id: string }) => i.id === "item-001");
+  const original = String(item.description);
+  assert.ok(original);
+  const hdr = { ...JSON_HDR, cookie };
+  const edited = "MOCK-EDIT-QA-ZEBRA sofa (sample)";
+  const editRes = handle("POST", `/api/review/${item.id}/edit`, JSON.stringify({
+    reviewToken: token,
+    description: edited,
+    category: item.category,
+    condition_observed: "Edited condition (MOCK)",
+  }), hdr);
+  assert.equal(editRes.status, 200, String(editRes.body));
+  const saved = JSON.parse(String(editRes.body));
+  assert.equal(saved.description, edited);
+
+  const listed = JSON.parse(String(handle("GET", "/api/review", "", { cookie }).body));
+  const after = listed.items.find((i: { id: string }) => i.id === "item-001");
+  assert.equal(after.description, edited);
+
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: item.id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${item.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken: token }), hdr).status, 200);
+
+  const csv = String(handle("GET", "/api/export.csv", "", { cookie }).body);
+  assert.match(csv, /MOCK-EDIT-QA-ZEBRA sofa \(sample\)/);
+  const csvRow = csv.split("\n").find((line) => line.startsWith("item-001,")) ?? "";
+  assert.doesNotMatch(csvRow, /Light blue sectional couch/);
+
+  const exp = JSON.parse(String(handle("GET", "/api/export", "", { cookie }).body));
+  assert.equal(exp.export_views.carrier.lines[0].description, edited);
+  const share = exp.adjusterShare.find((r: { id: string }) => r.id === "item-001");
+  assert.equal(share.description, edited);
+
+  const ui = readFileSync("web/src/screens/Review.tsx", "utf8");
+  assert.match(ui, /\/api\/review\/\$\{id\}\/edit|\/api\/review\/.+" \+ id \+ "\/edit|\/api\/review\/\$\{item\.id\}\/edit/);
+});

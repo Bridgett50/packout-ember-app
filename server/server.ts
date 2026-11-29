@@ -225,7 +225,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     }
     if (path === "/api/run") {
       const run = fixture("run");
-      run.items = run.items.map((i: any) => ({ ...i, status: state.status(i.id, i.status) }));
+      run.items = run.items.map((i: any) => ({ ...state.itemWithEdits(i), status: state.status(i.id, i.status) }));
       return json(200, run);
     }
 
@@ -233,11 +233,14 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/review" && method === "GET") {
       const run = fixture("run");
       const reviewToken = review!.markListed(run.items);
-      run.items = run.items.map((i: any) => ({
-        ...i,
-        status: review!.status(i.id, i.status),
-        product_match: review!.productMatchFor(i),
-      }));
+      run.items = run.items.map((i: any) => {
+        const edited = review!.itemWithEdits(i);
+        return {
+          ...edited,
+          status: review!.status(i.id, i.status),
+          product_match: review!.productMatchFor(edited),
+        };
+      });
       return json(200, { ...run, reviewToken });
     }
 
@@ -256,11 +259,20 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         review!.ackShown(parsedBody.id);
         return json(200, { id: parsedBody.id, shown: true });
       }
+      const editMatch = path.match(/^\/api\/review\/(item-\d+)\/edit$/);
+      if (editMatch && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        const item = fixture("run").items.find((i: any) => i.id === editMatch[1]);
+        const saved = review!.editItem(item, parsedBody);
+        return json(200, saved);
+      }
       const m = path.match(/^\/api\/review\/(item-\d+)\/(approve|reject)$/);
       if (m && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        review!.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
+        const item = review!.itemWithEdits(fixture("run").items.find((i: any) => i.id === m[1]) ?? { id: m[1], needs_review: false, status: "draft" });
+        review!.decide(item, m[2] as "approve" | "reject");
         return json(200, { id: m[1], status: review!.status(m[1]) });
       }
       if (path === "/api/review/product-match" && method === "POST") {
