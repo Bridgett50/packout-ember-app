@@ -11,6 +11,9 @@ import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import
 import { buildProductLinksWorkbook, productLinksToCsv } from "./product-links.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
 import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from "./share.ts";
+import { PortalStore, isPortalToken } from "./portal-links.ts";
+import { buildPortalView, portalInventoryCsv } from "./portal-view.ts";
+import { checkSenderDns } from "./sender-dns.ts";
 import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
 import type { MatchLookupOptions } from "./product-match.ts";
@@ -28,6 +31,7 @@ const fixture = (name: string) => JSON.parse(readFileSync(join(ROOT, "data/fixtu
 // Per-visitor review and export state kept in memory only (replay mode never writes to disk).
 const sessions = new Map<string, ReviewState>();
 const shares = new ShareStore();
+const portals = new PortalStore<ReviewState>();
 const MAX_SESSIONS = 1000;
 const SESSION_CREATES_PER_MIN = 20;
 const SESSION_CREATE_WINDOW_MS = 60_000;
@@ -302,6 +306,41 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         review!.confirmExport(run.items);
         return json(200, { ...review!.exportStats(run.items, pack.boxes), reviewToken: review!.getReviewToken() });
       }
+      // Launch: role-split live portal links (customer 14, adjuster 13) and the insured-upload review queue (18).
+      if (path === "/api/portal/links" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        const role = parsedBody.role;
+        if (role !== "customer" && role !== "adjuster") return json(400, { error: "role must be customer or adjuster." });
+        const ttl = typeof parsedBody.ttlHours === "number" ? parsedBody.ttlHours : 72;
+        try {
+          const link = portals.create(review!, role, ttl, typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : "staff");
+          return json(200, { token: link.token, role: link.role, path: `/portal/${link.token}`, expiresAt: link.expiresAt });
+        } catch (e) {
+          return json(400, { error: (e as Error).message });
+        }
+      }
+      if (path === "/api/portal/revoke" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        if (!isPortalToken(parsedBody.token)) return json(400, { error: "A portal token is required." });
+        const link = portals.revoke(review!, parsedBody.token);
+        if (!link) return json(404, { error: "Portal link not found." });
+        return json(200, { token: link.token, revokedAt: link.revokedAt });
+      }
+      if (path === "/api/portal/queue/decide" && method === "POST") {
+        const tokErr = checkReviewToken();
+        if (tokErr) return tokErr;
+        const decision = parsedBody.decision;
+        if (typeof parsedBody.id !== "string" || (decision !== "approve" && decision !== "send_back")) return json(400, { error: "Body needs id and decision (approve or send_back)." });
+        try {
+          const u = portals.decide(review!, parsedBody.id, decision, typeof parsedBody.note === "string" ? parsedBody.note : "");
+          if (!u) return json(404, { error: "Upload not found." });
+          return json(200, { id: u.id, status: u.status });
+        } catch (e) {
+          return json(409, { error: (e as Error).message });
+        }
+      }
       if (path === "/api/share" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
@@ -323,6 +362,39 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     } catch (e) {
       if (e instanceof ApprovalError) return json(409, { error: e.message });
       throw e;
+    }
+
+    if (path === "/api/portal/links" && method === "GET") {
+      if (!review) return json(200, { links: [], audit: [] });
+      const now = Date.now();
+      return json(200, {
+        links: portals.listFor(review).map((l) => ({ token: l.token, role: l.role, path: `/portal/${l.token}`, createdAt: l.createdAt, expiresAt: l.expiresAt, revokedAt: l.revokedAt, live: !l.revokedAt && Date.parse(l.expiresAt) > now })),
+        audit: portals.auditFor(review).slice(-100),
+        reviewToken: review.getReviewToken(),
+      });
+    }
+    if (path === "/api/portal/queue" && method === "GET") {
+      if (!review) return json(200, { uploads: [] });
+      return json(200, { uploads: portals.queueFor(review), reviewToken: review.getReviewToken() });
+    }
+    const pv = path.match(/^\/api\/portal\/v\/([a-f0-9]{64})(\/upload|\/inventory\.csv)?$/);
+    if (pv) {
+      const action = pv[2] === "/upload" ? "upload" : pv[2] === "/inventory.csv" ? "download inventory.csv" : "view";
+      if ((action === "upload") !== (method === "POST") || (action !== "upload" && method !== "GET")) return json(405, { error: "Method not allowed." });
+      const acc = portals.access(pv[1], action);
+      if (!acc.ok) return json(acc.status, { error: acc.reason });
+      const fx = { claim: fixture("claim"), job: fixture("job"), run: fixture("run"), pack: fixture("pack"), ops: fixture("ops") };
+      if (action === "upload") {
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+        const r = portals.submitUpload(acc.link, parsedBody, fx.claim.schedule.rooms_in_scope, today);
+        if (!r.ok) return json(r.errors[0]?.startsWith("Only the customer") ? 403 : 400, { error: r.errors[0], errors: r.errors });
+        return json(200, { id: r.upload.id, status: r.upload.status });
+      }
+      if (action === "download inventory.csv") {
+        if (acc.link.role !== "adjuster") return json(403, { error: "Downloads are on the adjuster link only." });
+        return { status: 200, type: "text/csv", body: portalInventoryCsv(acc.link, fx), headers: { "Content-Disposition": "attachment; filename=\"approved-inventory.csv\"", "Cache-Control": "no-store" } };
+      }
+      return { status: 200, type: "application/json", body: JSON.stringify(buildPortalView(acc.link, fx, portals.uploadsVisibleTo(acc.link))), headers: { "Cache-Control": "no-store" } };
     }
 
     if (path === "/api/pack" && method === "GET") {
@@ -466,6 +538,11 @@ function headerOf(headers: HeaderMap, name: string): string {
 
 export async function handleRequest(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): Promise<HandleResult> {
   const path = url.split("?")[0];
+  if (path === "/api/launch/sender-dns" && method === "GET") {
+    const q = new URLSearchParams(url.split("?")[1] ?? "");
+    const result = await checkSenderDns((q.get("domain") ?? "").trim().toLowerCase(), (q.get("selector") ?? "").trim());
+    return { status: result.error ? 400 : 200, type: "application/json", body: JSON.stringify(result) };
+  }
   const liveRoute = method === "POST" && (path === "/api/review/product-match" || path === "/api/review/product-lookup");
   if (!liveRoute || !liveProductLookupEnabled()) return handle(method, url, body, headers, remoteAddress);
 
