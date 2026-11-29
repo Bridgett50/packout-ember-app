@@ -39,7 +39,7 @@ Test files for the launch screens: `tests/launch-esign.test.ts`, `tests/launch-f
 
 **9 · Scope-change log.** Done when: every change needs a category and reason, each change gets its own e-signed change order, and an unsigned change blocks billing. Tests: `tests/launch-field.test.ts`, `tests/launch-esign.test.ts`.
 
-**24 · Project home.** Done when: it shows a live summary (approved items, totals, signatures, links) read from the other screens for the active company. Create job opens a blank claim in this session (no photos or inventory); Start capture on that job goes to Job. The seeded Jordan Ellery claim stays on the Demo job. A name longer than 120 characters is shortened and the shortening is shown. Also served by the hackathon Customer & Claim screen. Tests: `tests/jobs-blank.test.ts`, `tests/gtm-rest.test.ts`.
+**24 · Project home.** Done when: it shows a live summary (approved items, totals, signatures, links) read from the other screens for the active company. Create job opens a blank claim in this session (no photos or inventory) on the default Starter MOCK trial; a failed or cleared plan still blocks new jobs. Start capture on that job goes to Job. The seeded Jordan Ellery claim stays on the Demo job. A name longer than 120 characters is shortened and the shortening is shown. Also served by the hackathon Customer & Claim screen. Tests: `tests/jobs-blank.test.ts`, `tests/gtm-rest.test.ts`.
 
 ### Pack-back
 

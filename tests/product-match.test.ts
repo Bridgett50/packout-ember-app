@@ -50,6 +50,7 @@ import {
 import { searchPhraseFromItem } from "../server/product-ember.ts";
 import { ReviewState } from "../server/review.ts";
 import { toCsv } from "../server/export.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const item = {
   id: "item-001",
@@ -358,7 +359,7 @@ test("a Google Shopping redirect is resolved to the store page and recorded", as
 
 test("POST /api/review/product-match starts unmatched, allows a manual URL, and exports that link", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   const rev = handle("GET", "/api/review");
   const cookie = String((rev as { headers?: Record<string, string> }).headers?.["Set-Cookie"] || "").split(";")[0];
   const body = JSON.parse(String(rev.body));

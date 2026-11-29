@@ -14,6 +14,7 @@ import { estimatePlanFromTakeoff, validateEstimatePlan } from "../server/estimat
 import { CARRIER_REVIEW_LABEL, projectExportView, validateExportPreview } from "../server/export-views.ts";
 import { validateMaterialsTakeoff } from "../server/materials-takeoff.ts";
 import { loadCommittedTrace } from "../server/trace-summary.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ops = JSON.parse(readFileSync(join(ROOT, "data/fixtures/ops.json"), "utf8"));
@@ -230,7 +231,7 @@ test("canAdvance requires a licensed photo and still blocks a closed box", async
 
 test("GTM-2: Carrier Review and Insured preview list only approved export lines, not the fixture MOCK drafts", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   const exp0 = JSON.parse(String(handle("GET", "/api/export").body));
   assert.ok(exp0.export_views);
   assert.equal(exp0.export_views.carrier.lines.length, 0);

@@ -1,4 +1,5 @@
 import { useData } from "../useData.ts";
+import { formatTraceBadge, sumRenderedBadgeStrings } from "../trace-display.ts";
 import { fmtDateTime, fmtDateTimeWithSeconds } from "../claim.ts";
 
 export default function Trace() {
@@ -17,8 +18,7 @@ export default function Trace() {
   const committed = data.committed;
   const later = data.later_flow;
   const sameRoom = data.same_room_packout;
-  const excerptFloorSum = rows.reduce((sum: number, e: { cost_usd?: number }) => sum + Number(e.cost_usd ?? 0), 0);
-  const excerpt = data.excerpt;
+  const excerptSum = sumRenderedBadgeStrings(rows);
 
   return (
     <section className="group-section">
@@ -56,7 +56,7 @@ export default function Trace() {
           <div className="kpi-card" data-testid="trace-excerpt-sum">
             <span className="kpi-label">Excerpt shown below</span>
             <strong className="kpi-value">{rows.length} of {committed.calls} calls</strong>
-            <span className="kpi-hint">Reservation-floor row sum ${excerptFloorSum.toFixed(9)}{excerpt?.note ? `. ${excerpt.note}` : ". This is not the 150-call measured total or floor. Do not add later-flow badges to this sum; those calls are already in the 150-call export."}</span>
+            <span className="kpi-hint">Reservation-floor row sum {excerptSum.label}. This is the sum of the visible row badges. It is not the 150-call measured total or floor. Do not add later-flow badges to this sum; those calls are already in the 150-call export.</span>
           </div>
           <div className="kpi-card">
             <span className="kpi-label">This machine's ledger</span>
@@ -133,8 +133,8 @@ export default function Trace() {
             <h2 className="room-name">{live.length ? "This machine's ledger timeline" : `Trace timeline (committed excerpt, ${rows.length} of 150 calls)`}</h2>
             <p className="room-sub">
               {live.length
-                ? `Ordered as recorded in the local ledger (Central Time). Reservation-floor cost_usd is shown on each row; the visible row costs add to $${excerptFloorSum.toFixed(9)}. Measured usage for later flow calls is in the card above and is already in the 150-call total (do not add).`
-                : `Replay excerpt from data/fixtures/trace.json: ${rows.length} of 150 calls. The visible reservation-floor row costs add to $${excerptFloorSum.toFixed(9)}. That sum is not the 150-call measured total or floor. Audit the committed export in data/gate2-run/summary.json and ledger.csv.`}
+                ? `Ordered as recorded in the local ledger (Central Time). Reservation-floor cost_usd is shown on each row; the visible row costs add to $${excerptSum.label.replace(/^\$/, '')}. Measured usage for later flow calls is in the card above and is already in the 150-call total (do not add).`
+                : `Replay excerpt from data/fixtures/trace.json: ${rows.length} of 150 calls. The visible reservation-floor row costs add to $${excerptSum.label.replace(/^\$/, '')}. That sum is not the 150-call measured total or floor. Audit the committed export in data/gate2-run/summary.json and ledger.csv.`}
             </p>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function Trace() {
                     <span className="badge badge-teal">{e.model}</span>
                     <span className="badge badge-neutral">effort: {e.reasoning_effort}</span>
                   </div>
-                  <span className="badge badge-success mono">${e.cost_usd.toFixed(6)}</span>
+                  <span className="badge badge-success mono">{formatTraceBadge(e.cost_usd)}</span>
                 </div>
                 <div className="item-fields">
                   <span><span className="item-field-label">Input:</span> {e.input_tokens} (cached {e.cached_tokens})</span>

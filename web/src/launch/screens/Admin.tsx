@@ -62,6 +62,7 @@ export function SignupScreen() {
           const owner = rec.businessEmail.trim().toLowerCase();
           writeStore("members", ownerMembers(owner), rec.id);
           writeStore("acting-as", owner, rec.id);
+          writeStore("subscription", DEFAULT_SUBSCRIPTION, rec.id);
           writePlatform("tenants", [...list, rec]);
           setActiveTenant(rec.id);
           setCreated(rec.dba || rec.legalName);
@@ -76,7 +77,7 @@ export function BillingScreen() {
   const gate = canCreateJob(plan.status);
   return (
     <Page id={31} title="Subscription and billing" desc="The company's PackOut subscription. A failed payment blocks new jobs but never blocks exporting existing jobs." gate="Company admin">
-      <Honest works="Plan and payment status. Create job on Project home (24) reads this status and is refused while payment has failed or no plan is active; exporting existing jobs is never blocked." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here." />
+      <Honest works="Plan and payment status. Create job on Project home (24) reads this status and is refused while payment has failed or no plan is active; exporting existing jobs is never blocked." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here. A Starter MOCK trial is the default so Create job works; it is not a live charge. Set payment to Failed or No plan to block new jobs." />
       <Kpis items={[{ label: "Plan", value: plan.plan || "None" }, { label: "Payment", value: plan.status }, { label: "New jobs", value: gate.ok ? "Allowed" : "Blocked" }, { label: "Export existing jobs", value: "Always allowed" }]} />
       <Card title="Manage plan">
         <div className="launch-form">

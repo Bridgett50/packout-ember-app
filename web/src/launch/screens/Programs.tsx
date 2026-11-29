@@ -6,7 +6,7 @@ import { todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid, activeTenant } from "../store.ts";
 import { DEFAULT_GOV } from "../access.ts";
 import {
-  FEMA_DISCLAIMER, FEMA_DOCS, FERPA_REMINDER, PRESERVATION_PROFILES, SBA_DISCLAIMER, SBA_DOCS, campusErrors, campusSavedAt, femaAppealWindow, femaErrors, femaPageStamp,
+  FEMA_DISCLAIMER, FEMA_DOCS, FERPA_REMINDER, PRESERVATION_PROFILES, SBA_DISCLAIMER, SBA_DOCS, campusErrors, campusSavedAt, saveCampusMode, femaAppealWindow, femaErrors, femaPageStamp,
   govErrors, preservationErrors, sbaErrors,
   type CampusMode, type FemaFile, type GovMode, type PreservationItem, type PreservationProfile, type SbaFile,
 } from "../logic/programs.ts";
@@ -125,7 +125,11 @@ export function CampusScreen() {
       </div>
       <Errors list={errs} />
       {savedAt && !errs.length && <Ok data-testid="campus-saved">Saved mode at {savedAt} (kept with this company in this browser).</Ok>}
-      <button type="button" className="btn btn-primary" onClick={() => setM({ ...m, savedAt: nowCentral() })}>Save mode</button>
+      <button type="button" className="btn btn-primary" onClick={() => {
+        const result = saveCampusMode(m, nowCentral());
+        if (!result.ok) return;
+        setM(result.mode);
+      }}>Save mode</button>
     </Page>
   );
 }

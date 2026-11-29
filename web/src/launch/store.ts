@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 
 export const TENANT_KEY = "packout.launch.activeTenant";
 export const DEFAULT_TENANT = "harbor-lane-demo";
-const EVENT = "packout-launch-store";
+export const STORE_EVENT = "packout-launch-store";
+const EVENT = STORE_EVENT;
 
 export function activeTenant(): string {
   try { return localStorage.getItem(TENANT_KEY) || DEFAULT_TENANT; } catch { return DEFAULT_TENANT; }
@@ -62,7 +63,11 @@ export function useLaunch<T>(module: string, initial: T): [T, (next: T | ((prev:
     setValue(readStore(module, initial, tenant));
     const on = () => setValue(readStore(module, initial, activeTenant()));
     window.addEventListener("storage", on);
-    return () => window.removeEventListener("storage", on);
+    window.addEventListener(STORE_EVENT, on);
+    return () => {
+      window.removeEventListener("storage", on);
+      window.removeEventListener(STORE_EVENT, on);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [module, tenant]);
   const set = useCallback((next: T | ((prev: T) => T)) => {

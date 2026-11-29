@@ -66,6 +66,12 @@ export function campusSavedAt(m: CampusMode): string | null {
   return m.savedAt && m.savedAt.trim() ? m.savedAt.trim() : null;
 }
 
+export function saveCampusMode(m: CampusMode, at: string): { ok: true; mode: CampusMode } | { ok: false; errors: string[] } {
+  const errors = campusErrors(m);
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, mode: { ...m, savedAt: at } };
+}
+
 export function campusErrors(m: CampusMode): string[] {
   const e: string[] = [];
   if (m.institutionRuleRef.trim().length < 4) e.push("Enter the institution's official surplus and disposal rule reference. There is no default.");

@@ -1136,7 +1136,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* Responsive tablet & phone */
+.topbar-acting { display: none; min-width: 0; flex: 1 1 180px; }
+.topbar-acting .acting-as { margin: 0; }
+
 @media (max-width: 960px) {
+  .topbar-acting { display: block; }
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }

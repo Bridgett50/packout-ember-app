@@ -208,9 +208,12 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     const role = headerValue(headers, "x-packout-role");
     const rbacOn = headerValue(headers, "x-packout-rbac").toLowerCase() !== "false";
-    if (role && rbacOn) {
-      const perm = requiredPerm(path, method);
-      if (perm && !roleAllows(role, perm)) return json(403, { error: roleDeniedMessage(role, perm) });
+    const perm = requiredPerm(path, method);
+    if (perm && rbacOn && !role) {
+      return json(403, { error: "Acting role is required when role checks are on." });
+    }
+    if (perm && rbacOn && role && !roleAllows(role, perm)) {
+      return json(403, { error: roleDeniedMessage(role, perm) });
     }
 
     if (path === "/api/jobs" && method === "POST") {
@@ -224,6 +227,17 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       } catch (e) {
         return json(400, { error: (e as Error).message });
       }
+    }
+    if (
+      catalog.kind === "missing"
+      && path.startsWith("/api/")
+      && path !== "/api/jobs"
+      && path !== "/api/status"
+      && path !== "/api/trace"
+      && !path.startsWith("/api/launch/")
+      && !path.startsWith("/api/live/")
+    ) {
+      return json(404, { error: "Unknown job." });
     }
     if (path === "/api/status") return json(200, {
       mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,

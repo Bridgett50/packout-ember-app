@@ -185,7 +185,7 @@ export default function Pack() {
         <div className="card card-pad group-section" data-testid="pad-wrapped">
           <h2 className="room-name">Pad-wrapped, not boxed</h2>
           <p className="room-sub">
-            {data.padWrappedLines.map((l: any) => `${l.category} (pack ${l.source_id} · Review ${l.id})`).join(", ")}. Box lines are the pack log's own items, each tied to the Review line for the same photo.
+            {data.padWrappedLines.map((l: any) => `${l.category} (pack ${displayLineLabel(l.source_id)} · Review ${displayLineLabel(l.id)})`).join(", ")}. Box lines are the pack log's own items, each tied to the Review line for the same photo.
           </p>
         </div>
       )}

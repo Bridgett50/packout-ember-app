@@ -21,7 +21,7 @@ test("GTM-5: Trace excerpt row costs sum to the labeled excerpt total, which is 
 
   const ui = readFileSync("web/src/screens/Trace.tsx", "utf8");
   assert.match(ui, /data-testid="trace-excerpt-sum"/);
-  assert.match(ui, /excerptFloorSum|excerpt\.floor_usd|excerptFloor/);
+  assert.match(ui, /sumRenderedBadgeStrings|excerptSum\.label|excerptFloorSum|excerpt\.floor_usd|excerptFloor/);
   assert.match(ui, /of 150/);
   assert.match(ui, /do not add/i);
   assert.match(ui, /already in the 150-call/);

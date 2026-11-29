@@ -46,7 +46,7 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
   );
   return (
     <Page id={24} title={`Project home · ${clean(claim.customer.insured_name)}`} desc="Everything about this job in one place: claim, signatures, totals, field records, and portals." gate="Claim workflow">
-      <Honest works="Summary read from this company's saved signatures, field records, rates and totals, and approved-item counts. Hold package send (here, or Hold sending on screens 2 and 11) blocks approval on Payment instructions (2) and Carrier package (11). New job checks the plan status and the acting member." notYet="Create job opens a blank claim in this session: no photos, no rooms, and no inventory. The seeded Jordan Ellery claim stays on the Demo job. Job records live in this browser and this server process; they are not a hosted database." />
+      <Honest works="Summary read from this company's saved signatures, field records, rates and totals, and approved-item counts. Hold package send (here, or Hold sending on screens 2 and 11) blocks approval on Payment instructions (2) and Carrier package (11). New job checks the plan status and the acting member." notYet="Create job opens a blank claim in this session: no photos, no rooms, and no inventory. A Starter MOCK trial is the default plan, so Create job works without a manual plan switch; a failed or cleared plan still blocks new jobs. The seeded Jordan Ellery claim stays on the Demo job. Job records live in this browser and this server process; they are not a hosted database." />
       <Kpis items={[
         { label: "Approved items", value: exp?.approvedCount ?? "…" },
         { label: "Company total", value: totals ? usd(totals.company.totalCents) : "…" },
@@ -86,10 +86,9 @@ export function ProjectHomeScreen({ go }: { go: (id: string) => void }) {
               const rec = next[next.length - 1];
               setJobs(next);
               setJobNotice(saved.shortened ? "The name was shortened to 120 characters." : "");
-              void post("/api/jobs", { id: rec.id, name: rec.name, createdBy: rec.createdBy }).then((server: { id?: string }) => {
-                setActiveJob(server.id ?? rec.id);
+              void post("/api/jobs", { id: rec.id, name: rec.name, createdBy: rec.createdBy }).then((server: { id?: string; error?: string }) => {
+                if (server && server.id && !server.error) setActiveJob(server.id);
               });
-              setActiveJob(rec.id);
               setJobName("");
               setJobErr([]);
             } catch (e) { setJobErr([(e as Error).message]); }
