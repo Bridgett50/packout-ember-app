@@ -153,18 +153,34 @@ export function blankOps() {
       photos: [] as unknown[],
     },
     packout_day_match: { label: "", source: "", flags: [] as unknown[] },
+    paper_labels: [] as unknown[],
+    custody_events: [] as unknown[],
+    packback: { label: "No pack-back boxes yet", boxes: [] as unknown[] },
     discard_hold_cleared: false,
     consent_packet_complete: false,
   };
 }
 
 export function blankRun() {
-  return { mock: true, label: "Blank job — no inventory run yet", items: [] as unknown[] };
+  return { mock: true, label: "Blank job — no inventory run yet", items: [] as unknown[], photos_total: 0, batch_size: 0 };
 }
 
 export function blankPack() {
-  return { mock: true, label: "Blank job — no boxes yet", boxes: [] as unknown[], padWrappedLines: [] as unknown[], reviewToken: null as string | null };
+  return {
+    mock: true,
+    label: "Blank job — no boxes yet",
+    room: "",
+    items: [] as unknown[],
+    boxes: [] as unknown[],
+    tool_log: [] as unknown[],
+    padWrapped: [] as unknown[],
+    padWrappedLines: [] as unknown[],
+    flags: [] as unknown[],
+    finished: { done: false, summary: "" },
+    reviewToken: null as string | null,
+  };
 }
+
 
 export function catalogFor(jobId: string) {
   if (isDemoJob(jobId)) return { kind: "demo" as const, id: DEMO_JOB_ID };

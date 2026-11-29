@@ -10,3 +10,9 @@ export const REQUIRED_EXTERIOR_STILLS = [
 ] as const;
 
 export const SAMPLE_FICTIONAL_GPS = { lat: 45, lng: -90, accuracy: 12 as const };
+
+/** The type the dropdown actually shows: if the stored selection is no longer missing, use the first remaining type. */
+export function shownPhotoType(missingTypes: readonly string[], selected: string): string {
+  if (missingTypes.includes(selected)) return selected;
+  return missingTypes[0] ?? selected;
+}

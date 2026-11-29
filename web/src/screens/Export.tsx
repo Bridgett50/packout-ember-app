@@ -72,7 +72,7 @@ export default function Export() {
             <p className="page-desc">Approve a line on Review to preview what the carrier or the insured will see. This preview uses the same approved lines as the download.</p>
           )}
           <ul className="export-preview-list">
-            {data.export_views[audience].lines.map((line: ExportViewLine) => {
+            {(data.export_views[audience].lines ?? []).map((line: ExportViewLine) => {
               return (
                 <li key={line.id} className="compare-pair">
                   <div className="item-title-line">

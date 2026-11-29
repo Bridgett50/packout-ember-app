@@ -3,7 +3,7 @@ import { useData } from "../useData.ts";
 import { post } from "../api.ts";
 import { clean, fmtDateTime, fmtTimeRange, type ClaimData } from "../claim.ts";
 import { placardDataUrl, type OpsData, type RoomPlacardView } from "../ops.ts";
-import { REQUIRED_EXTERIOR_STILLS } from "../exterior-stills.ts";
+import { REQUIRED_EXTERIOR_STILLS, shownPhotoType } from "../exterior-stills.ts";
 import { IconCamera, IconChevronLeft, IconChevronRight, IconClose, IconMail, IconPin, IconTag } from "../components/Icons.tsx";
 
 interface Room {
@@ -97,7 +97,7 @@ export default function Job() {
 
           {!exteriorComplete && (
             <ExteriorGateForm
-              photos={ops.exterior.photos}
+              photos={ops.exterior.photos ?? []}
               confirmed={ops.exterior.address_verification.address_confirmed}
               onSaved={() => reloadOps()}
             />
@@ -110,7 +110,7 @@ export default function Job() {
             <div><dt>Discrepancy</dt><dd>{ops.exterior.address_verification.discrepancy_flag ? "Flagged" : "None recorded"}</dd></div>
           </dl>
           <div className="exterior-grid">
-            {ops.exterior.photos.map((photo) => (
+            {(ops.exterior.photos ?? []).map((photo) => (
               <figure className="exterior-tile" key={photo.photo_type}>
                 <img src={"/" + photo.photo} alt={photo.label + " (licensed stand-in still)"} width={320} height={240} />
                 <figcaption>
@@ -364,11 +364,15 @@ function ExteriorGateForm({
   const captured = new Set(photos.map((p) => p.photo_type));
   const missing = REQUIRED_EXTERIOR_STILLS.filter((r) => !captured.has(r.type));
   const [photoType, setPhotoType] = useState<string>(missing[0]?.type ?? REQUIRED_EXTERIOR_STILLS[0].type);
-  const selected = REQUIRED_EXTERIOR_STILLS.find((r) => r.type === photoType) ?? REQUIRED_EXTERIOR_STILLS[0];
+  const typeToPost = shownPhotoType(missing.map((r) => r.type), photoType);
+  const selected = REQUIRED_EXTERIOR_STILLS.find((r) => r.type === typeToPost) ?? REQUIRED_EXTERIOR_STILLS[0];
   const [photo, setPhoto] = useState<string>(selected.photo);
   const [capturedAt, setCapturedAt] = useState("");
   const [confirmedBy, setConfirmedBy] = useState("");
   const [confirmedAt, setConfirmedAt] = useState("");
+  useEffect(() => {
+    if (photoType !== typeToPost) setPhotoType(typeToPost);
+  }, [typeToPost, photoType]);
   useEffect(() => {
     setPhoto(selected.photo);
   }, [selected.photo]);
@@ -381,11 +385,16 @@ function ExteriorGateForm({
           data-testid="exterior-add-photo"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!capturedAt) return;
+            const form = e.currentTarget as HTMLFormElement;
+            const field = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
+            const captured = field("captured_at") || capturedAt;
+            if (!captured) return;
+            const typePosted = shownPhotoType(missing.map((r) => r.type), field("photo_type") || typeToPost);
+            const photoPosted = field("photo") || photo;
             const res = await post("/api/job/exterior/photo", {
-              photo_type: photoType,
-              photo,
-              captured_at: toCentralOffset(capturedAt),
+              photo_type: typePosted,
+              photo: photoPosted,
+              captured_at: toCentralOffset(captured),
               notes: "Licensed CC BY 2.0 stand-in still (MOCK).",
             });
             if (!res.error) {
@@ -397,7 +406,7 @@ function ExteriorGateForm({
           <p className="materials-note">Add a licensed CC BY 2.0 stand-in still for each required type, with the time and date it was captured. Device photos are not stored on the server. The six types are Front of house / front elevation, House number / address marker, Street view / approach, Main entry door / access point, Driveway / loading access, and Front yard / walkway / access path.</p>
           <label className="exterior-field">
             <span>Photo type</span>
-            <select value={photoType} onChange={(e) => setPhotoType(e.target.value)}>
+            <select name="photo_type" value={typeToPost} onChange={(e) => setPhotoType(e.target.value)}>
               {missing.map((r) => (
                 <option key={r.type} value={r.type}>{r.label}</option>
               ))}
@@ -405,7 +414,7 @@ function ExteriorGateForm({
           </label>
           <label className="exterior-field">
             <span>Licensed stand-in still</span>
-            <select value={photo} onChange={(e) => setPhoto(e.target.value)}>
+            <select name="photo" value={photo} onChange={(e) => setPhoto(e.target.value)}>
               {REQUIRED_EXTERIOR_STILLS.map((r) => (
                 <option key={r.photo} value={r.photo}>{r.label}</option>
               ))}
@@ -413,7 +422,7 @@ function ExteriorGateForm({
           </label>
           <label className="exterior-field">
             <span>Captured at (time and date)</span>
-            <input type="datetime-local" required value={capturedAt} onChange={(e) => setCapturedAt(e.target.value)} />
+            <input type="datetime-local" name="captured_at" required value={capturedAt} onChange={(e) => setCapturedAt(e.target.value)} />
           </label>
           <label className="exterior-field">
             <span>Or choose a local file to set the captured time (the file itself is not uploaded)</span>

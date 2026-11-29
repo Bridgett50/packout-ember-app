@@ -319,7 +319,7 @@ export default function Review() {
     if (!ops?.packout_day_match) return;
     setFlagDecisions((prev) => {
       const next = { ...prev };
-      for (const f of ops.packout_day_match!.flags) {
+      for (const f of ops.packout_day_match!.flags ?? []) {
         if (!(f.id in next)) next[f.id] = f.status;
       }
       return next;
@@ -329,7 +329,7 @@ export default function Review() {
   useEffect(() => {
     if (!data) return;
     if (!token && typeof data.reviewToken === "string") setToken(data.reviewToken);
-    setItems((prev) => prev ?? data.items);
+    setItems((prev) => prev ?? (Array.isArray(data.items) ? data.items : []));
   }, [data, token]);
 
   const onAck = useCallback((id: string) => {
@@ -416,7 +416,7 @@ export default function Review() {
           </header>
           <p className="page-desc" style={{ margin: 0 }}>{ops.packout_day_match.label} {ops.packout_day_match.source}</p>
           <div className="compare-stack">
-            {ops.packout_day_match.flags.map((flag: PackoutDayFlagView) => {
+            {(ops.packout_day_match.flags ?? []).map((flag: PackoutDayFlagView) => {
               const status = flagDecisions[flag.id] ?? flag.status;
               const flagLabel = flag.flag === "different_room_check_pairing" ? "different room, check the pairing" : flag.flag.replace(/_/g, " ");
               return (

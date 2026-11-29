@@ -27,7 +27,7 @@ import {
   catalogFor, createJobRecord, DEMO_JOB_ID, jobIdFrom,
 } from "./jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
-import { addExteriorPhoto, applyStoredExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
+import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -223,6 +223,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
           name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
           createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : undefined,
         });
+        clearJobExterior(rec.id);
         return json(200, rec);
       } catch (e) {
         return json(400, { error: (e as Error).message });
@@ -493,7 +494,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       const pack = packFx();
       const runItems = runFx().items;
       state.markBoxesShown(appPackBoxes(pack, runItems));
-      pack.boxes = pack.boxes.map((b: any) => {
+      pack.boxes = (pack.boxes ?? []).map((b: any) => {
         const app = appPackBoxes({ ...pack, boxes: [b] }, runItems)[0];
         return { ...app, source_items: b.items, status: state.boxStatus(b.box_id), lines: boxLines(pack, runItems, b).map((l) => ({ ...l, status: state.status(l.id) })) };
       });

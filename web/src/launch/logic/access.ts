@@ -35,15 +35,22 @@ export function jobNameSaved(name: string): { name: string; shortened: boolean }
   return { name: trimmed.slice(0, 120), shortened: true };
 }
 
+export function nextJobId(jobs: JobRecord[], now = Date.now()): string {
+  const used = new Set(jobs.map((j) => j.id));
+  let n = 1;
+  while (used.has(`job-${n}`)) n += 1;
+  return `job-${n}-${now.toString(36)}`;
+}
+
 /** New jobs need an active plan and a member allowed to create jobs. Existing jobs can always be exported. */
-export function createJob(jobs: JobRecord[], name: string, ctx: AccessContext, at: string, id = `job-${jobs.length + 1}`): JobRecord[] {
+export function createJob(jobs: JobRecord[], name: string, ctx: AccessContext, at: string, id?: string): JobRecord[] {
   const pay = canCreateJob(ctx.payStatus);
   if (!pay.ok) throw new Error(pay.reason);
   const block = actionBlock(ctx, "create_jobs");
   if (block) throw new Error(block);
   const saved = jobNameSaved(name);
   if (!saved.name) throw new Error("Name the job.");
-  return [...jobs, { id, name: saved.name, createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
+  return [...jobs, { id: id ?? nextJobId(jobs), name: saved.name, createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
 }
 
 /** The approve buttons on screens 2 and 11 only log an approval; the app never sends the email. */

@@ -21,6 +21,11 @@ type Stored = { verification: AddressVerificationRecord; photos: ExteriorPhotoRe
 
 const store = new Map<string, Stored>();
 
+export function clearJobExterior(jobId: string): void {
+  store.delete(jobId);
+}
+
+
 function emptyVerification(): AddressVerificationRecord {
   return {
     status: "not_started",
@@ -89,6 +94,9 @@ export function addExteriorPhoto(jobId: string, input: Record<string, unknown>, 
   const notes = String(input.notes ?? "Licensed CC BY 2.0 stand-in still (MOCK).");
   if (bannedSampleName(notes)) throw new ExteriorError("Photo notes must be a fictional sample.");
   const current = store.get(jobId) ?? { verification: emptyVerification(), photos: [] as ExteriorPhotoRecord[] };
+  if (current.photos.some((p) => p.photo_type === photo_type) && input.replace !== true) {
+    throw new ExteriorError("That exterior still is already on this job. Set replace to true to overwrite it.", 409);
+  }
   const record: ExteriorPhotoRecord = {
     photo_type,
     label: meta.label,
