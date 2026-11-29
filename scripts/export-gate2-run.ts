@@ -338,14 +338,14 @@ if (existsSync(`${RUNS}/damage.json`)) {
         usage_totals: damage.usage_totals,
         measured_usd_from_usage: damage.measured_usd_from_usage,
         four_type_comparison: {
-          wording: "matched our own labels 25 of 32 times",
+          wording: "matched those tags 25 of 32 times",
           n: fourType.n,
           matched: fourType.correct,
           perLabel: damagePerLabel(fourType.perLabel),
           misses: fourType.misses,
         },
         rescored_after_merging_water_and_flood: {
-          wording: "rescored after merging Water and Flood into one type, no new live calls: matched our own labels 31 of 32 times",
+          wording: "rescored after merging Water and Flood into one type, no new live calls: matched those tags 31 of 32 times",
           merged_type: "Water or flood damage",
           n: merged.n,
           matched: merged.correct,

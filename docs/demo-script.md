@@ -61,7 +61,7 @@ Ember packs with tools: the lamps, vases, and clocks shared one fragile box, the
 
 Export builds the carrier's spreadsheet in PackOut's own columns, with crew notes kept off it, and a separate view for the family.
 
-**Sources:** Export page copy "The contents workbook uses PackOut's own column names"; `server/contents-import.ts`; `tests/contents-import.test.ts`. Download is `.xlsx`. This repository never builds an ESX file. A live import into Xactimate has not been run. The export gate may stay Locked until a Review line is approved (0 approved in this replay unless a line was approved in the session). The intro text still names the format. Carrier Review hides crew notes; Insured view is the family view.
+**Sources:** Export page copy "The contents workbook uses PackOut's own column names"; `server/contents-import.ts`; `tests/contents-import.test.ts`. Download is `.xlsx`. This repository never builds an ESX file. A live import into Xactimate has not been run. The export gate may stay Locked until a Review line is approved (0 approved in this replay unless a line was approved in the session). Carrier Review hides crew notes; Insured view is the family view.
 
 **Picture:** highlight the contents workbook intro copy, then Carrier Review, then Insured view.
 

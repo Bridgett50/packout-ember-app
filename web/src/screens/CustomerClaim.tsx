@@ -1,5 +1,5 @@
 // Customer & Claim: one read-only screen of fictional MOCK customer, claim, adjuster, schedule, and crew fields (R10).
-// No actual cash value or depreciation fields. Signing and live links are launch scope and are not built here.
+// No actual cash value or depreciation fields. Signing and live links are separate launch screens (web/src/launch/screens/Signing.tsx and Portals.tsx).
 import type { ReactNode } from "react";
 import { useData } from "../useData.ts";
 import { STATUS_BADGE, clean, fmtDate, fmtDateTime, fmtTimeRange, type ClaimData } from "../claim.ts";
