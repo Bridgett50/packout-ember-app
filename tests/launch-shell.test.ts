@@ -97,6 +97,8 @@ test("B12: the README links the demo video and no longer says the video does not
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/m);
   assert.doesNotMatch(readme, /a deployment, and the demo video/);
+  assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/1xOZXjUTGzwlo5vKTEp7htt5yiAeOV3RQ\/view$/m);
+  assert.doesNotMatch(readme, /recorded before the v2\.1 review fixes|1rLSpjl90kroe5nrXuq9rZmaBMYd92W83/);
 });
 
 test("v2.1 review small fixes: exact cost figures, plain signup checkbox, dated game plan, honest tamper wording", () => {
