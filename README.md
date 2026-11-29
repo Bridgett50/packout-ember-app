@@ -48,7 +48,7 @@ npm run check
 
 ## Run it
 
-Node 22.18 or newer is required (`package.json` engines) and runs the TypeScript server and tests directly. `npm install` pulls `sharp` (MIT) as a runtime dependency and downloads a prebuilt binary for Linux, Windows, and macOS, so a local compiler is not required on those platforms.
+Node 22.18 or newer is required (`package.json` engines) and runs the TypeScript server and tests directly. `npm install` pulls `sharp` (MIT) as a runtime dependency and downloads a prebuilt binary for Linux, Windows, and macOS, so a local compiler is not required on those platforms. No Python is needed: `npm test` reads the spreadsheets it builds with the `xlsx` package from `devDependencies`. Use `npm ci` for an exact install from `package-lock.json`.
 
 ```
 npm install

@@ -80,3 +80,15 @@ test("B2/B3: no doc calls the merged 41-screen app a draft, and the app never sa
   assert.match(app, /fictional sample data/);
   assert.match(app, /replay of recorded Muse Ember calls/);
 });
+
+test("B11: npm test needs only Node packages; no test shells out to Python, and the README says so", () => {
+  const dir = new URL("./", import.meta.url);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".test.ts") && f !== "launch-shell.test.ts")) {
+    const src = readFileSync(new URL(f, dir), "utf8");
+    assert.doesNotMatch(src, /python3?["'\s]|openpyxl/, `${f} must not need Python`);
+  }
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /No Python is needed/);
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.ok(pkg.devDependencies.xlsx, "tests read workbooks with the xlsx package");
+});
