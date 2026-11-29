@@ -41,7 +41,7 @@ export function LiveLinksScreen() {
         </div>
         {linkBlock && <Errors list={[linkBlock]} />}
         <button type="button" className="btn btn-primary" disabled={!reviewToken || Boolean(linkBlock)} onClick={async () => { if (linkBlock) return; await post("/api/portal/links", { role, ttlHours: Number(hours), reviewToken, company }); load(); }}>Create link</button>
-        <p className="small muted">Approve lines on Review first; portals only ever show approved lines.</p>
+        <p className="small muted">Portals only ever show approved lines. A new job can still open an empty portal until lines are approved on Review.</p>
       </Card>
       {links.map((l) => (
         <Card key={l.token} title={`${l.role === "adjuster" ? "Adjuster" : "Customer"} link`} actions={<span className={`badge ${l.live ? "badge-success" : "badge-neutral"}`}>{l.revokedAt ? "Revoked" : l.live ? "Live" : "Expired"}</span>}>

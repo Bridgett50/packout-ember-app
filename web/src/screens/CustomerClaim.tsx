@@ -47,7 +47,7 @@ export default function CustomerClaim() {
     );
   }
   const { customer: cu, claim: cl, adjuster: ad, schedule: sc, job } = data;
-  const isNew = (k: string) => data.new_fields.includes(k);
+  const isNew = (k: string) => (data.new_fields ?? []).includes(k);
 
   return (
     <section className="group-section">
@@ -97,7 +97,7 @@ export default function CustomerClaim() {
           <Field label="Company" value={clean(job.company)} />
           <Field label="Project manager" value={clean(job.project_manager)} />
           <Field label="Field lead" value={clean(job.field_lead)} />
-          <Field label="Crew" value={chips(job.crew.map(clean))} />
+          <Field label="Crew" value={chips((job.crew ?? []).map(clean))} />
           <Field label="Rules profile" value={clean(job.rules_profile)} />
         </InfoCard>
 
@@ -122,8 +122,8 @@ export default function CustomerClaim() {
             <Field label="Storage" value={clean(sc.storage)} />
             <Field label="Work authorization" value={<span className="badge badge-success">{sc.work_authorization_status}</span>} />
             <Field label="Direct pay" value={<span className="badge badge-neutral">{sc.direct_pay_status}</span>} />
-            <Field label="Rooms in scope" value={chips(sc.rooms_in_scope, "badge-teal")} />
-            <Field label="Rooms excluded" value={chips(sc.rooms_excluded)} />
+            <Field label="Rooms in scope" value={chips(sc.rooms_in_scope ?? [], "badge-teal")} />
+            <Field label="Rooms excluded" value={chips(sc.rooms_excluded ?? [])} />
             <Field
               label="Client instructions"
               value={
@@ -170,7 +170,7 @@ export default function CustomerClaim() {
             Lovable authorizations required for this sample: Work Authorization, Packout Authorization, Discard Authorization, Offsite Storage Authorization, and Final Review / Completion Signoff. Direct Pay Authorization is optional and was not requested. These receipts are a MOCK SignaturePad demo, not a legal e-sign.
           </p>
           <div className="consent-stack">
-            {ops.consent_packet.entries.map((entry) => (
+            {(ops.consent_packet.entries ?? []).map((entry) => (
               <article key={entry.authorization_type} className="compare-pair">
                 <div className="item-title-line">
                   <span className="item-name">{entry.label}</span>

@@ -96,7 +96,7 @@ export default function Run() {
             ))}
           </div>
           <div className="materials-stack">
-            {ops.materials.rooms.map((room) => (
+            {(ops.materials.rooms ?? []).map((room) => (
               <article key={room.room} className="card materials-card" aria-label={`${room.room} materials`}>
                 <div className="item-title-line">
                   <span className="item-name">{room.room}</span>

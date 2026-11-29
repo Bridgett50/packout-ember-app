@@ -94,14 +94,14 @@ export default function Pack() {
             <p className="materials-note"><span className="item-field-label">Tools:</span> {ops.estimate_plan.supplies.tools.join(", ")}</p>
           ) : null}
           <ul className="staging-list">
-            {ops.estimate_plan.trucks.map((truck) => (
+            {(ops.estimate_plan.trucks ?? []).map((truck) => (
               <li key={truck.id} className="staging-item">
                 <h3>{clean(truck.type)} · {truck.id}</h3>
                 <p className="materials-note">{clean(truck.purpose)}</p>
                 <p className="muted small">{clean(truck.estimate_note)}</p>
               </li>
             ))}
-            {ops.estimate_plan.storage.map((stor) => (
+            {(ops.estimate_plan.storage ?? []).map((stor) => (
               <li key={stor.id} className="staging-item">
                 <h3>{clean(stor.name)} · aisle {clean(stor.aisle)} · {stor.pallet_positions} pallet position(s)</h3>
                 <p className="muted small">{clean(stor.estimate_note)}</p>
@@ -120,7 +120,7 @@ export default function Pack() {
           </header>
           <p className="page-desc" style={{ margin: 0 }}>Generated MOCK paper QR labels with a paper_label_id and assignment_status, not a live printer stack.</p>
           <div className="label-grid">
-            {ops.paper_labels.map((lab) => (
+            {(ops.paper_labels ?? []).map((lab) => (
               <figure className="label-tile" key={lab.paper_label_id}>
                 {lab.svg ? <img src={placardDataUrl(lab.svg)} alt={`MOCK paper QR label ${lab.paper_label_id}`} width={200} height={240} /> : null}
                 <figcaption>
@@ -196,7 +196,7 @@ export default function Pack() {
           <p className="room-sub">Step-by-step constraint checks recorded during box assignment.</p>
         </div>
         <ol className="timeline">
-          {data.tool_log.map((s: any) => {
+          {(Array.isArray(data.tool_log) ? data.tool_log : []).map((s: any) => {
             const bad = String(s.check).startsWith("rejected");
             return (
               <li key={s.step} className={`timeline-item${bad ? " bad" : ""}`}>
@@ -225,7 +225,7 @@ export default function Pack() {
           </header>
           <p className="page-desc" style={{ margin: 0 }}>Custody events use Lovable Module 10 event types. Fictional sample log only.</p>
           <ol className="timeline">
-            {ops.custody_events.map((e) => (
+            {(ops.custody_events ?? []).map((e) => (
               <li key={e.event_id} className="timeline-item">
                 <span className="timeline-dot" />
                 <div className="timeline-card">
@@ -253,7 +253,7 @@ export default function Pack() {
           </header>
           <p className="page-desc" style={{ margin: 0 }}>{ops.packback.label}</p>
           {PACKBACK_ORDER.map((status) => {
-            const list = ops.packback!.boxes.filter((b: PackbackBoxView) => b.current_status === status);
+            const list = (ops.packback!.boxes ?? []).filter((b: PackbackBoxView) => b.current_status === status);
             return (
               <div key={status} className="packback-stage">
                 <div className="item-title-line">
