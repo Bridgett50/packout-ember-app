@@ -1,9 +1,10 @@
 // Later program modules: 26 (FEMA IHP file), 27 (Preservation log), 28 (Campus mode), 29 (Government mode),
 // 41 (SBA loan support). Supporting documents only.
 import { useState } from "react";
-import { Card, Check, Errors, Honest, Kpis, Ok, Page, Select, Text, download } from "../kit.tsx";
+import { Card, Check, Errors, Honest, Kpis, Ok, Page, PhotoPick, Select, Text, download } from "../kit.tsx";
 import { todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid, activeTenant } from "../store.ts";
+import { DEFAULT_GOV } from "../access.ts";
 import {
   FEMA_DISCLAIMER, FEMA_DOCS, FERPA_REMINDER, PRESERVATION_PROFILES, SBA_DISCLAIMER, SBA_DOCS, campusErrors, femaAppealWindow, femaErrors, femaPageStamp,
   govErrors, preservationErrors, sbaErrors,
@@ -70,13 +71,13 @@ export function PreservationScreen() {
   const update = (i: PreservationItem) => setItems(items.map((x) => (x.id === i.id ? i : x)));
   return (
     <Page id={27} title="Investor personal-property log" desc="Mortgage-preservation or REO personal property under a named profile, with date-stamped photos and a required action choice. There is no trash-out button." gate={GATE}>
-      <Honest works="Named profile, per-item action choice with state-law reference, and before/after photo gates." notYet="Freddie Mac Form 1013 stays disabled until its Gate 3 review." />
+      <Honest works="Named profile, per-item action choice with state-law reference, and required before and after photo files (hashed on this device)." notYet="Freddie Mac Form 1013 stays disabled until its Gate 3 review." />
       <Card title="Profile">
         <Select label="Named profile" value={profile} onChange={setProfile} options={[{ value: "", label: "Choose…" }, ...PRESERVATION_PROFILES.map((p) => ({ value: p.id, label: p.label, disabled: !p.enabled }))]} />
       </Card>
       <Card title="Add item">
         <div className="launch-form"><Text label="Item" value={desc} onChange={setDesc} /></div>
-        <button type="button" className="btn btn-primary" disabled={!desc.trim()} onClick={() => { setItems([...items, { id: uid("pv"), description: desc.trim(), action: "", stateLawRef: "", beforePhoto: false, afterPhoto: false, done: false }]); setDesc(""); }}>Add</button>
+        <button type="button" className="btn btn-primary" disabled={!desc.trim()} onClick={() => { setItems([...items, { id: uid("pv"), description: desc.trim(), action: "", stateLawRef: "", beforePhoto: null, afterPhoto: null, done: false }]); setDesc(""); }}>Add</button>
       </Card>
       {items.map((i) => {
         const errs = preservationErrors(profile, i);
@@ -86,11 +87,11 @@ export function PreservationScreen() {
               <Select label="Action" value={i.action} onChange={(v) => update({ ...i, action: v })} options={[{ value: "", label: "Choose…" }, { value: "move_secure", label: "Move to a secure location" }, { value: "remove_state_law", label: "Remove under state law" }]} />
               {i.action === "remove_state_law" && <Text label="State law reference" value={i.stateLawRef} onChange={(v) => update({ ...i, stateLawRef: v })} />}
             </div>
-            <Check label="Date-stamped before photo taken" checked={i.beforePhoto} onChange={(v) => update({ ...i, beforePhoto: v })} />
-            <Check label="Date-stamped after photo taken" checked={i.afterPhoto} onChange={(v) => update({ ...i, afterPhoto: v })} />
+            <PhotoPick label="Before photo (file name, capture time, and SHA-256 are kept)" photo={i.beforePhoto} onPick={(p) => update({ ...i, beforePhoto: p, done: p ? i.done : false })} />
+            <PhotoPick label="After photo" photo={i.afterPhoto} onPick={(p) => update({ ...i, afterPhoto: p, done: p ? i.done : false })} />
             <Errors list={errs} />
             <button type="button" className="btn btn-sm" disabled={preservationErrors(profile, { ...i, done: true }).length > 0} onClick={() => update({ ...i, done: true })}>Mark done</button>
-            {!i.done && <p className="small muted">Disposal is blocked until the action, photos, and profile are complete.</p>}
+            {!i.done && <p className="small muted">This item cannot be marked done until the profile, the action, and both photo files are in.</p>}
           </Card>
         );
       })}
@@ -130,13 +131,13 @@ export function CampusScreen() {
 }
 
 export function GovernmentScreen() {
-  const [g, setG] = useLaunch<GovMode>("government", { roleEnforcement: true, retentionScheduleName: "", federalRecords: false, naraReference: "", notes: "" });
+  const [g, setG] = useLaunch<GovMode>("government", DEFAULT_GOV);
   const errs = govErrors(g);
   return (
     <Page id={29} title="Government tenant mode" desc="Audit exports, role-access enforcement, a tenant-named retention schedule (NARA reference for federal records), and a Section 508 build target. No certification or set-aside claims." gate={GATE}>
       <Honest works="Settings with validation and an audit bundle export of this company's saved records." notYet="Section 508 is a build target, not a certification." />
       <Card title="Settings">
-        <Check label="Enforce role-based access" checked={g.roleEnforcement} onChange={(v) => setG({ ...g, roleEnforcement: v })} />
+        <Check label="Enforce role-based access (company signatures, package sends, live links, the upload queue, and new jobs check the acting member's role; removal is always checked)" checked={g.roleEnforcement} onChange={(v) => setG({ ...g, roleEnforcement: v })} />
         <div className="launch-form">
           <Text label="Retention schedule name" value={g.retentionScheduleName} onChange={(v) => setG({ ...g, retentionScheduleName: v })} />
           {g.federalRecords && <Text label="NARA schedule reference" value={g.naraReference} onChange={(v) => setG({ ...g, naraReference: v })} placeholder="GRS 5.2" />}

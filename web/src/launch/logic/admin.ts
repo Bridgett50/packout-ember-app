@@ -44,11 +44,11 @@ export function canExport(_s: PayStatus): boolean { return true; }
 // ---- 32. Users and roles ----
 export const ROLES = ["Owner", "Admin", "Office", "Field lead", "Crew", "Read-only"] as const;
 export type Role = (typeof ROLES)[number];
-export type Permission = "manage_company" | "manage_users" | "billing" | "approve_items" | "send_packages" | "capture" | "view";
+export type Permission = "manage_company" | "manage_users" | "billing" | "approve_items" | "send_packages" | "capture" | "view" | "create_jobs";
 export const PERMISSIONS: Record<Role, Permission[]> = {
-  "Owner": ["manage_company", "manage_users", "billing", "approve_items", "send_packages", "capture", "view"],
-  "Admin": ["manage_users", "approve_items", "send_packages", "capture", "view"],
-  "Office": ["approve_items", "send_packages", "view"],
+  "Owner": ["manage_company", "manage_users", "billing", "approve_items", "send_packages", "capture", "view", "create_jobs"],
+  "Admin": ["manage_users", "approve_items", "send_packages", "capture", "view", "create_jobs"],
+  "Office": ["approve_items", "send_packages", "view", "create_jobs"],
   "Field lead": ["approve_items", "capture", "view"],
   "Crew": ["capture", "view"],
   "Read-only": ["view"],
