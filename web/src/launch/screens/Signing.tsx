@@ -119,7 +119,7 @@ function SignLine({ doc, role, state, onSigned }: { doc: SignableDoc; role: Sign
   );
 }
 
-const SIGN_HONEST = { works: "Consent, visible-ink signatures, tamper check, and a signed PDF with a completion certificate, all on this device.", notYet: "Email one-time codes and IP capture need a mail provider and hosted server; the certificate states this." };
+const SIGN_HONEST = { works: "Consent, visible-ink signatures, a tamper check for edits to the document or ink after signing (on this device only), and a signed PDF with a completion certificate, all on this device.", notYet: "Email one-time codes and IP capture need a mail provider and hosted server; the certificate states this." };
 
 export function WorkAuthScreen() {
   const { header } = useJob();

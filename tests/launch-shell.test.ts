@@ -98,3 +98,13 @@ test("B12: the README links the demo video and no longer says the video does not
   assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/m);
   assert.doesNotMatch(readme, /a deployment, and the demo video/);
 });
+
+test("v2.1 review small fixes: exact cost figures, plain signup checkbox, dated game plan, honest tamper wording", () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const ops = read("data/fixtures/ops.json");
+  assert.doesNotMatch(ops, /\$0\.000663 |\$0\.001095 /);
+  assert.match(ops, /\$0\.0006626 of a \$0\.0010949 two-call run/);
+  assert.doesNotMatch(read("web/src/launch/screens/Admin.tsx"), /\(Verify\)/);
+  assert.match(read("docs/game-plan.txt"), /plan as of Nov 24, updated in places/);
+  assert.match(read("README.md"), /someone who rewrites both a signature and its stored fingerprint is not caught/);
+});

@@ -20,8 +20,12 @@ export const REQUIRED_NOT_CONNECTED = [
   ["web/src/launch/screens/Programs.tsx", "Freddie Mac Form 1013 stays disabled"],
 ];
 
-/** Pure check. `override` replaces file text by path (used by tests); `registry` replaces registry.tsx. */
-export function screenProblems({ registry, override = {} } = {}) {
+/**
+ * Pure check. `override` replaces file text by path (used by tests); `registry` replaces registry.tsx.
+ * @param {{ registry?: string, override?: Record<string, string> }} [opts]
+ */
+export function screenProblems(opts = {}) {
+  const { registry, override = {} } = opts;
   const src = (f) => (f in override ? override[f] : read(f));
   const problems = [];
   const notes = [];

@@ -50,7 +50,7 @@ export function SignupScreen() {
           <Text label="Operating states (codes, comma separated)" value={t.states.join(", ")} onChange={(v) => setT({ ...t, states: v.toUpperCase().split(",").map((s) => s.trim()).filter(Boolean) })} />
           <Text label="Contractor license or registration numbers" value={t.licenses} onChange={(v) => setT({ ...t, licenses: v })} />
         </div>
-        <Check label="I control this business mailbox (Verify)" checked={t.emailConfirmed} onChange={(v) => setT({ ...t, emailConfirmed: v })} />
+        <Check label="I confirm I control this business mailbox (no email code is sent yet)" checked={t.emailConfirmed} onChange={(v) => setT({ ...t, emailConfirmed: v })} />
         {LEGAL_DOCS.map((d) => <Check key={d.id} label={`I accept the ${d.label} (${d.version})`} checked={t.acceptances.some((a) => a.doc === d.id)} onChange={(v) => setT({ ...t, acceptances: v ? [...t.acceptances.filter((a) => a.doc !== d.id), { doc: d.id, version: d.version, at: nowCentral() }] : t.acceptances.filter((a) => a.doc !== d.id) })} />)}
         <Errors list={err} />
         {created && <Ok>Created {created}. It starts empty; switch to it to set it up.</Ok>}
