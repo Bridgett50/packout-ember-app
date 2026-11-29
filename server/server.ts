@@ -346,7 +346,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const rows = review!.adjusterShareRows(fixture("run").items);
         if (rows.length === 0) return json(409, { error: "Approve at least one inventory line before creating an adjuster share link." });
-        const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)");
+        const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)", review!);
         review!.setShareToken(snapshot.token);
         return json(200, { token: snapshot.token, path: `/share/${snapshot.token}`, revoked: false });
       }
@@ -355,7 +355,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const token = typeof parsedBody.token === "string" ? parsedBody.token : review!.getShareToken();
         if (!token || !isShareToken(token)) return json(400, { error: "A share token is required to revoke a link." });
-        const snapshot = shares.revoke(token);
+        const snapshot = shares.revoke(token, review!);
         if (!snapshot) return json(404, { error: "Share link not found." });
         return json(200, { token, path: `/share/${token}`, revoked: true });
       }

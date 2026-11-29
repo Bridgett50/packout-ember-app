@@ -24,6 +24,8 @@ export interface ShareSnapshot {
   revoked: boolean;
   claim_label: string;
   rows: ShareRow[];
+  /** The review session that created the link. Only that session may revoke it. Never sent to the client. */
+  owner?: unknown;
 }
 
 function escapeHtml(value: string): string {
@@ -43,7 +45,7 @@ export function isShareToken(value: string): boolean {
 export class ShareStore {
   private shares = new Map<string, ShareSnapshot>();
 
-  create(rows: ShareRow[], claimLabel = "Fictional PackOut Ember demo claim (MOCK)"): ShareSnapshot {
+  create(rows: ShareRow[], claimLabel = "Fictional PackOut Ember demo claim (MOCK)", owner?: unknown): ShareSnapshot {
     const token = randomBytes(32).toString("hex");
     const snapshot: ShareSnapshot = {
       token,
@@ -51,6 +53,7 @@ export class ShareStore {
       revoked: false,
       claim_label: claimLabel,
       rows: rows.map((row) => ({ ...row })),
+      owner,
     };
     this.shares.set(token, snapshot);
     return snapshot;
@@ -61,9 +64,10 @@ export class ShareStore {
     return this.shares.get(token);
   }
 
-  revoke(token: string): ShareSnapshot | undefined {
+  /** Revoke only from the session that created the link; any other caller gets "not found", like portal links. */
+  revoke(token: string, owner?: unknown): ShareSnapshot | undefined {
     const existing = this.get(token);
-    if (!existing) return undefined;
+    if (!existing || existing.owner !== owner) return undefined;
     existing.revoked = true;
     this.shares.set(token, existing);
     return existing;
