@@ -8,6 +8,7 @@ import { resolveStatic } from "./static.ts";
 import { readSettings, assertLiveDemoStorage, listenAddress, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
+import { approvedExportViews } from "./export-views.ts";
 import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import.ts";
 import { buildProductLinksWorkbook, productLinksToCsv } from "./product-links.ts";
 import { ReviewState, ApprovalError } from "./review.ts";
@@ -423,10 +424,13 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       const pack = fixture("pack");
       const shareToken = state.getShareToken();
       const share = shareToken ? shares.get(shareToken) : undefined;
+      const boxes = appPackBoxes(pack, run.items);
+      const approvedRows = state.exportRows(run.items, boxes);
       return json(200, {
-        ...state.exportStats(run.items, appPackBoxes(pack, run.items)),
+        ...state.exportStats(run.items, boxes),
         reviewToken: state.getReviewToken(),
         adjusterShare: state.adjusterShareRows(run.items),
+        export_views: approvedExportViews(approvedRows),
         shareLink: share ? { token: share.token, path: `/share/${share.token}`, revoked: share.revoked } : null,
       });
     }

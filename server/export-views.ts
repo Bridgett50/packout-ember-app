@@ -102,3 +102,36 @@ export function validateExportPreview(
   if (errors.length) return { ok: false, errors };
   return { ok: true, lines: out };
 }
+
+/** Live preview lines come from already-approved export rows, never from a fixed fixture list. */
+export function previewLinesFromApproved(
+  rows: Array<{
+    id: string;
+    room: string;
+    description: string;
+    internal_note?: string | null;
+    product_link?: string | null;
+    product_store?: string | null;
+    product_price?: string | null;
+    paid_or_sponsored?: boolean;
+  }>,
+): ExportPreviewLine[] {
+  return rows.map((r) => ({
+    id: r.id,
+    room: r.room,
+    description: r.description,
+    internal_note: r.internal_note && r.internal_note.trim() ? r.internal_note : null,
+    product_link: r.product_link && String(r.product_link).trim() ? String(r.product_link) : null,
+    product_store: r.product_store && String(r.product_store).trim() ? String(r.product_store) : null,
+    product_price: r.product_price && String(r.product_price).trim() ? String(r.product_price) : null,
+    paid_or_sponsored: r.paid_or_sponsored === true,
+  }));
+}
+
+export function approvedExportViews(rows: Parameters<typeof previewLinesFromApproved>[0]) {
+  const lines = previewLinesFromApproved(rows);
+  return {
+    carrier: projectExportView(lines, "carrier"),
+    insured: projectExportView(lines, "insured"),
+  };
+}
