@@ -1,6 +1,7 @@
 // Later program modules (Gate 3): FEMA IHP file (26), mortgage-preservation log (27), campus mode (28),
 // government mode (29), SBA loan support (41). Supporting documents only; never applies or decides.
 import { deadline, isIsoDate, type Deadline } from "./dates.ts";
+import { checkPhotoRef, type PhotoRef } from "./field.ts";
 
 export const FEMA_DISCLAIMER = "Supporting documents only. PackOut does not apply to FEMA, appeal for anyone, or decide an award.";
 export const SBA_DISCLAIMER = "Supporting documents only. PackOut does not apply to the SBA or decide a loan.";
@@ -42,7 +43,7 @@ export const PRESERVATION_PROFILES: { id: PreservationProfile; label: string; en
   { id: "fannie_mae_2025_06", label: "Fannie Mae servicing (June 2025 profile)", enabled: true },
   { id: "freddie_1013", label: "Freddie Mac Form 1013 (disabled until Gate 3 review)", enabled: false },
 ];
-export interface PreservationItem { id: string; description: string; action: "" | "move_secure" | "remove_state_law"; stateLawRef: string; beforePhoto: boolean; afterPhoto: boolean; done: boolean }
+export interface PreservationItem { id: string; description: string; action: "" | "move_secure" | "remove_state_law"; stateLawRef: string; beforePhoto: PhotoRef | null; afterPhoto: PhotoRef | null; done: boolean }
 
 export function preservationErrors(profile: PreservationProfile | "", item: PreservationItem): string[] {
   const e: string[] = [];
@@ -51,8 +52,8 @@ export function preservationErrors(profile: PreservationProfile | "", item: Pres
   else if (!p.enabled) e.push(`${p.label} is not available yet.`);
   if (!item.action) e.push("Choose an action: move to a secure location, or remove under state law. There is no trash-out button.");
   if (item.action === "remove_state_law" && item.stateLawRef.trim().length < 4) e.push("Removal needs the state law reference.");
-  if (!item.beforePhoto) e.push("A date-stamped before photo is required.");
-  if (item.done && !item.afterPhoto) e.push("A date-stamped after photo is required to mark it done.");
+  if (!item.beforePhoto || checkPhotoRef(item.beforePhoto)) e.push("A before photo file is required (its name, capture time, and SHA-256 are kept).");
+  if (item.done && (!item.afterPhoto || checkPhotoRef(item.afterPhoto))) e.push("An after photo file is required to mark it done.");
   return e;
 }
 

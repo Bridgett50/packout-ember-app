@@ -6,6 +6,8 @@ import { Card, Errors, Honest, Kpis, Ok, Page, Select, Text, jpegThumb } from ".
 import { sha256Hex } from "../logic/hash.ts";
 import { UPLOAD_STATUS_LABEL, type UploadStatus } from "../logic/uploads.ts";
 import { todayCT } from "../job.ts";
+import { useAccess } from "../access.ts";
+import { actionBlock } from "../logic/access.ts";
 
 interface LinkRow { token: string; role: "customer" | "adjuster"; path: string; createdAt: string; expiresAt: string; revokedAt: string | null; live: boolean }
 
@@ -24,6 +26,7 @@ export function LiveLinksScreen() {
   const [role, setRole] = useState<"customer" | "adjuster">("adjuster");
   const [hours, setHours] = useState("72");
   const [copied, setCopied] = useState("");
+  const linkBlock = actionBlock(useAccess(), "send_packages");
   const load = useCallback(() => { void get("/api/portal/links").then((r) => { setLinks(r.links); setAudit(r.audit); }); }, []);
   useEffect(() => { if (reviewToken) load(); }, [reviewToken, load]);
   return (
@@ -34,7 +37,8 @@ export function LiveLinksScreen() {
           <Select label="Who it is for" value={role} onChange={setRole} options={[{ value: "adjuster", label: "Adjuster" }, { value: "customer", label: "Customer (policyholder)" }]} />
           <Select label="Expires after" value={hours} onChange={setHours} options={[{ value: "24", label: "1 day" }, { value: "72", label: "3 days" }, { value: "168", label: "7 days" }, { value: "720", label: "30 days" }]} />
         </div>
-        <button type="button" className="btn btn-primary" disabled={!reviewToken} onClick={async () => { await post("/api/portal/links", { role, ttlHours: Number(hours), reviewToken }); load(); }}>Create link</button>
+        {linkBlock && <Errors list={[linkBlock]} />}
+        <button type="button" className="btn btn-primary" disabled={!reviewToken || Boolean(linkBlock)} onClick={async () => { if (linkBlock) return; await post("/api/portal/links", { role, ttlHours: Number(hours), reviewToken }); load(); }}>Create link</button>
         <p className="small muted">Approve lines on Review first; portals only ever show approved lines.</p>
       </Card>
       {links.map((l) => (
@@ -44,7 +48,7 @@ export function LiveLinksScreen() {
           <div className="launch-actions">
             <button type="button" className="btn btn-sm" disabled={!l.live} onClick={async () => { await navigator.clipboard?.writeText(`${location.origin}${l.path}`); setCopied(l.token); }}>{copied === l.token ? "Copied" : "Copy link"}</button>
             <a className="btn btn-sm" href={l.path} target="_blank" rel="noreferrer">Open</a>
-            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!!l.revokedAt} onClick={async () => { await post("/api/portal/revoke", { token: l.token, reviewToken }); load(); }}>Revoke</button>
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!!l.revokedAt || Boolean(linkBlock)} onClick={async () => { if (linkBlock) return; await post("/api/portal/revoke", { token: l.token, reviewToken }); load(); }}>Revoke</button>
           </div>
         </Card>
       ))}
@@ -59,6 +63,7 @@ export function UploadQueueScreen() {
   const reviewToken = useStaffSession();
   const [rows, setRows] = useState<QueueRow[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const queueBlock = actionBlock(useAccess(), "approve_items");
   const load = useCallback(() => { void get("/api/portal/queue").then((r) => setRows(r.uploads)); }, []);
   useEffect(() => { if (reviewToken) load(); }, [reviewToken, load]);
   const pending = rows.filter((r) => r.status === "in_review");
@@ -73,7 +78,8 @@ export function UploadQueueScreen() {
           <div className="launch-photo-row"><img src={u.thumb} alt={u.fileName} /><span className="small mono">SHA-256 {u.sha256.slice(0, 16)}…</span></div>
           <p className="small">{u.room}{u.itemId ? ` · item ${u.itemId}` : ""}{u.kind === "receipt" ? ` · ${u.vendor} · ${u.date} · $${u.amount}` : ""}{u.note ? ` · “${u.note}”` : ""}</p>
           {u.flags.length > 0 && <p className="small">{u.flags.map((f) => <span key={f} className="badge badge-warn">{f}</span>)}</p>}
-          {u.status === "in_review" && <>
+          {u.status === "in_review" && queueBlock && <Errors list={[queueBlock]} />}
+          {u.status === "in_review" && !queueBlock && <>
             <Text label="Note to the insured (required to send back)" value={notes[u.id] ?? ""} onChange={(v) => setNotes({ ...notes, [u.id]: v })} />
             <div className="launch-actions">
               <button type="button" className="btn btn-sm btn-primary" onClick={async () => { await post("/api/portal/queue/decide", { id: u.id, decision: "approve", note: notes[u.id] ?? "", reviewToken }); load(); }}>Approve</button>

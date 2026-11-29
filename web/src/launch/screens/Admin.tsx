@@ -11,6 +11,7 @@ import {
   releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
   type Cancellation, type Hold, type Member, type PayStatus, type Role, type SupportInfo, type Tenant,
 } from "../logic/admin.ts";
+import { DEFAULT_ACTOR, DEFAULT_MEMBERS, DEFAULT_SUBSCRIPTION, type Subscription } from "../access.ts";
 import { domainOf, senderDnsStatus, senderDomainProblem, type DnsResult } from "../logic/billing.ts";
 
 const DEMO_TENANT_RECORD: Tenant = { id: DEFAULT_TENANT, legalName: "Harbor Lane Restoration LLC (MOCK)", dba: "Harbor Lane Restoration (MOCK)", businessEmail: "owner@harborlane.example", emailConfirmed: true, states: ["MS"], licenses: "Sample only", acceptances: LEGAL_DOCS.map((d) => ({ doc: d.id, version: d.version, at: "demo" })), createdAt: "demo" };
@@ -67,16 +68,16 @@ export function SignupScreen() {
 }
 
 export function BillingScreen() {
-  const [plan, setPlan] = useLaunch<{ plan: string; status: PayStatus; receipts: { at: string; note: string }[] }>("subscription", { plan: "", status: "none", receipts: [] });
+  const [plan, setPlan] = useLaunch<Subscription>("subscription", DEFAULT_SUBSCRIPTION);
   const gate = canCreateJob(plan.status);
   return (
     <Page id={31} title="Subscription and billing" desc="The company's PackOut subscription. A failed payment blocks new jobs but never blocks exporting existing jobs." gate="Company admin">
-      <Honest works="Plan and payment status with the new-job block and the always-allowed export rule." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here." />
+      <Honest works="Plan and payment status. Create job on Project home (24) reads this status and is refused while payment has failed or no plan is active; exporting existing jobs is never blocked." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here." />
       <Kpis items={[{ label: "Plan", value: plan.plan || "None" }, { label: "Payment", value: plan.status }, { label: "New jobs", value: gate.ok ? "Allowed" : "Blocked" }, { label: "Export existing jobs", value: "Always allowed" }]} />
       <Card title="Manage plan">
         <div className="launch-form">
           <Select label="Plan" value={plan.plan} onChange={(v) => setPlan({ ...plan, plan: v })} options={[{ value: "", label: "Choose…" }, { value: "Starter", label: "Starter" }, { value: "Team", label: "Team" }, { value: "Enterprise", label: "Enterprise" }]} />
-          <Select<PayStatus> label="Payment status (set by Square when connected)" value={plan.status} onChange={(v) => setPlan({ ...plan, status: v, receipts: [...plan.receipts, { at: nowCentral(), note: `status set to ${v} (manual test)` }] })} options={[{ value: "none", label: "No plan" }, { value: "active", label: "Active" }, { value: "failed", label: "Failed" }]} />
+          <Select<PayStatus> label="Payment status (manual stand-in until Square is connected)" value={plan.status} onChange={(v) => setPlan({ ...plan, status: v, receipts: [...plan.receipts, { at: nowCentral(), note: `status set to ${v} (manual test)` }] })} options={[{ value: "none", label: "No plan" }, { value: "active", label: "Active" }, { value: "failed", label: "Failed" }]} />
         </div>
         {!gate.ok && <Errors list={[gate.reason]} />}
       </Card>
@@ -86,14 +87,14 @@ export function BillingScreen() {
 }
 
 export function UsersScreen() {
-  const [members, setMembers] = useLaunch<Member[]>("members", [{ email: "owner@harborlane.example", role: "Owner", active: true, revokedAt: null }]);
-  const [actor, setActor] = useLaunch<string>("acting-as", "owner@harborlane.example");
+  const [members, setMembers] = useLaunch<Member[]>("members", DEFAULT_MEMBERS);
+  const [actor, setActor] = useLaunch<string>("acting-as", DEFAULT_ACTOR);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("Crew");
   const [err, setErr] = useState<string[]>([]);
   return (
-    <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone revokes their access immediately." gate="Company admin">
-      <Honest works="Invite, role permissions, Owner protections, and immediate revocation, enforced by the role rules." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply." />
+    <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone blocks them at once from the launch actions that check access: company signatures, package and payment-instruction sends, live links, the upload queue, and new jobs." gate="Company admin">
+      <Honest works="Invite, role permissions, Owner protections, and immediate removal. The launch actions listed above ask who is acting before they run; with Enforce role-based access on (Government mode, on by default) they also check the role." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply, and the checks run in this browser. The seven hackathon screens (Review, Pack, Export) are a single-reviewer demo and do not check users." />
       <Card title="Acting as">
         <Select label="Member" value={actor} onChange={setActor} options={members.filter((m) => m.active).map((m) => ({ value: m.email, label: `${m.email} (${m.role})` }))} />
       </Card>
