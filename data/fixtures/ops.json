@@ -116,7 +116,7 @@
     "status": "approved",
     "approved_by": "Dana Whitfield (MOCK)",
     "approved_at": "2026-11-27T14:50:00-06:00",
-    "source": "Recorded muse-ember-1.0 room-scan draft on licensed CC BY 2.0 stills (response resp_6b09eb9fc9e8280cd4ec40a2, measured $0.000663 of a $0.001095 two-call run). Then approved by Dana Whitfield (MOCK). Counts are a MOCK approval estimate, not a live vendor order.",
+    "source": "Recorded muse-ember-1.0 room-scan draft on licensed CC BY 2.0 stills (response resp_6b09eb9fc9e8280cd4ec40a2, measured $0.0006626 of a $0.0010949 two-call run). Then approved by Dana Whitfield (MOCK). Counts are a MOCK approval estimate, not a live vendor order.",
     "rooms": [
       {
         "room": "Kitchen",
@@ -407,7 +407,7 @@
   },
   "packout_day_match": {
     "label": "Packout-day check against the initial inspection stills. Licensed sample stills standing in for two walks, not two visits to a real house.",
-    "source": "The first Bedroom card is Ember's own recorded result from a later same-room-type compare of two licensed tune-set stills (photos/openimages/6c582f286b611dbb.jpg and photos/openimages/50c91362e9bc580f.jpg; neither is in the holdout split). muse-ember-1.0 returned different_room_check_pairing (response resp_6b0a10b19de605ab49b44225, measured $0.0002163, Nov 27, 2026, 5:22:26 PM CT; data/gate2-run/same-room-packout-day-results.json). Those stills are not two visits to the fictional loss address. The Living room, Bedroom, and Kitchen cards below that were relabeled by a person after a recorded muse-ember-1.0 compare (response resp_6b09eba17407046286cf437f, measured $0.000432 of a $0.001095 two-call run) found the stills did not match. The Kitchen pair was not re-run through Ember. A person still has to accept or reject each flag. Source of the on-screen flags: data/fixtures/ops.json.",
+    "source": "The first Bedroom card is Ember's own recorded result from a later same-room-type compare of two licensed tune-set stills (photos/openimages/6c582f286b611dbb.jpg and photos/openimages/50c91362e9bc580f.jpg; neither is in the holdout split). muse-ember-1.0 returned different_room_check_pairing (response resp_6b0a10b19de605ab49b44225, measured $0.0002163, Nov 27, 2026, 5:22:26 PM CT; data/gate2-run/same-room-packout-day-results.json). Those stills are not two visits to the fictional loss address. The Living room, Bedroom, and Kitchen cards below that were relabeled by a person after a recorded muse-ember-1.0 compare (response resp_6b09eba17407046286cf437f, measured $0.0004323 of a $0.0010949 two-call run) found the stills did not match. The Kitchen pair was not re-run through Ember. A person still has to accept or reject each flag. Source of the on-screen flags: data/fixtures/ops.json.",
     "flags": [
       {
         "id": "MOCK-FLAG-BEDROOM-EMBER-001",

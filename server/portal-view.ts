@@ -1,5 +1,6 @@
 // Builds what a customer (14) or adjuster (13) portal may see. Allow-list only: every field is copied by name,
 // so draft-only fields (confidence, needs_review, review_reason, draft status) can never leak.
+import { csvCell } from "../web/src/launch/logic/csv.ts";
 import type { ReviewState, DraftItem, Box } from "./review.ts";
 import type { PortalLink, PortalUpload } from "./portal-links.ts";
 
@@ -44,11 +45,7 @@ export function buildPortalView(link: PortalLink<ReviewState>, fx: PortalFixture
   return { ...base, boxes: approvedBoxes, custody, downloads: [{ id: "inventory.csv", label: "Approved inventory (CSV)" }] };
 }
 
-function cell(v: unknown): string {
-  let s = v == null ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+const cell = csvCell;
 
 export function portalInventoryCsv(link: PortalLink<ReviewState>, fx: PortalFixtures): string {
   const rows = link.owner.adjusterShareRows(fx.run.items);

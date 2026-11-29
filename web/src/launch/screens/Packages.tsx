@@ -6,6 +6,8 @@ import type { OpsData } from "../../ops.ts";
 import { Card, Check, Errors, Honest, Kpis, Ok, Page, Select, Status, Text, download } from "../kit.tsx";
 import { useJob, todayCT, useTenantProfile } from "../job.ts";
 import { useLaunch, nowCentral, uid } from "../store.ts";
+import { useAccess } from "../access.ts";
+import { packageSendBlock } from "../logic/access.ts";
 import {
   NFIP_DISCLAIMER, POL_EXHIBITS, editAnswer, nfipCsv, nfipLineErrors, nfipPolDeadline, nfipTotals, packageReadiness, planSplit, polDateErrors,
   prefillCarrierAnswers, recordScan, returnSummary,
@@ -57,6 +59,8 @@ export function PackageScreen() {
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useLaunch<{ at: string; action: string }[]>("package-log", []);
   const plan = planSplit(files, limit, compress);
+  const access = useAccess();
+  const sendBlock = packageSendBlock(access);
   const ready = packageReadiness({ approvedPhotos: exp?.approvedCount ?? 0, spreadsheetReady: (exp?.approvedCount ?? 0) > 0, templateVerified: false, invoiceReady: true, workAuthSigned: Boolean(wa?.completedAt), directPaySigned: Boolean(dp?.completedAt), senderVerified: tenant.sender_verified, tooLarge: plan.tooLarge.length });
   const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
   return (
@@ -86,8 +90,9 @@ export function PackageScreen() {
         {plan.tooLarge.length > 0 && <Errors list={plan.tooLarge.map((f) => `${f.name} is ${mb(f.bytes)}, over the ${mb(plan.limitBytes)} per-email limit even alone. Split or re-export it; a drive link is not allowed.`)} />}
         {files.length === 0 && <p className="muted small">Add the package files to see the split.</p>}
       </Card>
+      {sendBlock && <Errors list={[sendBlock]} />}
       <div className="launch-actions">
-        <button type="button" className="btn btn-primary" disabled={!ready.ready} onClick={() => setLog([...log, { at: nowCentral(), action: `approved to send in ${plan.parts.length} email(s)` }])}>Approve and send</button>
+        <button type="button" className="btn btn-primary" disabled={!ready.ready || Boolean(sendBlock)} onClick={() => { if (packageSendBlock(access) ?? !ready.ready) return; setLog([...log, { at: nowCentral(), action: `approved to send in ${plan.parts.length} email(s) by ${access.actor}` }]); }}>Approve and send</button>
         <button type="button" className="btn" onClick={() => setLog([...log, { at: nowCentral(), action: "held" }])}>Hold</button>
       </div>
       {log.length > 0 && <ul className="launch-log">{log.map((l, i) => <li key={i}>{l.at} · {l.action}</li>)}</ul>}

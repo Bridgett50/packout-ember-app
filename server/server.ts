@@ -135,8 +135,14 @@ function createSession(): { review: ReviewState; setCookie: string } {
 
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
 
+// Company (tenant) ids match the browser store's slug rule (web/src/launch/store.ts storeKey).
+function companyId(v: unknown): string | null {
+  return typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v) ? v : null;
+}
+
 export function handle(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): HandleResult {
   const path = url.split("?")[0];
+  const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
 
   if (path.startsWith("/api/")) {
     let review = lookupSession(headers);
@@ -312,9 +318,11 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const role = parsedBody.role;
         if (role !== "customer" && role !== "adjuster") return json(400, { error: "role must be customer or adjuster." });
+        const company = companyId(parsedBody.company);
+        if (!company) return json(400, { error: "company (the active company id) is required." });
         const ttl = typeof parsedBody.ttlHours === "number" ? parsedBody.ttlHours : 72;
         try {
-          const link = portals.create(review!, role, ttl, typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : "staff");
+          const link = portals.create(review!, role, ttl, typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : "staff", company);
           return json(200, { token: link.token, role: link.role, path: `/portal/${link.token}`, expiresAt: link.expiresAt });
         } catch (e) {
           return json(400, { error: (e as Error).message });
@@ -324,7 +332,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
         if (!isPortalToken(parsedBody.token)) return json(400, { error: "A portal token is required." });
-        const link = portals.revoke(review!, parsedBody.token);
+        const company = companyId(parsedBody.company);
+        if (!company) return json(400, { error: "company (the active company id) is required." });
+        const link = portals.revoke(review!, parsedBody.token, company);
         if (!link) return json(404, { error: "Portal link not found." });
         return json(200, { token: link.token, revokedAt: link.revokedAt });
       }
@@ -333,8 +343,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const decision = parsedBody.decision;
         if (typeof parsedBody.id !== "string" || (decision !== "approve" && decision !== "send_back")) return json(400, { error: "Body needs id and decision (approve or send_back)." });
+        const company = companyId(parsedBody.company);
+        if (!company) return json(400, { error: "company (the active company id) is required." });
         try {
-          const u = portals.decide(review!, parsedBody.id, decision, typeof parsedBody.note === "string" ? parsedBody.note : "");
+          const u = portals.decide(review!, parsedBody.id, decision, typeof parsedBody.note === "string" ? parsedBody.note : "", company);
           if (!u) return json(404, { error: "Upload not found." });
           return json(200, { id: u.id, status: u.status });
         } catch (e) {
@@ -346,7 +358,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const rows = review!.adjusterShareRows(fixture("run").items);
         if (rows.length === 0) return json(409, { error: "Approve at least one inventory line before creating an adjuster share link." });
-        const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)");
+        const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)", review!);
         review!.setShareToken(snapshot.token);
         return json(200, { token: snapshot.token, path: `/share/${snapshot.token}`, revoked: false });
       }
@@ -355,7 +367,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const token = typeof parsedBody.token === "string" ? parsedBody.token : review!.getShareToken();
         if (!token || !isShareToken(token)) return json(400, { error: "A share token is required to revoke a link." });
-        const snapshot = shares.revoke(token);
+        const snapshot = shares.revoke(token, review!);
         if (!snapshot) return json(404, { error: "Share link not found." });
         return json(200, { token, path: `/share/${token}`, revoked: true });
       }
@@ -366,16 +378,20 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     if (path === "/api/portal/links" && method === "GET") {
       if (!review) return json(200, { links: [], audit: [] });
+      const company = companyId(query.get("company"));
+      if (!company) return json(400, { error: "company (the active company id) is required." });
       const now = Date.now();
       return json(200, {
-        links: portals.listFor(review).map((l) => ({ token: l.token, role: l.role, path: `/portal/${l.token}`, createdAt: l.createdAt, expiresAt: l.expiresAt, revokedAt: l.revokedAt, live: !l.revokedAt && Date.parse(l.expiresAt) > now })),
-        audit: portals.auditFor(review).slice(-100),
+        links: portals.listFor(review, company).map((l) => ({ token: l.token, role: l.role, path: `/portal/${l.token}`, createdAt: l.createdAt, expiresAt: l.expiresAt, revokedAt: l.revokedAt, live: !l.revokedAt && Date.parse(l.expiresAt) > now })),
+        audit: portals.auditFor(review, company).slice(-100),
         reviewToken: review.getReviewToken(),
       });
     }
     if (path === "/api/portal/queue" && method === "GET") {
       if (!review) return json(200, { uploads: [] });
-      return json(200, { uploads: portals.queueFor(review), reviewToken: review.getReviewToken() });
+      const company = companyId(query.get("company"));
+      if (!company) return json(400, { error: "company (the active company id) is required." });
+      return json(200, { uploads: portals.queueFor(review, company), reviewToken: review.getReviewToken() });
     }
     const pv = path.match(/^\/api\/portal\/v\/([a-f0-9]{64})(\/upload|\/inventory\.csv)?$/);
     if (pv) {
@@ -427,9 +443,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         ...(outHeaders ? { headers: outHeaders } : {}),
       };
     }
-    if (path === "/api/export.contents-import.xlsx" && method === "GET") {
+    if (path === "/api/export.contents.xlsx" && method === "GET") {
       if (!state.isExportConfirmed()) {
-        return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents import workbook." });
+        return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents workbook." });
       }
       const rows = state.exportRows<any>(fixture("run").items, fixture("pack").boxes);
       const body = buildContentsImportWorkbook(claimFromFixture(fixture("claim")), rows);
@@ -438,7 +454,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         body,
         headers: {
-          "Content-Disposition": 'attachment; filename="packout-ember-contents-import.xlsx"',
+          "Content-Disposition": 'attachment; filename="packout-ember-contents.xlsx"',
           ...(outHeaders ?? {}),
         },
       };

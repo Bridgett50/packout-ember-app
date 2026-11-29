@@ -2,13 +2,14 @@
 // NFIP contents schedule (25), and the return checklist scan (20). Pure rules, no network.
 import { daysBetween, deadline, isIsoDate, type Deadline } from "./dates.ts";
 import { toCents } from "./money.ts";
+import { csvCell } from "./csv.ts";
 
 // ---- 3. Carrier questions ----
 export interface CarrierAnswer { id: string; question: string; answer: string; source: string; editedBy: string; editedAt: string }
 
 export function prefillCarrierAnswers(input: { jobStatus: string; storageLocation: string | null; xlsxTemplateVerified: boolean }): CarrierAnswer[] {
   return [
-    { id: "xactimate", question: "Do you use Xactimate for invoices?", answer: input.xlsxTemplateVerified ? "We deliver an estimating spreadsheet built for import." : "We deliver an estimating spreadsheet for import; the template version has not been verified against your installed version yet.", source: "Export settings", editedBy: "", editedAt: "" },
+    { id: "xactimate", question: "Do you use Xactimate for invoices?", answer: input.xlsxTemplateVerified ? "We deliver a contents spreadsheet in PackOut's own columns, and its values have been checked against your import template." : "We deliver a contents spreadsheet in PackOut's own columns; paste its values into your estimating system's own import template. A live import has not been tested.", source: "Export settings", editedBy: "", editedAt: "" },
     { id: "work_completed", question: "Is the work completed?", answer: input.jobStatus === "completed" ? "Yes, the job is marked completed." : `Not yet. Job status: ${input.jobStatus}.`, source: "Job status", editedBy: "", editedAt: "" },
     { id: "storage", question: "Where have the contents been stored since the date of loss?", answer: input.storageLocation ?? "No storage entry in the custody log yet.", source: "Custody log", editedBy: "", editedAt: "" },
   ];
@@ -109,11 +110,6 @@ export function nfipPolDeadline(dateOfLoss: string, today: string, extension?: s
   return deadline(dateOfLoss, 60, today, extension);
 }
 
-function csvCell(v: string | number): string {
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
 
 export function nfipCsv(lines: NfipLine[], claimNumber: string): string {
   const rows = [["Claim", "Line", "Quantity", "Description", "Actual cash value (each)", "Amount of loss", "Receipt attached"]];

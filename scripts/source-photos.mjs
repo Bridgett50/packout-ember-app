@@ -111,7 +111,7 @@ writeFileSync("photos/manifest.csv", [cols.join(","), ...allOut.map((r) => cols.
 writeFileSync("photos/ATTRIBUTION.md", [
   "# Photo attribution",
   "",
-  `This repo holds ${allOut.length} CC BY 2.0 demo photos: ${out.length} Open Images Dataset V7 validation photos and ${damagedOut.length} Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot as a dev-time tool under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (\`muse-ember-1.0\`) is the only model used in the product/run path. No client photos are used anywhere in this project.`,
+  `This repo holds ${allOut.length} CC BY 2.0 demo photos: ${out.length} Open Images Dataset V7 validation photos and ${damagedOut.length} Flickr CC BY 2.0 damaged-room photos (fire, smoke, water, flood). Every photo's Flickr landing page was verified as CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/; see photos/license-check.tsv), resized to 512 px on the long edge (no other edits), and inspected at full size by Grok Bot (a build-time data prep tool, never called by the app) under RULES.md R6 (see photos/review-log.tsv and photos/reviewed.txt; exclusions in photos/excluded.txt). Muse Ember (\`muse-ember-1.0\`) is the only model used in the product/run path. No client photos are used anywhere in this project.`,
   "",
   "Open Images V7 source: https://storage.googleapis.com/openimages/web/factsfigures_v7.html (annotations CC BY 4.0, Google LLC).",
   "",

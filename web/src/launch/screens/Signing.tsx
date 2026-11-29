@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Card, Check, Errors, Honest, Ok, Page, Select, SignaturePad, Status, Text, download } from "../kit.tsx";
 import { useJob, todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid } from "../store.ts";
+import { useAccess } from "../access.ts";
+import { actionBlock, packageSendBlock } from "../logic/access.ts";
 import {
   ESIGN_DISCLOSURES, VERIFICATION_LABEL, accessCode, addSignature, docHash, giveConsent, missingSigners, newSignState, signedPdf, status, verifySigned,
   type SignableDoc, type SignState, type SignerRole, type VerificationMethod,
@@ -96,6 +98,9 @@ function SignLine({ doc, role, state, onSigned }: { doc: SignableDoc; role: Sign
   const [method, setMethod] = useState<VerificationMethod>("in_person_device");
   const [ink, setInk] = useState<InkStroke[]>([]);
   const [err, setErr] = useState<string[]>([]);
+  const access = useAccess();
+  // The insured and adjuster sign for themselves; the company representative must be an active member allowed to approve.
+  const staffBlock = role === "representative" ? actionBlock(access, "approve_items") : null;
   if (done) return <Card title={ROLE_LABEL[role]} actions={<Status ok yes="Signed" no="" />}><p className="small">{done.name} · {done.signedAt} · {VERIFICATION_LABEL[done.verification]}</p></Card>;
   return (
     <Card title={ROLE_LABEL[role]}>
@@ -105,15 +110,16 @@ function SignLine({ doc, role, state, onSigned }: { doc: SignableDoc; role: Sign
         {method === "email_unverified" && <Text label="Signer email" value={email} onChange={setEmail} type="email" />}
       </div>
       <SignaturePad label={`${ROLE_LABEL[role]} signature`} onChange={setInk} disabled={Boolean(state.completedAt)} />
-      <Errors list={err} />
-      <button type="button" className="btn btn-primary" onClick={async () => {
+      <Errors list={staffBlock ? [`Company signature blocked: ${staffBlock}`, ...err] : err} />
+      <button type="button" className="btn btn-primary" disabled={Boolean(staffBlock)} onClick={async () => {
+        if (role === "representative" && actionBlock(access, "approve_items")) return;
         try { onSigned(await addSignature(doc, state, { role, name, email, verification: method, strokes: ink, now: nowCentral(), userAgent: navigator.userAgent })); setErr([]); } catch (e) { setErr([(e as Error).message]); }
       }}>Sign</button>
     </Card>
   );
 }
 
-const SIGN_HONEST = { works: "Consent, visible-ink signatures, tamper check, and a signed PDF with a completion certificate, all on this device.", notYet: "Email one-time codes and IP capture need a mail provider and hosted server; the certificate states this." };
+const SIGN_HONEST = { works: "Consent, visible-ink signatures, a tamper check for edits to the document or ink after signing (on this device only), and a signed PDF with a completion certificate, all on this device.", notYet: "Email one-time codes and IP capture need a mail provider and hosted server; the certificate states this." };
 
 export function WorkAuthScreen() {
   const { header } = useJob();
@@ -143,6 +149,8 @@ export function PayInstructionsScreen() {
   const [dp] = useLaunch<SignState | null>("sign-direct-pay", null);
   const [log, setLog] = useLaunch<{ at: string; action: "approved" | "held"; by: string }[]>("pay-instructions-log", []);
   const [by, setBy] = useState("");
+  const access = useAccess();
+  const sendBlock = packageSendBlock(access);
   if (!header) return <div className="skeleton-card" />;
   const check = payInstructionsCheck({ workAuth: { doc: workAuthorization(header), state: wa }, directPay: { doc: directPay(header), state: dp }, tenant, claimNumber: header.claim_number });
   return (
@@ -156,10 +164,10 @@ export function PayInstructionsScreen() {
           <li><Status ok={tenant.sender_verified} yes="Verified" no="Not verified" /> Sender: {tenant.sender_email || "not set"}</li>
         </ul>
         <p>Subject: <strong>{check.subject}</strong></p>
-        <Errors list={check.blockers} />
+        <Errors list={sendBlock ? [...check.blockers, sendBlock] : check.blockers} />
         <div className="launch-form"><Text label="Approved by" value={by} onChange={setBy} /></div>
         <div className="launch-actions">
-          <button type="button" className="btn btn-primary" disabled={!check.ready || !by.trim()} onClick={() => setLog([...log, { at: nowCentral(), action: "approved", by: by.trim() }])}>Approve and send</button>
+          <button type="button" className="btn btn-primary" disabled={!check.ready || !by.trim() || Boolean(sendBlock)} onClick={() => !packageSendBlock(access) && setLog([...log, { at: nowCentral(), action: "approved", by: by.trim() }])}>Approve and send</button>
           <button type="button" className="btn" disabled={!by.trim()} onClick={() => setLog([...log, { at: nowCentral(), action: "held", by: by.trim() }])}>Hold</button>
         </div>
         {log.length > 0 && <ul className="launch-log">{log.map((l, i) => <li key={i}>{l.at} · {l.action} by {l.by}{l.action === "approved" ? " · ready to send from your business mailbox" : ""}</li>)}</ul>}

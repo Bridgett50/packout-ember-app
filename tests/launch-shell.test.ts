@@ -66,3 +66,45 @@ test("every launch screen file shows an honest works-now / not-connected label",
     assert.match(readFileSync(new URL(f, dir), "utf8"), /<Honest/, `${f} has no Honest label`);
   }
 });
+
+test("B2/B3: no doc calls the merged 41-screen app a draft, and the app never says no live Muse Ember call was made", () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  for (const f of ["README.md", "docs/launch-screens.md", "docs/full-product-demo-notes.md"]) {
+    const text = read(f);
+    assert.doesNotMatch(text, /draft until/i, f);
+    assert.doesNotMatch(text, /branch `full-product`/i, f);
+  }
+  assert.match(read("README.md"), /41 App Map screens are on `main`/);
+  const app = read("web/src/App.tsx");
+  assert.doesNotMatch(app, /no live Muse Ember call/i);
+  assert.match(app, /fictional sample data/);
+  assert.match(app, /replay of recorded Muse Ember calls/);
+});
+
+test("B11: npm test needs only Node packages; no test shells out to Python, and the README says so", () => {
+  const dir = new URL("./", import.meta.url);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".test.ts") && f !== "launch-shell.test.ts")) {
+    const src = readFileSync(new URL(f, dir), "utf8");
+    assert.doesNotMatch(src, /python3?["'\s]|openpyxl/, `${f} must not need Python`);
+  }
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /No Python is needed/);
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.ok(pkg.devDependencies.xlsx, "tests read workbooks with the xlsx package");
+});
+
+test("B12: the README links the demo video and no longer says the video does not exist", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/m);
+  assert.doesNotMatch(readme, /a deployment, and the demo video/);
+});
+
+test("v2.1 review small fixes: exact cost figures, plain signup checkbox, dated game plan, honest tamper wording", () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const ops = read("data/fixtures/ops.json");
+  assert.doesNotMatch(ops, /\$0\.000663 |\$0\.001095 /);
+  assert.match(ops, /\$0\.0006626 of a \$0\.0010949 two-call run/);
+  assert.doesNotMatch(read("web/src/launch/screens/Admin.tsx"), /\(Verify\)/);
+  assert.match(read("docs/game-plan.txt"), /plan as of Nov 24, updated in places/);
+  assert.match(read("README.md"), /someone who rewrites both a signature and its stored fingerprint is not caught/);
+});

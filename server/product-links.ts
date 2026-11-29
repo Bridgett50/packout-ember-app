@@ -1,5 +1,6 @@
-// Companion Product Links report. Not part of the official XactContents Inventory sheet.
+// Companion Product Links report, kept apart from the PackOut contents workbook.
 // Holds auto-accepted product pages, search fallbacks, prices, stores, and dates.
+import { csvCell } from "../web/src/launch/logic/csv.ts";
 import { buildXlsx, newSheet, setCell } from "./xlsx.ts";
 import { productFieldsFor, type ContentsImportItem } from "./contents-import.ts";
 import { productMatchLabel } from "./product-match.ts";
@@ -68,22 +69,18 @@ export function productLinkRows(items: ContentsImportItem[]): ProductLinkRow[] {
 
 export function productLinksToCsv(items: ContentsImportItem[]): string {
   const rows = productLinkRows(items);
-  const q = (v: unknown) => {
-    const s = v == null ? "" : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const keys: (keyof ProductLinkRow)[] = [
     "item_number", "room", "description", "product_name", "model", "link",
     "link_kind", "price", "store", "source", "date", "match_label", "match_reason",
   ];
-  return [PRODUCT_LINKS_HEADERS.join(","), ...rows.map((row) => keys.map((k) => q(row[k])).join(","))].join("\n") + "\n";
+  return [PRODUCT_LINKS_HEADERS.join(","), ...rows.map((row) => keys.map((k) => csvCell(row[k])).join(","))].join("\n") + "\n";
 }
 
 export function buildProductLinksWorkbook(items: ContentsImportItem[]): Buffer {
   const sheet = newSheet(PRODUCT_LINKS_SHEET_NAME);
   sheet.colWidths = [10, 18, 42, 28, 14, 42, 16, 12, 28, 32, 14, 28, 42];
   PRODUCT_LINKS_HEADERS.forEach((header, i) => setCell(sheet, i + 1, 1, header));
-  setCell(sheet, 1, 2, "PackOut Ember companion report (MOCK). This is not an official XactContents Inventory sheet.");
+  setCell(sheet, 1, 2, "PackOut Ember companion report (MOCK). Product links, prices, stores, and dates for approved lines.");
   productLinkRows(items).forEach((row, i) => {
     const r = i + 3;
     setCell(sheet, 1, r, { v: row.item_number, numFmt: "int" });

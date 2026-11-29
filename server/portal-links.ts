@@ -17,6 +17,8 @@ export interface PortalLink<O = unknown> {
   revokedAt: string | null;
   createdBy: string;
   owner: O;
+  /** Company (tenant) id from the company switcher. Lists, revokes, queues, and adjuster views never cross companies. */
+  company: string;
 }
 
 export interface PortalUpload extends InsuredUploadInput {
@@ -47,13 +49,13 @@ export class PortalStore<O = unknown> {
 
   private now(): string { return this.clock().toISOString(); }
 
-  create(owner: O, role: PortalRole, ttlHours: number, createdBy: string): PortalLink<O> {
+  create(owner: O, role: PortalRole, ttlHours: number, createdBy: string, company = ""): PortalLink<O> {
     if (role !== "customer" && role !== "adjuster") throw new Error("Role must be customer or adjuster.");
     if (!Number.isFinite(ttlHours) || ttlHours < 1 || ttlHours > MAX_TTL_HOURS) throw new Error(`Link lifetime must be 1 to ${MAX_TTL_HOURS} hours.`);
     const token = randomBytes(32).toString("hex");
     const created = this.clock();
     const link: PortalLink<O> = {
-      token, role, owner, createdBy: String(createdBy || "staff").slice(0, 100),
+      token, role, owner, company, createdBy: String(createdBy || "staff").slice(0, 100),
       createdAt: created.toISOString(), expiresAt: new Date(created.getTime() + Math.round(ttlHours * 3_600_000)).toISOString(), revokedAt: null,
     };
     this.links.set(token, link);
@@ -61,9 +63,9 @@ export class PortalStore<O = unknown> {
     return link;
   }
 
-  revoke(owner: O, token: string): PortalLink<O> | null {
+  revoke(owner: O, token: string, company?: string): PortalLink<O> | null {
     const l = this.links.get(token);
-    if (!l || l.owner !== owner) return null;
+    if (!l || l.owner !== owner || (company !== undefined && l.company !== company)) return null;
     if (!l.revokedAt) l.revokedAt = this.now();
     this.audit(token, "staff", "revoked", true);
     return l;
@@ -79,12 +81,12 @@ export class PortalStore<O = unknown> {
     return { ok: true, link: l };
   }
 
-  listFor(owner: O): PortalLink<O>[] {
-    return [...this.links.values()].filter((l) => l.owner === owner);
+  listFor(owner: O, company?: string): PortalLink<O>[] {
+    return [...this.links.values()].filter((l) => l.owner === owner && (company === undefined || l.company === company));
   }
 
-  auditFor(owner: O): AuditEntry[] {
-    const mine = new Set(this.listFor(owner).map((l) => l.token));
+  auditFor(owner: O, company?: string): AuditEntry[] {
+    const mine = new Set(this.listFor(owner, company).map((l) => l.token));
     return this.log.filter((e) => mine.has(e.token)).map((e) => ({ ...e, token: `${e.token.slice(0, 8)}…` }));
   }
 
@@ -112,13 +114,13 @@ export class PortalStore<O = unknown> {
     return { ok: true, upload };
   }
 
-  queueFor(owner: O): PortalUpload[] {
-    const mine = new Set(this.listFor(owner).map((l) => l.token));
+  queueFor(owner: O, company?: string): PortalUpload[] {
+    const mine = new Set(this.listFor(owner, company).map((l) => l.token));
     return this.uploads.filter((u) => mine.has(u.token));
   }
 
-  decide(owner: O, id: string, decision: "approve" | "send_back", note: string): PortalUpload | null {
-    const u = this.queueFor(owner).find((x) => x.id === id);
+  decide(owner: O, id: string, decision: "approve" | "send_back", note: string, company?: string): PortalUpload | null {
+    const u = this.queueFor(owner, company).find((x) => x.id === id);
     if (!u) return null;
     if (decision === "send_back" && !note.trim()) throw new Error("Tell the insured what to fix when sending an upload back.");
     if (u.status !== "in_review") throw new Error(`Upload is already ${u.status}.`);
@@ -129,9 +131,9 @@ export class PortalStore<O = unknown> {
     return u;
   }
 
-  /** Customer sees their own uploads with status. Adjuster sees approved uploads only, for every customer link of the same owner. */
+  /** Customer sees their own uploads with status. Adjuster sees approved uploads only, from customer links of the same owner and company. */
   uploadsVisibleTo(link: PortalLink<O>): PortalUpload[] {
     if (link.role === "customer") return this.uploads.filter((u) => u.token === link.token);
-    return this.queueFor(link.owner).filter((u) => u.status === "approved");
+    return this.queueFor(link.owner, link.company).filter((u) => u.status === "approved");
   }
 }

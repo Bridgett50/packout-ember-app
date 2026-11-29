@@ -1,6 +1,6 @@
-# Full product demo notes (draft, branch `full-product`)
+# Full product demo notes
 
-These notes go with the full-product build. They are a draft until the owner gives Go to merge; the approved v3 spoken cut in `docs/demo-script.md` is unchanged.
+These notes go with the full-product build, which is on `main` as of merge commit `41f093a` (pull request #1). Email sending, live card billing, and hosted sign-in are still not connected. The approved v3 spoken cut in `docs/demo-script.md` is separate from these notes.
 
 Start the app: `npm run build && npm start`, then open http://localhost:8787 (or the port in `PORT`).
 

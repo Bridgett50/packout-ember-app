@@ -7,10 +7,11 @@ import { useTenantProfile, todayCT } from "../job.ts";
 import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, nowCentral } from "../store.ts";
 import {
   DEFAULT_SUPPORT,
-  EXPORT_WINDOW_DAYS, LEAVING_BUNDLE, LEGAL_DOCS, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
+  EXPORT_WINDOW_DAYS, LEAVING_ALSO_DOWNLOAD, LEAVING_EXPORT_LABEL, LEGAL_DOCS, leavingExport, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
   releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
   type Cancellation, type Hold, type Member, type PayStatus, type Role, type SupportInfo, type Tenant,
 } from "../logic/admin.ts";
+import { DEFAULT_ACTOR, DEFAULT_MEMBERS, DEFAULT_SUBSCRIPTION, type Subscription } from "../access.ts";
 import { domainOf, senderDnsStatus, senderDomainProblem, type DnsResult } from "../logic/billing.ts";
 
 const DEMO_TENANT_RECORD: Tenant = { id: DEFAULT_TENANT, legalName: "Harbor Lane Restoration LLC (MOCK)", dba: "Harbor Lane Restoration (MOCK)", businessEmail: "owner@harborlane.example", emailConfirmed: true, states: ["MS"], licenses: "Sample only", acceptances: LEGAL_DOCS.map((d) => ({ doc: d.id, version: d.version, at: "demo" })), createdAt: "demo" };
@@ -49,7 +50,7 @@ export function SignupScreen() {
           <Text label="Operating states (codes, comma separated)" value={t.states.join(", ")} onChange={(v) => setT({ ...t, states: v.toUpperCase().split(",").map((s) => s.trim()).filter(Boolean) })} />
           <Text label="Contractor license or registration numbers" value={t.licenses} onChange={(v) => setT({ ...t, licenses: v })} />
         </div>
-        <Check label="I control this business mailbox (Verify)" checked={t.emailConfirmed} onChange={(v) => setT({ ...t, emailConfirmed: v })} />
+        <Check label="I confirm I control this business mailbox (no email code is sent yet)" checked={t.emailConfirmed} onChange={(v) => setT({ ...t, emailConfirmed: v })} />
         {LEGAL_DOCS.map((d) => <Check key={d.id} label={`I accept the ${d.label} (${d.version})`} checked={t.acceptances.some((a) => a.doc === d.id)} onChange={(v) => setT({ ...t, acceptances: v ? [...t.acceptances.filter((a) => a.doc !== d.id), { doc: d.id, version: d.version, at: nowCentral() }] : t.acceptances.filter((a) => a.doc !== d.id) })} />)}
         <Errors list={err} />
         {created && <Ok>Created {created}. It starts empty; switch to it to set it up.</Ok>}
@@ -67,16 +68,16 @@ export function SignupScreen() {
 }
 
 export function BillingScreen() {
-  const [plan, setPlan] = useLaunch<{ plan: string; status: PayStatus; receipts: { at: string; note: string }[] }>("subscription", { plan: "", status: "none", receipts: [] });
+  const [plan, setPlan] = useLaunch<Subscription>("subscription", DEFAULT_SUBSCRIPTION);
   const gate = canCreateJob(plan.status);
   return (
     <Page id={31} title="Subscription and billing" desc="The company's PackOut subscription. A failed payment blocks new jobs but never blocks exporting existing jobs." gate="Company admin">
-      <Honest works="Plan and payment status with the new-job block and the always-allowed export rule." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here." />
+      <Honest works="Plan and payment status. Create job on Project home (24) reads this status and is refused while payment has failed or no plan is active; exporting existing jobs is never blocked." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here." />
       <Kpis items={[{ label: "Plan", value: plan.plan || "None" }, { label: "Payment", value: plan.status }, { label: "New jobs", value: gate.ok ? "Allowed" : "Blocked" }, { label: "Export existing jobs", value: "Always allowed" }]} />
       <Card title="Manage plan">
         <div className="launch-form">
           <Select label="Plan" value={plan.plan} onChange={(v) => setPlan({ ...plan, plan: v })} options={[{ value: "", label: "Choose…" }, { value: "Starter", label: "Starter" }, { value: "Team", label: "Team" }, { value: "Enterprise", label: "Enterprise" }]} />
-          <Select<PayStatus> label="Payment status (set by Square when connected)" value={plan.status} onChange={(v) => setPlan({ ...plan, status: v, receipts: [...plan.receipts, { at: nowCentral(), note: `status set to ${v} (manual test)` }] })} options={[{ value: "none", label: "No plan" }, { value: "active", label: "Active" }, { value: "failed", label: "Failed" }]} />
+          <Select<PayStatus> label="Payment status (manual stand-in until Square is connected)" value={plan.status} onChange={(v) => setPlan({ ...plan, status: v, receipts: [...plan.receipts, { at: nowCentral(), note: `status set to ${v} (manual test)` }] })} options={[{ value: "none", label: "No plan" }, { value: "active", label: "Active" }, { value: "failed", label: "Failed" }]} />
         </div>
         {!gate.ok && <Errors list={[gate.reason]} />}
       </Card>
@@ -86,14 +87,14 @@ export function BillingScreen() {
 }
 
 export function UsersScreen() {
-  const [members, setMembers] = useLaunch<Member[]>("members", [{ email: "owner@harborlane.example", role: "Owner", active: true, revokedAt: null }]);
-  const [actor, setActor] = useLaunch<string>("acting-as", "owner@harborlane.example");
+  const [members, setMembers] = useLaunch<Member[]>("members", DEFAULT_MEMBERS);
+  const [actor, setActor] = useLaunch<string>("acting-as", DEFAULT_ACTOR);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("Crew");
   const [err, setErr] = useState<string[]>([]);
   return (
-    <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone revokes their access immediately." gate="Company admin">
-      <Honest works="Invite, role permissions, Owner protections, and immediate revocation, enforced by the role rules." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply." />
+    <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone blocks them at once from the launch actions that check access: company signatures, package and payment-instruction sends, live links, the upload queue, and new jobs." gate="Company admin">
+      <Honest works="Invite, role permissions, Owner protections, and immediate removal. The launch actions listed above ask who is acting before they run; with Enforce role-based access on (Government mode, on by default) they also check the role." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply, and the checks run in this browser. The seven hackathon screens (Review, Pack, Export) are a single-reviewer demo and do not check users." />
       <Card title="Acting as">
         <Select label="Member" value={actor} onChange={setActor} options={members.filter((m) => m.active).map((m) => ({ value: m.email, label: `${m.email} (${m.role})` }))} />
       </Card>
@@ -185,21 +186,20 @@ export function LeavingScreen() {
   const block = canDeleteAccount(c, today, holds);
   return (
     <Page id={39} title="Cancellation and export" desc={`At least ${EXPORT_WINDOW_DAYS} days to export everything after cancelling. Records under legal hold are never deleted.`} gate="Company admin">
-      <Honest works="Export window countdown, a full export of this company's saved data, and a deletion gate that honors the window and legal holds." />
+      <Honest works="Export window countdown, one JSON file of this company's saved launch-screen form data, and a deletion gate that honors the window and legal holds." notYet="A single bundle of every file (spreadsheets, PDFs, photos) is not built; download those from the screens listed below." />
       <Kpis items={[{ label: "Export window", value: c ? `${exportDaysLeft(c, today)} days left` : "Not started" }, { label: "Window ends", value: c?.windowEnds ?? "—" }, { label: "Jobs on hold", value: holds.filter((h) => h.onHold).length }]} />
-      <Card title="What the export includes"><ul className="launch-list">{LEAVING_BUNDLE.map((b) => <li key={b}>{b}</li>)}</ul></Card>
+      <Card title="What you should also download from Export and the signing screens"><ul className="launch-list">{LEAVING_ALSO_DOWNLOAD.map((b) => <li key={b}>{b}</li>)}</ul></Card>
       <div className="launch-actions">
         <button type="button" className="btn btn-primary" onClick={() => {
           if (!c) setC(startCancellation(today));
-          const prefix = `packout.launch.${activeTenant()}.`;
-          const dump: Record<string, unknown> = {};
-          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(prefix)) dump[k.slice(prefix.length)] = JSON.parse(localStorage.getItem(k)!); }
-          download(`packout-export-${activeTenant()}-${today}.json`, JSON.stringify({ exported_at: nowCentral(), company: activeTenant(), data: dump }, null, 2), "application/json");
-        }}>Start export</button>
+          const entries: [string, string][] = [];
+          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; entries.push([k, localStorage.getItem(k) ?? ""]); }
+          download(`packout-export-${activeTenant()}.json`, JSON.stringify(leavingExport(entries, activeTenant(), nowCentral()), null, 2), "application/json");
+        }}>{LEAVING_EXPORT_LABEL}</button>
         <button type="button" className="btn btn-danger-soft" onClick={() => setMsg(block ?? "Deletion would be allowed now. Contact support to complete it; PackOut never deletes automatically.")}>Request deletion</button>
       </div>
       {msg && <p className="launch-note">{msg}</p>}
-      <p className="small muted">Server-side exports (inventory CSV, workbooks, photo ZIP) stay available on the Export screen during the window.</p>
+      <p className="small muted">The inventory CSV, contents workbook, and Product Links report stay available on the Export screen during the window.</p>
     </Page>
   );
 }

@@ -98,3 +98,34 @@ test("POST /api/share creates a live page and revoke takes it down", async () =>
   assert.equal(handle("GET", payload.path).status, 410);
   assert.equal(handle("GET", "/share/" + "a".repeat(64)).status, 404);
 });
+
+test("B4: a second session cannot revoke another session's adjuster share link; the page stays up", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json" };
+  const open = () => {
+    const rev = handle("GET", "/api/review", "", {}, `10.9.0.${Math.floor(Math.random() * 200) + 1}`);
+    const cookie = String((rev as { headers?: Record<string, string> }).headers?.["Set-Cookie"] || "").split(";")[0];
+    const body = JSON.parse(String(rev.body));
+    return { cookie, token: body.reviewToken as string, first: body.items[0], hdr: { ...JSON_HDR, cookie } };
+  };
+  const a = open();
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: a.first.id, reviewToken: a.token }), a.hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${a.first.id}/approve`, JSON.stringify({ reviewToken: a.token }), a.hdr).status, 200);
+  const created = handle("POST", "/api/share", JSON.stringify({ reviewToken: a.token }), a.hdr);
+  assert.equal(created.status, 200, String(created.body));
+  const share = JSON.parse(String(created.body));
+  assert.equal(handle("GET", share.path).status, 200);
+  const b = open();
+  assert.notEqual(b.cookie, a.cookie);
+  const attack = handle("POST", "/api/share/revoke", JSON.stringify({ reviewToken: b.token, token: share.token }), b.hdr);
+  assert.equal(attack.status, 404, String(attack.body));
+  assert.equal(handle("GET", share.path).status, 200, "the owner's share page must stay up");
+  const store = new ShareStore();
+  const owned = store.create([row], "Fictional claim (MOCK)", "session-a");
+  assert.equal(store.revoke(owned.token, "session-b"), undefined);
+  assert.equal(store.get(owned.token)?.revoked, false);
+  assert.equal(store.revoke(owned.token, "session-a")?.revoked, true);
+  const ownerRevoke = handle("POST", "/api/share/revoke", JSON.stringify({ reviewToken: a.token, token: share.token }), a.hdr);
+  assert.equal(ownerRevoke.status, 200);
+  assert.equal(handle("GET", share.path).status, 410);
+});
