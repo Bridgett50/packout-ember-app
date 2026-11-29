@@ -92,3 +92,9 @@ test("B11: npm test needs only Node packages; no test shells out to Python, and 
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.ok(pkg.devDependencies.xlsx, "tests read workbooks with the xlsx package");
 });
+
+test("B12: the README links the demo video and no longer says the video does not exist", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/m);
+  assert.doesNotMatch(readme, /a deployment, and the demo video/);
+});
