@@ -8,6 +8,11 @@ import Pack from "./screens/Pack.tsx";
 import Export from "./screens/Export.tsx";
 import Trace from "./screens/Trace.tsx";
 import ClaimHeader from "./components/ClaimHeader.tsx";
+import { SECTIONS } from "./launch/registry.tsx";
+import { HubScreen } from "./launch/screens/Hub.tsx";
+import { ProjectHomeScreen } from "./launch/screens/ProjectHome.tsx";
+import { PortalPage } from "./launch/screens/Portals.tsx";
+import { CompanySwitcher } from "./launch/screens/Admin.tsx";
 import {
   BrandMark,
   IconActivity,
@@ -33,8 +38,26 @@ const STEPS: { name: Name; sub: string; Icon: typeof IconHome }[] = [
   { name: "Trace", sub: "Spend & audit", Icon: IconActivity },
 ];
 
+const PORTAL = /^\/portal\/([a-f0-9]{64})$/;
+const LAUNCH = SECTIONS.flatMap((sec) => sec.entries);
+
 export default function App() {
+  const portal = typeof window !== "undefined" ? PORTAL.exec(window.location.pathname) : null;
+  if (portal) return <PortalPage token={portal[1]} />;
+  return <Workspace />;
+}
+
+function Workspace() {
   const [screen, setScreen] = useState<Name>("Job");
+  // Launch (full product) screen key, or null when one of the seven hackathon screens is showing.
+  const [launch, setLaunch] = useState<string | null>(null);
+  const [fullOpen, setFullOpen] = useState(true);
+  const go = (key: string) => {
+    if (key.startsWith("hackathon:")) { setScreen(key.slice(10) as Name); setLaunch(null); }
+    else setLaunch(key);
+    window.scrollTo?.(0, 0);
+  };
+  const pick = (name: Name) => { setScreen(name); setLaunch(null); };
   const { data: status } = useData("/api/status");
   const { data: jobData } = useData("/api/job");
   const Screen = SCREENS[screen];
@@ -43,7 +66,8 @@ export default function App() {
   const hardStop = status?.hardStopUsd ?? 6;
   const pct = Math.min(100, Math.round((spent / hardStop) * 1000) / 10);
   const jobTitle = (jobData?.job?.name ?? "Demo job").replace(/\s*\(MOCK\)\s*/i, "");
-  const activeIdx = STEPS.findIndex((s) => s.name === screen);
+  const activeIdx = launch ? -1 : STEPS.findIndex((s) => s.name === screen);
+  const LaunchScreen = launch && launch !== "map" && launch !== "24" ? LAUNCH.find((e) => e.key === launch)?.Component ?? null : null;
 
   return (
     <div className="shell">
@@ -58,14 +82,14 @@ export default function App() {
 
         <nav className="step-list">
           {STEPS.map(({ name, sub, Icon }, idx) => {
-            const isActive = name === screen;
+            const isActive = !launch && name === screen;
             const isDone = idx < activeIdx;
             return (
               <button
                 key={name}
                 type="button"
                 className={`step-btn${isActive ? " active" : ""}${isDone ? " done" : ""}`}
-                onClick={() => setScreen(name)}
+                onClick={() => pick(name)}
                 aria-current={isActive ? "step" : undefined}
               >
                 <span className="step-icon">
@@ -79,6 +103,28 @@ export default function App() {
             );
           })}
         </nav>
+
+        <div className="launch-nav">
+          <button type="button" className="launch-nav-toggle" onClick={() => setFullOpen(!fullOpen)} aria-expanded={fullOpen}>
+            <span>Full product</span><span aria-hidden="true">{fullOpen ? "−" : "+"}</span>
+          </button>
+          {fullOpen && (
+            <>
+              <CompanySwitcher />
+              <button type="button" className={`launch-nav-btn${launch === "map" ? " active" : ""}`} onClick={() => go("map")}>All 41 App Map screens</button>
+              {SECTIONS.map((sec) => (
+                <div key={sec.title} className="launch-nav-group">
+                  <p className="launch-nav-title">{sec.title}</p>
+                  {sec.entries.map((e) => (
+                    <button key={e.key} type="button" className={`launch-nav-btn${launch === e.key ? " active" : ""}`} onClick={() => go(e.key)} aria-current={launch === e.key ? "page" : undefined}>
+                      <span className="launch-nav-id">{e.mapIds.join("·")}</span>{e.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
 
         <div className="sidebar-foot">
           <div className="sidebar-foot-title">
@@ -125,12 +171,21 @@ export default function App() {
         </header>
 
         <nav className="mobile-nav" aria-label="Workflow steps">
+          <select className="mobile-launch" aria-label="Full product screens" value={launch ?? ""} onChange={(e) => (e.target.value ? go(e.target.value) : pick(screen))}>
+            <option value="">Full product…</option>
+            <option value="map">All 41 App Map screens</option>
+            {SECTIONS.map((sec) => (
+              <optgroup key={sec.title} label={sec.title}>
+                {sec.entries.map((e) => <option key={e.key} value={e.key}>{e.mapIds.join("·")} {e.label}</option>)}
+              </optgroup>
+            ))}
+          </select>
           {STEPS.map(({ name, Icon }, idx) => (
             <button
               key={name}
               type="button"
-              className={`mobile-step${name === screen ? " active" : ""}`}
-              onClick={() => setScreen(name)}
+              className={`mobile-step${!launch && name === screen ? " active" : ""}`}
+              onClick={() => pick(name)}
             >
               <Icon size={15} />
               <span>{idx + 1}. {name}</span>
@@ -140,7 +195,7 @@ export default function App() {
 
         <main className="content">
           <ClaimHeader />
-          <Screen />
+          {launch === "map" ? <HubScreen go={go} /> : launch === "24" ? <ProjectHomeScreen go={go} /> : LaunchScreen ? <LaunchScreen /> : <Screen />}
         </main>
       </div>
     </div>

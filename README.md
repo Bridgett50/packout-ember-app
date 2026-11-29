@@ -26,6 +26,18 @@ What exists now:
 
 What does not exist yet: a live import of the contents workbook into installed Xactimate, a deployment, and the demo video. The seven screens now replay the Gate 2 tune/self-check/pack results; live item-draft, self-check, pack-agent, room-damage, and ledger-export paths exist in `scripts/run-live.ts`. The Job/Run/Review room-scan and packout-day compare path is `scripts/run-lovable-flow.ts`. Every live item draft is validated in `server/draft-validate.ts` before it can be packed; invalid lines are routed to Review.
 
+## Full product: all 41 App Map screens (branch `full-product`, draft until owner Go)
+
+On the `full-product` branch, every numbered screen on the PackOut App Map opens from the **Full product** sidebar section (a "Full product…" menu on phones). The seven hackathon screens above are unchanged; the other screens live in `web/src/launch/`, and **All 41 App Map screens** links each number to its screen (`tests/launch-shell.test.ts` checks that none is missing).
+
+- Claim workflow: Work Authorization and Direct Pay e-signing with electronic-records consent, a visible-ink check, tamper detection, and a signed PDF with a completion certificate; payment-instructions package; outside inspection; custody since the date of loss; crew receipts; possible resulting damage with a wording guard; non-salvageable gate; scope-change log with signed change orders; project home.
+- Pack-back: options, return scan checklist, Certificate of Satisfaction.
+- Billing and packages: both totals, versioned rate card, rules profiles that are never auto-applied, payment follow-up, carrier questions, email-size package planner, Proof of Loss exhibits, SFIP contents schedule with formula-safe CSV.
+- Portals: revocable, time-limited customer and adjuster links that show approved records only, insured uploads, and a company review queue (`server/portal-links.ts`).
+- Company admin and programs: signup with separate storage per company, plan status, users and roles, sender DNS check (`server/sender-dns.ts`), legal hold, cancellation export window, support card, FEMA, SBA, preservation, campus, and government modules.
+
+Each launch screen shows **Works now / Not connected yet**. Not connected yet: sending email, emailed one-time codes and IP capture on signatures, live card billing, hosted database and sign-in (launch data stays in the browser per company; links stay in server memory until restart), portal messages, customer pickup, the Freddie Mac 1013 form, and published support hours and contacts (the support owner is Bridgett Sanders). Acceptance criteria and test names per screen: `docs/launch-screens.md`. Demo walkthrough: `docs/full-product-demo-notes.md`.
+
 ## Rules
 
 See [RULES.md](RULES.md), the no-slop rule sheet. Run every read-only checker with:
