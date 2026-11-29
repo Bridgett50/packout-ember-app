@@ -9,7 +9,7 @@ export interface CarrierAnswer { id: string; question: string; answer: string; s
 
 export function prefillCarrierAnswers(input: { jobStatus: string; storageLocation: string | null; xlsxTemplateVerified: boolean }): CarrierAnswer[] {
   return [
-    { id: "xactimate", question: "Do you use Xactimate for invoices?", answer: input.xlsxTemplateVerified ? "We deliver an estimating spreadsheet built for import." : "We deliver an estimating spreadsheet for import; the template version has not been verified against your installed version yet.", source: "Export settings", editedBy: "", editedAt: "" },
+    { id: "xactimate", question: "Do you use Xactimate for invoices?", answer: input.xlsxTemplateVerified ? "We deliver a contents spreadsheet in PackOut's own columns, and its values have been checked against your import template." : "We deliver a contents spreadsheet in PackOut's own columns; paste its values into your estimating system's own import template. A live import has not been tested.", source: "Export settings", editedBy: "", editedAt: "" },
     { id: "work_completed", question: "Is the work completed?", answer: input.jobStatus === "completed" ? "Yes, the job is marked completed." : `Not yet. Job status: ${input.jobStatus}.`, source: "Job status", editedBy: "", editedAt: "" },
     { id: "storage", question: "Where have the contents been stored since the date of loss?", answer: input.storageLocation ?? "No storage entry in the custody log yet.", source: "Custody log", editedBy: "", editedAt: "" },
   ];
