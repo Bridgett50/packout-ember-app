@@ -23,6 +23,9 @@ import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./fi
 import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
+import {
+  catalogFor, createJobRecord, isDemoJob, jobIdFrom,
+} from "./jobs.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -145,6 +148,14 @@ function companyId(v: unknown): string | null {
 export function handle(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): HandleResult {
   const path = url.split("?")[0];
   const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
+  const currentJobId = jobIdFrom({ "x-packout-job": headerValue(headers, "x-packout-job") }, query);
+  const catalog = catalogFor(currentJobId);
+  const loadFx = fixture;
+  const jobFx = () => catalog.kind === "blank" ? catalog.job : loadFx("job");
+  const claimFx = () => catalog.kind === "blank" ? catalog.claim : loadFx("claim");
+  const opsFx = () => catalog.kind === "blank" ? catalog.ops : loadFx("ops");
+  const runFx = () => catalog.kind === "blank" ? catalog.run : loadFx("run");
+  const packFx = () => catalog.kind === "blank" ? catalog.pack : loadFx("pack");
 
   if (path.startsWith("/api/")) {
     let review = lookupSession(headers);
@@ -194,6 +205,18 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       }
     }
 
+    if (path === "/api/jobs" && method === "POST") {
+      try {
+        const rec = createJobRecord({
+          id: typeof parsedBody.id === "string" ? parsedBody.id : undefined,
+          name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
+          createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : undefined,
+        });
+        return json(200, rec);
+      } catch (e) {
+        return json(400, { error: (e as Error).message });
+      }
+    }
     if (path === "/api/status") return json(200, {
       mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,
       hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
@@ -202,11 +225,12 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       bestBuyEnabled: bestBuyEnabled(),
       serperCreditsUsed: countSerperCredits(),
     });
-    if (path === "/api/job") return json(200, fixture("job"));
-    if (path === "/api/claim") return json(200, fixture("claim"));
+    if (path === "/api/job") return json(200, jobFx());
+    if (path === "/api/claim") return json(200, claimFx());
     if (path === "/api/ops") {
-      const ops = fixture("ops");
-      const claim = fixture("claim");
+      const ops = opsFx();
+      const claim = claimFx();
+      if (catalog.kind === "blank") return json(200, ops);
       const assembled = assembleOpsPayload(ops, claim);
       if (!assembled.ok) return json(500, { error: "Ops safety checks failed.", errors: assembled.errors });
       const body = assembled.body as typeof ops;
@@ -224,14 +248,14 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       return json(200, body);
     }
     if (path === "/api/run") {
-      const run = fixture("run");
+      const run = runFx();
       run.items = run.items.map((i: any) => ({ ...state.itemWithEdits(i), status: state.status(i.id, i.status) }));
       return json(200, run);
     }
 
     // Review lists every drafted line and issues a per-session reviewToken; lines require shown-ack before approval.
     if (path === "/api/review" && method === "GET") {
-      const run = fixture("run");
+      const run = runFx();
       const reviewToken = review!.markListed(run.items);
       run.items = run.items.map((i: any) => {
         const edited = review!.itemWithEdits(i);
@@ -263,7 +287,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (editMatch && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        const item = fixture("run").items.find((i: any) => i.id === editMatch[1]);
+        const item = runFx().items.find((i: any) => i.id === editMatch[1]);
         const saved = review!.editItem(item, parsedBody);
         return json(200, saved);
       }
@@ -271,7 +295,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (m && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        const item = review!.itemWithEdits(fixture("run").items.find((i: any) => i.id === m[1]) ?? { id: m[1], needs_review: false, status: "draft" });
+        const item = review!.itemWithEdits(runFx().items.find((i: any) => i.id === m[1]) ?? { id: m[1], needs_review: false, status: "draft" });
         review!.decide(item, m[2] as "approve" | "reject");
         return json(200, { id: m[1], status: review!.status(m[1]) });
       }
@@ -283,7 +307,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
           return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
         }
-        const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+        const item = runFx().items.find((i: any) => i.id === parsedBody.id);
         const product_match = review!.decideProductMatch(item, action, {
           product_name: parsedBody.product_name,
           model: parsedBody.model,
@@ -300,7 +324,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
         if (typeof parsedBody.id !== "string" || !parsedBody.id) return json(400, { error: "Body must include string id." });
-        const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+        const item = runFx().items.find((i: any) => i.id === parsedBody.id);
         const product_match = review!.decideProductMatch(item, "lookup");
         return json(200, { id: parsedBody.id, product_match });
       }
@@ -308,14 +332,14 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (bm && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        review!.approveBox(appPackBoxes(fixture("pack"), fixture("run").items).find((b) => b.box_id === bm[1]));
+        review!.approveBox(appPackBoxes(packFx(), runFx().items).find((b) => b.box_id === bm[1]));
         return json(200, { box_id: bm[1], status: review!.boxStatus(bm[1]) });
       }
       if (path === "/api/export/confirm" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        const run = fixture("run");
-        const pack = fixture("pack");
+        const run = runFx();
+        const pack = packFx();
         review!.confirmExport(run.items);
         return json(200, { ...review!.exportStats(run.items, appPackBoxes(pack, run.items)), reviewToken: review!.getReviewToken() });
       }
@@ -363,7 +387,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (path === "/api/share" && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        const rows = review!.adjusterShareRows(fixture("run").items);
+        const rows = review!.adjusterShareRows(runFx().items);
         if (rows.length === 0) return json(409, { error: "Approve at least one inventory line before creating an adjuster share link." });
         const snapshot = shares.create(rows, "Fictional PackOut Ember demo claim (MOCK)", review!);
         review!.setShareToken(snapshot.token);
@@ -406,7 +430,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if ((action === "upload") !== (method === "POST") || (action !== "upload" && method !== "GET")) return json(405, { error: "Method not allowed." });
       const acc = portals.access(pv[1], action);
       if (!acc.ok) return json(acc.status, { error: acc.reason });
-      const fx = { claim: fixture("claim"), job: fixture("job"), run: fixture("run"), pack: { boxes: appPackBoxes(fixture("pack"), fixture("run").items) }, ops: fixture("ops") };
+      const fx = { claim: claimFx(), job: jobFx(), run: runFx(), pack: { boxes: appPackBoxes(packFx(), runFx().items) }, ops: opsFx() };
       if (action === "upload") {
         const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
         const r = portals.submitUpload(acc.link, parsedBody, fx.claim.schedule.rooms_in_scope, today);
@@ -422,8 +446,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     if (path === "/api/pack" && method === "GET") {
       // Box cards list the pack log's own items, each tied to the Review line for the same photo (server/pack-items.ts).
-      const pack = fixture("pack");
-      const runItems = fixture("run").items;
+      const pack = packFx();
+      const runItems = runFx().items;
       state.markBoxesShown(appPackBoxes(pack, runItems));
       pack.boxes = pack.boxes.map((b: any) => {
         const app = appPackBoxes({ ...pack, boxes: [b] }, runItems)[0];
@@ -432,8 +456,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       return json(200, { ...pack, padWrappedLines: padWrappedLines(pack, runItems), reviewToken: state.getReviewToken() });
     }
     if (path === "/api/export" && method === "GET") {
-      const run = fixture("run");
-      const pack = fixture("pack");
+      const run = runFx();
+      const pack = packFx();
       const shareToken = state.getShareToken();
       const share = shareToken ? shares.get(shareToken) : undefined;
       const boxes = appPackBoxes(pack, run.items);
@@ -453,7 +477,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       return {
         status: 200,
         type: "text/csv",
-        body: toCsv(state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items))),
+        body: toCsv(state.exportRows<any>(runFx().items, appPackBoxes(packFx(), runFx().items))),
         ...(outHeaders ? { headers: outHeaders } : {}),
       };
     }
@@ -461,8 +485,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading the contents workbook." });
       }
-      const rows = state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items));
-      const body = buildContentsImportWorkbook(claimFromFixture(fixture("claim")), rows);
+      const rows = state.exportRows<any>(runFx().items, appPackBoxes(packFx(), runFx().items));
+      const body = buildContentsImportWorkbook(claimFromFixture(claimFx()), rows);
       return {
         status: 200,
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -477,7 +501,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading the product links report." });
       }
-      const rows = state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items));
+      const rows = state.exportRows<any>(runFx().items, appPackBoxes(packFx(), runFx().items));
       return {
         status: 200,
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -492,7 +516,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (!state.isExportConfirmed()) {
         return json(409, { error: "Export must be confirmed on the Export screen before downloading the product links report." });
       }
-      const rows = state.exportRows<any>(fixture("run").items, appPackBoxes(fixture("pack"), fixture("run").items));
+      const rows = state.exportRows<any>(runFx().items, appPackBoxes(packFx(), runFx().items));
       return {
         status: 200,
         type: "text/csv",

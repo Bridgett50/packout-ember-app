@@ -9,7 +9,8 @@ interface Room {
   photos: string[];
 }
 
-function fmtGps(lat: number, lng: number, fictional: boolean): string {
+function fmtGps(lat: number | null | undefined, lng: number | null | undefined, fictional: boolean): string {
+  if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng)) return "Not recorded";
   const n = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   return fictional ? `${n} (fictional GPS — not a live device fix)` : n;
 }
@@ -58,6 +59,9 @@ export default function Job() {
   const totalPhotos = rooms.reduce((sum, r) => sum + r.photos.length, 0);
   const galleryPhotos = activeRoom ? (showAll ? activeRoom.photos : activeRoom.photos.slice(0, 16)) : [];
   const postedPlacards = ops?.placards.filter((p) => p.on_record).length ?? 0;
+  const exteriorComplete = Boolean(
+    ops?.exterior?.address_verification.address_confirmed && (ops.exterior.photos?.length ?? 0) >= 6,
+  );
 
   return (
     <section className="group-section">
@@ -67,7 +71,9 @@ export default function Job() {
           <p className="page-desc">
             Exterior-first gate first: required driveway / loading access, address, and entry photos with time and date.
             Assignment intake, the inspection appointment, room placards, and staging teams are additions beyond the Lovable PackOut app, kept on this Job screen.
-            Open-license CC BY 2.0 sample photos ({totalPhotos} total across {rooms.length} rooms, from photos/manifest.csv); no client photos.
+            {totalPhotos > 0
+              ? <>Open-license CC BY 2.0 sample photos ({totalPhotos} total across {rooms.length} rooms, from photos/manifest.csv); no client photos.</>
+              : <>This job has no photos yet. Capture starts with the exterior gate below.</>}
           </p>
         </div>
       </div>
@@ -77,14 +83,14 @@ export default function Job() {
           <header className="info-card-head">
             <span className="info-card-icon"><IconPin size={17} /></span>
             <h2 className="info-card-title">Exterior photos and address verification</h2>
-            <span className="badge badge-success">Complete</span>
+            <span className={exteriorComplete ? "badge badge-success" : "badge"}>{exteriorComplete ? "Complete" : "Not started"}</span>
           </header>
           <p className="page-desc" style={{ margin: 0 }}>
             Required for a single-family house before interior work. These stills are licensed CC BY 2.0 samples standing in for the six required types — they are not photos of the fictional loss address, and they do not support a coverage or causation conclusion.
           </p>
           <dl className="kv">
             <div><dt>Property type</dt><dd>Single-family house</dd></div>
-            <div><dt>Address confirmed</dt><dd>{ops.exterior.address_verification.address_confirmed ? "Yes" : "No"} by {clean(ops.exterior.address_verification.confirmed_by)} at {fmtDateTime(ops.exterior.address_verification.confirmed_at)}</dd></div>
+            <div><dt>Address confirmed</dt><dd>{ops.exterior.address_verification.address_confirmed ? "Yes" : "No"}{ops.exterior.address_verification.confirmed_by ? ` by ${clean(ops.exterior.address_verification.confirmed_by)}` : ""}{ops.exterior.address_verification.confirmed_at ? ` at ${fmtDateTime(ops.exterior.address_verification.confirmed_at)}` : ""}</dd></div>
             <div><dt>Crew arrival</dt><dd>{fmtDateTime(ops.exterior.address_verification.crew_arrival_at)}</dd></div>
             <div><dt>GPS</dt><dd>{fmtGps(ops.exterior.address_verification.gps_lat, ops.exterior.address_verification.gps_lng, ops.exterior.address_verification.gps_is_fictional)}</dd></div>
             <div><dt>Discrepancy</dt><dd>{ops.exterior.address_verification.discrepancy_flag ? "Flagged" : "None recorded"}</dd></div>
