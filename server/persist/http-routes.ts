@@ -5,6 +5,7 @@ import { requiredPerm, roleAllows, roleDeniedMessage } from "../rbac.ts";
 import type { DirectPaySigner, FinalSignoffSigner, ContactMethod } from "./store.ts";
 import { assertContactAttempt, flagTextOnZeroPath, smsPathUpgraded } from "../contact.ts";
 import { startSlaClockIfSwitched } from "./intake-routes.ts";
+import { canAdvanceInvoice, canAdvancePackout, documentIsComplete, directPayRequired, invoiceAddressee, waiverLogged } from "../direct-pay-gate.ts";
 import { preferredContactFromText } from "../assignment-intake.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -63,7 +64,7 @@ export async function handlePersistRoutes(method: string, url: string, body: str
   const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
   const persistPaths = [
     "/api/intake", "/api/preferred-contact", "/api/consent",
-    "/api/direct-pay", "/api/direct-pay/waiver",
+    "/api/direct-pay", "/api/direct-pay/waiver", "/api/direct-pay/status", "/api/packout/advance", "/api/invoice/draft",
     "/api/packback", "/api/packback/stage-photo", "/api/packback/signature",
     "/api/final-signoff", "/api/launch/company", "/api/launch/direct-pay",
     "/api/inventory/lines", "/api/spend", "/api/contact/attempt",
@@ -209,8 +210,25 @@ export async function handlePersistRoutes(method: string, url: string, body: str
   if (path === "/api/direct-pay" || path === "/api/launch/direct-pay") {
     return handleDirectPay(store, method, input, jobId);
   }
+  if (path === "/api/direct-pay/status" && method === "GET") {
+    return json(200, await directPayStatus(store, jobId));
+  }
+  if (path === "/api/packout/advance" && method === "POST") {
+    const gate = await directPayStatus(store, jobId);
+    if (!gate.can_packout) return json(409, { error: gate.packout_reason || "Packout is blocked until Direct Pay is complete.", ...gate });
+    return json(200, { ok: true, advanced: true, ...gate });
+  }
+  if (path === "/api/invoice/draft" && method === "POST") {
+    const gate = await directPayStatus(store, jobId);
+    if (!gate.can_invoice) return json(409, { error: gate.invoice_reason || "Invoicing is blocked until Direct Pay is complete.", ...gate });
+    return json(200, { ok: true, ...gate.invoice_payee, amount_usd: 0, mock: true });
+  }
   if (path === "/api/direct-pay/waiver") {
     if (method === "GET") return json(200, (await store.getDirectPayWaiver(jobId)) ?? {});
+    const rec = getJob(jobId);
+    if (rec && directPayRequired(rec.jobType ?? "insurance")) {
+      return json(409, { error: "A Direct Pay waiver cannot be used on an insurance claim." });
+    }
     await store.storeDirectPayWaiver({
       id: String(input.id ?? `dpw-${Date.now()}`),
       job_id: jobId,
@@ -349,3 +367,31 @@ async function handleDirectPay(store: NonNullable<ReturnType<typeof getClaimStor
   return json(200, await store.getDirectPayDocument(jobId));
 }
 
+
+
+async function directPayStatus(store: NonNullable<ReturnType<typeof getClaimStore>>, jobId: string) {
+  const rec = getJob(jobId);
+  const jobType = rec?.jobType === "not_insurance" ? "not_insurance" as const : "insurance" as const;
+  const doc = await store.getDirectPayDocument(jobId);
+  const waiverRow = await store.getDirectPayWaiver(jobId);
+  const waiver = waiverRow && waiverLogged(waiverRow) ? waiverRow : null;
+  const completed = documentIsComplete(doc);
+  const pack = canAdvancePackout({ jobType, documentCompleted: completed, waiver });
+  const inv = canAdvanceInvoice({ jobType, documentCompleted: completed, waiver });
+  const payee = invoiceAddressee({
+    jobType,
+    insurer: "Northwind Mutual (MOCK)",
+    insured: rec?.name ?? "Insured (MOCK)",
+  });
+  return {
+    required: directPayRequired(jobType),
+    job_type: jobType,
+    document_completed: completed,
+    waived: Boolean(waiver),
+    can_packout: pack.ok,
+    can_invoice: inv.ok,
+    packout_reason: pack.reason,
+    invoice_reason: inv.reason,
+    invoice_payee: payee,
+  };
+}

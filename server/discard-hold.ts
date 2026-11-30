@@ -29,7 +29,7 @@ export const AUTHORIZATION_LABEL: Record<AuthorizationType, string> = {
 
 export const AUTHORIZATION_DESCRIPTION: Record<AuthorizationType, string> = {
   work: "Required before packout begins.",
-  direct_pay: "Optional. Direct pay from carrier to restorer.",
+  direct_pay: "Required on insurance claims. Direct pay from carrier to restorer. Waived only on a non-insurance job, with a logged decision.",
   packout: "Client authorizes contents removal from the loss site.",
   discard: "Required before any discard/non-packout item is disposed.",
   sensitive_ack: "Acknowledges sensitive-item handling procedures.",
