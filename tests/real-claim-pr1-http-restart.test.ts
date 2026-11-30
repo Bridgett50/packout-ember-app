@@ -15,6 +15,21 @@ import { openClaimStore, FINAL_SIGNOFF_REQUIRED_SIGNERS } from "../server/persis
 const WHEN = "2026-11-29T19:20:00.000-06:00";
 const STILL = { photo_type: "front_elevation", photo: "photos/exterior/4670406821.jpg", captured_at: "2026-11-29T09:20:00-06:00", notes: "Licensed CC BY 2.0 stand-in still (MOCK)." };
 const ROLE = { "content-type": "application/json", "x-packout-role": "Owner", "x-packout-rbac": "true", "x-packout-actor": "owner@example.test" };
+const RECEIPT_THUMB = `data:image/jpeg;base64,${Buffer.from("fake-jpeg-bytes-for-test").toString("base64")}`;
+const RECEIPT_UPLOAD = {
+  kind: "receipt",
+  fileName: "receipt.jpg",
+  sha256: createHash("sha256").update("x").digest("hex"),
+  originalBytes: 2048,
+  capturedAt: "2026-11-20T10:00:00-06:00",
+  thumb: RECEIPT_THUMB,
+  vendor: "Example Hardware",
+  date: "2026-11-20",
+  amount: "24.99",
+  room: "Kitchen",
+  itemId: "",
+  note: "",
+};
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -81,6 +96,26 @@ async function startServer(dir: string): Promise<{ base: string; child: ChildPro
     throw new Error(`${(e as Error).message}\n${log}`);
   }
   return { base, child, stop };
+}
+
+async function runLedgerRecord(dir: string, responseId: string, cost: number): Promise<void> {
+  const child = spawn(process.execPath, [
+    "--import",
+    "./tests/register-tsx.mjs",
+    "./tests/record-ledger-once.ts",
+    dir,
+    responseId,
+    String(cost),
+  ], {
+    cwd: join(import.meta.dirname, ".."),
+    env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let log = "";
+  child.stdout?.on("data", (c) => { log += String(c); });
+  child.stderr?.on("data", (c) => { log += String(c); });
+  const code = await new Promise<number>((resolve) => child.once("exit", (c) => resolve(c ?? 1)));
+  if (code !== 0) throw new Error(`record-ledger-once exited ${code}: ${log}`);
 }
 
 async function api(base: string, method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<{ status: number; json: any; text: string; headers: Headers }> {
@@ -205,7 +240,7 @@ test("PR1 HTTP: pack-back and a customer-only final sign-off survive a process r
   }
 });
 
-test("PR1 HTTP: intake, preferred contact, consent, waiver, company, inventory lines, review, share, portal, and spend survive a process restart", { timeout: 60_000 }, async () => {
+test("PR1 HTTP: intake, preferred contact, consent, waiver, company, inventory lines, review, share, portal upload, queue decision, and spend survive a process restart", { timeout: 60_000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), "packout-pr1-rest-"));
   const insuranceId = "job-pr1-http-rest";
   const cashId = "job-pr1-http-cash";
@@ -213,12 +248,14 @@ test("PR1 HTTP: intake, preferred contact, consent, waiver, company, inventory l
   const cashHdr = { "x-packout-job": cashId };
   let shareToken = "";
   let portalToken = "";
+  let customerToken = "";
+  let uploadId = "";
   let cookie = "";
   let reviewToken = "";
   try {
     const first = await startServer(dir);
     try {
-      assert.equal((await api(first.base, "POST", "/api/jobs", { name: "Rest job (MOCK)", id: insuranceId })).status, 200);
+      assert.equal((await api(first.base, "POST", "/api/jobs", { name: "Rest job (MOCK)", id: insuranceId, rooms_in_scope: ["Kitchen"] })).status, 200);
       assert.equal((await api(first.base, "POST", "/api/jobs", { name: "Cash job (MOCK)", id: cashId, job_type: "not_insurance" })).status, 200);
 
       const intake = await api(first.base, "POST", "/api/intake", {
@@ -295,6 +332,20 @@ test("PR1 HTTP: intake, preferred contact, consent, waiver, company, inventory l
       assert.equal(portal.status, 200, portal.text);
       portalToken = portal.json.token;
 
+      const customer = await api(first.base, "POST", "/api/portal/links", { role: "customer", ttlHours: 24, reviewToken, company: "co-loving-grace-http" }, sess);
+      assert.equal(customer.status, 200, customer.text);
+      customerToken = customer.json.token;
+
+      const uploaded = await api(first.base, "POST", `/api/portal/v/${customerToken}/upload`, RECEIPT_UPLOAD);
+      assert.equal(uploaded.status, 200, uploaded.text);
+      uploadId = uploaded.json.id;
+      assert.match(uploadId, /^up-/);
+      assert.equal(uploaded.json.status, "in_review");
+
+      const decided = await api(first.base, "POST", "/api/portal/queue/decide", { id: uploadId, decision: "approve", reviewToken, company: "co-loving-grace-http" }, sess);
+      assert.equal(decided.status, 200, decided.text);
+      assert.equal(decided.json.status, "approved");
+
       const spend = await api(first.base, "POST", "/api/spend", {
         id: "spend-http-1",
         cost_usd: 0.058055,
@@ -333,8 +384,29 @@ test("PR1 HTTP: intake, preferred contact, consent, waiver, company, inventory l
       assert.equal(reviewed.status, "approved");
       const sharePage = await fetch(`${second.base}/share/${shareToken}`);
       assert.equal(sharePage.status, 200, await sharePage.text());
+      const claimAfter = await api(second.base, "GET", "/api/claim", undefined, insHdr);
+      assert.equal(claimAfter.status, 200, claimAfter.text);
+      assert.deepEqual(claimAfter.json.schedule?.rooms_in_scope, ["Kitchen"]);
       const portalView = await api(second.base, "GET", `/api/portal/v/${portalToken}`);
       assert.equal(portalView.status, 200, portalView.text);
+      const adjUploads = portalView.json.uploads ?? [];
+      assert.equal(adjUploads.length, 1, portalView.text);
+      assert.equal(adjUploads[0].id, uploadId);
+      const customerView = await api(second.base, "GET", `/api/portal/v/${customerToken}`);
+      assert.equal(customerView.status, 200, customerView.text);
+      const custUploads = customerView.json.uploads ?? [];
+      assert.equal(custUploads.length, 1, customerView.text);
+      assert.equal(custUploads[0].id, uploadId);
+      assert.equal(custUploads[0].status, "approved");
+      assert.equal(custUploads[0].room, "Kitchen");
+      const reviewAgain = await api(second.base, "GET", "/api/review", undefined, insHdr);
+      assert.equal(reviewAgain.status, 200, reviewAgain.text);
+      const sess2 = { cookie: String(reviewAgain.headers.get("set-cookie") ?? "").split(";")[0], ...insHdr };
+      const queue = await api(second.base, "GET", "/api/portal/queue?company=co-loving-grace-http", undefined, sess2);
+      assert.equal(queue.status, 200, queue.text);
+      const queued = (queue.json.uploads ?? []).find((u: { id: string }) => u.id === uploadId);
+      assert.ok(queued, "approved portal upload missing from the staff queue after restart");
+      assert.equal(queued.status, "approved");
       const trace = await api(second.base, "GET", "/api/trace", undefined, insHdr);
       assert.equal(trace.status, 200, trace.text);
       assert.ok(Array.isArray(trace.json.mock) || trace.json.mock, "Gate 2 fixture must stay on /api/trace");
@@ -342,6 +414,30 @@ test("PR1 HTTP: intake, preferred contact, consent, waiver, company, inventory l
       assert.ok(live.some((e) => e.feature === "inventory" && Math.abs(Number(e.cost_usd) - 0.058055) < 1e-9));
     } finally {
       await second.stop();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("PR1 HTTP: Ledger.record writes spend_log so live Ember spend survives a process restart", { timeout: 60_000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "packout-pr1-ledger-"));
+  const responseId = "ledger-restart-item-draft";
+  const cost = 0.012345;
+  try {
+    await runLedgerRecord(dir, responseId, cost);
+    const srv = await startServer(dir);
+    try {
+      const trace = await api(srv.base, "GET", "/api/trace");
+      assert.equal(trace.status, 200, trace.text);
+      assert.ok(Array.isArray(trace.json.mock) || trace.json.mock, "Gate 2 fixture must stay on /api/trace");
+      const live = (trace.json.live ?? []) as { response_id?: string; feature?: string; cost_usd?: number }[];
+      assert.ok(
+        live.some((e) => e.response_id === responseId && e.feature === "item_draft" && Math.abs(Number(e.cost_usd) - cost) < 1e-9),
+        `live spend after restart missing Ledger.record entry: ${JSON.stringify(live)}`,
+      );
+    } finally {
+      await srv.stop();
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
