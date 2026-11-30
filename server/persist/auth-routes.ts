@@ -1,7 +1,8 @@
 // Sign-in HTTP routes. One-time codes are stubbed (no mail send) until PR 4.
 // request-otp returns dev_code only when PACKOUT_RETURN_DEV_CODE is set and no database URL is set.
 import { randomBytes } from "node:crypto";
-import { getClaimStore } from "./wiring.ts";
+import { ensureLovingGraceCompany, getClaimStore } from "./wiring.ts";
+import { isConfiguredOwnerEmail, LOVING_GRACE_COMPANY_ID } from "../company.ts";
 import {
   authCookie,
   clearAuthCookie,
@@ -138,8 +139,13 @@ export async function handleAuthRoutes(method: string, url: string, body: string
     const now = new Date().toISOString();
     const hashed = hashPassword(password);
     const uid = userId();
-    const cid = companySlug(company_name);
-    await store.upsertCompany({ id: cid, legal_name: company_name, created_at: now, payload: {} });
+    const joinLovingGrace = isConfiguredOwnerEmail(email);
+    const cid = joinLovingGrace ? LOVING_GRACE_COMPANY_ID : companySlug(company_name);
+    if (joinLovingGrace) {
+      await ensureLovingGraceCompany();
+    } else {
+      await store.upsertCompany({ id: cid, legal_name: company_name, created_at: now, payload: {} });
+    }
     await store.createUser({ id: uid, email, name, password_salt: hashed.salt, password_hash: hashed.hash, created_at: now });
     await store.addCompanyMember({ user_id: uid, company_id: cid, role: "Owner", active: true, created_at: now });
     return issueSession({ id: uid, email, name }, cid, "Owner");

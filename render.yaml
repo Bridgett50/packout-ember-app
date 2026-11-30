@@ -16,5 +16,7 @@ services:
         sync: false
       - key: PACKOUT_REQUIRE_AUTH
         value: "yes"
+      - key: PACKOUT_OWNER_EMAIL
+        value: "bridgettsanders50@lovinggracetechnologies.com"
       - key: EMBER_LIVE_ENABLED
         value: "no"
