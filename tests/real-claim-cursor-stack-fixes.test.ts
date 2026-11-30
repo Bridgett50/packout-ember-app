@@ -25,6 +25,16 @@ const SIGNERS = [
 ];
 const HOOK_SECRET = "test-hook-secret-not-real";
 const LOVING_GRACE_COMPANY_ID = "co-loving-grace";
+const OWNER_EMAIL = "bridgettsanders50@lovinggracetechnologies.com";
+const OWNER_PASSWORD = "correct-horse-battery";
+const OWNER = {
+  email: OWNER_EMAIL,
+  password: OWNER_PASSWORD,
+  name: "Bridgett Sanders (MOCK)",
+  company_name: "Loving Grace Technologies (MOCK)",
+};
+const MAIL_ACCOUNT_ID = "111111111";
+const MAIL_FOLDER_ID = "9000000002014";
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -123,8 +133,9 @@ async function largeJpegAtLeast(minBytes: number): Promise<Buffer> {
   throw new Error(`Could not build a JPEG of at least ${minBytes} bytes`);
 }
 
-async function completeExterior(base: string, jobId: string): Promise<void> {
-  const hdr = { "x-packout-job": jobId };
+async function completeExterior(base: string, jobId: string, cookie?: string): Promise<void> {
+  const hdr: Record<string, string> = { "x-packout-job": jobId };
+  if (cookie) hdr.cookie = cookie;
   for (const still of REQUIRED_EXTERIOR_STILLS) {
     assert.equal((await api(base, "POST", "/api/job/exterior/photo", {
       photo_type: still.type, photo: still.photo, captured_at: WHEN, notes: "Licensed CC BY 2.0 stand-in still (MOCK).",
@@ -135,33 +146,51 @@ async function completeExterior(base: string, jobId: string): Promise<void> {
   }, hdr)).status, 200);
 }
 
-async function startMailApi(messages: { messageId: string; html: string }[]): Promise<{ base: string; stop: () => Promise<void>; pages: { start: number; limit: number }[] }> {
+async function startMailApi(messages: { messageId: string; html: string }[]): Promise<{ base: string; stop: () => Promise<void>; pages: { start: number; limit: number }[]; contentIds: string[] }> {
   const pages: { start: number; limit: number }[] = [];
+  const contentIds: string[] = [];
   const port = await freePort();
   const server = createHttpServer((req, res) => {
     const auth = String(req.headers.authorization ?? "");
-    if (auth !== "Bearer mail-token-test") {
+    if (auth !== "Zoho-oauthtoken mail-token-test") {
       res.writeHead(401, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: "unauthorized" }));
       return;
     }
     const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
-    if (req.method !== "GET" || url.pathname !== "/messages") {
-      res.writeHead(404, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: "not found" }));
+    const viewPath = `/api/accounts/${MAIL_ACCOUNT_ID}/messages/view`;
+    const contentMatch = url.pathname.match(/^\/api\/accounts\/([^/]+)\/folders\/([^/]+)\/messages\/([^/]+)\/content$/);
+    if (req.method === "GET" && url.pathname === viewPath) {
+      const start = Number(url.searchParams.get("start") ?? 1);
+      const limit = Number(url.searchParams.get("limit") ?? 10);
+      pages.push({ start, limit });
+      const from = Math.max(0, start - 1);
+      const slice = messages.slice(from, from + limit).map((m) => ({ messageId: m.messageId, folderId: MAIL_FOLDER_ID }));
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ status: { code: 200, description: "success" }, data: slice }));
       return;
     }
-    const start = Number(url.searchParams.get("start") ?? 0);
-    const limit = Number(url.searchParams.get("limit") ?? 10);
-    pages.push({ start, limit });
-    const slice = messages.slice(start, start + limit);
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ messages: slice, total: messages.length }));
+    if (req.method === "GET" && contentMatch) {
+      const messageId = contentMatch[3];
+      contentIds.push(messageId);
+      const found = messages.find((m) => m.messageId === messageId);
+      if (!found) {
+        res.writeHead(404, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "unknown message" }));
+        return;
+      }
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ status: { code: 200, description: "success" }, data: { messageId, content: found.html } }));
+      return;
+    }
+    res.writeHead(404, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: "not found" }));
   });
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
   return {
     base: `http://127.0.0.1:${port}`,
     pages,
+    contentIds,
     stop: () => new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
   };
 }
@@ -293,6 +322,7 @@ test("blocker 3 HTTP: keep-warm polls a fake Mail API (paged, HTML to text) and 
         PACKOUT_MAIL_API_BASE: mail.base,
         PACKOUT_ZOHO_MAIL_HOST: "mail.test.example",
         PACKOUT_ZOHO_MAIL_TOKEN: "mail-token-test",
+        PACKOUT_ZOHO_MAIL_ACCOUNT_ID: MAIL_ACCOUNT_ID,
       });
       try {
         const warm = await api(srv.base, "GET", "/api/keep-warm");
@@ -300,7 +330,14 @@ test("blocker 3 HTTP: keep-warm polls a fake Mail API (paged, HTML to text) and 
         assert.equal(warm.json.polled, true);
         assert.equal(warm.json.mail_not_configured, undefined);
         assert.ok((warm.json.imported ?? 0) >= 1, warm.text);
-        assert.ok(mail.pages.some((p) => p.start >= 10), `poll must page past 10, pages=${JSON.stringify(mail.pages)}`);
+        assert.ok(mail.pages.some((p) => p.start >= 10), `poll must page past 10 on the Zoho view URL, pages=${JSON.stringify(mail.pages)}`);
+        assert.equal(mail.pages[0]?.start, 1, "Zoho list start is 1-based");
+        assert.ok(mail.contentIds.length >= 1, "keep-warm must fetch each message body from the content URL");
+        const zohoSrc = await readFile(join(ROOT, "../server/mail/zoho.ts"), "utf8");
+        assert.match(zohoSrc, /https:\/\/www\.zoho\.com\/mail\/help\/api\/get-emails-list\.html/);
+        assert.match(zohoSrc, /https:\/\/www\.zoho\.com\/mail\/help\/api\/get-email-content\.html/);
+        assert.match(zohoSrc, /\/api\/accounts\/\{accountId\}\/messages\/view/);
+        assert.match(zohoSrc, /\/api\/accounts\/\{accountId\}\/folders\/\{folderId\}\/messages\/\{messageId\}\/content/);
       } finally {
         await srv.stop();
       }
@@ -448,25 +485,159 @@ test("note HTTP: a review session cookie still works after a process restart", {
   }
 });
 
+test("blocker HTTP: the configured owner email joins co-loving-grace and can open an imported job; a different email cannot", { timeout: 60_000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "packout-stack-owner-"));
+  try {
+    const srv = await startServer(dir, {
+      PACKOUT_REQUIRE_AUTH: "yes",
+      PACKOUT_OWNER_EMAIL: OWNER_EMAIL,
+    });
+    try {
+      const owner = await api(srv.base, "POST", "/api/auth/register", OWNER);
+      assert.equal(owner.status, 200, owner.text);
+      assert.equal(owner.json.company_id, LOVING_GRACE_COMPANY_ID);
+      const ownerCookie = owner.authCookie;
+      const imported = await api(srv.base, "POST", "/api/intake/import", { message_id: "msg-owner-1", raw_text: SAMPLE, received_at: WHEN }, { cookie: ownerCookie });
+      assert.equal(imported.status, 200, imported.text);
+      const jobId = String(imported.json.job_id);
+      const opened = await api(srv.base, "GET", "/api/run", undefined, { cookie: ownerCookie, "x-packout-job": jobId });
+      assert.equal(opened.status, 200, opened.text);
+
+      const other = await api(srv.base, "POST", "/api/auth/register", {
+        email: "other-owner@harborlane.example",
+        password: "battery-correct-horse",
+        name: "Other Owner (MOCK)",
+        company_name: "Harbor Lane (MOCK)",
+      });
+      assert.equal(other.status, 200, other.text);
+      assert.notEqual(other.json.company_id, LOVING_GRACE_COMPANY_ID);
+      const blocked = await api(srv.base, "GET", "/api/run", undefined, { cookie: other.authCookie, "x-packout-job": jobId });
+      assert.equal(blocked.status, 404, blocked.text);
+    } finally {
+      await srv.stop();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("note HTTP: rooms come from the assignment email or an Owner sets them; a room not in scope is refused", { timeout: 60_000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "packout-stack-rooms-"));
+  const withRooms = `${SAMPLE.trim()}\nRooms in scope: Living room, Dining room\n`;
+  try {
+    const srv = await startServer(dir);
+    try {
+      const parsedImport = await api(srv.base, "POST", "/api/intake/import", { message_id: "msg-rooms-1", raw_text: withRooms, received_at: WHEN });
+      assert.equal(parsedImport.status, 200, parsedImport.text);
+      assert.deepEqual(parsedImport.json.rooms_in_scope, ["Living room", "Dining room"]);
+      assert.equal(parsedImport.json.needs_rooms, false);
+      const parsedId = String(parsedImport.json.job_id);
+      await completeExterior(srv.base, parsedId);
+      const jpeg = await tinyJpeg();
+      const hdr = { "x-packout-job": parsedId };
+      const refused = await api(srv.base, "POST", "/api/job/photos", {
+        kind: "room", room: "Kitchen", captured_at: WHEN, content_type: "image/jpeg", filename: "kitchen.jpg", data_base64: jpeg.toString("base64"),
+      }, hdr);
+      assert.ok(refused.status >= 400, refused.text);
+      assert.match(refused.text, /not in scope|needs rooms/i);
+      const ok = await api(srv.base, "POST", "/api/job/photos", {
+        kind: "room", room: "Living room", captured_at: WHEN, content_type: "image/jpeg", filename: "living.jpg", data_base64: jpeg.toString("base64"),
+      }, hdr);
+      assert.equal(ok.status, 200, ok.text);
+
+      const empty = await api(srv.base, "POST", "/api/intake/import", { message_id: "msg-rooms-2", raw_text: SAMPLE, received_at: WHEN });
+      assert.equal(empty.status, 200, empty.text);
+      assert.deepEqual(empty.json.rooms_in_scope ?? [], []);
+      assert.equal(empty.json.needs_rooms, true);
+      const emptyId = String(empty.json.job_id);
+      await completeExterior(srv.base, emptyId);
+      const emptyHdr = { "x-packout-job": emptyId };
+      const early = await api(srv.base, "POST", "/api/job/photos", {
+        kind: "room", room: "Kitchen", captured_at: WHEN, content_type: "image/jpeg", filename: "kitchen.jpg", data_base64: jpeg.toString("base64"),
+      }, emptyHdr);
+      assert.ok(early.status >= 400, early.text);
+      assert.match(early.text, /needs rooms/i);
+      const set = await api(srv.base, "POST", "/api/job/rooms", { rooms_in_scope: ["Kitchen"] }, emptyHdr);
+      assert.equal(set.status, 200, set.text);
+      assert.deepEqual(set.json.rooms_in_scope, ["Kitchen"]);
+      assert.equal(set.json.needs_rooms, false);
+      const later = await api(srv.base, "POST", "/api/job/photos", {
+        kind: "room", room: "Kitchen", captured_at: WHEN, content_type: "image/jpeg", filename: "kitchen.jpg", data_base64: jpeg.toString("base64"),
+      }, emptyHdr);
+      assert.equal(later.status, 200, later.text);
+      const stillOut = await api(srv.base, "POST", "/api/job/photos", {
+        kind: "room", room: "Attic", captured_at: WHEN, content_type: "image/jpeg", filename: "attic.jpg", data_base64: jpeg.toString("base64"),
+      }, emptyHdr);
+      assert.ok(stillOut.status >= 400, stillOut.text);
+      assert.match(stillOut.text, /not in scope/i);
+    } finally {
+      await srv.stop();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("optional HTTP: when auth is required, POST /api/jobs cannot create a job with no company", { timeout: 60_000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "packout-stack-jobco-"));
+  try {
+    const srv = await startServer(dir, {
+      PACKOUT_REQUIRE_AUTH: "yes",
+      PACKOUT_OWNER_EMAIL: OWNER_EMAIL,
+    });
+    try {
+      const owner = await api(srv.base, "POST", "/api/auth/register", OWNER);
+      assert.equal(owner.status, 200, owner.text);
+      const created = await api(srv.base, "POST", "/api/jobs", { name: "Authed job (MOCK)" }, { cookie: owner.authCookie });
+      assert.equal(created.status, 200, created.text);
+      assert.equal(created.json.companyId ?? created.json.company_id, LOVING_GRACE_COMPANY_ID);
+    } finally {
+      await srv.stop();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("note HTTP: one release walk from email intake through invoice, then a restart, then HTTP read-back", { timeout: 120_000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), "packout-stack-walk-"));
+  const authEnv = { PACKOUT_REQUIRE_AUTH: "yes", PACKOUT_OWNER_EMAIL: OWNER_EMAIL };
   try {
-    const first = await startServer(dir);
+    const first = await startServer(dir, authEnv);
     let jobId = "";
     let photoUrl = "";
     let itemId = "";
     let total = 0;
     let reviewCookie = "";
     let reviewToken = "";
+    let human = "";
+    let ownerCookie = "";
     try {
-      const imported = await api(first.base, "POST", "/api/intake/import", { message_id: "msg-stack-walk-1", raw_text: SAMPLE, received_at: WHEN });
+      const owner = await api(first.base, "POST", "/api/auth/register", OWNER);
+      assert.equal(owner.status, 200, owner.text);
+      assert.equal(owner.json.company_id, LOVING_GRACE_COMPANY_ID);
+      ownerCookie = owner.authCookie;
+      const imported = await api(first.base, "POST", "/api/intake/import", { message_id: "msg-stack-walk-1", raw_text: SAMPLE, received_at: WHEN }, { cookie: ownerCookie });
       assert.equal(imported.status, 200, imported.text);
       jobId = String(imported.json.job_id);
+      human = String(imported.json.human_job_number ?? "");
+      assert.match(human, /^LG-\d{4}-\d{4}$/);
       assert.equal(imported.json.company_id, LOVING_GRACE_COMPANY_ID);
-      const hdr = { "x-packout-job": jobId };
+      assert.equal(imported.json.needs_rooms, true);
+      const hdr = { "x-packout-job": jobId, cookie: ownerCookie };
       const contact = await api(first.base, "POST", "/api/contact/attempt", { channel: "call", body: "Please confirm the inspection (MOCK)." }, hdr);
       assert.equal(contact.status, 200, contact.text);
-      await completeExterior(first.base, jobId);
+      assert.equal((await api(first.base, "POST", "/api/jobs/assign", {}, hdr)).status, 200);
+      assert.equal((await api(first.base, "POST", "/api/inspection/set", { contacted_by: "call" }, hdr)).status, 200);
+      const confirm = await api(first.base, "GET", "/api/confirmations", undefined, hdr);
+      assert.equal(confirm.status, 200, confirm.text);
+      const kinds = (confirm.json.outbox ?? []).map((row: { kind?: string }) => row.kind);
+      assert.ok(kinds.includes("confirmation_one"), confirm.text);
+      assert.ok(kinds.includes("confirmation_two"), confirm.text);
+      assert.ok(kinds.includes("confirmation_three"), confirm.text);
+      const rooms = await api(first.base, "POST", "/api/job/rooms", { rooms_in_scope: ["Kitchen"] }, hdr);
+      assert.equal(rooms.status, 200, rooms.text);
+      await completeExterior(first.base, jobId, ownerCookie);
       const jpeg = await tinyJpeg();
       const uploaded = await api(first.base, "POST", "/api/job/photos", {
         kind: "room", room: "Kitchen", captured_at: WHEN, content_type: "image/jpeg", filename: "kitchen.jpg", data_base64: jpeg.toString("base64"),
@@ -535,9 +706,9 @@ test("note HTTP: one release walk from email intake through invoice, then a rest
       await first.stop();
     }
 
-    const second = await startServer(dir);
+    const second = await startServer(dir, authEnv);
     try {
-      const hdr = { "x-packout-job": jobId };
+      const hdr = { "x-packout-job": jobId, cookie: ownerCookie };
       const photos = await api(second.base, "GET", "/api/job/photos", undefined, hdr);
       assert.equal(photos.status, 200, photos.text);
       assert.ok((photos.json.photos ?? []).length >= 1, photos.text);
@@ -558,6 +729,13 @@ test("note HTTP: one release walk from email intake through invoice, then a rest
       assert.equal(invoice.json.addressed_to, "insurer");
       assert.equal(invoice.json.sent?.to, "insurer@example.test");
       assert.equal(invoice.json.payment?.ok, true);
+      const confirm = await api(second.base, "GET", "/api/confirmations", undefined, hdr);
+      assert.equal(confirm.status, 200, confirm.text);
+      assert.equal(confirm.json.human_job_number, human);
+      const kinds = (confirm.json.outbox ?? []).map((row: { kind?: string }) => row.kind);
+      assert.ok(kinds.includes("confirmation_one"), confirm.text);
+      assert.ok(kinds.includes("confirmation_two"), confirm.text);
+      assert.ok(kinds.includes("confirmation_three"), confirm.text);
       if (reviewCookie && reviewToken) {
         const review = await api(second.base, "GET", "/api/review", undefined, { ...hdr, cookie: reviewCookie });
         assert.equal(review.status, 200, review.text);
