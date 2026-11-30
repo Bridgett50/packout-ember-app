@@ -200,6 +200,41 @@ export type FinalSignoffSigner = {
   payload: Record<string, unknown>;
 };
 
+export type AuthUserRecord = {
+  id: string;
+  email: string;
+  name: string;
+  password_salt: string;
+  password_hash: string;
+  created_at: string;
+};
+
+export type CompanyMemberRecord = {
+  user_id: string;
+  company_id: string;
+  role: string;
+  active: boolean;
+  created_at: string;
+};
+
+export type AuthSessionRecord = {
+  token: string;
+  user_id: string;
+  company_id: string;
+  role: string;
+  created_at: string;
+  expires_at: string;
+};
+
+export type AuthOtpRecord = {
+  id: string;
+  email: string;
+  code_hash: string;
+  created_at: string;
+  expires_at: string;
+  consumed_at: string | null;
+};
+
 export type OpenClaimStoreOptions = {
   // Directory for an in-process PGlite database. Closing and reopening the
   // same directory is the process-restart test. Do not pass a .env path.
@@ -843,6 +878,138 @@ export class ClaimStore {
       if (row) out.push(row);
     }
     return out;
+  }
+
+  async createUser(row: AuthUserRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO users (id, email, name, password_salt, password_hash, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [row.id, row.email, row.name, row.password_salt, row.password_hash, row.created_at],
+    );
+  }
+
+  async getUserByEmail(email: string): Promise<AuthUserRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM users WHERE email = $1`, [email]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      email: String(r.email),
+      name: String(r.name),
+      password_salt: String(r.password_salt),
+      password_hash: String(r.password_hash),
+      created_at: asIso(r.created_at),
+    };
+  }
+
+  async getUserById(id: string): Promise<AuthUserRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM users WHERE id = $1`, [id]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      email: String(r.email),
+      name: String(r.name),
+      password_salt: String(r.password_salt),
+      password_hash: String(r.password_hash),
+      created_at: asIso(r.created_at),
+    };
+  }
+
+  async addCompanyMember(row: CompanyMemberRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO company_members (user_id, company_id, role, active, created_at)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (user_id, company_id) DO UPDATE SET role = EXCLUDED.role, active = EXCLUDED.active`,
+      [row.user_id, row.company_id, row.role, row.active ? 1 : 0, row.created_at],
+    );
+  }
+
+  async getCompanyMember(userId: string, companyId: string): Promise<CompanyMemberRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(
+      `SELECT * FROM company_members WHERE user_id = $1 AND company_id = $2`,
+      [userId, companyId],
+    );
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      user_id: String(r.user_id),
+      company_id: String(r.company_id),
+      role: String(r.role),
+      active: Number(r.active) !== 0,
+      created_at: asIso(r.created_at),
+    };
+  }
+
+  async listMembershipsForUser(userId: string): Promise<CompanyMemberRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(
+      `SELECT * FROM company_members WHERE user_id = $1 AND active = 1`,
+      [userId],
+    );
+    return res.rows.map((r) => ({
+      user_id: String(r.user_id),
+      company_id: String(r.company_id),
+      role: String(r.role),
+      active: Number(r.active) !== 0,
+      created_at: asIso(r.created_at),
+    }));
+  }
+
+  async createAuthSession(row: AuthSessionRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO auth_sessions (token, user_id, company_id, role, created_at, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [row.token, row.user_id, row.company_id, row.role, row.created_at, row.expires_at],
+    );
+  }
+
+  async getAuthSession(token: string, now = new Date()): Promise<(AuthSessionRecord & { email: string; name: string }) | null> {
+    const res = await this.#db.query<Record<string, unknown>>(
+      `SELECT s.*, u.email, u.name
+       FROM auth_sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token = $1`,
+      [token],
+    );
+    const r = res.rows[0];
+    if (!r) return null;
+    const expires = asIso(r.expires_at);
+    if (Date.parse(expires) <= now.getTime()) return null;
+    return {
+      token: String(r.token),
+      user_id: String(r.user_id),
+      company_id: String(r.company_id),
+      role: String(r.role),
+      created_at: asIso(r.created_at),
+      expires_at: expires,
+      email: String(r.email),
+      name: String(r.name),
+    };
+  }
+
+  async deleteAuthSession(token: string): Promise<void> {
+    await this.#db.query(`DELETE FROM auth_sessions WHERE token = $1`, [token]);
+  }
+
+  async createOtp(row: AuthOtpRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO auth_otp (id, email, code_hash, created_at, expires_at, consumed_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [row.id, row.email, row.code_hash, row.created_at, row.expires_at, row.consumed_at],
+    );
+  }
+
+  async consumeOtp(email: string, codeHash: string, now = new Date()): Promise<boolean> {
+    const res = await this.#db.query<Record<string, unknown>>(
+      `SELECT * FROM auth_otp
+       WHERE email = $1 AND code_hash = $2 AND consumed_at IS NULL
+       ORDER BY created_at DESC`,
+      [email, codeHash],
+    );
+    const r = res.rows[0];
+    if (!r) return false;
+    if (Date.parse(asIso(r.expires_at)) <= now.getTime()) return false;
+    await this.#db.query(`UPDATE auth_otp SET consumed_at = $1 WHERE id = $2`, [now.toISOString(), String(r.id)]);
+    return true;
   }
 
 }

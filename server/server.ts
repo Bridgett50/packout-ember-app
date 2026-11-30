@@ -24,12 +24,14 @@ import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
-  catalogFor, createJobRecord, DEMO_JOB_ID, jobIdFrom,
+  catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, jobIdFrom,
 } from "./jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
 import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
+import { handleAuthRoutes, lookupAuthSession } from "./persist/auth-routes.ts";
+import { isPublicApiPath, requireAuthEnabled } from "./auth.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -224,15 +226,21 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const rec = createJobRecord({
           id: typeof parsedBody.id === "string" ? parsedBody.id : undefined,
           name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
-          createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : undefined,
+          createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : (headerValue(headers, "x-packout-actor") || undefined),
           jobType: typeof parsedBody.job_type === "string" ? parsedBody.job_type : undefined,
           roomsInScope: parsedBody.rooms_in_scope,
+          companyId: headerValue(headers, "x-packout-company") || undefined,
         });
         clearJobExterior(rec.id);
         return json(200, rec);
       } catch (e) {
         return json(400, { error: (e as Error).message });
       }
+    }
+    if (path === "/api/discard/approve" && method === "POST") {
+      if (catalog.kind === "missing") return json(404, { error: "Unknown job." });
+      const itemId = typeof parsedBody.item_id === "string" ? parsedBody.item_id : "";
+      return json(200, { ok: true, recorded: true, id: itemId || null });
     }
     if (
       catalog.kind === "missing"
@@ -664,9 +672,33 @@ function headerOf(headers: HeaderMap, name: string): string {
 export async function handleRequest(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): Promise<HandleResult> {
   const path = url.split("?")[0];
   const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
-  const currentJobId = jobIdFrom({ "x-packout-job": headerOf(headers, "x-packout-job") }, query);
   if (getClaimStore()) {
-    const routed = await handlePersistRoutes(method, url, body, headers, currentJobId);
+    const authRouted = await handleAuthRoutes(method, url, body, headers);
+    if (authRouted) return authRouted;
+  }
+  const session = await lookupAuthSession(headers);
+  const authOn = requireAuthEnabled();
+  let effective = headers;
+  if (session) {
+    effective = {
+      ...headers,
+      "x-packout-role": session.role,
+      "x-packout-actor": session.email,
+      "x-packout-rbac": "true",
+      "x-packout-company": session.company_id,
+    };
+  } else if (authOn && path.startsWith("/api/") && !isPublicApiPath(path, method)) {
+    return { status: 401, type: "application/json", body: JSON.stringify({ error: "Sign in required." }) };
+  }
+  const currentJobId = jobIdFrom({ "x-packout-job": headerOf(effective, "x-packout-job") }, query);
+  if (session && currentJobId && !isDemoJob(currentJobId)) {
+    const job = getJob(currentJobId);
+    if (job?.companyId && job.companyId !== session.company_id) {
+      return { status: 404, type: "application/json", body: JSON.stringify({ error: "Unknown job." }) };
+    }
+  }
+  if (getClaimStore()) {
+    const routed = await handlePersistRoutes(method, url, body, effective, currentJobId);
     if (routed) return routed;
   }
   if (path === "/api/launch/sender-dns" && method === "GET") {
@@ -676,8 +708,8 @@ export async function handleRequest(method: string, url: string, body = "", head
   }
   const liveRoute = method === "POST" && (path === "/api/review/product-match" || path === "/api/review/product-lookup");
   if (!liveRoute || !liveProductLookupEnabled()) {
-    const result = handle(method, url, body, headers, remoteAddress);
-    return afterHandle(method, path, headers, currentJobId, result);
+    const result = handle(method, url, body, effective, remoteAddress);
+    return afterHandle(method, path, effective, currentJobId, result);
   }
 
   const review = lookupSession(headers);

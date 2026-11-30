@@ -29,3 +29,10 @@ Existing job, exterior, review, share, portal, and spend routes dual-write to th
 When a data directory is set, `Ledger.record` (the live Ember path) also writes `spend_log`, so live spend survives a restart and `GET /api/trace` can read it back. `POST /api/jobs` accepts `rooms_in_scope` and stores it on the job so a portal upload can name a room in scope.
 
 A final sign-off with status `complete` is refused unless a customer signer row is present.
+
+
+## Sign-in (PR 2)
+
+People sign in with a business email and a password, or a one-time code. The code send is stubbed until PR 4's mailer is connected; in replay, `POST /api/auth/request-otp` returns `dev_code` so tests can verify without a mailbox. Sessions are `pe_auth` cookies the server issues and stores in the database.
+
+When `PACKOUT_REQUIRE_AUTH` is set, the server uses the session role and ignores a browser-chosen `X-PackOut-Role` header. A person in Company A cannot open Company B's jobs. Replay without that flag still uses the existing role header, so the public demo and current header-based tests keep working.
