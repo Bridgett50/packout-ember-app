@@ -65,7 +65,7 @@ function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_t
     human_job_number: rec.humanJobNumber ?? null,
     created_at: rec.createdAt,
     created_by: rec.createdBy || null as unknown as string,
-    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy, rooms_in_scope: rec.roomsInScope ?? [], inspection_appointment: rec.inspectionAppointment ?? null, send_failed: rec.sendFailed === true },
+    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy, rooms_in_scope: rec.roomsInScope ?? [], inspection_appointment: rec.inspectionAppointment ?? null, send_failed: rec.sendFailed === true, discard_hold: rec.discardHold ?? null },
   };
 }
 
@@ -87,6 +87,7 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       inspectionAppointment: (job.payload as { inspection_appointment?: PackOutJob["inspectionAppointment"] } | undefined)?.inspection_appointment ?? null,
       roomsInScope: roomsRaw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim()),
       sendFailed: (job.payload as { send_failed?: unknown } | undefined)?.send_failed === true,
+      discardHold: (job.payload as { discard_hold?: PackOutJob["discardHold"] } | undefined)?.discard_hold ?? undefined,
     });
   }
   for (const job of await store.listJobs()) {

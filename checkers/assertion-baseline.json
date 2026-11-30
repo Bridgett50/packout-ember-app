@@ -17,7 +17,7 @@
     "tests/launch-admin.test.ts": 59,
     "tests/launch-billing.test.ts": 59,
     "tests/launch-esign.test.ts": 56,
-    "tests/launch-field.test.ts": 49,
+    "tests/launch-field.test.ts": 50,
     "tests/launch-packages.test.ts": 70,
     "tests/launch-portal.test.ts": 77,
     "tests/launch-shell.test.ts": 40,
@@ -41,7 +41,8 @@
     "tests/real-claim-pr5-client-contact.test.ts": 56,
     "tests/real-claim-pr6-direct-pay.test.ts": 43,
     "tests/real-claim-pr7-device-photos.test.ts": 43,
-    "tests/real-claim-pr8-live-inventory.test.ts": 39
+    "tests/real-claim-pr8-live-inventory.test.ts": 39,
+    "tests/real-claim-pr9-discard.test.ts": 23
   },
   "human_go": [
     {
