@@ -40,6 +40,7 @@ export function requiredPerm(path: string, method: string): Permission | null {
     || path === "/api/launch/direct-pay"
     || path === "/api/inventory/lines"
     || path === "/api/spend"
+    || path === "/api/contact/attempt"
   ) return "approve_items";
   return null;
 }

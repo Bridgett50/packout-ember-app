@@ -21,6 +21,7 @@ export const ASSIGNMENT_FIELDS = [
 
 export type AssignmentField = (typeof ASSIGNMENT_FIELDS)[number];
 export type AssignmentDraft = Record<AssignmentField, string>;
+export type PreferredContactMethod = "call" | "text" | "email";
 
 export interface FieldConfirmation {
   field: AssignmentField;
@@ -61,7 +62,21 @@ export function bannedSampleName(text: string): boolean {
   return BANNED_SAMPLE.test(text);
 }
 
-export function parseAssignmentEmail(text: string): { ok: true; draft: AssignmentDraft } | { ok: false; errors: string[] } {
+const PREFERRED_LINE = /^(?:preferred\s+contact(?:\s+method)?|contact\s+method)\s*[:=]\s*(.+)$/i;
+
+export function preferredContactFromText(text: string): { ok: true; method: PreferredContactMethod } | { ok: false; error: string } {
+  let seen: string | null = null;
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    const m = PREFERRED_LINE.exec(line.trim());
+    if (!m) continue;
+    seen = m[1].trim().toLowerCase();
+  }
+  if (seen == null || seen === "") return { ok: true, method: "call" };
+  if (seen === "call" || seen === "text" || seen === "email") return { ok: true, method: seen };
+  return { ok: false, error: "preferred contact method must be call, text, or email" };
+}
+
+export function parseAssignmentEmail(text: string): { ok: true; draft: AssignmentDraft; preferred_contact: PreferredContactMethod } | { ok: false; errors: string[] } {
   const errors: string[] = [];
   if (typeof text !== "string" || !text.trim()) return { ok: false, errors: ["assignment email is empty"] };
   if (bannedSampleName(text)) {
@@ -94,8 +109,10 @@ export function parseAssignmentEmail(text: string): { ok: true; draft: Assignmen
   if (draft.policy_number && !/^MOCK-/.test(draft.policy_number)) {
     errors.push("policy_number must be a MOCK sample number");
   }
+  const preferred = preferredContactFromText(text);
+  if (!preferred.ok) errors.push(preferred.error);
   if (errors.length) return { ok: false, errors };
-  return { ok: true, draft };
+  return { ok: true, draft, preferred_contact: preferred.ok ? preferred.method : "call" };
 }
 
 /** Accept a muse-ember-1.0 JSON draft (or any plain object) and run the same field checks. */

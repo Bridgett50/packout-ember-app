@@ -36,3 +36,10 @@ A final sign-off with status `complete` is refused unless a customer signer row 
 People sign in with a business email and a password, or a one-time code. The code send is stubbed until PR 4's mailer is connected; in replay, `POST /api/auth/request-otp` returns `dev_code` so tests can verify without a mailbox. Sessions are `pe_auth` cookies the server issues and stores in the database.
 
 When `PACKOUT_REQUIRE_AUTH` is set, the server uses the session role and ignores a browser-chosen `X-PackOut-Role` header. A person in Company A cannot open Company B's jobs. Replay without that flag still uses the existing role header, so the public demo and current header-based tests keep working.
+
+
+## Preferred contact (PR 3)
+
+The preferred contact method is exactly `call`, `text`, or `email`. A new contract form cannot be saved without one. An incoming job order may carry the same field; if the line is missing, the default is `call`.
+
+A custom text is refused unless a text opt-in consent record exists (who consented, phone, time in Central Time, method of consent, and the exact approved words) and a paid or upgraded SMS path is approved (`PACKOUT_SMS_UPGRADED`). On the $0 path a text preference is stored and flagged, and a custom text is not sent. A contact attempt that uses the wrong method is refused. Consent rows cannot be altered; a later change is a new logged event.
