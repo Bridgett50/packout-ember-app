@@ -31,6 +31,7 @@ import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExterio
 import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
 import { handleIntakeRoutes } from "./persist/intake-routes.ts";
+import { handleClientContactRoutes } from "./persist/client-contact-routes.ts";
 import { handleAuthRoutes, lookupAuthSession } from "./persist/auth-routes.ts";
 import { isPublicApiPath, requireAuthEnabled } from "./auth.ts";
 
@@ -700,6 +701,8 @@ export async function handleRequest(method: string, url: string, body = "", head
   }
   const intakeRouted = await handleIntakeRoutes(method, url, body, effective, currentJobId);
   if (intakeRouted) return intakeRouted;
+  const contactRouted = await handleClientContactRoutes(method, url, body, effective, currentJobId);
+  if (contactRouted) return contactRouted;
   if (getClaimStore()) {
     const routed = await handlePersistRoutes(method, url, body, effective, currentJobId);
     if (routed) return routed;
