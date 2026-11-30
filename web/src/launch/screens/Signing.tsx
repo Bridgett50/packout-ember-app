@@ -10,6 +10,7 @@ import {
   type SignableDoc, type SignState, type SignerRole, type VerificationMethod,
 } from "../logic/esign.ts";
 import { changeOrderDoc, directPay, payInstructionsCheck, satisfactionDoc, workAuthorization, NON_ASSIGNMENT_NOTICE } from "../logic/agreements.ts";
+import { saveContractForm } from "../logic/contact.ts";
 import { CHANGE_CATEGORIES, canBillChange, validateChange, type ScopeChange } from "../logic/field.ts";
 import { toCents } from "../logic/money.ts";
 import type { InkStroke } from "../logic/pdf.ts";
@@ -123,10 +124,27 @@ const SIGN_HONEST = { works: "Consent, visible-ink signatures, a tamper check fo
 
 export function WorkAuthScreen() {
   const { header } = useJob();
+  const [preferred, setPreferred] = useLaunch<string>("preferred-contact-method", "");
+  const [contactErr, setContactErr] = useState("");
   if (!header) return <div className="skeleton-card" />;
+  const setMethod = (value: string) => {
+    try {
+      const saved = saveContractForm({ preferred_method: value });
+      setPreferred(saved.preferred_method);
+      setContactErr("");
+    } catch (e) {
+      setPreferred(value);
+      setContactErr((e as Error).message);
+    }
+  };
   return (
     <Page id={1} title="Work Authorization signing" desc="The insured and the company representative sign the Work Authorization after reading the electronic-records disclosures." gate="Claim workflow">
       <Honest {...SIGN_HONEST} />
+      <Card title="Preferred contact method">
+        <Select label="Preferred contact" value={preferred} onChange={setMethod} options={[{ value: "", label: "Select a method" }, { value: "call", label: "Call" }, { value: "text", label: "Text" }, { value: "email", label: "Email" }]} />
+        {contactErr && <Errors list={[contactErr]} />}
+        {!preferred && <Errors list={["Preferred contact method must be call, text, or email."]} />}
+      </Card>
       <DocSigner doc={workAuthorization(header)} storeId="sign-work-auth" />
     </Page>
   );
