@@ -43,3 +43,10 @@ When `PACKOUT_REQUIRE_AUTH` is set, the server uses the session role and ignores
 The preferred contact method is exactly `call`, `text`, or `email`. A new contract form cannot be saved without one. An incoming job order may carry the same field; if the line is missing, the default is `call`.
 
 A custom text is refused unless a text opt-in consent record exists (who consented, phone, time in Central Time, method of consent, and the exact approved words) and a paid or upgraded SMS path is approved (`PACKOUT_SMS_UPGRADED`). On the $0 path a text preference is stored and flagged, and a custom text is not sent. A contact attempt that uses the wrong method is refused. Consent rows cannot be altered; a later change is a new logged event.
+
+
+## Email intake (PR 4)
+
+The approved job inbox is `bridgettsanders50@lovinggracetechnologies.com`. `POST /api/intake/import` (or a signed Zoho webhook, or a Mail API poll from `GET /api/keep-warm`) parses an assignment, opens a job, and assigns a human job number (`LG-YYYY-NNNN`). The internal id stays a `job-${n}-${timestamp}` slug. Confirmation one is recorded immediately and includes that number. Confirmations two and three are recorded only after assign and after the inspection is set. Sends are written to an outbox; they are not actually mailed.
+
+Replay and the public demo still require `MOCK-` claim and policy numbers. Private-intake mode (`PACKOUT_PRIVATE_INTAKE=yes`) lifts those two guards. The Mail API host is read from `PACKOUT_ZOHO_MAIL_HOST` and is not hard-coded. Keep-warm runs one poll before it returns 200. HTML bodies are converted to plain text before parsing. A flagged text-preference job is not past SLA until a person switches the method to call or email and that clock then expires.

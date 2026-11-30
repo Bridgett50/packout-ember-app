@@ -92,5 +92,7 @@ export function isPublicApiPath(path: string, method: string): boolean {
   if (path === "/api/auth/request-otp" && method === "POST") return true;
   if (path === "/api/auth/verify-otp" && method === "POST") return true;
   if (/^\/api\/portal\/v\/[a-f0-9]{64}(\/upload|\/inventory\.csv)?$/.test(path)) return true;
+  if (path === "/api/keep-warm" && method === "GET") return true;
+  if (path === "/api/webhooks/zoho-mail" && method === "POST") return true;
   return false;
 }
