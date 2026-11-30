@@ -1,6 +1,7 @@
 // PackOut Ember API server. Default mode is replay: it serves recorded/MOCK data and cannot call Muse Ember.
 import { appPackBoxes, boxLines, padWrappedLines } from "./pack-items.ts";
 import { createServer } from "node:http";
+import { MAX_HTTP_BODY_BYTES, BODY_TOO_LARGE_MESSAGE } from "./http-body-limit.ts";
 import { readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -25,12 +26,12 @@ import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
   catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, jobIdFrom,
-  jobRoomPhotos, setJobDiscardHold,
+  jobNeedsRooms, jobRoomPhotos, setJobDiscardHold, setJobRoomsInScope,
 } from "./jobs.ts";
 import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
-import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
+import { bindPersistTargets, bindReviewSessionRestore, persistDataDirFromEnv, persistDatabaseUrlFromEnv, persistStoreBackend, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistReviewSession, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
 import { handleIntakeRoutes } from "./persist/intake-routes.ts";
 import { handleClientContactRoutes } from "./persist/client-contact-routes.ts";
@@ -47,6 +48,16 @@ const fixture = (name: string) => JSON.parse(readFileSync(join(ROOT, "data/fixtu
 
 // Per-visitor review and export state kept in memory only (replay mode never writes to disk).
 const sessions = new Map<string, ReviewState>();
+
+bindReviewSessionRestore((rows) => {
+  sessions.clear();
+  for (const row of rows) {
+    const review = new ReviewState();
+    review.applySnapshot(row.snapshot);
+    sessions.set(row.sid, review);
+  }
+});
+
 const shares = new ShareStore();
 const portals = new PortalStore<ReviewState>();
 bindPersistTargets(shares, portals);
@@ -71,17 +82,35 @@ function headerValue(headers: HeaderMap, name: string): string {
   return "";
 }
 
-function parseSessionId(headers: HeaderMap): string | null {
-  const raw = headerValue(headers, "cookie");
-  if (!raw) return null;
+function peSessionIdFromCookieHeader(raw: string): string | null {
   for (const part of raw.split(";")) {
     const idx = part.indexOf("=");
     if (idx === -1) continue;
     if (part.slice(0, idx).trim() === "pe_session") {
       const val = part.slice(idx + 1).trim();
-      if (val && sessions.has(val)) return val;
+      if (val) return val;
     }
   }
+  return null;
+}
+
+function peSessionIdFromHeaders(headers: HeaderMap): string | null {
+  return peSessionIdFromCookieHeader(headerValue(headers, "cookie"));
+}
+
+function peSessionIdFromSetCookie(headers?: Record<string, string>): string | null {
+  const raw = headers?.["Set-Cookie"] ?? "";
+  return peSessionIdFromCookieHeader(raw);
+}
+
+function reviewFromResultCookie(result: HandleResult): ReviewState | undefined {
+  const sid = peSessionIdFromSetCookie(result.headers);
+  return sid ? sessions.get(sid) : undefined;
+}
+
+function parseSessionId(headers: HeaderMap): string | null {
+  const val = peSessionIdFromHeaders(headers);
+  if (val && sessions.has(val)) return val;
   return null;
 }
 
@@ -229,16 +258,32 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     if (path === "/api/jobs" && method === "POST") {
       try {
+        const companyId = headerValue(headers, "x-packout-company") || undefined;
+        if (requireAuthEnabled() && !companyId) {
+          return json(400, { error: "A company is required to create a job." });
+        }
         const rec = createJobRecord({
           id: typeof parsedBody.id === "string" ? parsedBody.id : undefined,
           name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
           createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : (headerValue(headers, "x-packout-actor") || undefined),
           jobType: typeof parsedBody.job_type === "string" ? parsedBody.job_type : undefined,
           roomsInScope: parsedBody.rooms_in_scope,
-          companyId: headerValue(headers, "x-packout-company") || undefined,
+          companyId,
         });
         clearJobExterior(rec.id);
         return json(200, rec);
+      } catch (e) {
+        return json(400, { error: (e as Error).message });
+      }
+    }
+    if (path === "/api/job/rooms" && method === "POST") {
+      try {
+        const rec = setJobRoomsInScope(currentJobId, parsedBody.rooms_in_scope);
+        return json(200, {
+          job_id: rec.id,
+          rooms_in_scope: rec.roomsInScope ?? [],
+          needs_rooms: jobNeedsRooms(rec.id),
+        });
       } catch (e) {
         return json(400, { error: (e as Error).message });
       }
@@ -297,6 +342,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       serperEnabled: serperEnabled(),
       bestBuyEnabled: bestBuyEnabled(),
       serperCreditsUsed: countSerperCredits(),
+      store: persistStoreBackend(),
     });
     if (path === "/api/job") return json(200, jobFx());
     if (path === "/api/job/exterior/options" && method === "GET") return json(200, exteriorOptions());
@@ -730,7 +776,7 @@ export async function handleRequest(method: string, url: string, body = "", head
   const currentJobId = jobIdFrom({ "x-packout-job": headerOf(effective, "x-packout-job") }, query);
   if (session && currentJobId && !isDemoJob(currentJobId)) {
     const job = getJob(currentJobId);
-    if (job?.companyId && job.companyId !== session.company_id) {
+    if (!job?.companyId || job.companyId !== session.company_id) {
       return { status: 404, type: "application/json", body: JSON.stringify({ error: "Unknown job." }) };
     }
   }
@@ -809,6 +855,10 @@ async function afterHandle(method: string, path: string, headers: HeaderMap, cur
         const job = (await import("./jobs.ts")).getJob(rec.id);
         if (job && job.kind !== "demo") await persistJob(job);
       }
+      if (path === "/api/job/rooms" && method === "POST") {
+        const job = getJob(currentJobId);
+        if (job && job.kind !== "demo") await persistJob(job);
+      }
       if (method === "POST" && (path === "/api/job/exterior/photo" || path === "/api/job/exterior/confirm-address")) {
         await persistExterior(currentJobId);
       }
@@ -819,9 +869,13 @@ async function afterHandle(method: string, path: string, headers: HeaderMap, cur
         || path === "/api/export/confirm"
         || /^\/api\/review\/[A-Za-z0-9_-]+\/(approve|reject|edit)$/.test(path)
         || /^\/api\/pack\/box\/[^/]+\/approve$/.test(path)
-      )) {
-        const review = lookupSession(headers);
-        if (review) await persistReview(currentJobId, review);
+      ) || (path === "/api/review" && method === "GET")) {
+        const review = lookupSession(headers) ?? reviewFromResultCookie(result);
+        if (review) {
+          await persistReview(currentJobId, review);
+          const sid = peSessionIdFromHeaders(headers) ?? peSessionIdFromSetCookie(result.headers);
+          if (sid) await persistReviewSession(sid, currentJobId, review.toSnapshot());
+        }
       }
       if (path === "/api/share" && (method === "POST") || path === "/api/share/revoke" && method === "POST") {
         const data = JSON.parse(String(result.body));
@@ -884,12 +938,31 @@ async function afterHandle(method: string, path: string, headers: HeaderMap, cur
 if (process.argv[1]?.endsWith("server.ts")) {
   void (async () => {
     const dir = persistDataDirFromEnv();
-    if (dir) await openServerStore(dir);
+    const url = persistDatabaseUrlFromEnv();
+    if (url || dir) await openServerStore(dir);
     const { host, port } = listenAddress();
     createServer((req, res) => {
-      let body = "";
-      req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
+      const chunks: Buffer[] = [];
+      let size = 0;
+      let tooLarge = false;
+      req.on("data", (c) => {
+        if (tooLarge) return;
+        const buf = Buffer.isBuffer(c) ? c : Buffer.from(c);
+        size += buf.length;
+        if (size > MAX_HTTP_BODY_BYTES) {
+          tooLarge = true;
+          chunks.length = 0;
+          return;
+        }
+        chunks.push(buf);
+      });
       req.on("end", () => {
+        if (tooLarge) {
+          res.writeHead(413, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: BODY_TOO_LARGE_MESSAGE }));
+          return;
+        }
+        const body = Buffer.concat(chunks).toString("utf8");
         void handleRequest(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "").then((r) => {
           res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
           res.end(r.body);

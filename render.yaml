@@ -1,0 +1,22 @@
+# Blueprint only. This file does not create a Render service, database, cron, or disk.
+# A person applies it later, with auto-deploy off and a $0 spend limit, if Bridgett says Go.
+# PACKOUT_DATABASE_URL is read from the process environment only, never from a committed file.
+# APP_MODE is not set to replay when a database URL is provided. Hosted auth is required.
+services:
+  - type: web
+    name: packout-ember
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    autoDeploy: false
+    healthCheckPath: /api/keep-warm
+    envVars:
+      - key: PACKOUT_DATABASE_URL
+        sync: false
+      - key: PACKOUT_REQUIRE_AUTH
+        value: "yes"
+      - key: PACKOUT_OWNER_EMAIL
+        value: "bridgettsanders50@lovinggracetechnologies.com"
+      - key: EMBER_LIVE_ENABLED
+        value: "no"

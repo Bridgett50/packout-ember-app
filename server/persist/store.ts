@@ -264,7 +264,19 @@ export type OpenClaimStoreOptions = {
   // Directory for an in-process PGlite database. Closing and reopening the
   // same directory is the process-restart test. Do not pass a .env path.
   dataDir: string;
+  // Hosted Postgres URL from the process environment only. Never a committed file.
+  databaseUrl?: string | null;
 };
+
+export function databaseUrlFromEnv(env: Record<string, string | undefined> = process.env, _dir?: string): string | null {
+  // `_dir` is accepted so tests can prove a .env file in that directory is never read.
+  const url = String(env.PACKOUT_DATABASE_URL ?? "").trim();
+  return url || null;
+}
+
+export function storeBackend(env: Record<string, string | undefined> = process.env, dir?: string): "postgres" | "pglite" {
+  return databaseUrlFromEnv(env, dir) ? "postgres" : "pglite";
+}
 
 function asIso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
@@ -305,10 +317,54 @@ function asNumber(value: unknown): number {
   return Number(value);
 }
 
+export interface SqlClient {
+  query: <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }>;
+  close: () => Promise<void>;
+}
+
 export class ClaimStore {
-  #db: PGlite;
-  constructor(db: PGlite) {
+  #db: SqlClient;
+  constructor(db: SqlClient) {
     this.#db = db;
+  }
+
+
+  async upsertInvoice(jobId: string, recordedAt: string, payload: Record<string, unknown>): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO invoices (job_id, recorded_at, payload) VALUES ($1, $2, $3::jsonb)
+       ON CONFLICT (job_id) DO UPDATE SET recorded_at = EXCLUDED.recorded_at, payload = EXCLUDED.payload`,
+      [jobId, recordedAt, JSON.stringify(payload)],
+    );
+  }
+
+  async getInvoice(jobId: string): Promise<{ job_id: string; recorded_at: string; payload: Record<string, unknown> } | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM invoices WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return { job_id: String(r.job_id), recorded_at: asIso(r.recorded_at), payload: asJson(r.payload) };
+  }
+
+  async listInvoices(): Promise<{ job_id: string; recorded_at: string; payload: Record<string, unknown> }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM invoices`);
+    return res.rows.map((r) => ({ job_id: String(r.job_id), recorded_at: asIso(r.recorded_at), payload: asJson(r.payload) }));
+  }
+
+  async upsertReviewSession(row: { sid: string; job_id: string | null; snapshot: Record<string, unknown>; updated_at: string }): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO review_sessions (sid, job_id, snapshot, updated_at) VALUES ($1, $2, $3::jsonb, $4)
+       ON CONFLICT (sid) DO UPDATE SET job_id = EXCLUDED.job_id, snapshot = EXCLUDED.snapshot, updated_at = EXCLUDED.updated_at`,
+      [row.sid, row.job_id, JSON.stringify(row.snapshot), row.updated_at],
+    );
+  }
+
+  async listReviewSessions(): Promise<{ sid: string; job_id: string | null; snapshot: Record<string, unknown>; updated_at: string }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM review_sessions`);
+    return res.rows.map((r) => ({
+      sid: String(r.sid),
+      job_id: r.job_id == null ? null : String(r.job_id),
+      snapshot: asJson(r.snapshot),
+      updated_at: asIso(r.updated_at),
+    }));
   }
 
   async close(): Promise<void> {
@@ -1136,6 +1192,12 @@ export class ClaimStore {
 }
 
 export async function openClaimStore(options: OpenClaimStoreOptions): Promise<ClaimStore> {
+  const url = (options.databaseUrl ?? databaseUrlFromEnv())?.trim() || "";
+  if (url) {
+    const { connectPostgres } = await import("./postgres.ts");
+    const db = await connectPostgres(url);
+    return new ClaimStore(db);
+  }
   if (!options.dataDir || options.dataDir.trim() === "") {
     throw new Error("Refused: openClaimStore requires a dataDir for the in-process database.");
   }
@@ -1143,5 +1205,12 @@ export async function openClaimStore(options: OpenClaimStoreOptions): Promise<Cl
   await db.waitReady;
   const schema = readFileSync(SCHEMA_PATH, "utf8");
   await db.exec(schema);
-  return new ClaimStore(db);
+  const client: SqlClient = {
+    query: async <T = Record<string, unknown>>(sql: string, params?: unknown[]) => {
+      const res = await db.query(sql, params);
+      return { rows: res.rows as T[] };
+    },
+    close: async () => { await db.close(); },
+  };
+  return new ClaimStore(client);
 }

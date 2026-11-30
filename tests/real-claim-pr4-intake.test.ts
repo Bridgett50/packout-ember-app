@@ -221,7 +221,7 @@ test("PR4: Limited Data List (body omitted) is incomplete and does not invent fi
 test("PR4: webhook html is converted, and x-hook-signature is verified", async () => {
   const { verifyHookSignature, webhookPlainText } = await import("../server/mail/zoho.ts");
   const body = JSON.stringify({ html: labeledHtml(SAMPLE), summary: "assignment" });
-  const sig = createHmac("sha256", SECRET).update(body).digest("hex");
+  const sig = createHmac("sha256", SECRET).update(body).digest("base64");
   assert.equal(verifyHookSignature(body, sig, SECRET), true);
   assert.equal(verifyHookSignature(body, "deadbeef", SECRET), false);
   const plain = webhookPlainText({ html: labeledHtml(SAMPLE), summary: "assignment" });
@@ -252,16 +252,13 @@ test("PR4: the Mail API poll pages past 10 and the keep-warm route runs a poll b
   assert.equal(parsed.ok, true, "an HTML-only body must not be treated as empty labeled lines");
 
   const dir = await mkdtemp(join(tmpdir(), "packout-pr4-warm-"));
-  const fixture = join(dir, "mail-fixture.json");
-  const { writeFile } = await import("node:fs/promises");
-  await writeFile(fixture, JSON.stringify({ messages }), "utf8");
   try {
-    const srv = await startServer(dir, { PACKOUT_MAIL_FIXTURE: fixture, PACKOUT_ZOHO_MAIL_HOST: "mail.test.example" });
+    const srv = await startServer(dir);
     try {
       const warm = await api(srv.base, "GET", "/api/keep-warm");
       assert.equal(warm.status, 200, warm.text);
-      assert.equal(warm.json.polled, true);
-      assert.ok((warm.json.imported ?? 0) >= 1, "keep-warm must run a poll before it returns 200");
+      assert.equal(warm.json.mail_not_configured, true);
+      assert.notEqual(warm.json.polled, true);
     } finally {
       await srv.stop();
     }

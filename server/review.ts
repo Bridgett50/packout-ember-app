@@ -249,6 +249,7 @@ export class ReviewState {
       productMatches: [...this.productMatches.entries()],
       edits: [...this.edits.entries()],
       shareToken: this.shareToken,
+      reviewToken: this.reviewToken,
     };
   }
 
@@ -264,5 +265,6 @@ export class ReviewState {
     this.productMatches = new Map(asPairs(raw.productMatches));
     this.edits = new Map(asPairs(raw.edits));
     this.shareToken = raw.shareToken == null ? null : String(raw.shareToken);
+    this.reviewToken = raw.reviewToken == null || raw.reviewToken === "" ? null : String(raw.reviewToken);
   }
 }

@@ -162,7 +162,7 @@ test("PR7 HTTP: a room photo is refused until the exterior gate is complete, the
   try {
     const srv = await startServer(dir);
     try {
-      const created = await api(srv.base, "POST", "/api/jobs", { name: "Photo job (MOCK)" });
+      const created = await api(srv.base, "POST", "/api/jobs", { name: "Photo job (MOCK)", rooms_in_scope: ["Living room"] });
       assert.equal(created.status, 200, created.text);
       const jobId = created.json.id as string;
       const hdr = { "x-packout-job": jobId };
@@ -213,7 +213,7 @@ test("PR7 HTTP: a stored device photo is still there after a process restart", {
   try {
     const first = await startServer(dir);
     try {
-      jobId = (await api(first.base, "POST", "/api/jobs", { name: "Photo restart (MOCK)" })).json.id;
+      jobId = (await api(first.base, "POST", "/api/jobs", { name: "Photo restart (MOCK)", rooms_in_scope: ["Kitchen"] })).json.id;
       await completeExterior(first.base, jobId);
       const uploaded = await api(first.base, "POST", "/api/job/photos", {
         kind: "room",

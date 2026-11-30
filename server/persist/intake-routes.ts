@@ -1,8 +1,8 @@
 // Intake import, confirmations, keep-warm poll, and the Zoho webhook. Sends are
 // recorded in the job outbox only. No live mailbox or CPaaS call is made.
-import { readFileSync, existsSync } from "node:fs";
-import { getClaimStore, persistJob } from "./wiring.ts";
+import { ensureLovingGraceCompany, getClaimStore, persistJob } from "./wiring.ts";
 import { createJobRecord, getJob, listJobRecords } from "../jobs.ts";
+import { LOVING_GRACE_COMPANY_ID } from "../company.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "../rbac.ts";
 import { flagTextOnZeroPath, smsPathUpgraded } from "../contact.ts";
 import {
@@ -14,7 +14,8 @@ import {
   nextHumanJobNumber,
   nextInternalJobId,
 } from "../intake-pipeline.ts";
-import { hookInstalled, mailApiHost, pollMail, recordHookProbe, verifyHookSignature, webhookPlainText, type MailMessage } from "../mail/zoho.ts";
+import { hookInstalled, mailCredentialsConfigured, pollMailFromApi, recordHookProbe, verifyHookSignature, webhookPlainText, type MailMessage } from "../mail/zoho.ts";
+import { roomsInScopeFromText } from "../assignment-intake.ts";
 import type { ContactMethod, JobConfirmationRecord } from "./store.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -77,10 +78,13 @@ async function importMessage(opts: { message_id: string; raw_text?: string; html
   const memoryJobs = listJobRecords();
   const human = nextHumanJobNumber([...storedJobs.map((j) => j.human_job_number ?? ""), ...memoryJobs.map((j) => j.humanJobNumber ?? "")].filter(Boolean));
   const jobId = nextInternalJobId([...storedJobs.map((j) => j.id), ...memoryJobs.map((j) => j.id)]);
+  await ensureLovingGraceCompany();
   const rec = createJobRecord({
     id: jobId,
     name: parsed.draft.insured_name || "Intake job (MOCK)",
     humanJobNumber: human,
+    companyId: LOVING_GRACE_COMPANY_ID,
+    roomsInScope: roomsInScopeFromText(parsed.raw_text),
   });
   await persistJob(rec);
   const received = opts.received_at;
@@ -119,7 +123,16 @@ async function importMessage(opts: { message_id: string; raw_text?: string; html
     inspection_set_at: null,
     payload: { outbox, inbox: JOB_INBOX, clock_started_at: received },
   });
-  return json(200, { job_id: jobId, human_job_number: human, duplicate: false, inbox: JOB_INBOX });
+  const rooms = rec.roomsInScope ?? [];
+  return json(200, {
+    job_id: jobId,
+    human_job_number: human,
+    company_id: LOVING_GRACE_COMPANY_ID,
+    rooms_in_scope: rooms,
+    needs_rooms: rooms.length === 0,
+    duplicate: false,
+    inbox: JOB_INBOX,
+  });
 }
 
 function confirmView(row: JobConfirmationRecord, method: string, flagged: boolean, now: Date) {
@@ -148,26 +161,25 @@ export async function handleIntakeRoutes(method: string, url: string, body: stri
   const store = getClaimStore();
   if (path === "/api/keep-warm" && method === "GET") {
     if (!store) return json(200, { polled: false, imported: 0, error: "no data directory" });
-    const fixturePath = (process.env.PACKOUT_MAIL_FIXTURE ?? "").trim();
+    if (!mailCredentialsConfigured()) {
+      return json(200, { polled: false, imported: 0, mail_not_configured: true });
+    }
     let imported = 0;
-    if (fixturePath && existsSync(fixturePath)) {
-      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { messages?: MailMessage[] };
-      const messages = fixture.messages ?? [];
-      const host = process.env.PACKOUT_ZOHO_MAIL_HOST ? mailApiHost() : "mail.test.example";
-      const fetched = await pollMail({
-        host,
-        list: async (start, limit) => ({ messages: messages.slice(start, start + limit), total: messages.length }),
-      });
+    try {
+      const fetched = await pollMailFromApi();
       for (const msg of fetched) {
         const result = await importMessage({
           message_id: msg.messageId,
+          raw_text: msg.content,
           html: msg.content,
           received_at: new Date().toISOString(),
         });
         if (result.status === 200) imported += 1;
       }
+      return json(200, { polled: true, imported });
+    } catch (e) {
+      return json(200, { polled: false, imported, error: e instanceof Error ? e.message : String(e) });
     }
-    return json(200, { polled: true, imported });
   }
 
   if (path === "/api/webhooks/zoho-mail" && method === "POST") {
