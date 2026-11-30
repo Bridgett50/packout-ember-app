@@ -2,6 +2,18 @@
 // launch screen's data and one company can never read another's records in this browser. Offline only:
 // data stays in this browser's localStorage until a hosted database is connected (labeled on screen).
 import { useCallback, useEffect, useState } from "react";
+import { testApi } from "../test-api.ts";
+
+
+function postToServer(path: string, body: unknown): void {
+  if (testApi.post) {
+    void testApi.post(path, body);
+    return;
+  }
+  if (typeof fetch === "function") {
+    void fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => undefined);
+  }
+}
 
 export const TENANT_KEY = "packout.launch.activeTenant";
 export const DEFAULT_TENANT = "harbor-lane-demo";
@@ -32,6 +44,9 @@ export function readStore<T>(module: string, initial: T, tenant = activeTenant()
 
 export function writeStore<T>(module: string, value: T, tenant = activeTenant()) {
   localStorage.setItem(storeKey(tenant, module), JSON.stringify(value));
+  if (module === "sign-direct-pay") {
+    postToServer("/api/launch/direct-pay", { tenant, module: "sign-direct-pay", value });
+  }
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -41,6 +56,13 @@ export function readPlatform<T>(key: string, initial: T): T {
 }
 export function writePlatform<T>(key: string, value: T) {
   localStorage.setItem(`packout.platform.${key}`, JSON.stringify(value));
+  if (key === "tenants" && Array.isArray(value)) {
+    for (const row of value as { id?: string; legal_name?: string; name?: string }[]) {
+      const id = String(row?.id ?? "").trim();
+      const legal_name = String(row?.legal_name ?? row?.name ?? "").trim();
+      if (id && legal_name) postToServer("/api/launch/company", { id, legal_name, payload: row });
+    }
+  }
   window.dispatchEvent(new Event(EVENT));
 }
 

@@ -25,6 +25,18 @@ export interface LedgerEntry extends Usage {
 
 export class BudgetExceededError extends Error {}
 
+type SpendSink = (entry: LedgerEntry) => void | Promise<void>;
+let spendSink: SpendSink | null = null;
+const spendWrites: Promise<void>[] = [];
+
+export function setLedgerSpendSink(sink: SpendSink | null): void {
+  spendSink = sink;
+}
+
+export async function flushLedgerSpend(): Promise<void> {
+  await Promise.all(spendWrites.splice(0));
+}
+
 export interface Reservation { id: number; usd: number; liveDemo: boolean }
 
 // One Ledger per process. The server builds exactly one; reservations live in memory, so two requests
@@ -129,6 +141,12 @@ export class Ledger {
     mkdirSync(dirname(this.path), { recursive: true });
     appendFileSync(this.path, JSON.stringify(entry) + "\n");
     if (args.reservation) this.#pending.delete(args.reservation.id);
+    if (spendSink) {
+      const sink = spendSink;
+      spendWrites.push(Promise.resolve().then(() => sink(entry)).catch((err) => {
+        console.error("spend_log write after Ledger.record failed:", err);
+      }));
+    }
     return entry;
   }
 }

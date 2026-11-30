@@ -28,6 +28,8 @@ import {
 } from "./jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
+import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries } from "./persist/wiring.ts";
+import { handlePersistRoutes } from "./persist/http-routes.ts";
 
 const settings = readSettings();
 assertLiveDemoStorage(settings);
@@ -39,6 +41,7 @@ const fixture = (name: string) => JSON.parse(readFileSync(join(ROOT, "data/fixtu
 const sessions = new Map<string, ReviewState>();
 const shares = new ShareStore();
 const portals = new PortalStore<ReviewState>();
+bindPersistTargets(shares, portals);
 const MAX_SESSIONS = 1000;
 const SESSION_CREATES_PER_MIN = 20;
 const SESSION_CREATE_WINDOW_MS = 60_000;
@@ -222,6 +225,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
           id: typeof parsedBody.id === "string" ? parsedBody.id : undefined,
           name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
           createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : undefined,
+          jobType: typeof parsedBody.job_type === "string" ? parsedBody.job_type : undefined,
+          roomsInScope: parsedBody.rooms_in_scope,
         });
         clearJobExterior(rec.id);
         return json(200, rec);
@@ -295,6 +300,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     // Review lists every drafted line and issues a per-session reviewToken; lines require shown-ack before approval.
     if (path === "/api/review" && method === "GET") {
+      const snap = reviewSnapshotFor(currentJobId);
+      if (snap) review!.applySnapshot(snap);
+      if (getClaimStore()) portals.rebindOwner(review!, undefined, currentJobId);
       const run = runFx();
       const reviewToken = review!.markListed(run.items);
       run.items = run.items.map((i: any) => {
@@ -323,7 +331,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         review!.ackShown(parsedBody.id);
         return json(200, { id: parsedBody.id, shown: true });
       }
-      const editMatch = path.match(/^\/api\/review\/(item-\d+)\/edit$/);
+      const editMatch = path.match(/^\/api\/review\/([A-Za-z0-9_-]+)\/edit$/);
       if (editMatch && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
@@ -331,7 +339,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         const saved = review!.editItem(item, parsedBody);
         return json(200, saved);
       }
-      const m = path.match(/^\/api\/review\/(item-\d+)\/(approve|reject)$/);
+      const m = path.match(/^\/api\/review\/([A-Za-z0-9_-]+)\/(approve|reject)$/);
       if (m && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
@@ -655,13 +663,22 @@ function headerOf(headers: HeaderMap, name: string): string {
 
 export async function handleRequest(method: string, url: string, body = "", headers: HeaderMap = {}, remoteAddress = ""): Promise<HandleResult> {
   const path = url.split("?")[0];
+  const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
+  const currentJobId = jobIdFrom({ "x-packout-job": headerOf(headers, "x-packout-job") }, query);
+  if (getClaimStore()) {
+    const routed = await handlePersistRoutes(method, url, body, headers, currentJobId);
+    if (routed) return routed;
+  }
   if (path === "/api/launch/sender-dns" && method === "GET") {
     const q = new URLSearchParams(url.split("?")[1] ?? "");
     const result = await checkSenderDns((q.get("domain") ?? "").trim().toLowerCase(), (q.get("selector") ?? "").trim());
     return { status: result.error ? 400 : 200, type: "application/json", body: JSON.stringify(result) };
   }
   const liveRoute = method === "POST" && (path === "/api/review/product-match" || path === "/api/review/product-lookup");
-  if (!liveRoute || !liveProductLookupEnabled()) return handle(method, url, body, headers, remoteAddress);
+  if (!liveRoute || !liveProductLookupEnabled()) {
+    const result = handle(method, url, body, headers, remoteAddress);
+    return afterHandle(method, path, headers, currentJobId, result);
+  }
 
   const review = lookupSession(headers);
   const json = (status: number, data: unknown): HandleResult => ({ status, type: "application/json", body: JSON.stringify(data) });
@@ -698,26 +715,97 @@ export async function handleRequest(method: string, url: string, body = "", head
       price_date: parsedBody.price_date,
       store: parsedBody.store,
     }, productLookupOptions());
-    return json(200, { id: parsedBody.id, product_match });
+    const ok = json(200, { id: parsedBody.id, product_match });
+    if (getClaimStore()) await persistReview(currentJobId, review);
+    return ok;
   } catch (e) {
     if (e instanceof ApprovalError) return json(409, { error: e.message });
     throw e;
   }
 }
 
+async function afterHandle(method: string, path: string, headers: HeaderMap, currentJobId: string, result: HandleResult): Promise<HandleResult> {
+  if (getClaimStore() && result.status < 400) {
+    try {
+      if (path === "/api/jobs" && method === "POST") {
+        const rec = JSON.parse(String(result.body));
+        const job = (await import("./jobs.ts")).getJob(rec.id);
+        if (job && job.kind !== "demo") await persistJob(job);
+      }
+      if (method === "POST" && (path === "/api/job/exterior/photo" || path === "/api/job/exterior/confirm-address")) {
+        await persistExterior(currentJobId);
+      }
+      if (method === "POST" && (
+        path === "/api/review/shown"
+        || path === "/api/review/product-match"
+        || path === "/api/review/product-lookup"
+        || path === "/api/export/confirm"
+        || /^\/api\/review\/[A-Za-z0-9_-]+\/(approve|reject|edit)$/.test(path)
+        || /^\/api\/pack\/box\/[^/]+\/approve$/.test(path)
+      )) {
+        const review = lookupSession(headers);
+        if (review) await persistReview(currentJobId, review);
+      }
+      if (path === "/api/share" && (method === "POST") || path === "/api/share/revoke" && method === "POST") {
+        const data = JSON.parse(String(result.body));
+        const snap = typeof data.token === "string" ? shares.get(data.token) : undefined;
+        if (snap) await persistShare(snap);
+      }
+      if (path === "/api/portal/links" && method === "POST") {
+        const data = JSON.parse(String(result.body));
+        const link = portals.allLinks().find((l) => l.token === data.token);
+        if (link) await persistPortalLink(link);
+      }
+      if (path === "/api/portal/revoke" && method === "POST") {
+        const data = JSON.parse(String(result.body));
+        const link = portals.allLinks().find((l) => l.token === data.token);
+        if (link) await persistPortalLink(link);
+      }
+      const uploadMatch = path.match(/^\/api\/portal\/v\/([a-f0-9]{64})\/upload$/);
+      if (uploadMatch && method === "POST") {
+        const up = portals.allUploads().find((u) => u.id === JSON.parse(String(result.body)).id);
+        if (up) {
+          const link = portals.allLinks().find((l) => l.token === up.token);
+          await persistPortalUpload(up, link?.jobId ?? currentJobId);
+        }
+      }
+      if (path === "/api/portal/queue/decide" && method === "POST") {
+        const data = JSON.parse(String(result.body));
+        const up = portals.allUploads().find((u) => u.id === data.id);
+        if (up) {
+          const link = portals.allLinks().find((l) => l.token === up.token);
+          await persistPortalUpload(up, link?.jobId ?? currentJobId);
+        }
+      }
+    } catch {
+      // Persistence must not hide a successful response; the next request still retries from memory in this process.
+    }
+  }
+  if (getClaimStore() && path === "/api/trace" && result.status === 200) {
+    const data = JSON.parse(String(result.body));
+    data.live = await liveSpendEntries();
+    return { ...result, body: JSON.stringify(data) };
+  }
+  return result;
+}
+
 if (process.argv[1]?.endsWith("server.ts")) {
-  const { host, port } = listenAddress();
-  createServer((req, res) => {
-    let body = "";
-    req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
-    req.on("end", () => {
-      void handleRequest(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "").then((r) => {
-        res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
-        res.end(r.body);
-      }).catch(() => {
-        res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "Internal error." }));
+  void (async () => {
+    const dir = persistDataDirFromEnv();
+    if (dir) await openServerStore(dir);
+    const { host, port } = listenAddress();
+    createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
+      req.on("end", () => {
+        void handleRequest(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "").then((r) => {
+          res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
+          res.end(r.body);
+        }).catch(() => {
+          res.writeHead(500, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: "Internal error." }));
+        });
       });
-    });
-  }).listen(port, host, () => console.log(`PackOut Ember (${settings.mode} mode) on http://${host}:${port}`));
+    }).listen(port, host, () => console.log(`PackOut Ember (${settings.mode} mode) on http://${host}:${port}`));
+  })();
 }

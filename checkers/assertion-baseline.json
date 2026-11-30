@@ -27,6 +27,8 @@
     "tests/pack-tools.test.ts": 20,
     "tests/pack-turn.test.ts": 29,
     "tests/product-match.test.ts": 164,
+    "tests/real-claim-pr1-http-restart.test.ts": 92,
+    "tests/real-claim-pr1-persist.test.ts": 81,
     "tests/review.test.ts": 94,
     "tests/score.test.ts": 47,
     "tests/server.test.ts": 52,

@@ -2,7 +2,7 @@ PackOut Muse Ember Winning Game Plan
 
 Written Tuesday, November 24, 2026, evening, Central Time (CT). Plan only. Nothing has been built, published, submitted, or sent. Repositories, Lovable, and the live PackOut app were read, not changed.
 
-Status note, added Sunday, November 29, 2026, CT (v2.1 review): this is the plan as of Nov 24, updated in places. Where it differs from the shipped app, README.md is the current source. Known differences: storage is server memory plus this browser's storage, not a SQLite file; photos/manifest.csv now lists 206 photos, not 200; Feature C (voice notes) was not built; the 41 App Map screens were merged to main in commit 41f093a.
+Status note, added Sunday, November 29, 2026, CT (v2.1 review): this is the plan as of Nov 24, updated in places. Where it differs from the shipped app, README.md is the current source. Known differences: storage in replay is still server memory plus this browser's storage; PR 1 adds optional in-process Postgres (PGlite) tables that survive a restart in tests, not a SQLite file; photos/manifest.csv now lists 206 photos, not 200; Feature C (voice notes) was not built; the 41 App Map screens were merged to main in commit 41f093a.
 
 Revised Tuesday, November 24, 2026, 9:35 PM CT: Bridgett said GO on SEVEN hackathon screens. The six built screens stay, and one new Customer & Claim screen is added, filled with fictional MOCK sample data. A read-only claim header must show on all seven screens. Everything else (e-sign, the throw-out check, the NFIP inventory and actual cash value, live customer and adjuster links, and pack-back) is launch scope, not hackathon scope. Outside input: the screen-map replies of Nov 24, 9:31 and 9:32 PM CT.
 
@@ -161,7 +161,7 @@ Public demo safety:
 - Code from Bridgett50/packout is ported in and declared in the README under "What existed before Nov 23 and what was built during the hackathon." Bridgett50/packout, the Lovable project, and packout.lovable.app stay untouched. No work happens in Bridgett50/second-seat-paypal.
 - Front end: React and TypeScript, porting PackOut's existing capture, review queue, and PDF report code.
 - Server: a small Node and TypeScript server. It calls Ember through the OpenAI-compatible endpoint (base URL https://api.meta.ai/v1, model muse-ember-1.0). The key lives only in the server environment.
-- Storage for the hackathon build (planned; as built, server memory plus browser storage, no SQLite): a local SQLite file and a photo folder. There is no Supabase dependency, so the public repo carries no live database.
+- Storage for the hackathon build: replay still uses server memory plus browser storage. PR 1 adds durable Postgres tables (`server/persist/`) proven with in-process PGlite after a close-and-reopen; a hosted Render database is a later pull request. There is no Supabase dependency, so the public repo carries no live database.
 - Retries: 429 responses use exponential backoff with jitter, and the Retry-After header is honored, per Meta's rate-limit page.
 - Hosting the Replay site: Render free tier (her Render account is connected). It is deployed only after her Go.
 

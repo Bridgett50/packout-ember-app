@@ -138,4 +138,29 @@ export class PortalStore<O = unknown> {
     if (link.role === "customer") return this.uploads.filter((u) => u.token === link.token);
     return this.queueFor(link.owner, link.company).filter((u) => u.status === "approved");
   }
+
+  clear(): void {
+    this.links.clear();
+    this.uploads = [];
+    this.log = [];
+  }
+
+  allLinks(): PortalLink<O>[] { return [...this.links.values()]; }
+  allUploads(): PortalUpload[] { return [...this.uploads]; }
+  allAudit(): AuditEntry[] { return [...this.log]; }
+
+  importLink(link: PortalLink<O>): void { this.links.set(link.token, link); }
+  importUpload(upload: PortalUpload): void {
+    this.uploads = this.uploads.filter((u) => u.id !== upload.id);
+    this.uploads.push(upload);
+  }
+  importAudit(entry: AuditEntry): void { this.log.push(entry); }
+
+  rebindOwner(owner: O, company?: string, jobId?: string): void {
+    for (const link of this.links.values()) {
+      if (company !== undefined && link.company !== company) continue;
+      if (jobId !== undefined && link.jobId !== jobId) continue;
+      link.owner = owner;
+    }
+  }
 }
