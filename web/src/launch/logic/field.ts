@@ -136,7 +136,8 @@ export type DiscardStatus = "proposed" | "approved" | "rejected" | "held" | "dis
 export interface DiscardLine {
   id: string; room: string; description: string; category: string; reason: string; replacementCost: string;
   qty: number; identicalGroup: boolean; beforePhoto: PhotoRef | null;
-  authorizer: { name: string; role: string; signed: boolean } | null;
+  customerSignoff: { name: string; signed: boolean } | null;
+  carrierSignoff: { name: string; signed: boolean } | null;
   disposalMethod: string; disposalProof: PhotoRef | null; status: DiscardStatus;
 }
 
@@ -162,8 +163,8 @@ export function transition(l: DiscardLine, to: DiscardStatus): DiscardLine {
   if (to === "approved") {
     const pe = proposeErrors(l);
     if (pe.length) throw new Error(pe[0]);
-    if (!l.authorizer || !l.authorizer.name.trim() || !AUTHORIZER_ROLES.includes(l.authorizer.role) || !l.authorizer.signed) {
-      throw new Error("Written authorization is always required: authorizer name, role, and visible signature.");
+    if (!l.customerSignoff?.name.trim() || !l.customerSignoff.signed || !l.carrierSignoff?.name.trim() || !l.carrierSignoff.signed) {
+      throw new Error("The customer and the carrier must both sign before any discard.");
     }
   }
   if (to === "disposed") {

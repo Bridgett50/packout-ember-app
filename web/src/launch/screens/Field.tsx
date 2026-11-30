@@ -5,7 +5,7 @@ import { Card, Check, Errors, Honest, Kpis, Ok, Page, PhotoPick, Select, Signatu
 import { useJob, todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid } from "../store.ts";
 import {
-  AUTHORIZER_ROLES, CUSTODY_KINDS, CUSTODY_LABEL, EXTERIOR_SLOTS, MOLD_WORDING, canSendMold, decideMold, exteriorReady, proposeErrors, transition,
+  CUSTODY_KINDS, CUSTODY_LABEL, EXTERIOR_SLOTS, MOLD_WORDING, canSendMold, decideMold, exteriorReady, proposeErrors, transition,
   addCustodyEntry, validateCustodyLog, validateReceipt, type CustodyEntry, type DiscardLine, type DiscardStatus, type ExteriorInspection, type MoldFlag, type Receipt,
 } from "../logic/field.ts";
 import { checkInk } from "../logic/esign.ts";
@@ -168,7 +168,7 @@ export function PreDisposalScreen() {
   const { claim } = useJob();
   const rooms = claim?.schedule.rooms_in_scope ?? [];
   const [lines, setLines] = useLaunch<DiscardLine[]>("pre-disposal", []);
-  const blank: DiscardLine = { id: "", room: "", description: "", category: "", reason: "", replacementCost: "", qty: 1, identicalGroup: false, beforePhoto: null, authorizer: null, disposalMethod: "", disposalProof: null, status: "proposed" };
+  const blank: DiscardLine = { id: "", room: "", description: "", category: "", reason: "", replacementCost: "", qty: 1, identicalGroup: false, beforePhoto: null, customerSignoff: null, carrierSignoff: null, disposalMethod: "", disposalProof: null, status: "proposed" };
   const [d, setD] = useState<DiscardLine>(blank);
   const [err, setErr] = useState<Record<string, string[]>>({});
   const update = (l: DiscardLine) => setLines(lines.map((x) => (x.id === l.id ? l : x)));
@@ -196,20 +196,22 @@ export function PreDisposalScreen() {
 }
 
 function DiscardCard({ l, errs, update, act }: { l: DiscardLine; errs: string[]; update: (l: DiscardLine) => void; act: (l: DiscardLine, to: DiscardStatus) => void }) {
-  const [name, setName] = useState(l.authorizer?.name ?? "");
-  const [role, setRole] = useState(l.authorizer?.role ?? AUTHORIZER_ROLES[0]);
-  const [inkOk, setInkOk] = useState(Boolean(l.authorizer?.signed));
+  const [customerName, setCustomerName] = useState(l.customerSignoff?.name ?? "");
+  const [carrierName, setCarrierName] = useState(l.carrierSignoff?.name ?? "");
+  const [customerInk, setCustomerInk] = useState(Boolean(l.customerSignoff?.signed));
+  const [carrierInk, setCarrierInk] = useState(Boolean(l.carrierSignoff?.signed));
   return (
     <Card title={`${l.description} · ${l.room}`} actions={<span className={`badge ${l.status === "disposed" || l.status === "approved" ? "badge-success" : l.status === "rejected" ? "badge-danger" : "badge-warn"}`}>{DISCARD_LABEL[l.status]}</span>}>
       <p className="small">{l.qty} × {l.category} · {usd(toCents(l.replacementCost) ?? 0)} each · {l.reason}</p>
-      <Check label="Written authorization required (always on; cannot be turned off)" checked disabled onChange={() => {}} />
+      <Check label="The customer and the carrier must both sign before any discard (always on; cannot be turned off)" checked disabled onChange={() => {}} />
       {(l.status === "proposed" || l.status === "held") && (
         <>
           <div className="launch-form">
-            <Text label="Authorizer name" value={name} onChange={setName} />
-            <Select label="Authorizer role" value={role} onChange={setRole} options={AUTHORIZER_ROLES.map((r) => ({ value: r, label: r }))} />
+            <Text label="Customer name" value={customerName} onChange={setCustomerName} />
+            <Text label="Carrier name" value={carrierName} onChange={setCarrierName} />
           </div>
-          <SignaturePad label="Authorizer signature" onChange={(s) => { const ok = checkInk(s).ok; setInkOk(ok); update({ ...l, authorizer: { name, role, signed: ok } }); }} />
+          <SignaturePad label="Customer signature" onChange={(s) => { const ok = checkInk(s).ok; setCustomerInk(ok); update({ ...l, customerSignoff: { name: customerName, signed: ok } }); }} />
+          <SignaturePad label="Carrier signature" onChange={(s) => { const ok = checkInk(s).ok; setCarrierInk(ok); update({ ...l, carrierSignoff: { name: carrierName, signed: ok } }); }} />
         </>
       )}
       {l.status === "approved" && (
@@ -220,12 +222,12 @@ function DiscardCard({ l, errs, update, act }: { l: DiscardLine; errs: string[];
       )}
       <Errors list={errs} />
       <div className="launch-actions">
-        {(l.status === "proposed" || l.status === "held") && <button type="button" className="btn btn-primary btn-sm" onClick={() => act({ ...l, authorizer: { name, role, signed: inkOk } }, "approved")}>Approve discard</button>}
+        {(l.status === "proposed" || l.status === "held") && <button type="button" className="btn btn-primary btn-sm" onClick={() => act({ ...l, customerSignoff: { name: customerName, signed: customerInk }, carrierSignoff: { name: carrierName, signed: carrierInk } }, "approved")}>Approve discard</button>}
         {(l.status === "proposed" || l.status === "held") && <button type="button" className="btn btn-danger-soft btn-sm" onClick={() => act(l, "rejected")}>Reject</button>}
         {(l.status === "proposed" || l.status === "approved") && <button type="button" className="btn btn-sm" onClick={() => act(l, "held")}>Hold</button>}
         {l.status === "approved" && <button type="button" className="btn btn-primary btn-sm" onClick={() => act(l, "disposed")}>Confirm disposal</button>}
       </div>
-      {l.authorizer?.signed && <p className="small muted"><Status ok yes="Signed" no="" /> {l.authorizer.name} ({l.authorizer.role})</p>}
+      {l.customerSignoff?.signed && l.carrierSignoff?.signed && <p className="small muted"><Status ok yes="Signed" no="" /> Customer {l.customerSignoff.name} and carrier {l.carrierSignoff.name}</p>}
     </Card>
   );
 }

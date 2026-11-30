@@ -25,7 +25,9 @@ import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
   catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, jobIdFrom,
+  jobRoomPhotos, setJobDiscardHold,
 } from "./jobs.ts";
+import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
 import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
@@ -243,8 +245,39 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     }
     if (path === "/api/discard/approve" && method === "POST") {
       if (catalog.kind === "missing") return json(404, { error: "Unknown job." });
-      const itemId = typeof parsedBody.item_id === "string" ? parsedBody.item_id : "";
-      return json(200, { ok: true, recorded: true, id: itemId || null });
+      const photo = typeof parsedBody.photo === "string" ? parsedBody.photo : "";
+      const item = parsedBody.item && typeof parsedBody.item === "object" ? parsedBody.item as Record<string, unknown> : {};
+      const itemPhoto = typeof item.photo === "string" ? item.photo : "";
+      if (catalog.kind === "blank") {
+        const onJob = (ref: string) => {
+          if (!isDiscardPhoto(ref)) return false;
+          if (ref.startsWith("photos/")) return true;
+          return jobRoomPhotos(currentJobId).some((p) => p.url === ref || `/api/job/photos/${p.id}` === ref);
+        };
+        if ((photo && !onJob(photo)) || (itemPhoto && !onJob(itemPhoto))) {
+          return json(409, { error: "The discard photo must be a licensed still or a device photo stored on this job.", errors: ["photo not on this job"] });
+        }
+      }
+      const checked = validateDiscardHold({
+        authorization_type: "discard",
+        item,
+        photo,
+        insured_signoff: parsedBody.insured_signoff ?? parsedBody.customer_signoff,
+        carrier_signoff: parsedBody.carrier_signoff,
+      });
+      if (!checked.ok) {
+        return json(409, { error: checked.errors.join(" "), errors: checked.errors });
+      }
+      if (!checked.cleared) {
+        return json(409, { error: "The customer and the carrier must both sign, and a photo of the item on the job is required, before any discard.", errors: ["both signoffs and a photo are required"] });
+      }
+      if (catalog.kind === "blank") {
+        setJobDiscardHold(currentJobId, checked.hold as unknown as Record<string, unknown>, true);
+        const rec = getJob(currentJobId);
+        if (rec) void persistJob(rec);
+      }
+      const itemId = typeof item.id === "string" ? item.id : (typeof parsedBody.item_id === "string" ? parsedBody.item_id : "");
+      return json(200, { ok: true, recorded: true, cleared: true, id: itemId || null, hold: checked.hold });
     }
     if (
       catalog.kind === "missing"
