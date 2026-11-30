@@ -167,7 +167,7 @@ export default function CustomerClaim() {
             <span className="mock-tag">MOCK e-sign</span>
           </header>
           <p className="page-desc" style={{ margin: 0 }}>
-            Lovable authorizations required for this sample: Work Authorization, Packout Authorization, Discard Authorization, Offsite Storage Authorization, and Final Review / Completion Signoff. Direct Pay Authorization is optional and was not requested. These receipts are a MOCK SignaturePad demo, not a legal e-sign.
+            Lovable authorizations required for this sample: Work Authorization, Packout Authorization, Discard Authorization, Offsite Storage Authorization, and Final Review / Completion Signoff. Direct Pay Authorization is required on insurance claims. These receipts are a MOCK SignaturePad demo, not a legal e-sign.
           </p>
           <div className="consent-stack">
             {(ops.consent_packet.entries ?? []).map((entry) => (
