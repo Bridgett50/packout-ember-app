@@ -2,6 +2,7 @@
 // packback.tsx (Professional Packout d510f71c): photo required to advance;
 // insured signature required on delivery to the room and on close.
 import { bannedSampleName } from "./assignment-intake.ts";
+import { isDiscardPhoto } from "./discard-hold.ts";
 
 export const PACKBACK_STAGES = [
   { status: "at_storage", label: "In storage", next: "Send to cleaning", next_status: "in_cleaning" },
@@ -48,7 +49,7 @@ export interface PackbackBox {
   close_signoff: PackbackSignoff | null;
 }
 
-const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
 
 export function signatureRequired(status: PackbackStatus): boolean {
   return status === "returned_to_room" || status === "closed";
@@ -62,13 +63,14 @@ export function canAdvance(box: PackbackBox, photo?: string): { ok: true } | { o
   const stage = PACKBACK_STAGES.find((s) => s.status === box.current_status);
   if (!stage || !stage.next_status) return { ok: false, reason: "Box is already Closed" };
   const still = (photo ?? "").trim();
-  if (!still.startsWith("photos/")) return { ok: false, reason: "A photo is required to advance this box" };
+  if (!isDiscardPhoto(still)) return { ok: false, reason: "A photo is required to advance this box" };
   return { ok: true };
 }
 
 export function validatePackbackBoxes(
   input: unknown,
   roomsInScope: string[],
+  options: { allowRealIds?: boolean } = {},
 ): { ok: true; boxes: PackbackBox[] } | { ok: false; errors: string[] } {
   if (!Array.isArray(input)) return { ok: false, errors: ["pack-back boxes must be an array"] };
   const errors: string[] = [];
@@ -87,11 +89,19 @@ export function validatePackbackBoxes(
     const room = typeof r.room === "string" ? r.room.trim() : "";
     const item_count = r.item_count;
     const current_status = r.current_status;
-    if (!/^MOCK-BOX-/.test(box_id)) errors.push(`${label} needs a MOCK-BOX- box_id`);
+    if (options.allowRealIds) {
+      if (!box_id || box_id.includes("..")) errors.push(`${label} needs a box_id`);
+    } else if (!/^MOCK-BOX-/.test(box_id)) {
+      errors.push(`${label} needs a MOCK-BOX- box_id`);
+    }
     if (seen.has(box_id)) errors.push(`duplicate pack-back box_id: ${box_id}`);
     else if (box_id) seen.add(box_id);
     if (!box_label) errors.push(`${label} needs a box_label`);
-    if (!/^MOCK-LBL-/.test(paper_label_id)) errors.push(`${label} needs a MOCK-LBL- paper_label_id`);
+    if (options.allowRealIds) {
+      if (!paper_label_id || paper_label_id.includes("..")) errors.push(`${label} needs a paper_label_id`);
+    } else if (!/^MOCK-LBL-/.test(paper_label_id)) {
+      errors.push(`${label} needs a MOCK-LBL- paper_label_id`);
+    }
     if (!roomsInScope.includes(room)) errors.push(`${label} room is not in scope: ${room}`);
     if (!Number.isInteger(item_count) || (item_count as number) < 0) errors.push(`${label} item_count must be an integer >= 0`);
     if (typeof current_status !== "string" || !(current_status in STAGE_INDEX)) errors.push(`${label} has an unknown current_status`);
@@ -115,13 +125,13 @@ export function validatePackbackBoxes(
         const expected = PACKBACK_STAGES[ai + 1]?.status;
         if (to_status !== expected) errors.push(`${label} advance ${ai + 1} must be to ${expected}`);
         const photo = typeof rec.photo === "string" ? rec.photo : "";
-        if (!photo.startsWith("photos/")) errors.push(`${label} advance ${ai + 1} needs a licensed photos/ still`);
+        if (!isDiscardPhoto(photo)) errors.push(`${label} advance ${ai + 1} needs a photo of the box on the job`);
         const advanced_at = typeof rec.advanced_at === "string" ? rec.advanced_at : "";
         if (!ISO_OFFSET.test(advanced_at)) errors.push(`${label} advance ${ai + 1} needs an ISO timestamp with an offset`);
         const advanced_by = typeof rec.advanced_by === "string" ? rec.advanced_by.trim() : "";
         if (!advanced_by) errors.push(`${label} advance ${ai + 1} needs advanced_by`);
         if (bannedSampleName(advanced_by)) errors.push(`${label} advance ${ai + 1} is not a fictional sample (banned name)`);
-        if (expected && photo.startsWith("photos/") && ISO_OFFSET.test(advanced_at) && advanced_by) {
+        if (expected && isDiscardPhoto(photo) && ISO_OFFSET.test(advanced_at) && advanced_by) {
           advances.push({ to_status: expected, photo, advanced_at, advanced_by });
         }
       });

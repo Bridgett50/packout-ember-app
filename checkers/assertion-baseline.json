@@ -43,7 +43,8 @@
     "tests/real-claim-pr7-device-photos.test.ts": 43,
     "tests/real-claim-pr8-live-inventory.test.ts": 39,
     "tests/real-claim-pr9-discard.test.ts": 23,
-    "tests/real-claim-pr10-invoice.test.ts": 27
+    "tests/real-claim-pr10-invoice.test.ts": 27,
+    "tests/real-claim-pr11-packback-signoff.test.ts": 12
   },
   "human_go": [
     {
