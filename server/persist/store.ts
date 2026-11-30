@@ -629,7 +629,8 @@ export class ClaimStore {
 
   async storePackbackBox(box: Omit<PackbackBoxRecord, "stage_photos" | "signatures">): Promise<void> {
     await this.#db.query(
-      `INSERT INTO packback_boxes (id, job_id, box_id, current_status, payload) VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      `INSERT INTO packback_boxes (id, job_id, box_id, current_status, payload) VALUES ($1, $2, $3, $4, $5::jsonb)
+       ON CONFLICT (job_id, box_id) DO UPDATE SET current_status = EXCLUDED.current_status, payload = EXCLUDED.payload`,
       [box.id, box.job_id, box.box_id, box.current_status, JSON.stringify(box.payload)],
     );
   }

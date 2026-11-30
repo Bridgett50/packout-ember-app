@@ -7,6 +7,7 @@ import { assertContactAttempt, flagTextOnZeroPath, smsPathUpgraded } from "../co
 import { startSlaClockIfSwitched } from "./intake-routes.ts";
 import { canAdvanceInvoice, canAdvancePackout, documentIsComplete, directPayRequired, invoiceAddressee, waiverLogged } from "../direct-pay-gate.ts";
 import { draftInvoice, getInvoice, recordCpaasSend, recordSquarePayment, storeInvoice } from "../invoice.ts";
+import { canAdvance, type PackbackBox, type PackbackStatus } from "../packback.ts";
 import { preferredContactFromText } from "../assignment-intake.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -66,7 +67,7 @@ export async function handlePersistRoutes(method: string, url: string, body: str
   const persistPaths = [
     "/api/intake", "/api/preferred-contact", "/api/consent",
     "/api/direct-pay", "/api/direct-pay/waiver", "/api/direct-pay/status", "/api/packout/advance", "/api/invoice/draft", "/api/invoice/send", "/api/invoice/pay",
-    "/api/packback", "/api/packback/stage-photo", "/api/packback/signature",
+    "/api/packback", "/api/packback/advance", "/api/packback/stage-photo", "/api/packback/signature",
     "/api/final-signoff", "/api/launch/company", "/api/launch/direct-pay",
     "/api/inventory/lines", "/api/spend", "/api/contact/attempt",
   ];
@@ -287,6 +288,44 @@ export async function handlePersistRoutes(method: string, url: string, body: str
       payload: (input.payload && typeof input.payload === "object") ? input.payload : {},
     });
     return json(200, await store.getPackbackBox(jobId, String(input.box_id)));
+  }
+  if (path === "/api/packback/advance" && method === "POST") {
+    const existingBox = await store.getPackbackBox(jobId, String(input.box_id ?? ""));
+    if (!existingBox) return json(404, { error: "Unknown pack-back box." });
+    const payload = existingBox.payload ?? {};
+    const box: PackbackBox = {
+      box_id: existingBox.box_id,
+      box_label: String(payload.box_label ?? existingBox.box_id),
+      paper_label_id: String(payload.paper_label_id ?? existingBox.box_id),
+      room: String(payload.room ?? ""),
+      item_count: Number(payload.item_count ?? 0),
+      current_status: (existingBox.current_status || "at_storage") as PackbackStatus,
+      advances: Array.isArray(payload.advances) ? payload.advances as PackbackBox["advances"] : [],
+      delivery_signoff: (payload.delivery_signoff as PackbackBox["delivery_signoff"]) ?? null,
+      close_signoff: (payload.close_signoff as PackbackBox["close_signoff"]) ?? null,
+    };
+    if (box.current_status === "created" as string) box.current_status = "at_storage";
+    const photo = typeof input.photo === "string" ? input.photo : "";
+    const gate = canAdvance(box, photo);
+    if (!gate.ok) return json(409, { error: gate.reason });
+    const stages = ["at_storage", "in_cleaning", "ready_for_packback", "loaded_for_return", "returned_to_room", "closed"];
+    const idx = Math.max(0, stages.indexOf(box.current_status));
+    const next = stages[idx + 1] ?? box.current_status;
+    const advance = {
+      to_status: next,
+      photo,
+      advanced_at: String(input.advanced_at ?? new Date().toISOString()),
+      advanced_by: String(input.advanced_by ?? ""),
+    };
+    const nextPayload = { ...payload, advances: [...(Array.isArray(payload.advances) ? payload.advances : []), advance] };
+    await store.storePackbackBox({
+      id: existingBox.id,
+      job_id: jobId,
+      box_id: existingBox.box_id,
+      current_status: next,
+      payload: nextPayload,
+    });
+    return json(200, { ok: true, box_id: existingBox.box_id, current_status: next, advance });
   }
   if (path === "/api/packback/stage-photo" && method === "POST") {
     const photoIn = input.photo && typeof input.photo === "object" ? input.photo : {};
