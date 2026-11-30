@@ -55,10 +55,10 @@ export async function closeServerStore(): Promise<void> {
   }
 }
 
-function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_type: JobType; created_at: string; created_by: string; company_id: null; human_job_number: string | null; payload: Record<string, unknown> } {
+function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_type: JobType; created_at: string; created_by: string; company_id: string | null; human_job_number: string | null; payload: Record<string, unknown> } {
   return {
     id: rec.id,
-    company_id: null,
+    company_id: rec.companyId ?? null,
     name: rec.name,
     kind: rec.kind,
     job_type: rec.jobType === "not_insurance" ? "not_insurance" : "insurance",
@@ -82,6 +82,7 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       createdAt: job.created_at,
       createdBy: job.created_by ?? "",
       jobType: job.job_type,
+      companyId: job.company_id,
       roomsInScope: roomsRaw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim()),
     });
   }
