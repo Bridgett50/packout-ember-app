@@ -99,7 +99,7 @@ export function UsersScreen() {
   const [err, setErr] = useState<string[]>([]);
   return (
     <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone blocks them at once from the launch actions that check access: company signatures, package and payment-instruction sends, live links, the upload queue, and new jobs." gate="Company admin">
-      <Honest works="Invite, role permissions, Owner protections, and immediate removal. The launch actions listed above ask who is acting before they run; with Enforce role-based access on (Government mode, on by default) they also check the role." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply, and the checks run in this browser. Review, Pack, and Export also send the acting role to the server and refuse Crew approvals when role checks are on. The server trusts the browser-sent role until hosted sign-in is connected." />
+      <Honest works="Invite, role permissions, Owner protections, and immediate removal. With PACKOUT_REQUIRE_AUTH, Review, Pack, Export, and share use a server-issued session; the browser cannot switch roles with 'Acting as'." notYet="Email one-time codes wait until the PR 4 mailer is connected. until hosted sign-in is connected on a deployment without PACKOUT_REQUIRE_AUTH, 'Acting as' still sends a role header and the server trusts it." />
       <Card title="Acting as">
         <Select label="Member" value={actor} onChange={setActor} options={members.filter((m) => m.active).map((m) => ({ value: m.email, label: `${m.email} (${m.role})` }))} />
       </Card>

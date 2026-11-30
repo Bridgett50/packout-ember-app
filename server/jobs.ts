@@ -10,6 +10,7 @@ export interface PackOutJob {
   createdBy: string;
   jobType?: "insurance" | "not_insurance";
   roomsInScope?: string[];
+  companyId?: string | null;
 }
 
 const jobs = new Map<string, PackOutJob>();
@@ -34,7 +35,7 @@ function parseRoomsInScope(raw: unknown): string[] | undefined {
   return raw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim().slice(0, 80));
 }
 
-export function createJobRecord(input: { id?: string; name?: string; createdBy?: string; jobType?: string; roomsInScope?: unknown }): PackOutJob {
+export function createJobRecord(input: { id?: string; name?: string; createdBy?: string; jobType?: string; roomsInScope?: unknown; companyId?: string | null }): PackOutJob {
   const name = String(input.name ?? "").trim();
   if (!name) throw new Error("Name the job.");
   const id = String(input.id ?? `job-${cryptoRandom()}`).trim().toLowerCase();
@@ -49,6 +50,7 @@ export function createJobRecord(input: { id?: string; name?: string; createdBy?:
     createdBy: String(input.createdBy ?? "").trim().toLowerCase(),
     jobType,
     ...(roomsInScope ? { roomsInScope } : {}),
+    ...(input.companyId ? { companyId: input.companyId } : {}),
   };
   jobs.set(id, rec);
   return rec;

@@ -10,9 +10,14 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-/** Acting role headers for Review, Pack, and Export. Falls back to the demo Owner when no member is stored yet. */
-export function accessHeaders(): Record<string, string> {
+/** Acting role headers for Review, Pack, and Export. Falls back to the demo Owner when no member is stored yet.
+ * When a server-issued auth session is active, return no role headers: the pe_auth cookie carries the role
+ * and the browser cannot switch it with "Acting as". */
+export function accessHeaders(opts?: { sessionActive?: boolean }): Record<string, string> {
   try {
+    const signedIn = opts?.sessionActive
+      || (typeof localStorage !== "undefined" && (localStorage.getItem("packout.auth.session") || localStorage.getItem("packout.auth.me")));
+    if (signedIn) return {};
     const tenant = localStorage.getItem("packout.launch.activeTenant") || DEFAULT_TENANT;
     const actor = String(readJson<string>(`packout.launch.${tenant}.acting-as`, DEFAULT_ACTOR) || DEFAULT_ACTOR);
     const members = readJson<{ email: string; role: string; active?: boolean }[]>(`packout.launch.${tenant}.members`, DEFAULT_MEMBERS);

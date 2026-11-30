@@ -34,7 +34,8 @@
     "tests/server.test.ts": 52,
     "tests/share.test.ts": 51,
     "tests/spend.test.ts": 135,
-    "tests/trace-excerpt.test.ts": 13
+    "tests/trace-excerpt.test.ts": 13,
+    "tests/real-claim-pr2-auth.test.ts": 61
   },
   "human_go": [
     {
