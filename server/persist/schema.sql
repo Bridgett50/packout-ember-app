@@ -270,3 +270,14 @@ CREATE TABLE IF NOT EXISTS job_confirmations (
   inspection_set_at TIMESTAMPTZ,
   payload JSONB NOT NULL DEFAULT '{}'::jsonb
 );
+
+CREATE TABLE IF NOT EXISTS contact_attempts (
+  id TEXT PRIMARY KEY,
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  channel TEXT NOT NULL,
+  status TEXT NOT NULL,
+  to_address TEXT,
+  error TEXT,
+  attempted_at TIMESTAMPTZ NOT NULL,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb
+);

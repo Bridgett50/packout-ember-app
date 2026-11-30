@@ -235,6 +235,17 @@ export type AuthOtpRecord = {
   consumed_at: string | null;
 };
 
+export type ContactAttemptRecord = {
+  id: string;
+  job_id: string;
+  channel: string;
+  status: string;
+  to_address: string | null;
+  error: string | null;
+  attempted_at: string;
+  payload: Record<string, unknown>;
+};
+
 export type JobConfirmationRecord = {
   job_id: string;
   human_job_number: string | null;
@@ -1085,6 +1096,29 @@ export class ClaimStore {
       inspection_set_at: asIsoOrNull(r.inspection_set_at),
       payload: asJson(r.payload),
     };
+  }
+
+
+  async recordContactAttempt(row: ContactAttemptRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO contact_attempts (id, job_id, channel, status, to_address, error, attempted_at, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
+      [row.id, row.job_id, row.channel, row.status, row.to_address, row.error, row.attempted_at, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listContactAttempts(jobId: string): Promise<ContactAttemptRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM contact_attempts WHERE job_id = $1 ORDER BY attempted_at ASC`, [jobId]);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: String(r.job_id),
+      channel: String(r.channel),
+      status: String(r.status),
+      to_address: r.to_address == null ? null : String(r.to_address),
+      error: r.error == null ? null : String(r.error),
+      attempted_at: asIso(r.attempted_at),
+      payload: asJson(r.payload),
+    }));
   }
 
 

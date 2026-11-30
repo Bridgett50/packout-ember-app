@@ -12,6 +12,14 @@ export interface PackOutJob {
   roomsInScope?: string[];
   companyId?: string | null;
   humanJobNumber?: string | null;
+  inspectionAppointment?: {
+    status: string;
+    starts_at: string;
+    ends_at: string;
+    with: string;
+    location: string;
+    notes: string;
+  } | null;
 }
 
 const jobs = new Map<string, PackOutJob>();
@@ -118,7 +126,7 @@ export function blankClaim(job: PackOutJob) {
       client_instructions: [] as unknown[],
       work_authorization_status: "not started",
       direct_pay_status: "not started",
-      inspection_appointment: null,
+      inspection_appointment: job.inspectionAppointment ?? null,
     },
     new_fields: [] as string[],
   };
@@ -196,6 +204,13 @@ export function blankPack() {
   };
 }
 
+
+export function setJobAppointment(jobId: string, appointment: PackOutJob["inspectionAppointment"]): PackOutJob {
+  const job = getJob(jobId);
+  if (!job || job.kind === "demo") throw new Error("Unknown job.");
+  job.inspectionAppointment = appointment ?? null;
+  return job;
+}
 
 export function catalogFor(jobId: string) {
   if (isDemoJob(jobId)) return { kind: "demo" as const, id: DEMO_JOB_ID };
