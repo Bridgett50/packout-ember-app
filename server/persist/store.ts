@@ -384,6 +384,16 @@ export class ClaimStore {
     };
   }
 
+  async listPhotosByJob(jobId: string): Promise<PhotoRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM photos WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]);
+    const out: PhotoRecord[] = [];
+    for (const r of res.rows) {
+      const row = await this.getPhoto(String(r.id));
+      if (row) out.push(row);
+    }
+    return out;
+  }
+
   async storeIntake(row: IntakeRecord): Promise<void> {
     await this.#db.query(
       `INSERT INTO intake_records (id, job_id, message_id, received_at, raw_text, parsed, clock_started_at)

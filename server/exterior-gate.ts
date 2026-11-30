@@ -82,7 +82,7 @@ export interface AddressVerificationRecord {
   discrepancy_flag: boolean;
 }
 
-const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
 
 export function verificationStatus(
   av: AddressVerificationRecord | null,

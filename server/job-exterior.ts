@@ -7,7 +7,7 @@ import { validateExteriorGate, verificationStatus, type AddressVerificationRecor
 import { getJob, isDemoJob } from "./jobs.ts";
 import { bannedSampleName } from "./assignment-intake.ts";
 
-const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
 
 export class ExteriorError extends Error {
   status: number;
@@ -61,7 +61,7 @@ export function exteriorOptions() {
   return {
     property_type: "single_family",
     required: REQUIRED_EXTERIOR_STILLS.map((r) => ({ type: r.type, label: r.label, sample_photo: r.photo })),
-    note: "Licensed CC BY 2.0 stand-in stills. They are not photos of the fictional loss address, and device photos are not stored on the server.",
+    note: "Licensed CC BY 2.0 stand-in stills remain available for demo and replay and are clearly labeled. They are not photos of the fictional loss address. Device photos can be stored on the server after type, size, and fingerprint checks.",
   };
 }
 

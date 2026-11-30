@@ -2,7 +2,7 @@
 // is already in the process environment or passed in by tests. Never reads a .env file.
 import { randomBytes } from "node:crypto";
 import { openClaimStore, type ClaimStore, type JobType, type ShareLinkRecord, type PortalLinkRecord, type SpendLogRecord } from "./store.ts";
-import { loadJobRecord, setJobInventoryLines, jobInventoryLines, type PackOutJob } from "../jobs.ts";
+import { loadJobRecord, setJobInventoryLines, jobInventoryLines, recordJobRoomPhoto, type PackOutJob } from "../jobs.ts";
 import { loadJobExterior, storedExterior, type StoredExterior } from "../job-exterior.ts";
 import type { ShareStore, ShareSnapshot } from "../share.ts";
 import type { PortalStore, PortalLink, PortalUpload, AuditEntry } from "../portal-links.ts";
@@ -87,6 +87,19 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       inspectionAppointment: (job.payload as { inspection_appointment?: PackOutJob["inspectionAppointment"] } | undefined)?.inspection_appointment ?? null,
       roomsInScope: roomsRaw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim()),
     });
+  }
+  for (const job of await store.listJobs()) {
+    for (const photo of await store.listPhotosByJob(job.id)) {
+      if (photo.kind !== "room") continue;
+      const room = String(photo.metadata.room ?? "Room");
+      recordJobRoomPhoto(job.id, {
+        id: photo.id,
+        room,
+        sha256: photo.sha256 ?? "",
+        url: `/api/job/photos/${photo.id}`,
+        captured_at: photo.captured_at,
+      });
+    }
   }
   for (const ext of await store.listJobExteriors()) {
     loadJobExterior(ext.job_id, { verification: ext.verification as unknown as StoredExterior["verification"], photos: ext.photos as unknown as StoredExterior["photos"] });
