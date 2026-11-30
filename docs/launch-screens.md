@@ -4,7 +4,7 @@ Merged to `main` in commit `41f093a` (pull request #1). Every numbered screen on
 
 Every launch screen opens with a **Works now / Not connected yet** box. Anything that needs an outside service (email, payments, hosted sign-in) says so on the screen instead of pretending.
 
-Where data lives: launch screens save to this browser, one separate storage area per company (`web/src/launch/store.ts`). Customer and adjuster links live on the server in memory for the current session (`server/portal-links.ts`). All sample data is fictional (MOCK).
+Where data lives today in replay: launch screens save to this browser, one separate storage area per company (`web/src/launch/store.ts`). Customer and adjuster links also still live in server memory for the current session (`server/portal-links.ts`) until the HTTP routes are wired to the new store. PR 1 adds durable Postgres tables for jobs, photos, intake, Direct Pay, pack-back, final sign-off, links, company records, and the spend log (`server/persist/`, `docs/real-claim.md`). Those rows survive a process restart in the PR 1 tests, which use in-process PGlite. Replay without a database directory still uses memory. All sample data is fictional (MOCK).
 
 How to check it yourself:
 
