@@ -28,11 +28,12 @@ import {
 } from "./jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
-import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries } from "./persist/wiring.ts";
+import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
 import { handleIntakeRoutes } from "./persist/intake-routes.ts";
 import { handleClientContactRoutes } from "./persist/client-contact-routes.ts";
 import { handleDevicePhotoRoutes } from "./persist/device-photo-routes.ts";
+import { handleJobInventoryRoutes } from "./persist/job-inventory-routes.ts";
 import { handleAuthRoutes, lookupAuthSession } from "./persist/auth-routes.ts";
 import { isPublicApiPath, requireAuthEnabled } from "./auth.ts";
 
@@ -595,7 +596,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/trace") return json(200, { live: ledger.entries(), mock: fixture("trace"), ...loadCommittedTrace() });
     if (path.startsWith("/api/live/")) {
       if (settings.mode === "replay") return json(403, { error: "Replay mode: live Muse Ember calls are disabled on this deployment." });
-      return json(503, { error: "Live calls are not wired in Gate 1." });
+      return json(404, { error: "Unknown live route." });
     }
     return json(404, { error: "not found" });
   }
@@ -706,6 +707,8 @@ export async function handleRequest(method: string, url: string, body = "", head
   if (contactRouted) return contactRouted;
   const photoRouted = await handleDevicePhotoRoutes(method, url, body, effective, currentJobId);
   if (photoRouted) return photoRouted;
+  const inventoryRouted = await handleJobInventoryRoutes(method, url, body, effective, currentJobId);
+  if (inventoryRouted) return inventoryRouted;
   if (getClaimStore()) {
     const routed = await handlePersistRoutes(method, url, body, effective, currentJobId);
     if (routed) return routed;
@@ -824,7 +827,22 @@ async function afterHandle(method: string, path: string, headers: HeaderMap, cur
   }
   if (getClaimStore() && path === "/api/trace" && result.status === 200) {
     const data = JSON.parse(String(result.body));
-    data.live = await liveSpendEntries();
+    if (!isDemoJob(currentJobId) && getJob(currentJobId)) {
+      data.live = await liveSpendEntriesForJob(currentJobId);
+      data.job_id = currentJobId;
+      data.job_calls = Array.isArray(data.live) ? data.live.length : 0;
+      data.job_cost_usd = (data.live as { cost_usd?: number }[]).reduce((sum, row) => sum + Number(row.cost_usd ?? 0), 0);
+      data.committed = {
+        calls: 0,
+        measured_usd_from_usage: 0,
+        ledger_floor_usd: 0,
+        hard_stop_usd: data.committed?.hard_stop_usd,
+        note: "Trace is scoped to this job. Gate 2 150-call totals are not this job's spend.",
+        source: "job",
+      };
+    } else {
+      data.live = await liveSpendEntries();
+    }
     return { ...result, body: JSON.stringify(data) };
   }
   return result;

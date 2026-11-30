@@ -20,6 +20,7 @@ export interface PackOutJob {
     location: string;
     notes: string;
   } | null;
+  sendFailed?: boolean;
 }
 
 const jobs = new Map<string, PackOutJob>();
@@ -228,8 +229,8 @@ export function catalogFor(jobId: string) {
     job: blankJobPayload(rec),
     claim: blankClaim(rec),
     ops: blankOps(),
-    run: { ...blankRun(), items: jobInventoryLines(rec.id) },
-    pack: blankPack(),
+    run: { ...blankRun(), items: jobInventoryLines(rec.id).map((item) => ({ ...item, image_id: item.image_id ?? item.id })) },
+    pack: packCatalog(rec.id),
   };
 }
 
@@ -255,6 +256,32 @@ export function setJobInventoryLines(jobId: string, lines: { id: string; [k: str
 
 export function jobInventoryLines(jobId: string): { id: string; [k: string]: unknown }[] {
   return inventoryByJob.get(jobId) ?? [];
+}
+
+function packCatalog(jobId: string) {
+  const items = jobInventoryLines(jobId);
+  if (!items.length) return blankPack();
+  const packItems = items.map((item) => ({
+    id: `pack-${item.id}`,
+    image_id: String(item.image_id ?? item.id),
+    category: String(item.category ?? "Household"),
+    description: String(item.description ?? ""),
+    fragile: Boolean(item.fragile),
+    room: String(item.room ?? ""),
+  }));
+  return {
+    ...blankPack(),
+    label: "Boxes from this job's inventory",
+    room: String(packItems[0]?.room ?? ""),
+    items: packItems,
+    boxes: [{ box_id: "box-job-1", size: "medium", fragile: packItems.some((i) => i.fragile), items: packItems.map((i) => i.id) }],
+  };
+}
+
+export function setJobSendFailed(jobId: string, value: boolean): void {
+  const job = getJob(jobId);
+  if (!job || job.kind === "demo") return;
+  job.sendFailed = value;
 }
 
 export function loadJobRecord(rec: PackOutJob): void {
