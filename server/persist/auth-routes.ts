@@ -1,6 +1,6 @@
 // Sign-in HTTP routes. One-time codes are stubbed (no mail send) until PR 4.
 // request-otp returns dev_code only when PACKOUT_RETURN_DEV_CODE is set and no database URL is set.
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { ensureLovingGraceCompany, getClaimStore } from "./wiring.ts";
 import { isConfiguredOwnerEmail, LOVING_GRACE_COMPANY_ID } from "../company.ts";
 import {
@@ -31,7 +31,14 @@ type HeaderMap = Record<string, string | string[] | undefined>;
 interface HandleResult { status: number; type: string; body: string | Buffer; headers?: Record<string, string> }
 
 function json(status: number, data: unknown, headers?: Record<string, string>): HandleResult {
-  return { status, type: "application/json", body: JSON.stringify(data), ...(headers ? { headers } : {}) };
+  return { status, type: "application/json", body: JSON.stringify(data), headers: { "Cache-Control": "no-store", ...headers } };
+}
+
+function hostedOwnerBootstrapAllowed(headers: HeaderMap): boolean {
+  if (!process.env.PACKOUT_DATABASE_URL?.trim() && process.env.APP_MODE !== "private") return true;
+  const expected = Buffer.from(process.env.PACKOUT_OWNER_BOOTSTRAP_TOKEN ?? "");
+  const presented = Buffer.from(headerValue(headers, "x-packout-owner-bootstrap"));
+  return expected.length >= 32 && presented.length === expected.length && timingSafeEqual(expected, presented);
 }
 
 function headerValue(headers: HeaderMap, name: string): string {
@@ -135,11 +142,14 @@ export async function handleAuthRoutes(method: string, url: string, body: string
     if (!isBusinessEmail(email)) return json(400, { error: "A business email is required." });
     if (password.length < 10) return json(400, { error: "Password must be at least 10 characters." });
     if (!name || !company_name) return json(400, { error: "Name and company_name are required." });
+    const joinLovingGrace = isConfiguredOwnerEmail(email);
+    if (joinLovingGrace && !hostedOwnerBootstrapAllowed(headers)) {
+      return json(403, { error: "The configured owner account must be provisioned by the deployment operator." });
+    }
     if (await store.getUserByEmail(email)) return json(409, { error: "An account with that email already exists." });
     const now = new Date().toISOString();
     const hashed = hashPassword(password);
     const uid = userId();
-    const joinLovingGrace = isConfiguredOwnerEmail(email);
     const cid = joinLovingGrace ? LOVING_GRACE_COMPANY_ID : companySlug(company_name);
     if (joinLovingGrace) {
       await ensureLovingGraceCompany();

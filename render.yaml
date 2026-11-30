@@ -12,6 +12,8 @@ services:
     autoDeploy: false
     healthCheckPath: /api/keep-warm
     envVars:
+      - key: APP_MODE
+        value: private
       - key: PACKOUT_DATABASE_URL
         sync: false
       - key: PACKOUT_REQUIRE_AUTH

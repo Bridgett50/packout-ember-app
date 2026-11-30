@@ -6,6 +6,7 @@ import {
   applyInventory,
   canCallForJob,
   fakeInventoryForPhotos,
+  inventoryForJob,
   jobSendFailedFlag,
   roomPhotosForInventory,
 } from "../job-inventory.ts";
@@ -70,6 +71,10 @@ export async function handleJobInventoryRoutes(method: string, url: string, _bod
   if (isDemoJob(jobId) || !getJob(jobId)) return json(404, { error: "Unknown job." });
 
   if (path === "/api/run/inventory") {
+    if (process.env.PACKOUT_DATABASE_URL?.trim() || ["private", "live-demo"].includes(process.env.APP_MODE ?? "")) {
+      return json(409, { error: "Simulated inventory is available only in local replay." });
+    }
+    if (inventoryForJob(jobId).length) return json(409, { error: "Inventory drafts already exist for this job." });
     return runFakeInventory(jobId, 0, { replay: true });
   }
 

@@ -500,6 +500,11 @@ test("blocker HTTP: the configured owner email joins co-loving-grace and can ope
       const imported = await api(srv.base, "POST", "/api/intake/import", { message_id: "msg-owner-1", raw_text: SAMPLE, received_at: WHEN }, { cookie: ownerCookie });
       assert.equal(imported.status, 200, imported.text);
       const jobId = String(imported.json.job_id);
+      const listed = await api(srv.base, "GET", "/api/jobs", undefined, { cookie: ownerCookie });
+      assert.equal(listed.status, 200, listed.text);
+      assert.deepEqual(listed.json.jobs.map((job: { id: string }) => job.id), [jobId]);
+      assert.equal(listed.json.jobs[0].humanJobNumber, imported.json.human_job_number);
+      assert.equal((await api(srv.base, "GET", "/api/jobs")).status, 401);
       const opened = await api(srv.base, "GET", "/api/run", undefined, { cookie: ownerCookie, "x-packout-job": jobId });
       assert.equal(opened.status, 200, opened.text);
 
@@ -511,8 +516,41 @@ test("blocker HTTP: the configured owner email joins co-loving-grace and can ope
       });
       assert.equal(other.status, 200, other.text);
       assert.notEqual(other.json.company_id, LOVING_GRACE_COMPANY_ID);
+      const otherJobs = await api(srv.base, "GET", "/api/jobs", undefined, { cookie: other.authCookie, "x-packout-job": jobId });
+      assert.equal(otherJobs.status, 200, otherJobs.text);
+      assert.deepEqual(otherJobs.json.jobs, []);
       const blocked = await api(srv.base, "GET", "/api/run", undefined, { cookie: other.authCookie, "x-packout-job": jobId });
       assert.equal(blocked.status, 404, blocked.text);
+    } finally {
+      await srv.stop();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("private mode protects configured owner provisioning and refuses simulated inventory", { timeout: 60_000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "packout-private-bootstrap-"));
+  const bootstrap = "test-only-bootstrap-not-a-real-secret";
+  try {
+    const srv = await startServer(dir, {
+      APP_MODE: "private",
+      PACKOUT_REQUIRE_AUTH: "yes",
+      PACKOUT_OWNER_EMAIL: OWNER_EMAIL,
+      PACKOUT_OWNER_BOOTSTRAP_TOKEN: bootstrap,
+    });
+    try {
+      const status = await api(srv.base, "GET", "/api/status");
+      assert.equal(status.json.authRequired, true);
+      assert.equal(status.json.inventoryReplayEnabled, false);
+      assert.equal((await api(srv.base, "POST", "/api/auth/register", OWNER)).status, 403);
+      const owner = await api(srv.base, "POST", "/api/auth/register", OWNER, { "x-packout-owner-bootstrap": bootstrap });
+      assert.equal(owner.status, 200, owner.text);
+      const created = await api(srv.base, "POST", "/api/jobs", { name: "Private test job (MOCK)" }, { cookie: owner.authCookie });
+      assert.equal(created.status, 200, created.text);
+      const result = await api(srv.base, "POST", "/api/run/inventory", {}, { cookie: owner.authCookie, "x-packout-job": created.json.id });
+      assert.equal(result.status, 409, result.text);
+      assert.match(result.text, /only in local replay/);
     } finally {
       await srv.stop();
     }

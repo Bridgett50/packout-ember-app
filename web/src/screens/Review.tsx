@@ -80,7 +80,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
 
   return (
     <li className="item-row">
-      <img className="item-thumb" src={`/${item.photo}`} alt={cleanTitle(item.description)} loading="lazy" />
+      <InventoryPhoto photo={item.photo} alt={cleanTitle(item.description)} />
       <div className="item-main">
         <div className="item-title-line">
           <span className="item-name">{cleanTitle(item.description)}</span>
@@ -559,3 +559,4 @@ export default function Review() {
     </section>
   );
 }
+import { InventoryPhoto } from "../components/InventoryPhoto.tsx";

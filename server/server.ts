@@ -26,7 +26,7 @@ import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
   catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, jobIdFrom,
-  jobNeedsRooms, jobRoomPhotos, setJobDiscardHold, setJobRoomsInScope,
+  jobNeedsRooms, jobRoomPhotos, listJobRecords, setJobDiscardHold, setJobRoomsInScope,
 } from "./jobs.ts";
 import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
@@ -337,6 +337,8 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     }
     if (path === "/api/status") return json(200, {
       mode: settings.mode, liveEnabled: settings.mode !== "replay" && settings.liveEnabled, model: EMBER_MODEL,
+      authRequired: requireAuthEnabled(),
+      inventoryReplayEnabled: settings.mode === "replay" && !persistDatabaseUrlFromEnv(),
       hardStopUsd: HARD_STOP_USD, liveDemoCapUsd: LIVE_DEMO_CAP_USD, spentUsd: ledger.totalUsd(), liveCalls: ledger.entries().length,
       productLookup: liveProductLookupEnabled(),
       serperEnabled: serperEnabled(),
@@ -773,8 +775,15 @@ export async function handleRequest(method: string, url: string, body = "", head
   } else if (authOn && path.startsWith("/api/") && !isPublicApiPath(path, method)) {
     return { status: 401, type: "application/json", body: JSON.stringify({ error: "Sign in required." }) };
   }
+  if (path === "/api/jobs" && method === "GET") {
+    if (!session) return { status: 401, type: "application/json", body: JSON.stringify({ error: "Sign in required." }) };
+    const jobs = listJobRecords()
+      .filter((job) => job.companyId === session.company_id)
+      .map(({ id, name, humanJobNumber }) => ({ id, name, humanJobNumber }));
+    return { status: 200, type: "application/json", body: JSON.stringify({ jobs }), headers: { "Cache-Control": "no-store" } };
+  }
   const currentJobId = jobIdFrom({ "x-packout-job": headerOf(effective, "x-packout-job") }, query);
-  if (session && currentJobId && !isDemoJob(currentJobId)) {
+  if (session && path !== "/api/status" && currentJobId && !isDemoJob(currentJobId)) {
     const job = getJob(currentJobId);
     if (!job?.companyId || job.companyId !== session.company_id) {
       return { status: 404, type: "application/json", body: JSON.stringify({ error: "Unknown job." }) };
