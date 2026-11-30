@@ -26,4 +26,6 @@ When `PACKOUT_DATA_DIR` is already in the process environment, `server/server.ts
 
 Existing job, exterior, review, share, portal, and spend routes dual-write to the store. New HTTP routes write and read intake, preferred contact, consent, Direct Pay, waivers, pack-back, final sign-off, company records, inventory lines, and spend. Launch screens post Direct Pay and company data to `/api/launch/direct-pay` and `/api/launch/company`. `GET /api/trace` still includes the committed Gate 2 fixture; when a data directory is set, `live` comes from `spend_log`.
 
+When a data directory is set, `Ledger.record` (the live Ember path) also writes `spend_log`, so live spend survives a restart and `GET /api/trace` can read it back. `POST /api/jobs` accepts `rooms_in_scope` and stores it on the job so a portal upload can name a room in scope.
+
 A final sign-off with status `complete` is refused unless a customer signer row is present.

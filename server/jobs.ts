@@ -9,6 +9,7 @@ export interface PackOutJob {
   createdAt: string;
   createdBy: string;
   jobType?: "insurance" | "not_insurance";
+  roomsInScope?: string[];
 }
 
 const jobs = new Map<string, PackOutJob>();
@@ -28,12 +29,18 @@ export function jobIdFrom(headers: Record<string, string | string[] | undefined>
   return id || DEMO_JOB_ID;
 }
 
-export function createJobRecord(input: { id?: string; name?: string; createdBy?: string; jobType?: string }): PackOutJob {
+function parseRoomsInScope(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim().slice(0, 80));
+}
+
+export function createJobRecord(input: { id?: string; name?: string; createdBy?: string; jobType?: string; roomsInScope?: unknown }): PackOutJob {
   const name = String(input.name ?? "").trim();
   if (!name) throw new Error("Name the job.");
   const id = String(input.id ?? `job-${cryptoRandom()}`).trim().toLowerCase();
   if (!/^[a-z0-9-]{1,60}$/.test(id) || id === DEMO_JOB_ID) throw new Error("Job id must be a short slug, and cannot be the demo job.");
   const jobType = input.jobType === "not_insurance" ? "not_insurance" as const : "insurance" as const;
+  const roomsInScope = parseRoomsInScope(input.roomsInScope);
   const rec: PackOutJob = {
     id,
     name: name.slice(0, 120),
@@ -41,6 +48,7 @@ export function createJobRecord(input: { id?: string; name?: string; createdBy?:
     createdAt: nowIso(),
     createdBy: String(input.createdBy ?? "").trim().toLowerCase(),
     jobType,
+    ...(roomsInScope ? { roomsInScope } : {}),
   };
   jobs.set(id, rec);
   return rec;
@@ -101,7 +109,7 @@ export function blankClaim(job: PackOutJob) {
       packout_start: "",
       packback_target: "",
       storage: "",
-      rooms_in_scope: [] as string[],
+      rooms_in_scope: (job.roomsInScope ?? []) as string[],
       rooms_excluded: [] as string[],
       client_instructions: [] as unknown[],
       work_authorization_status: "not started",
