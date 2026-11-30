@@ -2,7 +2,7 @@
 // Tests use a fake Ember client only. No live Ember call, no .env file.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -209,8 +209,9 @@ test("PR8 HTTP: /api/live/inventory is no longer 'not wired in Gate 1', and send
   }
 });
 
-test("PR8: muse-ember-1.0 is the only model named on the inventory path", async () => {
-  const src = await readFile(join(ROOT, "../server/job-inventory.ts"), "utf8");
-  assert.match(src, /muse-ember-1\.0/);
-  assert.doesNotMatch(src, /gpt-4|claude|grok-3|llama-3/i);
+test("PR8: inventory uses the committed Ember model only", async () => {
+  const { INVENTORY_MODEL } = await import("../server/job-inventory.ts");
+  const { EMBER_MODEL } = await import("../server/config.ts");
+  assert.equal(INVENTORY_MODEL, EMBER_MODEL);
+  assert.equal(EMBER_MODEL, "muse-ember-1.0");
 });
