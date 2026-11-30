@@ -65,7 +65,7 @@ function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_t
     human_job_number: rec.humanJobNumber ?? null,
     created_at: rec.createdAt,
     created_by: rec.createdBy || null as unknown as string,
-    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy, rooms_in_scope: rec.roomsInScope ?? [], inspection_appointment: rec.inspectionAppointment ?? null },
+    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy, rooms_in_scope: rec.roomsInScope ?? [], inspection_appointment: rec.inspectionAppointment ?? null, send_failed: rec.sendFailed === true },
   };
 }
 
@@ -86,6 +86,7 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       humanJobNumber: job.human_job_number,
       inspectionAppointment: (job.payload as { inspection_appointment?: PackOutJob["inspectionAppointment"] } | undefined)?.inspection_appointment ?? null,
       roomsInScope: roomsRaw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim()),
+      sendFailed: (job.payload as { send_failed?: unknown } | undefined)?.send_failed === true,
     });
   }
   for (const job of await store.listJobs()) {
@@ -179,6 +180,48 @@ export async function persistReview(jobId: string, review: ReviewState): Promise
       updated_at: new Date().toISOString(),
     });
   }
+}
+
+export async function persistInventoryLines(jobId: string): Promise<void> {
+  if (!claimStore) return;
+  for (const line of jobInventoryLines(jobId)) {
+    await claimStore.upsertInventoryLine({
+      id: `${jobId}:${line.id}`,
+      job_id: jobId,
+      line_id: line.id,
+      body: line as unknown as Record<string, unknown>,
+      status: String(line.status ?? "draft"),
+      updated_at: new Date().toISOString(),
+    });
+  }
+}
+
+export async function jobSpendTotal(jobId: string): Promise<number> {
+  if (!claimStore) return 0;
+  const rows = await claimStore.listSpend(jobId);
+  return rows.reduce((sum, row) => sum + Number(row.cost_usd ?? 0), 0);
+}
+
+export async function ledgerSpendTotal(): Promise<number> {
+  if (!claimStore) return 0;
+  const rows = await claimStore.listAllSpend();
+  return rows.reduce((sum, row) => sum + Number(row.cost_usd ?? 0), 0);
+}
+
+export async function liveSpendEntriesForJob(jobId: string): Promise<Record<string, unknown>[]> {
+  if (!claimStore) return [];
+  const rows = await claimStore.listSpend(jobId);
+  return rows.map((r) => ({
+    id: r.id,
+    job_id: r.job_id,
+    time: r.recorded_at,
+    recorded_at: r.recorded_at,
+    cost_usd: r.cost_usd,
+    feature: r.feature,
+    model: (r.payload as { model?: string }).model ?? "muse-ember-1.0",
+    send_failed: (r.payload as { send_failed?: unknown }).send_failed === true,
+    payload: r.payload,
+  }));
 }
 
 export async function persistShare(snapshot: ShareSnapshot): Promise<void> {
