@@ -6,6 +6,7 @@ import type { DirectPaySigner, FinalSignoffSigner, ContactMethod } from "./store
 import { assertContactAttempt, flagTextOnZeroPath, smsPathUpgraded } from "../contact.ts";
 import { startSlaClockIfSwitched } from "./intake-routes.ts";
 import { canAdvanceInvoice, canAdvancePackout, documentIsComplete, directPayRequired, invoiceAddressee, waiverLogged } from "../direct-pay-gate.ts";
+import { draftInvoice, getInvoice, recordCpaasSend, recordSquarePayment, storeInvoice } from "../invoice.ts";
 import { preferredContactFromText } from "../assignment-intake.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -64,7 +65,7 @@ export async function handlePersistRoutes(method: string, url: string, body: str
   const query = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
   const persistPaths = [
     "/api/intake", "/api/preferred-contact", "/api/consent",
-    "/api/direct-pay", "/api/direct-pay/waiver", "/api/direct-pay/status", "/api/packout/advance", "/api/invoice/draft",
+    "/api/direct-pay", "/api/direct-pay/waiver", "/api/direct-pay/status", "/api/packout/advance", "/api/invoice/draft", "/api/invoice/send", "/api/invoice/pay",
     "/api/packback", "/api/packback/stage-photo", "/api/packback/signature",
     "/api/final-signoff", "/api/launch/company", "/api/launch/direct-pay",
     "/api/inventory/lines", "/api/spend", "/api/contact/attempt",
@@ -221,7 +222,40 @@ export async function handlePersistRoutes(method: string, url: string, body: str
   if (path === "/api/invoice/draft" && method === "POST") {
     const gate = await directPayStatus(store, jobId);
     if (!gate.can_invoice) return json(409, { error: gate.invoice_reason || "Invoicing is blocked until Direct Pay is complete.", ...gate });
-    return json(200, { ok: true, ...gate.invoice_payee, amount_usd: 0, mock: true });
+    const rec = getJob(jobId);
+    const usage = Array.isArray(input.usage) ? input.usage : [];
+    try {
+      const draft = draftInvoice({
+        jobType: rec?.jobType ?? "insurance",
+        insurer: String(input.insurer ?? gate.invoice_payee?.payee ?? ""),
+        insured: String(input.insured ?? ""),
+        usage,
+        deliverySigned: Boolean(input.delivery_signed),
+        closeSigned: Boolean(input.close_signed),
+      });
+      storeInvoice(jobId, { ...draft, job_id: jobId });
+      return json(200, { ok: true, mock: true, ...gate.invoice_payee, ...draft });
+    } catch (e) {
+      return json(409, { error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  if (path === "/api/invoice/send" && method === "POST") {
+    try {
+      const sent = recordCpaasSend(jobId, String(input.to ?? ""));
+      return json(200, { ok: true, mock: true, faked: true, channel: sent.sent?.channel, to: sent.sent?.to, sent_at: sent.sent?.sent_at });
+    } catch (e) {
+      return json(409, { error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  if (path === "/api/invoice/pay" && method === "POST") {
+    const fail = String(process.env.PACKOUT_SQUARE_FAIL ?? "").trim().toLowerCase() === "yes";
+    try {
+      const payment = recordSquarePayment(jobId, fail);
+      if (!payment.payment?.ok) return json(402, { ok: false, sandbox: true, live: false, error: payment.payment?.error ?? "Square sandbox payment failed (faked)." });
+      return json(200, { ok: true, sandbox: true, live: false, at: payment.payment.at });
+    } catch (e) {
+      return json(409, { error: e instanceof Error ? e.message : String(e) });
+    }
   }
   if (path === "/api/direct-pay/waiver") {
     if (method === "GET") return json(200, (await store.getDirectPayWaiver(jobId)) ?? {});

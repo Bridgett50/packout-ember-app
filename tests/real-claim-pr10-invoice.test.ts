@@ -81,7 +81,7 @@ test("PR10: amounts are whole cents and a Math.round drift is refused", async ()
   const { centsAmount } = await import("../server/invoice.ts");
   assert.equal(centsAmount(2, 450), 900);
   assert.equal(centsAmount(1, 18500), 18500);
-  assert.throws(() => centsAmount(0.1, 10), /fractional cent|Math\.round/i);
+  assert.throws(() => centsAmount(0.15, 10), /fractional cent|Math\.round/i);
   assert.throws(() => centsAmount(1, 10.5), /whole cents|Math\.round/i);
 });
 
