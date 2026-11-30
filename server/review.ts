@@ -236,4 +236,33 @@ export class ReviewState {
         return { ...edited, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatchFor(edited)) };
       });
   }
+
+
+  toSnapshot(): Record<string, unknown> {
+    return {
+      decisions: [...this.decisions.entries()],
+      offeredItems: [...this.offeredItems],
+      shownItems: [...this.shownItems],
+      shownBoxes: [...this.shownBoxes],
+      approvedBoxes: [...this.approvedBoxes.entries()],
+      exportConfirmed: this.exportConfirmed,
+      productMatches: [...this.productMatches.entries()],
+      edits: [...this.edits.entries()],
+      shareToken: this.shareToken,
+    };
+  }
+
+  applySnapshot(raw: Record<string, unknown>): void {
+    const asPairs = (v: unknown): [string, any][] => Array.isArray(v) ? v as [string, any][] : [];
+    const asStrs = (v: unknown): string[] => Array.isArray(v) ? v.map((x) => String(x)) : [];
+    this.decisions = new Map(asPairs(raw.decisions));
+    this.offeredItems = new Set(asStrs(raw.offeredItems));
+    this.shownItems = new Set(asStrs(raw.shownItems));
+    this.shownBoxes = new Set(asStrs(raw.shownBoxes));
+    this.approvedBoxes = new Map(asPairs(raw.approvedBoxes));
+    this.exportConfirmed = raw.exportConfirmed === true;
+    this.productMatches = new Map(asPairs(raw.productMatches));
+    this.edits = new Map(asPairs(raw.edits));
+    this.shareToken = raw.shareToken == null ? null : String(raw.shareToken);
+  }
 }

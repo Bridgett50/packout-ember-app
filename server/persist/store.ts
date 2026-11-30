@@ -613,6 +613,13 @@ export class ClaimStore {
 
   async storeFinalSignoff(row: Omit<FinalSignoffRecord, "signers" | "required_signers"> & { required_signers?: string[] }, signers: Omit<FinalSignoffSigner, "signoff_id">[]): Promise<void> {
     const required = row.required_signers ?? [...FINAL_SIGNOFF_REQUIRED_SIGNERS];
+    if (row.status === "complete") {
+      const roles = new Set(signers.map((s) => s.role));
+      const missing = required.filter((role) => !roles.has(role));
+      if (missing.length || !roles.has("customer")) {
+        throw new Error("Refused: final sign-off cannot complete without a customer signer row.");
+      }
+    }
     await this.#db.query(
       `INSERT INTO final_signoffs (id, job_id, status, created_at, required_signers, payload)
        VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
@@ -649,6 +656,195 @@ export class ClaimStore {
       })),
     };
   }
+
+  async listJobs(): Promise<JobRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM jobs ORDER BY created_at`);
+    const out: JobRecord[] = [];
+    for (const r of res.rows) {
+      const job = await this.getJob(String(r.id));
+      if (job) out.push(job);
+    }
+    return out;
+  }
+
+  async upsertJob(row: JobRecord): Promise<void> {
+    const existing = await this.getJob(row.id);
+    if (existing) {
+      await this.#db.query(
+        `UPDATE jobs SET company_id = $2, name = $3, kind = $4, job_type = $5, human_job_number = $6, created_by = $7, payload = $8::jsonb WHERE id = $1`,
+        [row.id, row.company_id, row.name, row.kind, row.job_type, row.human_job_number, row.created_by, JSON.stringify(row.payload)],
+      );
+      return;
+    }
+    await this.createJob(row);
+  }
+
+  async storeJobExterior(jobId: string, verification: Record<string, unknown>, photos: unknown[]): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO job_exterior (job_id, verification, photos) VALUES ($1, $2::jsonb, $3::jsonb)
+       ON CONFLICT (job_id) DO UPDATE SET verification = EXCLUDED.verification, photos = EXCLUDED.photos`,
+      [jobId, JSON.stringify(verification), JSON.stringify(photos)],
+    );
+  }
+
+  async listJobExteriors(): Promise<{ job_id: string; verification: Record<string, unknown>; photos: unknown[] }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM job_exterior`);
+    return res.rows.map((r) => ({
+      job_id: String(r.job_id),
+      verification: asJson(r.verification),
+      photos: Array.isArray(r.photos) ? r.photos : typeof r.photos === "string" ? JSON.parse(String(r.photos)) : [],
+    }));
+  }
+
+  async upsertInventoryLine(row: { id: string; job_id: string; line_id: string; body: Record<string, unknown>; status?: string | null; updated_at: string }): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO inventory_lines (id, job_id, line_id, body, status, updated_at)
+       VALUES ($1, $2, $3, $4::jsonb, $5, $6)
+       ON CONFLICT (job_id, line_id) DO UPDATE SET body = EXCLUDED.body, status = EXCLUDED.status, updated_at = EXCLUDED.updated_at`,
+      [row.id, row.job_id, row.line_id, JSON.stringify(row.body), row.status ?? null, row.updated_at],
+    );
+  }
+
+  async listInventoryLines(jobId?: string): Promise<{ id: string; job_id: string; line_id: string; body: Record<string, unknown>; status: string | null; updated_at: string }[]> {
+    const res = jobId
+      ? await this.#db.query<Record<string, unknown>>(`SELECT * FROM inventory_lines WHERE job_id = $1 ORDER BY line_id`, [jobId])
+      : await this.#db.query<Record<string, unknown>>(`SELECT * FROM inventory_lines ORDER BY job_id, line_id`);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: String(r.job_id),
+      line_id: String(r.line_id),
+      body: asJson(r.body),
+      status: r.status == null ? null : String(r.status),
+      updated_at: asIso(r.updated_at),
+    }));
+  }
+
+  async saveReviewSnapshot(jobId: string, snapshot: Record<string, unknown>, updatedAt: string): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO review_snapshots (job_id, snapshot, updated_at) VALUES ($1, $2::jsonb, $3)
+       ON CONFLICT (job_id) DO UPDATE SET snapshot = EXCLUDED.snapshot, updated_at = EXCLUDED.updated_at`,
+      [jobId, JSON.stringify(snapshot), updatedAt],
+    );
+  }
+
+  async listReviewSnapshots(): Promise<{ job_id: string; snapshot: Record<string, unknown> }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM review_snapshots`);
+    return res.rows.map((r) => ({ job_id: String(r.job_id), snapshot: asJson(r.snapshot) }));
+  }
+
+  async upsertShareLink(row: ShareLinkRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO share_links (token, job_id, created_at, revoked, claim_label, payload)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)
+       ON CONFLICT (token) DO UPDATE SET revoked = EXCLUDED.revoked, claim_label = EXCLUDED.claim_label, payload = EXCLUDED.payload`,
+      [row.token, row.job_id, row.created_at, row.revoked, row.claim_label, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listShareLinks(): Promise<ShareLinkRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM share_links`);
+    const out: ShareLinkRecord[] = [];
+    for (const r of res.rows) {
+      const row = await this.getShareLink(String(r.token));
+      if (row) out.push(row);
+    }
+    return out;
+  }
+
+  async upsertPortalLink(row: PortalLinkRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO portal_links (token, job_id, company_id, role, created_at, expires_at, revoked_at, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
+       ON CONFLICT (token) DO UPDATE SET revoked_at = EXCLUDED.revoked_at, payload = EXCLUDED.payload, role = EXCLUDED.role, company_id = EXCLUDED.company_id`,
+      [row.token, row.job_id, row.company_id, row.role, row.created_at, row.expires_at, row.revoked_at, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listPortalLinks(): Promise<PortalLinkRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM portal_links`);
+    const out: PortalLinkRecord[] = [];
+    for (const r of res.rows) {
+      const row = await this.getPortalLink(String(r.token));
+      if (row) out.push(row);
+    }
+    return out;
+  }
+
+  async upsertPortalUpload(row: { id: string; token: string; job_id: string | null; payload: Record<string, unknown> }): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO portal_uploads (id, token, job_id, payload) VALUES ($1, $2, $3, $4::jsonb)
+       ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload`,
+      [row.id, row.token, row.job_id, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listPortalUploads(): Promise<{ id: string; token: string; job_id: string | null; payload: Record<string, unknown> }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM portal_uploads`);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      token: String(r.token),
+      job_id: r.job_id == null ? null : String(r.job_id),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async addPortalAudit(row: { id: string; at: string; token: string; payload: Record<string, unknown> }): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO portal_audit (id, at, token, payload) VALUES ($1, $2, $3, $4::jsonb)`,
+      [row.id, row.at, row.token, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listPortalAudit(): Promise<{ id: string; at: string; token: string; payload: Record<string, unknown> }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM portal_audit ORDER BY at`);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      at: asIso(r.at),
+      token: String(r.token),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async listCompanies(): Promise<CompanyRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM companies`);
+    const out: CompanyRecord[] = [];
+    for (const r of res.rows) {
+      const row = await this.getCompany(String(r.id));
+      if (row) out.push(row);
+    }
+    return out;
+  }
+
+  async upsertCompany(row: CompanyRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO companies (id, legal_name, created_at, payload) VALUES ($1, $2, $3, $4::jsonb)
+       ON CONFLICT (id) DO UPDATE SET legal_name = EXCLUDED.legal_name, payload = EXCLUDED.payload`,
+      [row.id, row.legal_name, row.created_at, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listAllSpend(): Promise<SpendLogRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM spend_log ORDER BY recorded_at`);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: r.job_id == null ? null : String(r.job_id),
+      recorded_at: asIso(r.recorded_at),
+      cost_usd: asNumber(r.cost_usd),
+      feature: String(r.feature),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async listIntake(): Promise<IntakeRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM intake_records`);
+    const out: IntakeRecord[] = [];
+    for (const r of res.rows) {
+      const row = await this.getIntakeByJob(String(r.job_id));
+      if (row) out.push(row);
+    }
+    return out;
+  }
+
 }
 
 export async function openClaimStore(options: OpenClaimStoreOptions): Promise<ClaimStore> {

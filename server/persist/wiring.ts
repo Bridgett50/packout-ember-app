@@ -1,0 +1,229 @@
+// Wires ClaimStore to the running HTTP server. Opens only when a data directory
+// is already in the process environment or passed in by tests. Never reads a .env file.
+import { randomBytes } from "node:crypto";
+import { openClaimStore, type ClaimStore, type JobType, type ShareLinkRecord, type PortalLinkRecord, type SpendLogRecord } from "./store.ts";
+import { loadJobRecord, setJobInventoryLines, jobInventoryLines, type PackOutJob } from "../jobs.ts";
+import { loadJobExterior, storedExterior, type StoredExterior } from "../job-exterior.ts";
+import type { ShareStore, ShareSnapshot } from "../share.ts";
+import type { PortalStore, PortalLink, PortalUpload, AuditEntry } from "../portal-links.ts";
+import type { ReviewState } from "../review.ts";
+import type { LedgerEntry } from "../ledger.ts";
+
+let claimStore: ClaimStore | null = null;
+let sharesRef: ShareStore | null = null;
+let portalsRef: PortalStore<ReviewState> | null = null;
+const reviewByJob = new Map<string, Record<string, unknown>>();
+
+export function persistDataDirFromEnv(env: Record<string, string | undefined> = process.env): string | null {
+  const dir = (env.PACKOUT_DATA_DIR ?? "").trim();
+  return dir || null;
+}
+
+export function getClaimStore(): ClaimStore | null {
+  return claimStore;
+}
+
+export function bindPersistTargets(shares: ShareStore, portals: PortalStore<ReviewState>): void {
+  sharesRef = shares;
+  portalsRef = portals;
+}
+
+export function reviewSnapshotFor(jobId: string): Record<string, unknown> | null {
+  return reviewByJob.get(jobId) ?? null;
+}
+
+export function rememberReviewSnapshot(jobId: string, snapshot: Record<string, unknown>): void {
+  reviewByJob.set(jobId, snapshot);
+}
+
+export async function openServerStore(dir: string): Promise<ClaimStore> {
+  if (!dir || !dir.trim()) throw new Error("Refused: a data directory is required to open ClaimStore.");
+  if (claimStore) await claimStore.close();
+  claimStore = await openClaimStore({ dataDir: dir.trim() });
+  await hydrateFromStore(claimStore);
+  return claimStore;
+}
+
+export async function closeServerStore(): Promise<void> {
+  if (claimStore) {
+    await claimStore.close();
+    claimStore = null;
+  }
+}
+
+function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_type: JobType; created_at: string; created_by: string; company_id: null; human_job_number: string | null; payload: Record<string, unknown> } {
+  return {
+    id: rec.id,
+    company_id: null,
+    name: rec.name,
+    kind: rec.kind,
+    job_type: rec.jobType === "not_insurance" ? "not_insurance" : "insurance",
+    human_job_number: null,
+    created_at: rec.createdAt,
+    created_by: rec.createdBy || null as unknown as string,
+    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy },
+  };
+}
+
+async function hydrateFromStore(store: ClaimStore): Promise<void> {
+  reviewByJob.clear();
+  for (const job of await store.listJobs()) {
+    loadJobRecord({
+      id: job.id,
+      name: job.name,
+      kind: job.kind === "demo" ? "demo" : "blank",
+      createdAt: job.created_at,
+      createdBy: job.created_by ?? "",
+      jobType: job.job_type,
+    });
+  }
+  for (const ext of await store.listJobExteriors()) {
+    loadJobExterior(ext.job_id, { verification: ext.verification as unknown as StoredExterior["verification"], photos: ext.photos as unknown as StoredExterior["photos"] });
+  }
+  const grouped = new Map<string, { id: string; [k: string]: unknown }[]>();
+  for (const line of await store.listInventoryLines()) {
+    const items = grouped.get(line.job_id) ?? [];
+    items.push({ ...line.body, id: line.line_id, status: line.status ?? line.body.status });
+    grouped.set(line.job_id, items);
+  }
+  for (const [jobId, lines] of grouped) setJobInventoryLines(jobId, lines);
+  for (const snap of await store.listReviewSnapshots()) reviewByJob.set(snap.job_id, snap.snapshot);
+  if (sharesRef) {
+    for (const link of await store.listShareLinks()) {
+      const rows = Array.isArray(link.payload.rows) ? link.payload.rows : [];
+      const snapshot: ShareSnapshot = {
+        token: link.token,
+        created_at: link.created_at,
+        revoked: link.revoked,
+        claim_label: link.claim_label ?? "Fictional PackOut Ember claim (MOCK)",
+        jobId: link.job_id,
+        rows: rows as ShareSnapshot["rows"],
+      };
+      sharesRef.importSnapshot(snapshot);
+    }
+  }
+  if (portalsRef) {
+    for (const link of await store.listPortalLinks()) {
+      const restored: PortalLink<ReviewState> = {
+        token: link.token,
+        role: (link.role === "customer" || link.role === "adjuster" ? link.role : "adjuster"),
+        owner: undefined as unknown as ReviewState,
+        company: link.company_id ?? "",
+        jobId: link.job_id,
+        createdBy: String(link.payload.createdBy ?? "staff"),
+        createdAt: link.created_at,
+        expiresAt: link.expires_at ?? new Date(Date.now() + 86_400_000).toISOString(),
+        revokedAt: link.revoked_at,
+      };
+      portalsRef.importLink(restored);
+    }
+    for (const up of await store.listPortalUploads()) {
+      portalsRef.importUpload({ id: up.id, token: up.token, ...(up.payload as unknown as Omit<PortalUpload, "id" | "token">) } as PortalUpload);
+    }
+    for (const ev of await store.listPortalAudit()) {
+      portalsRef.importAudit({ at: ev.at, token: ev.token, ...(ev.payload as unknown as Omit<AuditEntry, "at" | "token">) } as AuditEntry);
+    }
+  }
+}
+
+export async function persistJob(rec: PackOutJob): Promise<void> {
+  if (!claimStore) return;
+  await claimStore.upsertJob(asJob(rec));
+}
+
+export async function persistExterior(jobId: string): Promise<void> {
+  if (!claimStore) return;
+  const stored = storedExterior(jobId);
+  if (!stored) return;
+  await claimStore.storeJobExterior(jobId, stored.verification as unknown as Record<string, unknown>, stored.photos);
+}
+
+export async function persistReview(jobId: string, review: ReviewState): Promise<void> {
+  if (!claimStore) return;
+  const snapshot = review.toSnapshot();
+  reviewByJob.set(jobId, snapshot);
+  await claimStore.saveReviewSnapshot(jobId, snapshot, new Date().toISOString());
+  for (const line of jobInventoryLines(jobId)) {
+    const status = review.status(line.id, String(line.status ?? "draft"));
+    const body = review.itemWithEdits({ ...line, needs_review: Boolean(line.needs_review), status: String(line.status ?? "draft") });
+    await claimStore.upsertInventoryLine({
+      id: `${jobId}:${line.id}`,
+      job_id: jobId,
+      line_id: line.id,
+      body: body as unknown as Record<string, unknown>,
+      status,
+      updated_at: new Date().toISOString(),
+    });
+  }
+}
+
+export async function persistShare(snapshot: ShareSnapshot): Promise<void> {
+  if (!claimStore) return;
+  const row: ShareLinkRecord = {
+    token: snapshot.token,
+    job_id: snapshot.jobId || "unknown",
+    created_at: snapshot.created_at,
+    revoked: snapshot.revoked,
+    claim_label: snapshot.claim_label,
+    payload: { rows: snapshot.rows },
+  };
+  if (row.job_id === "unknown") return;
+  await claimStore.upsertShareLink(row);
+}
+
+export async function persistPortalLink(link: PortalLink<ReviewState>): Promise<void> {
+  if (!claimStore || !link.jobId) return;
+  const row: PortalLinkRecord = {
+    token: link.token,
+    job_id: link.jobId,
+    company_id: link.company || null,
+    role: link.role,
+    created_at: link.createdAt,
+    expires_at: link.expiresAt,
+    revoked_at: link.revokedAt,
+    payload: { createdBy: link.createdBy },
+  };
+  await claimStore.upsertPortalLink(row);
+}
+
+export async function persistPortalUpload(upload: PortalUpload, jobId: string | null): Promise<void> {
+  if (!claimStore) return;
+  await claimStore.upsertPortalUpload({ id: upload.id, token: upload.token, job_id: jobId, payload: { ...upload } });
+}
+
+export async function persistPortalAudit(entry: AuditEntry): Promise<void> {
+  if (!claimStore) return;
+  await claimStore.addPortalAudit({
+    id: `${entry.at}-${entry.token}-${randomBytes(4).toString("hex")}`,
+    at: entry.at,
+    token: entry.token,
+    payload: { role: entry.role, action: entry.action, ok: entry.ok },
+  });
+}
+
+export async function persistSpend(entry: SpendLogRecord | (LedgerEntry & { id?: string; job_id?: string | null })): Promise<void> {
+  if (!claimStore) return;
+  const recorded_at = "recorded_at" in entry && entry.recorded_at ? String(entry.recorded_at) : (entry as LedgerEntry).time;
+  await claimStore.recordSpend({
+    id: entry.id ?? `spend-${randomBytes(6).toString("hex")}`,
+    job_id: entry.job_id ?? null,
+    recorded_at,
+    cost_usd: "cost_usd" in entry ? Number(entry.cost_usd) : 0,
+    feature: String(entry.feature ?? "inventory"),
+    payload: "payload" in entry && entry.payload && typeof entry.payload === "object" ? entry.payload as Record<string, unknown> : { ...(entry as object) },
+  });
+}
+
+export async function liveSpendEntries(): Promise<Record<string, unknown>[]> {
+  if (!claimStore) return [];
+  const rows = await claimStore.listAllSpend();
+  return rows.map((r) => ({
+    id: r.id,
+    job_id: r.job_id,
+    time: r.recorded_at,
+    recorded_at: r.recorded_at,
+    cost_usd: r.cost_usd,
+    feature: r.feature,
+    ...r.payload,
+  }));
+}

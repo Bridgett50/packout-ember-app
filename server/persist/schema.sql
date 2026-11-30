@@ -184,3 +184,39 @@ CREATE TABLE IF NOT EXISTS final_signoff_signers (
   signed_at TIMESTAMPTZ NOT NULL,
   payload JSONB NOT NULL DEFAULT '{}'::jsonb
 );
+
+CREATE TABLE IF NOT EXISTS inventory_lines (
+  id TEXT PRIMARY KEY,
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  line_id TEXT NOT NULL,
+  body JSONB NOT NULL,
+  status TEXT,
+  updated_at TIMESTAMPTZ NOT NULL,
+  UNIQUE (job_id, line_id)
+);
+
+CREATE TABLE IF NOT EXISTS review_snapshots (
+  job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+  snapshot JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS job_exterior (
+  job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+  verification JSONB NOT NULL,
+  photos JSONB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS portal_uploads (
+  id TEXT PRIMARY KEY,
+  token TEXT NOT NULL,
+  job_id TEXT,
+  payload JSONB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS portal_audit (
+  id TEXT PRIMARY KEY,
+  at TIMESTAMPTZ NOT NULL,
+  token TEXT NOT NULL,
+  payload JSONB NOT NULL
+);
