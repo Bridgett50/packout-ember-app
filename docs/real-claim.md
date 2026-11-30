@@ -18,3 +18,12 @@ The store lives in `server/persist/`. Tests open an in-process Postgres (PGlite)
 The store never reads a `.env` file. A hosted `PACKOUT_DATABASE_URL` is reserved for a later Render hookup (PR 12). Do not put a live connection string in the repo.
 
 The default required signer list for the final sign-off table is `customer` (`FINAL_SIGNOFF_REQUIRED_SIGNERS` in `server/persist/store.ts`).
+
+
+## HTTP wiring (PR 6 follow-up)
+
+When `PACKOUT_DATA_DIR` is already in the process environment, `server/server.ts` opens `ClaimStore` on that directory before it listens. Replay without a data directory keeps today's in-memory Maps. The store still does not read a `.env` file.
+
+Existing job, exterior, review, share, portal, and spend routes dual-write to the store. New HTTP routes write and read intake, preferred contact, consent, Direct Pay, waivers, pack-back, final sign-off, company records, inventory lines, and spend. Launch screens post Direct Pay and company data to `/api/launch/direct-pay` and `/api/launch/company`. `GET /api/trace` still includes the committed Gate 2 fixture; when a data directory is set, `live` comes from `spend_log`.
+
+A final sign-off with status `complete` is refused unless a customer signer row is present.

@@ -16,14 +16,29 @@ const PERMISSIONS: Record<string, Permission[]> = {
 
 export function requiredPerm(path: string, method: string): Permission | null {
   if (method !== "POST") return null;
-  if (/^\/api\/review\/item-\d+\/(approve|reject)$/.test(path)) return "approve_items";
-  if (/^\/api\/review\/item-\d+\/edit$/.test(path)) return "approve_items";
+  if (/^\/api\/review\/[A-Za-z0-9_-]+\/(approve|reject)$/.test(path)) return "approve_items";
+  if (/^\/api\/review\/[A-Za-z0-9_-]+\/edit$/.test(path)) return "approve_items";
   if (path === "/api/review/product-match" || path === "/api/review/product-lookup") return "approve_items";
   if (/^\/api\/pack\/box\/[^/]+\/approve$/.test(path)) return "approve_items";
   if (path === "/api/export/confirm") return "approve_items";
   if (path === "/api/share" || path === "/api/share/revoke") return "send_packages";
   if (path === "/api/portal/links" || path === "/api/portal/revoke") return "send_packages";
   if (path === "/api/portal/queue/decide") return "approve_items";
+  if (
+    path === "/api/intake"
+    || path === "/api/preferred-contact"
+    || path === "/api/consent"
+    || path === "/api/direct-pay"
+    || path === "/api/direct-pay/waiver"
+    || path === "/api/packback"
+    || path === "/api/packback/stage-photo"
+    || path === "/api/packback/signature"
+    || path === "/api/final-signoff"
+    || path === "/api/launch/company"
+    || path === "/api/launch/direct-pay"
+    || path === "/api/inventory/lines"
+    || path === "/api/spend"
+  ) return "approve_items";
   return null;
 }
 

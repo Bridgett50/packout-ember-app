@@ -75,6 +75,14 @@ export class ShareStore {
     this.shares.set(token, existing);
     return existing;
   }
+
+  clear(): void { this.shares.clear(); }
+
+  listAll(): ShareSnapshot[] { return [...this.shares.values()].map((s) => ({ ...s, rows: s.rows.map((r) => ({ ...r })) })); }
+
+  importSnapshot(snapshot: ShareSnapshot): void {
+    this.shares.set(snapshot.token, snapshot);
+  }
 }
 
 export function renderSharePage(snapshot: ShareSnapshot): string {

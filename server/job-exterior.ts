@@ -17,9 +17,9 @@ export class ExteriorError extends Error {
   }
 }
 
-type Stored = { verification: AddressVerificationRecord; photos: ExteriorPhotoRecord[] };
+export type StoredExterior = { verification: AddressVerificationRecord; photos: ExteriorPhotoRecord[] };
 
-const store = new Map<string, Stored>();
+const store = new Map<string, StoredExterior>();
 
 export function clearJobExterior(jobId: string): void {
   store.delete(jobId);
@@ -146,4 +146,17 @@ export function confirmExteriorAddress(jobId: string, input: Record<string, unkn
   if (!checked.ok) throw new ExteriorError(checked.errors[0] ?? "Address confirmation was refused.");
   store.set(jobId, { verification: checked.verification, photos: checked.photos });
   return exteriorSnapshot(jobId);
+}
+
+
+export function loadJobExterior(jobId: string, stored: StoredExterior): void {
+  store.set(jobId, stored);
+}
+
+export function storedExterior(jobId: string): StoredExterior | undefined {
+  return store.get(jobId);
+}
+
+export function clearAllExterior(): void {
+  store.clear();
 }

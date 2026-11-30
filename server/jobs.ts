@@ -8,6 +8,7 @@ export interface PackOutJob {
   kind: "demo" | "blank";
   createdAt: string;
   createdBy: string;
+  jobType?: "insurance" | "not_insurance";
 }
 
 const jobs = new Map<string, PackOutJob>();
@@ -27,17 +28,19 @@ export function jobIdFrom(headers: Record<string, string | string[] | undefined>
   return id || DEMO_JOB_ID;
 }
 
-export function createJobRecord(input: { id?: string; name?: string; createdBy?: string }): PackOutJob {
+export function createJobRecord(input: { id?: string; name?: string; createdBy?: string; jobType?: string }): PackOutJob {
   const name = String(input.name ?? "").trim();
   if (!name) throw new Error("Name the job.");
   const id = String(input.id ?? `job-${cryptoRandom()}`).trim().toLowerCase();
   if (!/^[a-z0-9-]{1,60}$/.test(id) || id === DEMO_JOB_ID) throw new Error("Job id must be a short slug, and cannot be the demo job.");
+  const jobType = input.jobType === "not_insurance" ? "not_insurance" as const : "insurance" as const;
   const rec: PackOutJob = {
     id,
     name: name.slice(0, 120),
     kind: "blank",
     createdAt: nowIso(),
     createdBy: String(input.createdBy ?? "").trim().toLowerCase(),
+    jobType,
   };
   jobs.set(id, rec);
   return rec;
@@ -193,7 +196,31 @@ export function catalogFor(jobId: string) {
     job: blankJobPayload(rec),
     claim: blankClaim(rec),
     ops: blankOps(),
-    run: blankRun(),
+    run: { ...blankRun(), items: jobInventoryLines(rec.id) },
     pack: blankPack(),
   };
+}
+
+
+const inventoryByJob = new Map<string, { id: string; [k: string]: unknown }[]>();
+
+export function setJobInventoryLines(jobId: string, lines: { id: string; [k: string]: unknown }[]): void {
+  inventoryByJob.set(jobId, lines);
+}
+
+export function jobInventoryLines(jobId: string): { id: string; [k: string]: unknown }[] {
+  return inventoryByJob.get(jobId) ?? [];
+}
+
+export function loadJobRecord(rec: PackOutJob): void {
+  jobs.set(rec.id, rec);
+}
+
+export function listJobRecords(): PackOutJob[] {
+  return [...jobs.values()];
+}
+
+export function clearPersistedJobMaps(): void {
+  jobs.clear();
+  inventoryByJob.clear();
 }
