@@ -83,6 +83,17 @@ export function preferredContactFromText(text: string): { ok: true; method: Pref
   return { ok: false, error: "preferred contact method must be call, text, or email" };
 }
 
+export function roomsInScopeFromText(text: string): string[] {
+  const lineRe = /^(?:rooms(?:\s+in\s+scope)?)\s*[:=]\s*(.+)$/i;
+  let seen = "";
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    const m = lineRe.exec(line.trim());
+    if (m) seen = m[1].trim();
+  }
+  if (!seen) return [];
+  return seen.split(/\s*,\s*/).map((r) => r.trim()).filter(Boolean).map((r) => r.slice(0, 80));
+}
+
 export function parseAssignmentEmail(text: string, opts?: ParseOptions): { ok: true; draft: AssignmentDraft; preferred_contact: PreferredContactMethod } | { ok: false; errors: string[] } {
   const errors: string[] = [];
   if (typeof text !== "string" || !text.trim()) return { ok: false, errors: ["assignment email is empty"] };

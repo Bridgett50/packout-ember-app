@@ -68,6 +68,20 @@ export function createJobRecord(input: { id?: string; name?: string; createdBy?:
   return rec;
 }
 
+
+export function setJobRoomsInScope(jobId: string, rooms: unknown): PackOutJob {
+  const job = getJob(jobId);
+  if (!job || job.kind === "demo") throw new Error("Unknown job.");
+  const parsed = parseRoomsInScope(Array.isArray(rooms) ? rooms : []);
+  job.roomsInScope = parsed ?? [];
+  return job;
+}
+
+export function jobNeedsRooms(jobId: string): boolean {
+  const job = getJob(jobId);
+  return Boolean(job && job.kind !== "demo" && !(job.roomsInScope && job.roomsInScope.length > 0));
+}
+
 export function getJob(id: string): PackOutJob | null {
   if (isDemoJob(id)) return { id: DEMO_JOB_ID, name: "Demo job (MOCK)", kind: "demo", createdAt: "demo", createdBy: "demo" };
   return jobs.get(id) ?? null;

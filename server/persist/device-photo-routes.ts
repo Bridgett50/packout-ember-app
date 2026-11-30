@@ -1,6 +1,6 @@
 // HTTP routes for storing and listing device photos. No live Ember call.
 import { getClaimStore } from "./wiring.ts";
-import { getJob, recordJobRoomPhoto } from "../jobs.ts";
+import { getJob, jobNeedsRooms, recordJobRoomPhoto } from "../jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "../rbac.ts";
 import { ingestDevicePhoto } from "../device-photos.ts";
 import { exteriorSnapshot } from "../job-exterior.ts";
@@ -92,6 +92,9 @@ export async function handleDevicePhotoRoutes(method: string, url: string, body:
       const gate = exteriorSnapshot(jobId);
       if (!gate.complete) return json(409, { error: "Room photos can be added after the exterior gate is complete." });
       if (!room) return json(400, { error: "A room name is required." });
+      if (jobNeedsRooms(jobId)) return json(409, { error: "This job needs rooms in scope before room photos can be added." });
+      const scoped = getJob(jobId)?.roomsInScope ?? [];
+      if (!scoped.includes(room)) return json(409, { error: "That room is not in scope." });
     }
     const raw = String(parsed.value.data_base64 ?? "");
     let bytes: Buffer;

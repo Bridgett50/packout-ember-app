@@ -737,7 +737,7 @@ test("note HTTP: one release walk from email intake through invoice, then a rest
       assert.ok(kinds.includes("confirmation_two"), confirm.text);
       assert.ok(kinds.includes("confirmation_three"), confirm.text);
       if (reviewCookie && reviewToken) {
-        const review = await api(second.base, "GET", "/api/review", undefined, { ...hdr, cookie: reviewCookie });
+        const review = await api(second.base, "GET", "/api/review", undefined, { ...hdr, cookie: `${ownerCookie}; ${reviewCookie}` });
         assert.equal(review.status, 200, review.text);
         assert.equal(String(review.json.reviewToken ?? ""), reviewToken);
       }

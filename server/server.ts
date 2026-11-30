@@ -26,7 +26,7 @@ import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
   catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, jobIdFrom,
-  jobRoomPhotos, setJobDiscardHold,
+  jobNeedsRooms, jobRoomPhotos, setJobDiscardHold, setJobRoomsInScope,
 } from "./jobs.ts";
 import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
@@ -258,16 +258,32 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
     if (path === "/api/jobs" && method === "POST") {
       try {
+        const companyId = headerValue(headers, "x-packout-company") || undefined;
+        if (requireAuthEnabled() && !companyId) {
+          return json(400, { error: "A company is required to create a job." });
+        }
         const rec = createJobRecord({
           id: typeof parsedBody.id === "string" ? parsedBody.id : undefined,
           name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
           createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : (headerValue(headers, "x-packout-actor") || undefined),
           jobType: typeof parsedBody.job_type === "string" ? parsedBody.job_type : undefined,
           roomsInScope: parsedBody.rooms_in_scope,
-          companyId: headerValue(headers, "x-packout-company") || undefined,
+          companyId,
         });
         clearJobExterior(rec.id);
         return json(200, rec);
+      } catch (e) {
+        return json(400, { error: (e as Error).message });
+      }
+    }
+    if (path === "/api/job/rooms" && method === "POST") {
+      try {
+        const rec = setJobRoomsInScope(currentJobId, parsedBody.rooms_in_scope);
+        return json(200, {
+          job_id: rec.id,
+          rooms_in_scope: rec.roomsInScope ?? [],
+          needs_rooms: jobNeedsRooms(rec.id),
+        });
       } catch (e) {
         return json(400, { error: (e as Error).message });
       }
@@ -837,6 +853,10 @@ async function afterHandle(method: string, path: string, headers: HeaderMap, cur
       if (path === "/api/jobs" && method === "POST") {
         const rec = JSON.parse(String(result.body));
         const job = (await import("./jobs.ts")).getJob(rec.id);
+        if (job && job.kind !== "demo") await persistJob(job);
+      }
+      if (path === "/api/job/rooms" && method === "POST") {
+        const job = getJob(currentJobId);
         if (job && job.kind !== "demo") await persistJob(job);
       }
       if (method === "POST" && (path === "/api/job/exterior/photo" || path === "/api/job/exterior/confirm-address")) {

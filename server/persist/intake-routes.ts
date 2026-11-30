@@ -15,6 +15,7 @@ import {
   nextInternalJobId,
 } from "../intake-pipeline.ts";
 import { hookInstalled, mailCredentialsConfigured, pollMailFromApi, recordHookProbe, verifyHookSignature, webhookPlainText, type MailMessage } from "../mail/zoho.ts";
+import { roomsInScopeFromText } from "../assignment-intake.ts";
 import type { ContactMethod, JobConfirmationRecord } from "./store.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -83,7 +84,7 @@ async function importMessage(opts: { message_id: string; raw_text?: string; html
     name: parsed.draft.insured_name || "Intake job (MOCK)",
     humanJobNumber: human,
     companyId: LOVING_GRACE_COMPANY_ID,
-    roomsInScope: ["Kitchen"],
+    roomsInScope: roomsInScopeFromText(parsed.raw_text),
   });
   await persistJob(rec);
   const received = opts.received_at;
@@ -122,7 +123,16 @@ async function importMessage(opts: { message_id: string; raw_text?: string; html
     inspection_set_at: null,
     payload: { outbox, inbox: JOB_INBOX, clock_started_at: received },
   });
-  return json(200, { job_id: jobId, human_job_number: human, company_id: LOVING_GRACE_COMPANY_ID, duplicate: false, inbox: JOB_INBOX });
+  const rooms = rec.roomsInScope ?? [];
+  return json(200, {
+    job_id: jobId,
+    human_job_number: human,
+    company_id: LOVING_GRACE_COMPANY_ID,
+    rooms_in_scope: rooms,
+    needs_rooms: rooms.length === 0,
+    duplicate: false,
+    inbox: JOB_INBOX,
+  });
 }
 
 function confirmView(row: JobConfirmationRecord, method: string, flagged: boolean, now: Date) {
