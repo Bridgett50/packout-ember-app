@@ -80,7 +80,12 @@ export function blankJobPayload(job: PackOutJob) {
     mock: true,
     label: "Blank job — no photos captured yet",
     replay: false,
-    job: { name: job.name, rooms: [] as { name: string; photos: string[] }[] },
+    job: { name: job.name, rooms: jobRoomPhotos(job.id).reduce((rooms, photo) => {
+      const found = rooms.find((r) => r.name === photo.room);
+      if (found) found.photos.push(photo.url);
+      else rooms.push({ name: photo.room, photos: [photo.url] });
+      return rooms;
+    }, [] as { name: string; photos: string[] }[]) },
   };
 }
 
@@ -230,6 +235,19 @@ export function catalogFor(jobId: string) {
 
 
 const inventoryByJob = new Map<string, { id: string; [k: string]: unknown }[]>();
+const roomPhotosByJob = new Map<string, { id: string; room: string; sha256: string; url: string; captured_at?: string | null }[]>();
+
+export type JobRoomPhoto = { id: string; room: string; sha256: string; url: string; captured_at?: string | null };
+
+export function recordJobRoomPhoto(jobId: string, photo: JobRoomPhoto): void {
+  const list = roomPhotosByJob.get(jobId) ?? [];
+  roomPhotosByJob.set(jobId, [...list.filter((p) => p.id !== photo.id), photo]);
+}
+
+export function jobRoomPhotos(jobId: string): JobRoomPhoto[] {
+  return roomPhotosByJob.get(jobId) ?? [];
+}
+
 
 export function setJobInventoryLines(jobId: string, lines: { id: string; [k: string]: unknown }[]): void {
   inventoryByJob.set(jobId, lines);
@@ -250,4 +268,5 @@ export function listJobRecords(): PackOutJob[] {
 export function clearPersistedJobMaps(): void {
   jobs.clear();
   inventoryByJob.clear();
+  roomPhotosByJob.clear();
 }

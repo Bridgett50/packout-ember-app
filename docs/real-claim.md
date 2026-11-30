@@ -60,3 +60,8 @@ The dial vendor is Twilio. On the $0 path a preferred method of call places a tr
 ## Direct Pay (PR 6)
 
 Direct Pay is required on insurance claims. Packout and invoicing stay blocked until the Direct Pay document is signed. An invoice on an insurance job is addressed to the insurer, not the insured. A job that is not an insurance claim may advance only with a logged waiver (who decided, when, and why). The non-assignment notice on the Direct Pay form is unchanged: this is a direction to pay, not an assignment of the policy.
+
+
+## Device photos (PR 7)
+
+The Job screen stores device photos. A phone or iPad can take a photo or choose from the library. A computer can use a file picker or drag-and-drop. The server checks type and size, fingerprints the original bytes, converts HEIC to JPEG, and resizes the file so it can fit in the Free Postgres budget. If HEIC conversion fails, the photo is refused with a retry instruction and is not silently dropped. Licensed CC BY 2.0 stand-in stills remain available for demo and replay and stay clearly labeled. Room photos can be added after the six exterior types and the address confirmation are done. the client the client’s photos and data are never used. Camera and library on a real phone or iPad belong in the release test; a node test cannot see an iPhone camera.
