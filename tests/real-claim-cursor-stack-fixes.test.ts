@@ -464,7 +464,7 @@ test("note HTTP: one release walk from email intake through invoice, then a rest
       jobId = String(imported.json.job_id);
       assert.equal(imported.json.company_id, LOVING_GRACE_COMPANY_ID);
       const hdr = { "x-packout-job": jobId };
-      const contact = await api(first.base, "POST", "/api/contact/attempt", { channel: "email", body: "Please confirm the inspection (MOCK)." }, hdr);
+      const contact = await api(first.base, "POST", "/api/contact/attempt", { channel: "call", body: "Please confirm the inspection (MOCK)." }, hdr);
       assert.equal(contact.status, 200, contact.text);
       await completeExterior(first.base, jobId);
       const jpeg = await tinyJpeg();

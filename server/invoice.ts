@@ -84,30 +84,57 @@ export type StoredInvoice = ReturnType<typeof draftInvoice> & {
 
 const invoices = new Map<string, StoredInvoice>();
 
+type InvoicePersist = (jobId: string, invoice: StoredInvoice) => Promise<void>;
+let invoicePersist: InvoicePersist | null = null;
+
+export function bindInvoicePersist(fn: InvoicePersist | null): void {
+  invoicePersist = fn;
+}
+
+async function flushInvoice(jobId: string, invoice: StoredInvoice): Promise<void> {
+  if (invoicePersist) await invoicePersist(jobId, invoice);
+}
+
 export function storeInvoice(jobId: string, invoice: StoredInvoice): void {
   invoices.set(jobId, invoice);
+}
+
+export async function storeInvoiceDurable(jobId: string, invoice: StoredInvoice): Promise<StoredInvoice> {
+  invoices.set(jobId, invoice);
+  await flushInvoice(jobId, invoice);
+  return invoice;
 }
 
 export function getInvoice(jobId: string): StoredInvoice | undefined {
   return invoices.get(jobId);
 }
 
-export function recordCpaasSend(jobId: string, to: string): StoredInvoice {
+export function hydrateInvoices(rows: { job_id: string; payload: Record<string, unknown> }[]): void {
+  invoices.clear();
+  for (const row of rows) {
+    invoices.set(row.job_id, row.payload as StoredInvoice);
+  }
+}
+
+export async function recordCpaasSend(jobId: string, to: string): Promise<StoredInvoice> {
   const invoice = invoices.get(jobId);
   if (!invoice) throw new Error("Draft the invoice first.");
   invoice.sent = { mock: true, channel: "zoho-cpaas", to, sent_at: new Date().toISOString() };
+  await flushInvoice(jobId, invoice);
   return invoice;
 }
 
-export function recordSquarePayment(jobId: string, fail: boolean): StoredInvoice {
+export async function recordSquarePayment(jobId: string, fail: boolean): Promise<StoredInvoice> {
   const invoice = invoices.get(jobId);
   if (!invoice) throw new Error("Draft the invoice first.");
   const at = new Date().toISOString();
   if (fail) {
     invoice.payment = { ok: false, sandbox: true, live: false, error: "Square sandbox payment failed (faked).", at };
+    await flushInvoice(jobId, invoice);
     return invoice;
   }
   invoice.payment = { ok: true, sandbox: true, live: false, at };
+  await flushInvoice(jobId, invoice);
   return invoice;
 }
 

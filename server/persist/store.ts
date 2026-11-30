@@ -328,6 +328,45 @@ export class ClaimStore {
     this.#db = db;
   }
 
+
+  async upsertInvoice(jobId: string, recordedAt: string, payload: Record<string, unknown>): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO invoices (job_id, recorded_at, payload) VALUES ($1, $2, $3::jsonb)
+       ON CONFLICT (job_id) DO UPDATE SET recorded_at = EXCLUDED.recorded_at, payload = EXCLUDED.payload`,
+      [jobId, recordedAt, JSON.stringify(payload)],
+    );
+  }
+
+  async getInvoice(jobId: string): Promise<{ job_id: string; recorded_at: string; payload: Record<string, unknown> } | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM invoices WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return { job_id: String(r.job_id), recorded_at: asIso(r.recorded_at), payload: asJson(r.payload) };
+  }
+
+  async listInvoices(): Promise<{ job_id: string; recorded_at: string; payload: Record<string, unknown> }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM invoices`);
+    return res.rows.map((r) => ({ job_id: String(r.job_id), recorded_at: asIso(r.recorded_at), payload: asJson(r.payload) }));
+  }
+
+  async upsertReviewSession(row: { sid: string; job_id: string | null; snapshot: Record<string, unknown>; updated_at: string }): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO review_sessions (sid, job_id, snapshot, updated_at) VALUES ($1, $2, $3::jsonb, $4)
+       ON CONFLICT (sid) DO UPDATE SET job_id = EXCLUDED.job_id, snapshot = EXCLUDED.snapshot, updated_at = EXCLUDED.updated_at`,
+      [row.sid, row.job_id, JSON.stringify(row.snapshot), row.updated_at],
+    );
+  }
+
+  async listReviewSessions(): Promise<{ sid: string; job_id: string | null; snapshot: Record<string, unknown>; updated_at: string }[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM review_sessions`);
+    return res.rows.map((r) => ({
+      sid: String(r.sid),
+      job_id: r.job_id == null ? null : String(r.job_id),
+      snapshot: asJson(r.snapshot),
+      updated_at: asIso(r.updated_at),
+    }));
+  }
+
   async close(): Promise<void> {
     await this.#db.close();
   }

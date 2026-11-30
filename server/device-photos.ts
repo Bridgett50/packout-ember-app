@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 
-export const MAX_DEVICE_PHOTO_BYTES = 5 * 1024 * 1024;
+export const MAX_DEVICE_PHOTO_BYTES = 20 * 1024 * 1024;
 export const MAX_EDGE_PX = 1280;
 
 const ALLOWED = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif"]);

@@ -74,6 +74,7 @@ async function startServer(dir: string, extraEnv: Record<string, string> = {}): 
       EMBER_LIVE_ENABLED: "no",
       PACKOUT_DATA_DIR: dir,
       PACKOUT_REQUIRE_AUTH: "yes",
+      PACKOUT_RETURN_DEV_CODE: "yes",
       HOST: "127.0.0.1",
       PORT: String(port),
       LEDGER_PATH: join(dir, "ledger.jsonl"),
