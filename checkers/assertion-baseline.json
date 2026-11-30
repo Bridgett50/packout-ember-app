@@ -44,7 +44,8 @@
     "tests/real-claim-pr8-live-inventory.test.ts": 39,
     "tests/real-claim-pr9-discard.test.ts": 23,
     "tests/real-claim-pr10-invoice.test.ts": 27,
-    "tests/real-claim-pr11-packback-signoff.test.ts": 12
+    "tests/real-claim-pr11-packback-signoff.test.ts": 12,
+    "tests/real-claim-pr12-render.test.ts": 14
   },
   "human_go": [
     {

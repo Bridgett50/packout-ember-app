@@ -30,7 +30,7 @@ import {
 import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
-import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
+import { bindPersistTargets, persistDataDirFromEnv, persistDatabaseUrlFromEnv, persistStoreBackend, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
 import { handleIntakeRoutes } from "./persist/intake-routes.ts";
 import { handleClientContactRoutes } from "./persist/client-contact-routes.ts";
@@ -297,6 +297,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       serperEnabled: serperEnabled(),
       bestBuyEnabled: bestBuyEnabled(),
       serperCreditsUsed: countSerperCredits(),
+      store: persistStoreBackend(),
     });
     if (path === "/api/job") return json(200, jobFx());
     if (path === "/api/job/exterior/options" && method === "GET") return json(200, exteriorOptions());
@@ -884,7 +885,8 @@ async function afterHandle(method: string, path: string, headers: HeaderMap, cur
 if (process.argv[1]?.endsWith("server.ts")) {
   void (async () => {
     const dir = persistDataDirFromEnv();
-    if (dir) await openServerStore(dir);
+    const url = persistDatabaseUrlFromEnv();
+    if (url || dir) await openServerStore(dir);
     const { host, port } = listenAddress();
     createServer((req, res) => {
       let body = "";

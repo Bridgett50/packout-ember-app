@@ -264,7 +264,19 @@ export type OpenClaimStoreOptions = {
   // Directory for an in-process PGlite database. Closing and reopening the
   // same directory is the process-restart test. Do not pass a .env path.
   dataDir: string;
+  // Hosted Postgres URL from the process environment only. Never a committed file.
+  databaseUrl?: string | null;
 };
+
+export function databaseUrlFromEnv(env: Record<string, string | undefined> = process.env, _dir?: string): string | null {
+  // `_dir` is accepted so tests can prove a .env file in that directory is never read.
+  const url = String(env.PACKOUT_DATABASE_URL ?? "").trim();
+  return url || null;
+}
+
+export function storeBackend(env: Record<string, string | undefined> = process.env, dir?: string): "postgres" | "pglite" {
+  return databaseUrlFromEnv(env, dir) ? "postgres" : "pglite";
+}
 
 function asIso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
@@ -305,9 +317,14 @@ function asNumber(value: unknown): number {
   return Number(value);
 }
 
+export interface SqlClient {
+  query: <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }>;
+  close: () => Promise<void>;
+}
+
 export class ClaimStore {
-  #db: PGlite;
-  constructor(db: PGlite) {
+  #db: SqlClient;
+  constructor(db: SqlClient) {
     this.#db = db;
   }
 
@@ -1136,6 +1153,12 @@ export class ClaimStore {
 }
 
 export async function openClaimStore(options: OpenClaimStoreOptions): Promise<ClaimStore> {
+  const url = (options.databaseUrl ?? databaseUrlFromEnv())?.trim() || "";
+  if (url) {
+    const { connectPostgres } = await import("./postgres.ts");
+    const db = await connectPostgres(url);
+    return new ClaimStore(db);
+  }
   if (!options.dataDir || options.dataDir.trim() === "") {
     throw new Error("Refused: openClaimStore requires a dataDir for the in-process database.");
   }
@@ -1143,5 +1166,12 @@ export async function openClaimStore(options: OpenClaimStoreOptions): Promise<Cl
   await db.waitReady;
   const schema = readFileSync(SCHEMA_PATH, "utf8");
   await db.exec(schema);
-  return new ClaimStore(db);
+  const client: SqlClient = {
+    query: async <T = Record<string, unknown>>(sql: string, params?: unknown[]) => {
+      const res = await db.query(sql, params);
+      return { rows: res.rows as T[] };
+    },
+    close: async () => { await db.close(); },
+  };
+  return new ClaimStore(client);
 }

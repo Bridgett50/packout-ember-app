@@ -1,7 +1,7 @@
 // Wires ClaimStore to the running HTTP server. Opens only when a data directory
 // is already in the process environment or passed in by tests. Never reads a .env file.
 import { randomBytes } from "node:crypto";
-import { openClaimStore, type ClaimStore, type JobType, type ShareLinkRecord, type PortalLinkRecord, type SpendLogRecord } from "./store.ts";
+import { openClaimStore, databaseUrlFromEnv, type ClaimStore, type JobType, type ShareLinkRecord, type PortalLinkRecord, type SpendLogRecord } from "./store.ts";
 import { loadJobRecord, setJobInventoryLines, jobInventoryLines, recordJobRoomPhoto, type PackOutJob } from "../jobs.ts";
 import { loadJobExterior, storedExterior, type StoredExterior } from "../job-exterior.ts";
 import type { ShareStore, ShareSnapshot } from "../share.ts";
@@ -18,6 +18,16 @@ const reviewByJob = new Map<string, Record<string, unknown>>();
 export function persistDataDirFromEnv(env: Record<string, string | undefined> = process.env): string | null {
   const dir = (env.PACKOUT_DATA_DIR ?? "").trim();
   return dir || null;
+}
+
+export function persistDatabaseUrlFromEnv(env: Record<string, string | undefined> = process.env): string | null {
+  return databaseUrlFromEnv(env);
+}
+
+export function persistStoreBackend(env: Record<string, string | undefined> = process.env): "postgres" | "pglite" | "none" {
+  if (databaseUrlFromEnv(env)) return "postgres";
+  if ((env.PACKOUT_DATA_DIR ?? "").trim()) return "pglite";
+  return "none";
 }
 
 export function getClaimStore(): ClaimStore | null {
@@ -37,10 +47,12 @@ export function rememberReviewSnapshot(jobId: string, snapshot: Record<string, u
   reviewByJob.set(jobId, snapshot);
 }
 
-export async function openServerStore(dir: string): Promise<ClaimStore> {
-  if (!dir || !dir.trim()) throw new Error("Refused: a data directory is required to open ClaimStore.");
+export async function openServerStore(dir?: string | null): Promise<ClaimStore> {
+  const url = databaseUrlFromEnv();
+  const dataDir = (dir ?? "").trim();
+  if (!url && !dataDir) throw new Error("Refused: a data directory or PACKOUT_DATABASE_URL is required to open ClaimStore.");
   if (claimStore) await closeServerStore();
-  claimStore = await openClaimStore({ dataDir: dir.trim() });
+  claimStore = await openClaimStore({ dataDir, databaseUrl: url });
   setLedgerSpendSink((entry) => persistSpend(entry));
   await hydrateFromStore(claimStore);
   return claimStore;
