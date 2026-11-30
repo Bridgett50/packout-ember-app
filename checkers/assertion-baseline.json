@@ -36,7 +36,8 @@
     "tests/spend.test.ts": 135,
     "tests/trace-excerpt.test.ts": 13,
     "tests/real-claim-pr2-auth.test.ts": 61,
-    "tests/real-claim-pr3-contact.test.ts": 37
+    "tests/real-claim-pr3-contact.test.ts": 37,
+    "tests/real-claim-pr4-intake.test.ts": 53
   },
   "human_go": [
     {

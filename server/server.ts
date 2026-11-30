@@ -30,6 +30,7 @@ import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
 import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
+import { handleIntakeRoutes } from "./persist/intake-routes.ts";
 import { handleAuthRoutes, lookupAuthSession } from "./persist/auth-routes.ts";
 import { isPublicApiPath, requireAuthEnabled } from "./auth.ts";
 
@@ -697,6 +698,8 @@ export async function handleRequest(method: string, url: string, body = "", head
       return { status: 404, type: "application/json", body: JSON.stringify({ error: "Unknown job." }) };
     }
   }
+  const intakeRouted = await handleIntakeRoutes(method, url, body, effective, currentJobId);
+  if (intakeRouted) return intakeRouted;
   if (getClaimStore()) {
     const routed = await handlePersistRoutes(method, url, body, effective, currentJobId);
     if (routed) return routed;

@@ -256,3 +256,17 @@ CREATE TABLE IF NOT EXISTS auth_otp (
   expires_at TIMESTAMPTZ NOT NULL,
   consumed_at TIMESTAMPTZ
 );
+
+CREATE TABLE IF NOT EXISTS job_confirmations (
+  job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+  human_job_number TEXT,
+  confirmation_one_at TIMESTAMPTZ,
+  confirmation_two_at TIMESTAMPTZ,
+  confirmation_three_at TIMESTAMPTZ,
+  clock_started_at TIMESTAMPTZ,
+  sla_clock_started_at TIMESTAMPTZ,
+  past_sla INTEGER NOT NULL DEFAULT 0,
+  assigned_at TIMESTAMPTZ,
+  inspection_set_at TIMESTAMPTZ,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb
+);

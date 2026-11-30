@@ -62,7 +62,7 @@ function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_t
     name: rec.name,
     kind: rec.kind,
     job_type: rec.jobType === "not_insurance" ? "not_insurance" : "insurance",
-    human_job_number: null,
+    human_job_number: rec.humanJobNumber ?? null,
     created_at: rec.createdAt,
     created_by: rec.createdBy || null as unknown as string,
     payload: { createdAt: rec.createdAt, createdBy: rec.createdBy, rooms_in_scope: rec.roomsInScope ?? [] },
@@ -83,6 +83,7 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       createdBy: job.created_by ?? "",
       jobType: job.job_type,
       companyId: job.company_id,
+      humanJobNumber: job.human_job_number,
       roomsInScope: roomsRaw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim()),
     });
   }
