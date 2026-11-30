@@ -4,6 +4,7 @@ import { getJob, setJobInventoryLines } from "../jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "../rbac.ts";
 import type { DirectPaySigner, FinalSignoffSigner, ContactMethod } from "./store.ts";
 import { assertContactAttempt, flagTextOnZeroPath, smsPathUpgraded } from "../contact.ts";
+import { startSlaClockIfSwitched } from "./intake-routes.ts";
 import { preferredContactFromText } from "../assignment-intake.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -146,6 +147,7 @@ export async function handlePersistRoutes(method: string, url: string, body: str
     if (method === "GET") return json(200, (await store.getPreferredContact(jobId)) ?? {});
     const methodValue = String(input.method ?? "");
     if (methodValue !== "call" && methodValue !== "text" && methodValue !== "email") return json(400, { error: "method must be call, text, or email." });
+    const prior = await store.getPreferredContact(jobId);
     const flagged = flagTextOnZeroPath(methodValue as ContactMethod) || Boolean(input.flagged_text_unproven);
     await store.setPreferredContact({
       job_id: jobId,
@@ -153,6 +155,7 @@ export async function handlePersistRoutes(method: string, url: string, body: str
       flagged_text_unproven: flagged,
       updated_at: String(input.updated_at ?? new Date().toISOString()),
     });
+    await startSlaClockIfSwitched(jobId, prior?.method, methodValue as ContactMethod);
     return json(200, await store.getPreferredContact(jobId));
   }
   if (path === "/api/contact/attempt" && method === "POST") {

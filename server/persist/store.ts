@@ -235,6 +235,20 @@ export type AuthOtpRecord = {
   consumed_at: string | null;
 };
 
+export type JobConfirmationRecord = {
+  job_id: string;
+  human_job_number: string | null;
+  confirmation_one_at: string | null;
+  confirmation_two_at: string | null;
+  confirmation_three_at: string | null;
+  clock_started_at: string | null;
+  sla_clock_started_at: string | null;
+  past_sla: boolean;
+  assigned_at: string | null;
+  inspection_set_at: string | null;
+  payload: Record<string, unknown>;
+};
+
 export type OpenClaimStoreOptions = {
   // Directory for an in-process PGlite database. Closing and reopening the
   // same directory is the process-restart test. Do not pass a .env path.
@@ -1013,6 +1027,66 @@ export class ClaimStore {
     await this.#db.query(`UPDATE auth_otp SET consumed_at = $1 WHERE id = $2`, [now.toISOString(), String(r.id)]);
     return true;
   }
+
+  async getIntakeByMessageId(messageId: string): Promise<IntakeRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM intake_records WHERE message_id = $1`, [messageId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      message_id: String(r.message_id),
+      received_at: asIso(r.received_at),
+      raw_text: String(r.raw_text ?? ""),
+      parsed: asJson(r.parsed),
+      clock_started_at: asIsoOrNull(r.clock_started_at),
+    };
+  }
+
+  async upsertJobConfirmation(row: JobConfirmationRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO job_confirmations (
+         job_id, human_job_number, confirmation_one_at, confirmation_two_at, confirmation_three_at,
+         clock_started_at, sla_clock_started_at, past_sla, assigned_at, inspection_set_at, payload
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
+       ON CONFLICT (job_id) DO UPDATE SET
+         human_job_number = EXCLUDED.human_job_number,
+         confirmation_one_at = EXCLUDED.confirmation_one_at,
+         confirmation_two_at = EXCLUDED.confirmation_two_at,
+         confirmation_three_at = EXCLUDED.confirmation_three_at,
+         clock_started_at = EXCLUDED.clock_started_at,
+         sla_clock_started_at = EXCLUDED.sla_clock_started_at,
+         past_sla = EXCLUDED.past_sla,
+         assigned_at = EXCLUDED.assigned_at,
+         inspection_set_at = EXCLUDED.inspection_set_at,
+         payload = EXCLUDED.payload`,
+      [
+        row.job_id, row.human_job_number, row.confirmation_one_at, row.confirmation_two_at, row.confirmation_three_at,
+        row.clock_started_at, row.sla_clock_started_at, row.past_sla ? 1 : 0, row.assigned_at, row.inspection_set_at,
+        JSON.stringify(row.payload),
+      ],
+    );
+  }
+
+  async getJobConfirmation(jobId: string): Promise<JobConfirmationRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM job_confirmations WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      job_id: String(r.job_id),
+      human_job_number: r.human_job_number == null ? null : String(r.human_job_number),
+      confirmation_one_at: asIsoOrNull(r.confirmation_one_at),
+      confirmation_two_at: asIsoOrNull(r.confirmation_two_at),
+      confirmation_three_at: asIsoOrNull(r.confirmation_three_at),
+      clock_started_at: asIsoOrNull(r.clock_started_at),
+      sla_clock_started_at: asIsoOrNull(r.sla_clock_started_at),
+      past_sla: Number(r.past_sla) !== 0,
+      assigned_at: asIsoOrNull(r.assigned_at),
+      inspection_set_at: asIsoOrNull(r.inspection_set_at),
+      payload: asJson(r.payload),
+    };
+  }
+
 
 }
 
