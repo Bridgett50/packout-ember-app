@@ -85,7 +85,7 @@ async function api(base: string, method: string, path: string, body?: unknown, e
 }
 
 async function seedJobWithRoomPhoto(base: string, name = "Inventory job (MOCK)"): Promise<string> {
-  const created = await api(base, "POST", "/api/jobs", { name });
+  const created = await api(base, "POST", "/api/jobs", { name, rooms_in_scope: ["Living room"] });
   assert.equal(created.status, 200, created.text);
   const jobId = created.json.id as string;
   const hdr = { "x-packout-job": jobId };
