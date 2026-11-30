@@ -1,0 +1,663 @@
+// Durable claim store. Tests use in-process PGlite on a temp directory so a
+// close-and-reopen simulates a process restart at $0, with no accounts.
+// This module never reads a .env file and never logs secret values.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { PGlite } from "@electric-sql/pglite";
+
+const SCHEMA_PATH = join(dirname(fileURLToPath(import.meta.url)), "schema.sql");
+
+export const FINAL_SIGNOFF_REQUIRED_SIGNERS = ["customer"] as const;
+
+export type JobType = "insurance" | "not_insurance";
+export type ContactMethod = "call" | "text" | "email";
+export type PackbackSignatureKind = "delivery" | "close";
+
+export type CompanyRecord = {
+  id: string;
+  legal_name: string;
+  created_at: string;
+  payload: Record<string, unknown>;
+};
+
+export type JobRecord = {
+  id: string;
+  company_id: string | null;
+  name: string;
+  kind: string;
+  job_type: JobType;
+  human_job_number: string | null;
+  created_at: string;
+  created_by: string | null;
+  payload: Record<string, unknown>;
+};
+
+export type PhotoRecord = {
+  id: string;
+  job_id: string;
+  kind: string;
+  photo_type: string | null;
+  storage_key: string | null;
+  content_type: string | null;
+  sha256: string | null;
+  bytes: Uint8Array | null;
+  captured_at: string | null;
+  created_at: string;
+  metadata: Record<string, unknown>;
+};
+
+export type IntakeRecord = {
+  id: string;
+  job_id: string;
+  message_id: string;
+  received_at: string;
+  raw_text: string;
+  parsed: Record<string, unknown>;
+  clock_started_at: string | null;
+};
+
+export type PreferredContactRecord = {
+  job_id: string;
+  method: ContactMethod;
+  flagged_text_unproven: boolean;
+  updated_at: string;
+};
+
+export type ConsentRecord = {
+  id: string;
+  job_id: string;
+  kind: string;
+  who_consented: string;
+  phone: string | null;
+  consented_at: string;
+  method: string;
+  words: string;
+  payload: Record<string, unknown>;
+};
+
+export type DirectPayDocument = {
+  id: string;
+  job_id: string;
+  status: string;
+  title: string;
+  version: string | null;
+  created_at: string;
+  payload: Record<string, unknown>;
+  signers: DirectPaySigner[];
+};
+
+export type DirectPaySigner = {
+  id: string;
+  document_id: string;
+  role: string;
+  name: string;
+  signed_at: string;
+  signature: Record<string, unknown>;
+};
+
+export type DirectPayWaiver = {
+  id: string;
+  job_id: string;
+  decided_by: string;
+  decided_at: string;
+  reason: string;
+};
+
+export type ApprovalRecord = {
+  id: string;
+  job_id: string;
+  subject_type: string;
+  subject_id: string;
+  action: string;
+  actor: string;
+  approved_at: string;
+  payload: Record<string, unknown>;
+};
+
+export type PackingRecord = {
+  id: string;
+  job_id: string;
+  box_id: string;
+  payload: Record<string, unknown>;
+};
+
+export type PortalLinkRecord = {
+  token: string;
+  job_id: string;
+  company_id: string | null;
+  role: string | null;
+  created_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  payload: Record<string, unknown>;
+};
+
+export type ShareLinkRecord = {
+  token: string;
+  job_id: string;
+  created_at: string;
+  revoked: boolean;
+  claim_label: string | null;
+  payload: Record<string, unknown>;
+};
+
+export type SpendLogRecord = {
+  id: string;
+  job_id: string | null;
+  recorded_at: string;
+  cost_usd: number;
+  feature: string;
+  payload: Record<string, unknown>;
+};
+
+export type PackbackBoxRecord = {
+  id: string;
+  job_id: string;
+  box_id: string;
+  current_status: string;
+  payload: Record<string, unknown>;
+  stage_photos: PackbackStagePhoto[];
+  signatures: PackbackSignatureRecord[];
+};
+
+export type PackbackStagePhoto = {
+  id: string;
+  box_row_id: string;
+  stage: string;
+  photo_id: string;
+  advanced_at: string;
+  advanced_by: string | null;
+};
+
+export type PackbackSignatureRecord = {
+  id: string;
+  box_row_id: string;
+  kind: PackbackSignatureKind;
+  signer: string;
+  signed_at: string;
+  method: string | null;
+  status: string | null;
+  payload: Record<string, unknown>;
+};
+
+export type FinalSignoffRecord = {
+  id: string;
+  job_id: string;
+  status: string;
+  created_at: string;
+  required_signers: string[];
+  payload: Record<string, unknown>;
+  signers: FinalSignoffSigner[];
+};
+
+export type FinalSignoffSigner = {
+  id: string;
+  signoff_id: string;
+  role: string;
+  name: string;
+  signed_at: string;
+  payload: Record<string, unknown>;
+};
+
+export type OpenClaimStoreOptions = {
+  // Directory for an in-process PGlite database. Closing and reopening the
+  // same directory is the process-restart test. Do not pass a .env path.
+  dataDir: string;
+};
+
+function asIso(value: unknown): string {
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+}
+
+function asIsoOrNull(value: unknown): string | null {
+  if (value == null) return null;
+  return asIso(value);
+}
+
+function asJson(value: unknown): Record<string, unknown> {
+  if (value == null) return {};
+  if (typeof value === "string") {
+    const parsed = JSON.parse(value) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
+    return {};
+  }
+  if (typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
+  return {};
+}
+
+function asBytes(value: unknown): Uint8Array | null {
+  if (value == null) return null;
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (Buffer.isBuffer(value)) return new Uint8Array(value);
+  return null;
+}
+
+function asStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((v) => String(v));
+  return [];
+}
+
+function asNumber(value: unknown): number {
+  if (typeof value === "number") return value;
+  return Number(value);
+}
+
+export class ClaimStore {
+  #db: PGlite;
+  constructor(db: PGlite) {
+    this.#db = db;
+  }
+
+  async close(): Promise<void> {
+    await this.#db.close();
+  }
+
+  async createCompany(row: CompanyRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO companies (id, legal_name, created_at, payload) VALUES ($1, $2, $3, $4::jsonb)`,
+      [row.id, row.legal_name, row.created_at, JSON.stringify(row.payload)],
+    );
+  }
+
+  async getCompany(id: string): Promise<CompanyRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM companies WHERE id = $1`, [id]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return { id: String(r.id), legal_name: String(r.legal_name), created_at: asIso(r.created_at), payload: asJson(r.payload) };
+  }
+
+  async createJob(row: JobRecord): Promise<void> {
+    if (row.job_type !== "insurance" && row.job_type !== "not_insurance") {
+      throw new Error(`Refused: job_type must be insurance or not_insurance (got ${row.job_type}).`);
+    }
+    await this.#db.query(
+      `INSERT INTO jobs (id, company_id, name, kind, job_type, human_job_number, created_at, created_by, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,
+      [row.id, row.company_id, row.name, row.kind, row.job_type, row.human_job_number, row.created_at, row.created_by, JSON.stringify(row.payload)],
+    );
+  }
+
+  async getJob(id: string): Promise<JobRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM jobs WHERE id = $1`, [id]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      company_id: r.company_id == null ? null : String(r.company_id),
+      name: String(r.name),
+      kind: String(r.kind),
+      job_type: r.job_type as JobType,
+      human_job_number: r.human_job_number == null ? null : String(r.human_job_number),
+      created_at: asIso(r.created_at),
+      created_by: r.created_by == null ? null : String(r.created_by),
+      payload: asJson(r.payload),
+    };
+  }
+
+  async storePhoto(row: PhotoRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO photos (id, job_id, kind, photo_type, storage_key, content_type, sha256, bytes, captured_at, created_at, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)`,
+      [row.id, row.job_id, row.kind, row.photo_type, row.storage_key, row.content_type, row.sha256, row.bytes, row.captured_at, row.created_at, JSON.stringify(row.metadata)],
+    );
+  }
+
+  async getPhoto(id: string): Promise<PhotoRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM photos WHERE id = $1`, [id]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      kind: String(r.kind),
+      photo_type: r.photo_type == null ? null : String(r.photo_type),
+      storage_key: r.storage_key == null ? null : String(r.storage_key),
+      content_type: r.content_type == null ? null : String(r.content_type),
+      sha256: r.sha256 == null ? null : String(r.sha256),
+      bytes: asBytes(r.bytes),
+      captured_at: asIsoOrNull(r.captured_at),
+      created_at: asIso(r.created_at),
+      metadata: asJson(r.metadata),
+    };
+  }
+
+  async storeIntake(row: IntakeRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO intake_records (id, job_id, message_id, received_at, raw_text, parsed, clock_started_at)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+      [row.id, row.job_id, row.message_id, row.received_at, row.raw_text, JSON.stringify(row.parsed), row.clock_started_at],
+    );
+  }
+
+  async getIntakeByJob(jobId: string): Promise<IntakeRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM intake_records WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      message_id: String(r.message_id),
+      received_at: asIso(r.received_at),
+      raw_text: String(r.raw_text),
+      parsed: asJson(r.parsed),
+      clock_started_at: asIsoOrNull(r.clock_started_at),
+    };
+  }
+
+  async setPreferredContact(row: PreferredContactRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO preferred_contact (job_id, method, flagged_text_unproven, updated_at)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (job_id) DO UPDATE SET method = EXCLUDED.method, flagged_text_unproven = EXCLUDED.flagged_text_unproven, updated_at = EXCLUDED.updated_at`,
+      [row.job_id, row.method, row.flagged_text_unproven, row.updated_at],
+    );
+  }
+
+  async getPreferredContact(jobId: string): Promise<PreferredContactRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM preferred_contact WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      job_id: String(r.job_id),
+      method: r.method as ContactMethod,
+      flagged_text_unproven: Boolean(r.flagged_text_unproven),
+      updated_at: asIso(r.updated_at),
+    };
+  }
+
+  async storeConsent(row: ConsentRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO consent_records (id, job_id, kind, who_consented, phone, consented_at, method, words, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,
+      [row.id, row.job_id, row.kind, row.who_consented, row.phone, row.consented_at, row.method, row.words, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listConsent(jobId: string): Promise<ConsentRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM consent_records WHERE job_id = $1 ORDER BY consented_at`, [jobId]);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: String(r.job_id),
+      kind: String(r.kind),
+      who_consented: String(r.who_consented),
+      phone: r.phone == null ? null : String(r.phone),
+      consented_at: asIso(r.consented_at),
+      method: String(r.method),
+      words: String(r.words),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async storeDirectPayDocument(doc: Omit<DirectPayDocument, "signers">, signers: Omit<DirectPaySigner, "document_id">[]): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO direct_pay_documents (id, job_id, status, title, version, created_at, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+      [doc.id, doc.job_id, doc.status, doc.title, doc.version, doc.created_at, JSON.stringify(doc.payload)],
+    );
+    for (const s of signers) {
+      await this.#db.query(
+        `INSERT INTO direct_pay_signers (id, document_id, role, name, signed_at, signature)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+        [s.id, doc.id, s.role, s.name, s.signed_at, JSON.stringify(s.signature)],
+      );
+    }
+  }
+
+  async getDirectPayDocument(jobId: string): Promise<DirectPayDocument | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM direct_pay_documents WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    const signers = await this.#db.query<Record<string, unknown>>(`SELECT * FROM direct_pay_signers WHERE document_id = $1 ORDER BY signed_at`, [r.id]);
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      status: String(r.status),
+      title: String(r.title),
+      version: r.version == null ? null : String(r.version),
+      created_at: asIso(r.created_at),
+      payload: asJson(r.payload),
+      signers: signers.rows.map((s) => ({
+        id: String(s.id),
+        document_id: String(s.document_id),
+        role: String(s.role),
+        name: String(s.name),
+        signed_at: asIso(s.signed_at),
+        signature: asJson(s.signature),
+      })),
+    };
+  }
+
+  async storeDirectPayWaiver(row: DirectPayWaiver): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO direct_pay_waivers (id, job_id, decided_by, decided_at, reason) VALUES ($1, $2, $3, $4, $5)`,
+      [row.id, row.job_id, row.decided_by, row.decided_at, row.reason],
+    );
+  }
+
+  async getDirectPayWaiver(jobId: string): Promise<DirectPayWaiver | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM direct_pay_waivers WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      decided_by: String(r.decided_by),
+      decided_at: asIso(r.decided_at),
+      reason: String(r.reason),
+    };
+  }
+
+  async storeApproval(row: ApprovalRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO approvals (id, job_id, subject_type, subject_id, action, actor, approved_at, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
+      [row.id, row.job_id, row.subject_type, row.subject_id, row.action, row.actor, row.approved_at, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listApprovals(jobId: string): Promise<ApprovalRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM approvals WHERE job_id = $1 ORDER BY approved_at`, [jobId]);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: String(r.job_id),
+      subject_type: String(r.subject_type),
+      subject_id: String(r.subject_id),
+      action: String(r.action),
+      actor: String(r.actor),
+      approved_at: asIso(r.approved_at),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async storePacking(row: PackingRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO packing_records (id, job_id, box_id, payload) VALUES ($1, $2, $3, $4::jsonb)`,
+      [row.id, row.job_id, row.box_id, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listPacking(jobId: string): Promise<PackingRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM packing_records WHERE job_id = $1 ORDER BY box_id`, [jobId]);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: String(r.job_id),
+      box_id: String(r.box_id),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async storePortalLink(row: PortalLinkRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO portal_links (token, job_id, company_id, role, created_at, expires_at, revoked_at, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
+      [row.token, row.job_id, row.company_id, row.role, row.created_at, row.expires_at, row.revoked_at, JSON.stringify(row.payload)],
+    );
+  }
+
+  async getPortalLink(token: string): Promise<PortalLinkRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM portal_links WHERE token = $1`, [token]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      token: String(r.token),
+      job_id: String(r.job_id),
+      company_id: r.company_id == null ? null : String(r.company_id),
+      role: r.role == null ? null : String(r.role),
+      created_at: asIso(r.created_at),
+      expires_at: asIsoOrNull(r.expires_at),
+      revoked_at: asIsoOrNull(r.revoked_at),
+      payload: asJson(r.payload),
+    };
+  }
+
+  async storeShareLink(row: ShareLinkRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO share_links (token, job_id, created_at, revoked, claim_label, payload)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+      [row.token, row.job_id, row.created_at, row.revoked, row.claim_label, JSON.stringify(row.payload)],
+    );
+  }
+
+  async getShareLink(token: string): Promise<ShareLinkRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM share_links WHERE token = $1`, [token]);
+    const r = res.rows[0];
+    if (!r) return null;
+    return {
+      token: String(r.token),
+      job_id: String(r.job_id),
+      created_at: asIso(r.created_at),
+      revoked: Boolean(r.revoked),
+      claim_label: r.claim_label == null ? null : String(r.claim_label),
+      payload: asJson(r.payload),
+    };
+  }
+
+  async recordSpend(row: SpendLogRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO spend_log (id, job_id, recorded_at, cost_usd, feature, payload)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+      [row.id, row.job_id, row.recorded_at, row.cost_usd, row.feature, JSON.stringify(row.payload)],
+    );
+  }
+
+  async listSpend(jobId: string): Promise<SpendLogRecord[]> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM spend_log WHERE job_id = $1 ORDER BY recorded_at`, [jobId]);
+    return res.rows.map((r) => ({
+      id: String(r.id),
+      job_id: r.job_id == null ? null : String(r.job_id),
+      recorded_at: asIso(r.recorded_at),
+      cost_usd: asNumber(r.cost_usd),
+      feature: String(r.feature),
+      payload: asJson(r.payload),
+    }));
+  }
+
+  async storePackbackBox(box: Omit<PackbackBoxRecord, "stage_photos" | "signatures">): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO packback_boxes (id, job_id, box_id, current_status, payload) VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      [box.id, box.job_id, box.box_id, box.current_status, JSON.stringify(box.payload)],
+    );
+  }
+
+  async addPackbackStagePhoto(row: PackbackStagePhoto): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO packback_stage_photos (id, box_row_id, stage, photo_id, advanced_at, advanced_by)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [row.id, row.box_row_id, row.stage, row.photo_id, row.advanced_at, row.advanced_by],
+    );
+  }
+
+  async addPackbackSignature(row: PackbackSignatureRecord): Promise<void> {
+    await this.#db.query(
+      `INSERT INTO packback_signatures (id, box_row_id, kind, signer, signed_at, method, status, payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
+      [row.id, row.box_row_id, row.kind, row.signer, row.signed_at, row.method, row.status, JSON.stringify(row.payload)],
+    );
+  }
+
+  async getPackbackBox(jobId: string, boxId: string): Promise<PackbackBoxRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM packback_boxes WHERE job_id = $1 AND box_id = $2`, [jobId, boxId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    const photos = await this.#db.query<Record<string, unknown>>(`SELECT * FROM packback_stage_photos WHERE box_row_id = $1 ORDER BY advanced_at`, [r.id]);
+    const sigs = await this.#db.query<Record<string, unknown>>(`SELECT * FROM packback_signatures WHERE box_row_id = $1 ORDER BY signed_at`, [r.id]);
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      box_id: String(r.box_id),
+      current_status: String(r.current_status),
+      payload: asJson(r.payload),
+      stage_photos: photos.rows.map((p) => ({
+        id: String(p.id),
+        box_row_id: String(p.box_row_id),
+        stage: String(p.stage),
+        photo_id: String(p.photo_id),
+        advanced_at: asIso(p.advanced_at),
+        advanced_by: p.advanced_by == null ? null : String(p.advanced_by),
+      })),
+      signatures: sigs.rows.map((s) => ({
+        id: String(s.id),
+        box_row_id: String(s.box_row_id),
+        kind: s.kind as PackbackSignatureKind,
+        signer: String(s.signer),
+        signed_at: asIso(s.signed_at),
+        method: s.method == null ? null : String(s.method),
+        status: s.status == null ? null : String(s.status),
+        payload: asJson(s.payload),
+      })),
+    };
+  }
+
+  async storeFinalSignoff(row: Omit<FinalSignoffRecord, "signers" | "required_signers"> & { required_signers?: string[] }, signers: Omit<FinalSignoffSigner, "signoff_id">[]): Promise<void> {
+    const required = row.required_signers ?? [...FINAL_SIGNOFF_REQUIRED_SIGNERS];
+    await this.#db.query(
+      `INSERT INTO final_signoffs (id, job_id, status, created_at, required_signers, payload)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+      [row.id, row.job_id, row.status, row.created_at, required, JSON.stringify(row.payload)],
+    );
+    for (const s of signers) {
+      await this.#db.query(
+        `INSERT INTO final_signoff_signers (id, signoff_id, role, name, signed_at, payload)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+        [s.id, row.id, s.role, s.name, s.signed_at, JSON.stringify(s.payload)],
+      );
+    }
+  }
+
+  async getFinalSignoff(jobId: string): Promise<FinalSignoffRecord | null> {
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM final_signoffs WHERE job_id = $1`, [jobId]);
+    const r = res.rows[0];
+    if (!r) return null;
+    const signers = await this.#db.query<Record<string, unknown>>(`SELECT * FROM final_signoff_signers WHERE signoff_id = $1 ORDER BY signed_at`, [r.id]);
+    return {
+      id: String(r.id),
+      job_id: String(r.job_id),
+      status: String(r.status),
+      created_at: asIso(r.created_at),
+      required_signers: asStringArray(r.required_signers),
+      payload: asJson(r.payload),
+      signers: signers.rows.map((s) => ({
+        id: String(s.id),
+        signoff_id: String(s.signoff_id),
+        role: String(s.role),
+        name: String(s.name),
+        signed_at: asIso(s.signed_at),
+        payload: asJson(s.payload),
+      })),
+    };
+  }
+}
+
+export async function openClaimStore(options: OpenClaimStoreOptions): Promise<ClaimStore> {
+  if (!options.dataDir || options.dataDir.trim() === "") {
+    throw new Error("Refused: openClaimStore requires a dataDir for the in-process database.");
+  }
+  const db = new PGlite(options.dataDir);
+  await db.waitReady;
+  const schema = readFileSync(SCHEMA_PATH, "utf8");
+  await db.exec(schema);
+  return new ClaimStore(db);
+}
