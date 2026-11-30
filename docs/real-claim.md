@@ -55,3 +55,8 @@ Replay and the public demo still require `MOCK-` claim and policy numbers. Priva
 ## Client contact (PR 5)
 
 The dial vendor is Twilio. On the $0 path a preferred method of call places a trial call through a fake Twilio client, using custom TwiML `<Say>` or `<Play>`. A preferred method of email records an email and does not call or text. Custom SMS is refused on the trial. A trial text, if sent at all, must use a named template such as `sms_appointment_reminders` and a verified US number. A text preference is stored and flagged and does not complete the contacted step by a custom text. A successful contact writes the inspection appointment and trips confirmation three. A failed contact is logged and does not pretend the inspection is set. The only model that may draft a contact script is `muse-ember-1.0`; this path does not make a live Ember call. Zoho CPaaS Voice is not the $0 call path.
+
+
+## Direct Pay (PR 6)
+
+Direct Pay is required on insurance claims. Packout and invoicing stay blocked until the Direct Pay document is signed. An invoice on an insurance job is addressed to the insurer, not the insured. A job that is not an insurance claim may advance only with a logged waiver (who decided, when, and why). The non-assignment notice on the Direct Pay form is unchanged: this is a direction to pay, not an assignment of the policy.
