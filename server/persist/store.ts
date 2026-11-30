@@ -404,6 +404,8 @@ export class ClaimStore {
   }
 
   async storeConsent(row: ConsentRecord): Promise<void> {
+    const existing = await this.#db.query<Record<string, unknown>>(`SELECT id FROM consent_records WHERE id = $1`, [row.id]);
+    if (existing.rows[0]) throw new Error("Consent records cannot be altered; add a new logged event.");
     await this.#db.query(
       `INSERT INTO consent_records (id, job_id, kind, who_consented, phone, consented_at, method, words, payload)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,

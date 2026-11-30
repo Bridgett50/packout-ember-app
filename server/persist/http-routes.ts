@@ -3,6 +3,8 @@ import { getClaimStore, liveSpendEntries } from "./wiring.ts";
 import { getJob, setJobInventoryLines } from "../jobs.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "../rbac.ts";
 import type { DirectPaySigner, FinalSignoffSigner, ContactMethod } from "./store.ts";
+import { assertContactAttempt, flagTextOnZeroPath, smsPathUpgraded } from "../contact.ts";
+import { preferredContactFromText } from "../assignment-intake.ts";
 
 type HeaderMap = Record<string, string | string[] | undefined>;
 interface HandleResult { status: number; type: string; body: string | Buffer; headers?: Record<string, string> }
@@ -63,7 +65,7 @@ export async function handlePersistRoutes(method: string, url: string, body: str
     "/api/direct-pay", "/api/direct-pay/waiver",
     "/api/packback", "/api/packback/stage-photo", "/api/packback/signature",
     "/api/final-signoff", "/api/launch/company", "/api/launch/direct-pay",
-    "/api/inventory/lines", "/api/spend",
+    "/api/inventory/lines", "/api/spend", "/api/contact/attempt",
   ];
   const isCompanyGet = method === "GET" && path.startsWith("/api/launch/company/");
   if (!persistPaths.includes(path) && !isCompanyGet) return null;
@@ -115,14 +117,28 @@ export async function handlePersistRoutes(method: string, url: string, body: str
 
   if (path === "/api/intake") {
     if (method === "GET") return json(200, (await store.getIntakeByJob(jobId)) ?? {});
+    const raw_text = String(input.raw_text ?? "");
+    const parsed = (input.parsed && typeof input.parsed === "object") ? input.parsed as Record<string, unknown> : {};
+    const fromParsed = typeof parsed.preferred_contact === "string" ? parsed.preferred_contact : "";
+    const fromText = preferredContactFromText(raw_text);
+    let contactMethod: ContactMethod = "call";
+    if (fromParsed === "call" || fromParsed === "text" || fromParsed === "email") contactMethod = fromParsed;
+    else if (fromText.ok) contactMethod = fromText.method;
+    else return json(400, { error: fromText.ok ? "preferred contact method must be call, text, or email." : fromText.error });
     await store.storeIntake({
       id: String(input.id ?? `intake-${Date.now()}`),
       job_id: jobId,
       message_id: String(input.message_id ?? ""),
       received_at: String(input.received_at ?? new Date().toISOString()),
-      raw_text: String(input.raw_text ?? ""),
-      parsed: (input.parsed && typeof input.parsed === "object") ? input.parsed : {},
+      raw_text,
+      parsed: { ...parsed, preferred_contact: contactMethod },
       clock_started_at: input.clock_started_at == null ? null : String(input.clock_started_at),
+    });
+    await store.setPreferredContact({
+      job_id: jobId,
+      method: contactMethod,
+      flagged_text_unproven: flagTextOnZeroPath(contactMethod),
+      updated_at: new Date().toISOString(),
     });
     return json(200, await store.getIntakeByJob(jobId));
   }
@@ -130,27 +146,61 @@ export async function handlePersistRoutes(method: string, url: string, body: str
     if (method === "GET") return json(200, (await store.getPreferredContact(jobId)) ?? {});
     const methodValue = String(input.method ?? "");
     if (methodValue !== "call" && methodValue !== "text" && methodValue !== "email") return json(400, { error: "method must be call, text, or email." });
+    const flagged = flagTextOnZeroPath(methodValue as ContactMethod) || Boolean(input.flagged_text_unproven);
     await store.setPreferredContact({
       job_id: jobId,
       method: methodValue as ContactMethod,
-      flagged_text_unproven: Boolean(input.flagged_text_unproven),
+      flagged_text_unproven: flagged,
       updated_at: String(input.updated_at ?? new Date().toISOString()),
     });
     return json(200, await store.getPreferredContact(jobId));
   }
+  if (path === "/api/contact/attempt" && method === "POST") {
+    const stored = await store.getPreferredContact(jobId);
+    const preferred = stored?.method ?? "call";
+    if (!stored) {
+      await store.setPreferredContact({
+        job_id: jobId,
+        method: "call",
+        flagged_text_unproven: false,
+        updated_at: new Date().toISOString(),
+      });
+    }
+    const consents = await store.listConsent(jobId);
+    const optIn = consents.filter((c) => c.kind === "text_opt_in").at(-1);
+    const consent = optIn && optIn.who_consented && optIn.phone && optIn.words
+      ? { who_consented: optIn.who_consented, phone: optIn.phone, consented_at: optIn.consented_at, method: optIn.method, words: optIn.words }
+      : null;
+    try {
+      const allowed = assertContactAttempt({
+        preferred,
+        channel: String(input.channel ?? ""),
+        consent,
+        smsUpgraded: smsPathUpgraded(),
+        customBody: typeof input.body === "string" ? input.body : undefined,
+      });
+      return json(200, { ok: true, recorded: true, sent: false, channel: allowed.channel });
+    } catch (e) {
+      return json(409, { error: (e as Error).message });
+    }
+  }
   if (path === "/api/consent") {
     if (method === "GET") return json(200, await store.listConsent(jobId));
-    await store.storeConsent({
-      id: String(input.id ?? `consent-${Date.now()}`),
-      job_id: jobId,
-      kind: String(input.kind ?? "text_opt_in"),
-      who_consented: String(input.who_consented ?? ""),
-      phone: input.phone == null ? null : String(input.phone),
-      consented_at: String(input.consented_at ?? new Date().toISOString()),
-      method: String(input.method ?? "written"),
-      words: String(input.words ?? ""),
-      payload: (input.payload && typeof input.payload === "object") ? input.payload : {},
-    });
+    try {
+      await store.storeConsent({
+        id: String(input.id ?? `consent-${Date.now()}`),
+        job_id: jobId,
+        kind: String(input.kind ?? "text_opt_in"),
+        who_consented: String(input.who_consented ?? ""),
+        phone: input.phone == null ? null : String(input.phone),
+        consented_at: String(input.consented_at ?? new Date().toISOString()),
+        method: String(input.method ?? "written"),
+        words: String(input.words ?? ""),
+        payload: (input.payload && typeof input.payload === "object") ? input.payload : {},
+      });
+    } catch (e) {
+      return json(409, { error: (e as Error).message });
+    }
     return json(200, await store.listConsent(jobId));
   }
   if (path === "/api/direct-pay" || path === "/api/launch/direct-pay") {
