@@ -15,6 +15,8 @@ import { PortalPage } from "./launch/screens/Portals.tsx";
 import { CompanySwitcher } from "./launch/screens/Admin.tsx";
 import { ActingAs } from "./launch/ActingAs.tsx";
 import { hashFor, parseHash } from "./route.ts";
+import { DEMO_JOB_ID, setActiveJob, useActiveJob } from "./active-job.ts";
+import { WorkspaceGate, type WorkspaceAccount } from "./workspace-auth.tsx";
 import {
   BrandMark,
   IconActivity,
@@ -46,7 +48,7 @@ const LAUNCH = SECTIONS.flatMap((sec) => sec.entries);
 export default function App() {
   const portal = typeof window !== "undefined" ? PORTAL.exec(window.location.pathname) : null;
   if (portal) return <PortalPage token={portal[1]} />;
-  return <Workspace />;
+  return <WorkspaceGate>{(account) => <Workspace account={account} />}</WorkspaceGate>;
 }
 
 function initialRoute(): { screen: Name; launch: string | null } {
@@ -55,12 +57,15 @@ function initialRoute(): { screen: Name; launch: string | null } {
   return { screen: r.screen, launch: r.launch };
 }
 
-function Workspace() {
+function Workspace({ account }: { account: WorkspaceAccount | null }) {
   const start = initialRoute();
   const [screen, setScreen] = useState<Name>(start.screen);
   // Launch (full product) screen key, or null when one of the seven hackathon screens is showing.
   const [launch, setLaunch] = useState<string | null>(start.launch);
   const [fullOpen, setFullOpen] = useState(true);
+  const [accountError, setAccountError] = useState("");
+  const activeJob = useActiveJob();
+  const selectedJob = account?.jobs.find((job) => job.id === activeJob);
   const apply = (nextScreen: Name, nextLaunch: string | null, push: boolean) => {
     setScreen(nextScreen);
     setLaunch(nextLaunch);
@@ -100,7 +105,7 @@ function Workspace() {
   const spent = status?.spentUsd ?? 0;
   const hardStop = status?.hardStopUsd ?? 6;
   const pct = Math.min(100, Math.round((spent / hardStop) * 1000) / 10);
-  const jobTitle = (jobData?.job?.name ?? "Demo job").replace(/\s*\(MOCK\)\s*/i, "");
+  const jobTitle = (selectedJob?.name ?? jobData?.job?.name ?? "Demo job").replace(/\s*\(MOCK\)\s*/i, "");
   const activeIdx = launch ? -1 : STEPS.findIndex((s) => s.name === screen);
   const LaunchScreen = launch && launch !== "map" && launch !== "24" ? LAUNCH.find((e) => e.key === launch)?.Component ?? null : null;
 
@@ -145,8 +150,7 @@ function Workspace() {
           </button>
           {fullOpen && (
             <>
-              <CompanySwitcher />
-              <ActingAs />
+              {!account && <><CompanySwitcher /><ActingAs /></>}
               <button type="button" className={`launch-nav-btn${launch === "map" ? " active" : ""}`} onClick={() => go("map")}>All 41 App Map screens</button>
               {SECTIONS.map((sec) => (
                 <div key={sec.title} className="launch-nav-group">
@@ -182,16 +186,14 @@ function Workspace() {
               <BrandMark size={26} />
               <span>PackOut</span>
             </span>
-            <span className="job-heading">{jobTitle}</span>
-            <span className="sample-badge" title="The claim on screen is fictional sample data. The Trace screen is a replay of recorded Muse Ember calls.">
+            {(!account || selectedJob) && <span className="job-heading">{jobTitle}</span>}
+            {!account && <span className="sample-badge" title="The claim on screen is fictional sample data. The Trace screen is a replay of recorded Muse Ember calls.">
               <span className="sample-dot" />
               Sample data
-            </span>
+            </span>}
           </div>
 
-          <div className="topbar-acting">
-            <ActingAs />
-          </div>
+          {!account && <div className="topbar-acting"><ActingAs /></div>}
 
           <div className="topbar-right">
             <span className="model-chip" title={status?.model ?? "muse-ember-1.0"}>
@@ -209,6 +211,27 @@ function Workspace() {
             </div>
           </div>
         </header>
+
+        {account && <div className="account-bar">
+          <label className="exterior-field">Company job
+            <select value={selectedJob?.id ?? ""} onChange={(e) => setActiveJob(e.target.value || DEMO_JOB_ID)}>
+              <option value="">Select a job</option>
+              {account.jobs.map((job) => <option key={job.id} value={job.id}>
+                {job.humanJobNumber ? `${job.humanJobNumber} · ` : ""}{job.name}
+              </option>)}
+            </select>
+          </label>
+          <button type="button" className="btn btn-sm" onClick={() => {
+            setAccountError("");
+            void account.reloadJobs().catch(() => setAccountError("Could not refresh jobs. Try again."));
+          }}>Refresh jobs</button>
+          <span>{account.session.email}</span>
+          <button type="button" className="btn btn-sm" onClick={() => {
+            setAccountError("");
+            void account.signOut().catch(() => setAccountError("Could not sign out. Try again."));
+          }}>Sign out</button>
+          {accountError && <p role="alert">{accountError}</p>}
+        </div>}
 
         <nav className="mobile-nav" aria-label="Workflow steps">
           <select className="mobile-launch" aria-label="Full product screens" value={launch ?? ""} onChange={(e) => (e.target.value ? go(e.target.value) : pick(screen))}>
@@ -234,8 +257,14 @@ function Workspace() {
         </nav>
 
         <main className="content">
-          <ClaimHeader />
-          {launch === "map" ? <HubScreen go={go} /> : launch === "24" ? <ProjectHomeScreen go={go} /> : LaunchScreen ? <LaunchScreen /> : <Screen />}
+          {account && !selectedJob ? (
+            <div className="card card-pad">{account.jobs.length ? "Select a company job to open it." : "No jobs are available for this company yet."}</div>
+          ) : (
+            <div key={activeJob}>
+              <ClaimHeader />
+              {launch === "map" ? <HubScreen go={go} /> : launch === "24" ? <ProjectHomeScreen go={go} /> : LaunchScreen ? <LaunchScreen /> : <Screen />}
+            </div>
+          )}
         </main>
       </div>
     </div>

@@ -15,6 +15,7 @@ export function useData<T = any>(path: string): { data: T | null; error: string 
       setError(null);
       return;
     }
+    setError(null);
     get<T>(path).then(setData).catch((e) => setError(String(e)));
   }, [path, jobId]);
   useEffect(reload, [reload]);

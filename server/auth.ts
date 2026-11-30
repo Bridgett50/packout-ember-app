@@ -78,11 +78,11 @@ export function parseAuthToken(headers: Record<string, string | string[] | undef
 }
 
 export function authCookie(token: string, maxAge = sessionTtlSeconds()): string {
-  return `pe_auth=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+  return `pe_auth=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.PACKOUT_DATABASE_URL?.trim() ? "; Secure" : ""}`;
 }
 
 export function clearAuthCookie(): string {
-  return "pe_auth=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+  return authCookie("", 0);
 }
 
 export function isPublicApiPath(path: string, method: string): boolean {

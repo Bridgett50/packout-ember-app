@@ -54,6 +54,9 @@ export function requiredPerm(path: string, method: string): Permission | null {
     || path === "/api/job/photos"
     || path.startsWith("/api/job/photos/")
     || path === "/api/job/rooms"
+    || path === "/api/run/inventory"
+    || path === "/api/live/inventory"
+    || path === "/api/live/clear-send-failed"
   ) return "approve_items";
   return null;
 }

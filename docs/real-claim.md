@@ -37,6 +37,8 @@ People sign in with a business email and a password, or a one-time code. The cod
 
 When `PACKOUT_REQUIRE_AUTH` is set, the server uses the session role and ignores a browser-chosen `X-PackOut-Role` header. A person in Company A cannot open Company B's jobs. Replay without that flag still uses the existing role header, so the public demo and current header-based tests keep working.
 
+The staff browser uses business email and password sign-in. It lists only jobs in the authenticated company. The deployment operator provisions the configured owner through the registration API. With hosted Postgres or private mode, that request requires a deployment secret of at least 32 bytes in `PACKOUT_OWNER_BOOTSTRAP_TOKEN` and the matching `X-PackOut-Owner-Bootstrap` request header. Keep that secret outside the repository and remove it from the environment after provisioning. Password reset and email one-time-code delivery require separate setup.
+
 
 ## Preferred contact (PR 3)
 
