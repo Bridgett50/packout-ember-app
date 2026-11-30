@@ -8,6 +8,7 @@ import type { ShareStore, ShareSnapshot } from "../share.ts";
 import type { PortalStore, PortalLink, PortalUpload, AuditEntry } from "../portal-links.ts";
 import type { ReviewState } from "../review.ts";
 import type { LedgerEntry } from "../ledger.ts";
+import { setLedgerSpendSink, flushLedgerSpend } from "../ledger.ts";
 
 let claimStore: ClaimStore | null = null;
 let sharesRef: ShareStore | null = null;
@@ -38,13 +39,16 @@ export function rememberReviewSnapshot(jobId: string, snapshot: Record<string, u
 
 export async function openServerStore(dir: string): Promise<ClaimStore> {
   if (!dir || !dir.trim()) throw new Error("Refused: a data directory is required to open ClaimStore.");
-  if (claimStore) await claimStore.close();
+  if (claimStore) await closeServerStore();
   claimStore = await openClaimStore({ dataDir: dir.trim() });
+  setLedgerSpendSink((entry) => persistSpend(entry));
   await hydrateFromStore(claimStore);
   return claimStore;
 }
 
 export async function closeServerStore(): Promise<void> {
+  await flushLedgerSpend();
+  setLedgerSpendSink(null);
   if (claimStore) {
     await claimStore.close();
     claimStore = null;
@@ -61,13 +65,16 @@ function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_t
     human_job_number: null,
     created_at: rec.createdAt,
     created_by: rec.createdBy || null as unknown as string,
-    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy },
+    payload: { createdAt: rec.createdAt, createdBy: rec.createdBy, rooms_in_scope: rec.roomsInScope ?? [] },
   };
 }
 
 async function hydrateFromStore(store: ClaimStore): Promise<void> {
   reviewByJob.clear();
   for (const job of await store.listJobs()) {
+    const roomsRaw = job.payload && Array.isArray((job.payload as { rooms_in_scope?: unknown }).rooms_in_scope)
+      ? (job.payload as { rooms_in_scope: unknown[] }).rooms_in_scope
+      : [];
     loadJobRecord({
       id: job.id,
       name: job.name,
@@ -75,6 +82,7 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       createdAt: job.created_at,
       createdBy: job.created_by ?? "",
       jobType: job.job_type,
+      roomsInScope: roomsRaw.filter((r): r is string => typeof r === "string" && r.trim() !== "").map((r) => r.trim()),
     });
   }
   for (const ext of await store.listJobExteriors()) {

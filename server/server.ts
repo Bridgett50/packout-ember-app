@@ -226,6 +226,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
           name: typeof parsedBody.name === "string" ? parsedBody.name : undefined,
           createdBy: typeof parsedBody.createdBy === "string" ? parsedBody.createdBy : undefined,
           jobType: typeof parsedBody.job_type === "string" ? parsedBody.job_type : undefined,
+          roomsInScope: parsedBody.rooms_in_scope,
         });
         clearJobExterior(rec.id);
         return json(200, rec);
