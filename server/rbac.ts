@@ -33,6 +33,7 @@ export function requiredPerm(path: string, method: string): Permission | null {
     || path === "/api/direct-pay"
     || path === "/api/direct-pay/waiver"
     || path === "/api/packback"
+    || path === "/api/packback/advance"
     || path === "/api/packback/stage-photo"
     || path === "/api/packback/signature"
     || path === "/api/final-signoff"
