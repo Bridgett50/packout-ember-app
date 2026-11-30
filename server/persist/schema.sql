@@ -281,3 +281,16 @@ CREATE TABLE IF NOT EXISTS contact_attempts (
   attempted_at TIMESTAMPTZ NOT NULL,
   payload JSONB NOT NULL DEFAULT '{}'::jsonb
 );
+
+CREATE TABLE IF NOT EXISTS invoices (
+  job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+  recorded_at TIMESTAMPTZ NOT NULL,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS review_sessions (
+  sid TEXT PRIMARY KEY,
+  job_id TEXT,
+  snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL
+);

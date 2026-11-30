@@ -47,6 +47,7 @@ export function requiredPerm(path: string, method: string): Permission | null {
     || path === "/api/inspection/set"
     || path === "/api/client-contact"
     || path === "/api/packout/advance"
+    || path === "/api/invoice"
     || path === "/api/invoice/draft"
     || path === "/api/invoice/send"
     || path === "/api/invoice/pay"

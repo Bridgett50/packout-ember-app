@@ -2,6 +2,8 @@
 // is already in the process environment or passed in by tests. Never reads a .env file.
 import { randomBytes } from "node:crypto";
 import { openClaimStore, databaseUrlFromEnv, type ClaimStore, type JobType, type ShareLinkRecord, type PortalLinkRecord, type SpendLogRecord } from "./store.ts";
+import { bindInvoicePersist, hydrateInvoices } from "../invoice.ts";
+import { LOVING_GRACE_COMPANY_ID, LOVING_GRACE_LEGAL_NAME } from "../company.ts";
 import { loadJobRecord, setJobInventoryLines, jobInventoryLines, recordJobRoomPhoto, type PackOutJob } from "../jobs.ts";
 import { loadJobExterior, storedExterior, type StoredExterior } from "../job-exterior.ts";
 import type { ShareStore, ShareSnapshot } from "../share.ts";
@@ -34,6 +36,35 @@ export function getClaimStore(): ClaimStore | null {
   return claimStore;
 }
 
+type ReviewSessionRow = { sid: string; job_id: string | null; snapshot: Record<string, unknown>; updated_at: string };
+let restoreReviewSessionsFn: ((rows: ReviewSessionRow[]) => void) | null = null;
+
+export function bindReviewSessionRestore(fn: ((rows: ReviewSessionRow[]) => void) | null): void {
+  restoreReviewSessionsFn = fn;
+}
+
+export async function ensureLovingGraceCompany(): Promise<void> {
+  if (!claimStore) return;
+  const existing = await claimStore.getCompany(LOVING_GRACE_COMPANY_ID);
+  if (existing) return;
+  await claimStore.createCompany({
+    id: LOVING_GRACE_COMPANY_ID,
+    legal_name: LOVING_GRACE_LEGAL_NAME,
+    created_at: new Date().toISOString(),
+    payload: { mock: true },
+  });
+}
+
+export async function persistReviewSession(sid: string, jobId: string, snapshot: Record<string, unknown>): Promise<void> {
+  if (!claimStore || !sid) return;
+  await claimStore.upsertReviewSession({
+    sid,
+    job_id: jobId || null,
+    snapshot,
+    updated_at: new Date().toISOString(),
+  });
+}
+
 export function bindPersistTargets(shares: ShareStore, portals: PortalStore<ReviewState>): void {
   sharesRef = shares;
   portalsRef = portals;
@@ -53,6 +84,10 @@ export async function openServerStore(dir?: string | null): Promise<ClaimStore> 
   if (!url && !dataDir) throw new Error("Refused: a data directory or PACKOUT_DATABASE_URL is required to open ClaimStore.");
   if (claimStore) await closeServerStore();
   claimStore = await openClaimStore({ dataDir, databaseUrl: url });
+  bindInvoicePersist(async (jobId, invoice) => {
+    if (!claimStore) return;
+    await claimStore.upsertInvoice(jobId, new Date().toISOString(), invoice as unknown as Record<string, unknown>);
+  });
   setLedgerSpendSink((entry) => persistSpend(entry));
   await hydrateFromStore(claimStore);
   return claimStore;
@@ -61,6 +96,7 @@ export async function openServerStore(dir?: string | null): Promise<ClaimStore> 
 export async function closeServerStore(): Promise<void> {
   await flushLedgerSpend();
   setLedgerSpendSink(null);
+  bindInvoicePersist(null);
   if (claimStore) {
     await claimStore.close();
     claimStore = null;
@@ -83,6 +119,9 @@ function asJob(rec: PackOutJob): { id: string; name: string; kind: string; job_t
 
 async function hydrateFromStore(store: ClaimStore): Promise<void> {
   reviewByJob.clear();
+  await ensureLovingGraceCompany();
+  hydrateInvoices(await store.listInvoices());
+  restoreReviewSessionsFn?.(await store.listReviewSessions());
   for (const job of await store.listJobs()) {
     const roomsRaw = job.payload && Array.isArray((job.payload as { rooms_in_scope?: unknown }).rooms_in_scope)
       ? (job.payload as { rooms_in_scope: unknown[] }).rooms_in_scope

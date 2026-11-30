@@ -10,9 +10,15 @@ export function mailApiHost(env: Record<string, string | undefined> = process.en
   return host.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
+// Zoho Mail outgoing webhooks sign the exact request body with HMAC-SHA256
+// and send the digest as Base64 in the x-hook-signature header.
+// Official docs: https://www.zoho.com/mail/help/dev-platform/webhook.html
+// "The header is a base 64 digest of an HMAC SHA256 hash. The hashed
+// content should be the binary representation of the full request body."
+// Sample: hmac.update(payload).digest("base64") compared to x-hook-signature.
 export function verifyHookSignature(body: string, signature: string, secret: string): boolean {
   if (!secret || !signature) return false;
-  const expected = createHmac("sha256", secret).update(body).digest("hex");
+  const expected = createHmac("sha256", secret).update(body).digest("base64");
   const a = Buffer.from(expected, "utf8");
   const b = Buffer.from(String(signature).trim(), "utf8");
   if (a.length !== b.length) return false;
@@ -56,6 +62,46 @@ export async function pollMail(opts: {
     start += page;
   }
   return all;
+}
+
+export function mailCredentialsConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  const host = (env.PACKOUT_MAIL_API_BASE ?? "").trim() || (env.PACKOUT_ZOHO_MAIL_HOST ?? "").trim();
+  const token = (env.PACKOUT_ZOHO_MAIL_TOKEN ?? "").trim();
+  return Boolean(host && token);
+}
+
+export function mailApiBase(env: Record<string, string | undefined> = process.env): string {
+  const explicit = (env.PACKOUT_MAIL_API_BASE ?? "").trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+  return `https://${mailApiHost(env)}`;
+}
+
+export async function fetchMailPage(
+  base: string,
+  token: string,
+  start: number,
+  limit: number,
+): Promise<{ messages: MailMessage[]; total: number }> {
+  const url = `${base.replace(/\/$/, "")}/messages?start=${encodeURIComponent(String(start))}&limit=${encodeURIComponent(String(limit))}`;
+  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(`Mail API list failed (${res.status}).`);
+  const data = await res.json() as { messages?: { messageId?: string; message_id?: string; html?: string; content?: string }[]; total?: number };
+  const rows = Array.isArray(data.messages) ? data.messages : [];
+  const messages: MailMessage[] = rows.map((row) => {
+    const html = String(row.html ?? row.content ?? "");
+    return { messageId: String(row.messageId ?? row.message_id ?? ""), content: htmlToPlainText(html) || html };
+  });
+  return { messages, total: Number(data.total ?? messages.length) };
+}
+
+export async function pollMailFromApi(env: Record<string, string | undefined> = process.env): Promise<MailMessage[]> {
+  const base = mailApiBase(env);
+  const token = (env.PACKOUT_ZOHO_MAIL_TOKEN ?? "").trim();
+  if (!base || !token) throw new Error("Mail API credentials are not configured.");
+  return pollMail({
+    host: base,
+    list: (start, limit) => fetchMailPage(base, token, start, limit),
+  });
 }
 
 export { htmlToPlainText };
