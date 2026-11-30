@@ -146,9 +146,10 @@ test("PR9: one signature is not enough; the customer and the carrier must both s
     assert.equal(both.cleared, true);
     assert.equal(discardHoldCleared(both.hold), true);
   }
-  const customerOnly = structuredClone(base);
-  customerOnly.carrier_signoff = { status: "pending", signer: "", signed_at: null, method: "MOCK SignaturePad", role: "carrier" };
-  const blocked = validateDiscardHold(customerOnly);
+  const blocked = validateDiscardHold({
+    ...base,
+    carrier_signoff: { status: "pending", signer: "", signed_at: null, method: "MOCK SignaturePad", role: "carrier" },
+  });
   assert.equal(blocked.ok, true);
   if (blocked.ok) assert.equal(blocked.cleared, false);
 });

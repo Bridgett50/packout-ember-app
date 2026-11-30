@@ -62,7 +62,17 @@ export interface DiscardHold {
   photo: string;
 }
 
-const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
+
+
+/** Licensed stills or a stored device photo on the job. Missing or traversal paths are refused. */
+export function isDiscardPhoto(photo: string): boolean {
+  if (!photo || typeof photo !== "string") return false;
+  if (photo.includes("..") || photo.includes("\\") || photo.includes("\0")) return false;
+  if (photo.startsWith("photos/") && photo.length > "photos/".length) return true;
+  if (/^\/api\/job\/photos\/[A-Za-z0-9_-]+$/.test(photo)) return true;
+  return false;
+}
 
 export function discardHoldCleared(hold: DiscardHold): boolean {
   return (
@@ -85,18 +95,18 @@ export function validateDiscardHold(input: unknown): { ok: true; hold: DiscardHo
   const item = r.item && typeof r.item === "object" && !Array.isArray(r.item) ? (r.item as Record<string, unknown>) : null;
   if (!item) errors.push("discard item is required");
   const photo = typeof r.photo === "string" ? r.photo : "";
-  if (!photo.startsWith("photos/")) errors.push("discard hold needs a licensed photo");
+  if (!isDiscardPhoto(photo)) errors.push("discard hold needs a photo of the item on the job");
   const itemPhoto = typeof item?.photo === "string" ? item.photo : "";
-  if (item && !itemPhoto.startsWith("photos/")) errors.push("discard item needs a licensed photo");
+  if (item && !isDiscardPhoto(itemPhoto)) errors.push("discard item needs a photo of the item on the job");
   const itemId = typeof item?.id === "string" ? item.id : "";
   const room = typeof item?.room === "string" ? item.room : "";
   const description = typeof item?.description === "string" ? item.description : "";
-  if (!itemId || !/^MOCK-/.test(itemId)) errors.push("discard item id must be a MOCK sample id");
+  if (!itemId) errors.push("discard item id is required");
   if (!room || !description) errors.push("discard item needs a room and description");
   const blob = `${itemId} ${room} ${description} ${r.label ?? ""}`;
   if (bannedSampleName(blob)) errors.push("discard hold is not a fictional sample (banned name)");
 
-  const insured = parseSignoff(r.insured_signoff, "insured_signoff", errors);
+  const insured = parseSignoff(r.insured_signoff ?? r.customer_signoff, "insured_signoff", errors);
   const carrier = parseSignoff(r.carrier_signoff, "carrier_signoff", errors);
   if (errors.length || !item || !insured || !carrier) return { ok: false, errors };
   const hold: DiscardHold = {

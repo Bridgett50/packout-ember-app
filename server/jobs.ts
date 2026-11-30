@@ -21,6 +21,7 @@ export interface PackOutJob {
     notes: string;
   } | null;
   sendFailed?: boolean;
+  discardHold?: { hold: Record<string, unknown>; cleared: boolean };
 }
 
 const jobs = new Map<string, PackOutJob>();
@@ -228,7 +229,7 @@ export function catalogFor(jobId: string) {
     rec,
     job: blankJobPayload(rec),
     claim: blankClaim(rec),
-    ops: blankOps(),
+    ops: withJobDiscard(blankOps(), rec),
     run: { ...blankRun(), items: jobInventoryLines(rec.id).map((item) => ({ ...item, image_id: item.image_id ?? item.id })) },
     pack: packCatalog(rec.id),
   };
@@ -282,6 +283,17 @@ export function setJobSendFailed(jobId: string, value: boolean): void {
   const job = getJob(jobId);
   if (!job || job.kind === "demo") return;
   job.sendFailed = value;
+}
+
+function withJobDiscard(ops: ReturnType<typeof blankOps>, rec: PackOutJob) {
+  if (!rec.discardHold) return ops;
+  return { ...ops, discard_hold: rec.discardHold.hold, discard_hold_cleared: rec.discardHold.cleared };
+}
+
+export function setJobDiscardHold(jobId: string, hold: Record<string, unknown>, cleared: boolean): void {
+  const job = getJob(jobId);
+  if (!job || job.kind === "demo") return;
+  job.discardHold = { hold, cleared };
 }
 
 export function loadJobRecord(rec: PackOutJob): void {

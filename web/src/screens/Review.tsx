@@ -466,7 +466,7 @@ export default function Review() {
           <p className="discard-warning">{ops.discard_hold.warning}</p>
           <p className="materials-note"><span className="item-field-label">Item:</span> {ops.discard_hold.item.id} · {ops.discard_hold.item.room} · {clean(ops.discard_hold.item.description)}</p>
           <figure className="discard-photo">
-            <img src={"/" + ops.discard_hold.photo} alt="Discard hold photo (licensed sample still)" width={320} height={240} />
+            <img src={ops.discard_hold.photo.startsWith("/") ? ops.discard_hold.photo : "/" + ops.discard_hold.photo} alt="Discard hold photo" width={320} height={240} />
             <figcaption className="muted small">Hold photo required with both sign-offs. Licensed CC BY 2.0 sample still, not a photo from a real loss.</figcaption>
           </figure>
           <div className="signature-row">
