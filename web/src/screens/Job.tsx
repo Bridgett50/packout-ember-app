@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
 import { clean, fmtDateTime, fmtTimeRange, type ClaimData } from "../claim.ts";
@@ -123,6 +123,9 @@ export default function Job() {
             ))}
           </div>
           <p className="muted small">{clean(ops.exterior.address_verification.notes)}</p>
+          {exteriorComplete && (
+            <RoomPhotoForm onSaved={() => reloadOps()} />
+          )}
         </section>
       )}
 
@@ -403,7 +406,7 @@ function ExteriorGateForm({
             }
           }}
         >
-          <p className="materials-note">Add a licensed CC BY 2.0 stand-in still for each required type, with the time and date it was captured. Device photos are not stored on the server. The six types are Front of house / front elevation, House number / address marker, Street view / approach, Main entry door / access point, Driveway / loading access, and Front yard / walkway / access path.</p>
+          <p className="materials-note">Add a licensed CC BY 2.0 stand-in still for each required type, with the time and date it was captured, or upload a device photo. Licensed stand-in stills stay clearly labeled. The six types are Front of house / front elevation, House number / address marker, Street view / approach, Main entry door / access point, Driveway / loading access, and Front yard / walkway / access path.</p>
           <label className="exterior-field">
             <span>Photo type</span>
             <select name="photo_type" value={typeToPost} onChange={(e) => setPhotoType(e.target.value)}>
@@ -424,20 +427,11 @@ function ExteriorGateForm({
             <span>Captured at (time and date)</span>
             <input type="datetime-local" name="captured_at" required value={capturedAt} onChange={(e) => setCapturedAt(e.target.value)} />
           </label>
-          <label className="exterior-field">
-            <span>Or choose a local file to set the captured time (the file itself is not uploaded)</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const d = new Date(file.lastModified || Date.now());
-                const pad = (n: number) => String(n).padStart(2, "0");
-                setCapturedAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
-              }}
-            />
-          </label>
+          <DevicePhotoCapture onFile={(file) => {
+            const d = new Date(file.lastModified || Date.now());
+            const pad = (n: number) => String(n).padStart(2, "0");
+            setCapturedAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+          }} />
           <button type="submit" className="btn btn-primary" disabled={!capturedAt}>Add exterior photo</button>
         </form>
       )}
@@ -469,5 +463,92 @@ function ExteriorGateForm({
         </form>
       )}
     </div>
+  );
+}
+
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("The photo could not be read."));
+    reader.onload = () => {
+      const result = String(reader.result ?? "");
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function DevicePhotoCapture({ onFile }: { onFile: (file: File) => void }) {
+  const onChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) onFile(file);
+  };
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) onFile(file);
+  };
+  return (
+    <div className="device-photo-capture">
+      <div data-device="phone" className="exterior-field">
+        <span>On a phone</span>
+        <label className="btn btn-sm">Take photo<input type="file" accept="image/*" capture="environment" onChange={onChange} /></label>
+        <label className="btn btn-sm">Choose from library<input type="file" accept="image/*" onChange={onChange} /></label>
+      </div>
+      <div data-device="ipad" className="exterior-field">
+        <span>On an iPad</span>
+        <label className="btn btn-sm">Take photo<input type="file" accept="image/*" capture="environment" onChange={onChange} /></label>
+        <label className="btn btn-sm">Choose from library<input type="file" accept="image/*" onChange={onChange} /></label>
+      </div>
+      <div data-device="computer" className="exterior-field">
+        <span>On a computer</span>
+        <label className="btn btn-sm">Choose photos<input type="file" accept="image/*" multiple onChange={onChange} /></label>
+        <div data-testid="photo-drop" className="photo-drop" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>Drop photos here</div>
+      </div>
+    </div>
+  );
+}
+
+function RoomPhotoForm({ onSaved }: { onSaved: () => void }) {
+  const [room, setRoom] = useState("Living room");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="exterior-form-block"
+      data-testid="room-add-photo"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!file) return;
+        setBusy(true);
+        try {
+          const data_base64 = await fileToBase64(file);
+          const res = await post("/api/job/photos", {
+            kind: "room",
+            room,
+            captured_at: new Date().toISOString(),
+            content_type: file.type || "image/jpeg",
+            filename: file.name,
+            data_base64,
+          });
+          if (!res.error) {
+            setFile(null);
+            onSaved();
+          }
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <p className="materials-note">After the exterior gate is complete, add a room photo. A later inventory run will read these room photos. Licensed stand-in stills remain available for demo and replay.</p>
+      <label className="exterior-field">
+        <span>Room</span>
+        <input value={room} onChange={(e) => setRoom(e.target.value)} required />
+      </label>
+      <DevicePhotoCapture onFile={setFile} />
+      <button type="submit" className="btn btn-primary" disabled={!file || busy}>Add room photo</button>
+    </form>
   );
 }

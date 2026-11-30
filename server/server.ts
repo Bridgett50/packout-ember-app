@@ -32,6 +32,7 @@ import { bindPersistTargets, persistDataDirFromEnv, openServerStore, getClaimSto
 import { handlePersistRoutes } from "./persist/http-routes.ts";
 import { handleIntakeRoutes } from "./persist/intake-routes.ts";
 import { handleClientContactRoutes } from "./persist/client-contact-routes.ts";
+import { handleDevicePhotoRoutes } from "./persist/device-photo-routes.ts";
 import { handleAuthRoutes, lookupAuthSession } from "./persist/auth-routes.ts";
 import { isPublicApiPath, requireAuthEnabled } from "./auth.ts";
 
@@ -703,6 +704,8 @@ export async function handleRequest(method: string, url: string, body = "", head
   if (intakeRouted) return intakeRouted;
   const contactRouted = await handleClientContactRoutes(method, url, body, effective, currentJobId);
   if (contactRouted) return contactRouted;
+  const photoRouted = await handleDevicePhotoRoutes(method, url, body, effective, currentJobId);
+  if (photoRouted) return photoRouted;
   if (getClaimStore()) {
     const routed = await handlePersistRoutes(method, url, body, effective, currentJobId);
     if (routed) return routed;
