@@ -59,7 +59,7 @@ export default function Run() {
           <h1 className="page-title">Draft inventory run</h1>
           <p className="page-desc">
             {isDemo
-              ? <>Recorded Muse Ember room-scan results on licensed sample photos for the fictional Jordan Ellery claim.</>
+              ? <>Recorded Muse Ember room-scan results on licensed sample photos for the fictional Jordan Ellery seeded demo claim.</>
               : <>Inventory drafts for this job. Review each line before it can appear in an export.</>}
           </p>
         </div>
