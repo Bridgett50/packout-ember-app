@@ -459,7 +459,7 @@ export class ClaimStore {
   }
 
   async getIntakeByJob(jobId: string): Promise<IntakeRecord | null> {
-    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM intake_records WHERE job_id = $1`, [jobId]);
+    const res = await this.#db.query<Record<string, unknown>>(`SELECT * FROM intake_records WHERE job_id = $1 ORDER BY received_at DESC, id DESC LIMIT 1`, [jobId]);
     const r = res.rows[0];
     if (!r) return null;
     return {
