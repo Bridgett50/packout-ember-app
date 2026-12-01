@@ -104,17 +104,17 @@ export async function seedSampleJob(opts: { tenant: string; jobId: string; jobNa
   ]);
   put("package-log", [{ at: at(45, "14:00"), action: "Carrier package checklist reviewed (MOCK). Not sent." }]);
 
-  put("legal-holds", [{ jobId, onHold: true, reason: "Sample litigation hold for a fictional claim (MOCK)", effective: day(30), history: [{ at: at(30, "09:00"), by: rep, action: "place", reason: "Sample litigation hold for a fictional claim (MOCK)" }] }]);
+  put("legal-holds", [{ jobId, onHold: true, reason: "Sample litigation hold for a fictional claim (MOCK)", effective: day(9), history: [{ at: at(9, "09:00"), by: rep, action: "place", reason: "Sample litigation hold for a fictional claim (MOCK)" }] }]);
   put("support", { owner: rep, hours: "Mon–Fri, 8 AM–5 PM CT (MOCK)", incidentEmail: "security@judgedemo.example.tld", backupPath: "Phone (555) 010-0199 (MOCK)" });
-  put("incidents", [{ at: at(20, "13:00"), text: "Sample: portal link expired early for one adjuster; reissued (MOCK)." }]);
+  put("incidents", [{ at: at(8, "13:00"), text: "Sample: portal link expired early for one adjuster; reissued (MOCK)." }]);
   put("members", [
     { email: "owner@harborlane.example", role: "Owner", active: true, revokedAt: null },
     { email: "office@judgedemo.example.tld", role: "Office", active: true, revokedAt: null },
     { email: "fieldlead@judgedemo.example.tld", role: "Field lead", active: true, revokedAt: null },
-    { email: "crew2@judgedemo.example.tld", role: "Crew", active: false, revokedAt: at(25, "16:00") },
+    { email: "crew2@judgedemo.example.tld", role: "Crew", active: false, revokedAt: at(10, "16:00") },
   ]);
   put("government", { roleEnforcement: true, retentionScheduleName: "Sample county records schedule GS-7 (MOCK)", federalRecords: false, naraReference: "", notes: "Sample settings (MOCK)." });
-  put("fema", { applicationNumber: "990142015", disasterNumber: "DR-0142-ZZ (MOCK)", decisionLetterDate: day(30), docs: { Photos: true, "Personal-property loss list": true, Receipts: true, "Insurance settlement or denial letter": false } });
+  put("fema", { applicationNumber: "990142015", disasterNumber: "DR-0142-ZZ (MOCK)", decisionLetterDate: day(9), docs: { Photos: true, "Personal-property loss list": true, Receipts: true, "Insurance settlement or denial letter": false } });
   put("sba", { applicationNumber: "MOCK-SBA-0142", docs: { "Loss list": true, Photos: true, Receipts: true, "Insurance settlement or denial": false } });
   put("preservation-profile", "fha_4000_1");
   put("preservation-items", [{ id: "pi-1", description: "Garage shelving contents (MOCK)", action: "move_secure", stateLawRef: "Sample state reference ZZ 12-34 (MOCK)", beforePhoto: await photo("preserve-before.jpg", at(3, "09:00")), afterPhoto: await photo("preserve-after.jpg", at(3, "11:00")), done: true }]);
