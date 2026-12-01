@@ -25,9 +25,10 @@ import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
 import { assembleOpsPayload } from "./ops-payload.ts";
 import {
-  catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, jobIdFrom,
+  catalogFor, createJobRecord, DEMO_JOB_ID, getJob, isDemoJob, isSampleJob, jobIdFrom,
   jobNeedsRooms, jobRoomPhotos, listJobRecords, setJobDiscardHold, setJobRoomsInScope,
 } from "./jobs.ts";
+import type { PackOutJob } from "./jobs.ts";
 import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
@@ -368,7 +369,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     if (path === "/api/ops") {
       const ops = opsFx();
       const claim = claimFx();
-      if (catalog.kind === "blank") return json(200, ops);
+      if (catalog.kind === "blank" && !catalog.sample) return json(200, ops);
       const assembled = assembleOpsPayload(ops, claim);
       if (!assembled.ok) return json(500, { error: "Ops safety checks failed.", errors: assembled.errors });
       const body = assembled.body as typeof ops;
@@ -708,11 +709,53 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 
 function fixturesFor(jobId: string) {
   const cat = catalogFor(jobId);
-  if (cat.kind === "missing") return { kind: "missing" as const, id: jobId, job: null as any, claim: null as any, ops: null as any, run: null as any, pack: null as any };
+  if (cat.kind === "missing") return { kind: "missing" as const, sample: false, id: jobId, job: null as any, claim: null as any, ops: null as any, run: null as any, pack: null as any };
   if (cat.kind === "blank") {
-    return { kind: "blank" as const, id: cat.id, job: cat.job, claim: cat.claim, ops: applyStoredExterior(cat.ops, cat.id), run: cat.run, pack: cat.pack };
+    if (isSampleJob(cat.rec)) {
+      // Fictional sample job (MOCK claim number): show the recorded replay with this job's saved intake on top.
+      const job = fixture("job");
+      job.job = { ...(job.job ?? {}), name: cat.rec.name };
+      return { kind: "blank" as const, sample: true, id: cat.id, job, claim: sampleClaim(cat.rec), ops: applyStoredExterior(fixture("ops"), cat.id), run: fixture("run"), pack: fixture("pack") };
+    }
+    return { kind: "blank" as const, sample: false, id: cat.id, job: cat.job, claim: withSavedIntake(cat.claim, cat.rec), ops: applyStoredExterior(cat.ops, cat.id), run: cat.run, pack: cat.pack };
   }
-  return { kind: "demo" as const, id: DEMO_JOB_ID, job: fixture("job"), claim: fixture("claim"), ops: fixture("ops"), run: fixture("run"), pack: fixture("pack") };
+  return { kind: "demo" as const, sample: false, id: DEMO_JOB_ID, job: fixture("job"), claim: fixture("claim"), ops: fixture("ops"), run: fixture("run"), pack: fixture("pack") };
+}
+
+const CUSTOMER_FIELDS = ["insured_name", "co_insured", "phone", "email", "loss_address", "return_address"];
+const CLAIM_FIELDS = ["claim_number", "policy_number", "date_of_loss", "type_of_loss", "carrier", "carrier_portal_reference", "mortgage_payee"];
+
+// Copy saved intake, contact preference and Direct Pay status onto a claim payload. Empty saved values never erase.
+function withSavedIntake(claim: any, rec: PackOutJob) {
+  const out = JSON.parse(JSON.stringify(claim));
+  const intake = rec.intake ?? {};
+  const put = (target: Record<string, unknown>, key: string, value: unknown) => {
+    if (typeof value === "string" && value.trim()) target[key] = value.trim();
+  };
+  out.customer = out.customer ?? {};
+  out.claim = out.claim ?? {};
+  out.adjuster = out.adjuster ?? {};
+  out.schedule = out.schedule ?? {};
+  for (const k of CUSTOMER_FIELDS) put(out.customer, k, intake[k]);
+  for (const k of CLAIM_FIELDS) put(out.claim, k, intake[k]);
+  put(out.adjuster, "name", intake.adjuster_name);
+  put(out.adjuster, "email", intake.adjuster_email);
+  put(out.adjuster, "phone", intake.adjuster_phone);
+  put(out.customer, "preferred_contact", rec.preferredContact ?? intake.preferred_contact);
+  if (rec.roomsInScope?.length) out.schedule.rooms_in_scope = rec.roomsInScope;
+  if (rec.directPayStatus) out.schedule.direct_pay_status = rec.directPayStatus === "signed" ? "signed (MOCK e-sign)" : rec.directPayStatus;
+  if (rec.humanJobNumber) out.job = { ...(out.job ?? {}), job_number: rec.humanJobNumber };
+  return out;
+}
+
+function sampleClaim(rec: PackOutJob) {
+  const base = fixture("claim");
+  const replayRooms: string[] = base.schedule?.rooms_in_scope ?? [];
+  const claim = withSavedIntake(base, rec);
+  // The recorded replay packs boxes for its own rooms, so a sample job keeps those rooms in scope after its saved ones.
+  claim.schedule.rooms_in_scope = [...new Set([...(rec.roomsInScope ?? []), ...replayRooms])];
+  claim.label = "Fictional sample job (MOCK): saved intake shown over the recorded replay. Every name, number, phone, email, and address is made up.";
+  return claim;
 }
 
 function shareClaimLabel(claim: { customer?: { insured_name?: string }; claim?: { claim_number?: string } }): string {

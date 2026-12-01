@@ -22,6 +22,17 @@ export interface PackOutJob {
   } | null;
   sendFailed?: boolean;
   discardHold?: { hold: Record<string, unknown>; cleared: boolean };
+  // Saved intake fields, contact preference and Direct Pay status (mirrors the durable store) so the
+  // Job and Claim screens can show what a person already entered for this job.
+  intake?: Record<string, string> | null;
+  preferredContact?: string | null;
+  directPayStatus?: string | null;
+}
+
+/** A sample job opts in with sample_replay "yes" on a MOCK claim number, so it may show the recorded replay. */
+export function isSampleJob(job: PackOutJob | null | undefined): boolean {
+  const n = job?.intake?.claim_number ?? "";
+  return Boolean(job && job.kind === "blank" && job.intake?.sample_replay === "yes" && /^MOCK-/.test(n));
 }
 
 const jobs = new Map<string, PackOutJob>();

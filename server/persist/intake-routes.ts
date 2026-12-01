@@ -86,6 +86,8 @@ async function importMessage(opts: { message_id: string; raw_text?: string; html
     companyId: LOVING_GRACE_COMPANY_ID,
     roomsInScope: roomsInScopeFromText(parsed.raw_text),
   });
+  rec.intake = { ...parsed.draft, preferred_contact: parsed.preferred_contact };
+  rec.preferredContact = parsed.preferred_contact;
   await persistJob(rec);
   const received = opts.received_at;
   const nowIso = opts.now ?? received;
