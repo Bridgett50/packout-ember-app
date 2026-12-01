@@ -754,6 +754,7 @@ function sampleClaim(rec: PackOutJob) {
   const claim = withSavedIntake(base, rec);
   // The recorded replay packs boxes for its own rooms, so a sample job keeps those rooms in scope after its saved ones.
   claim.schedule.rooms_in_scope = [...new Set([...(rec.roomsInScope ?? []), ...replayRooms])];
+  claim.sample = true;
   claim.label = "Fictional sample job (MOCK): saved intake shown over the recorded replay. Every name, number, phone, email, and address is made up.";
   return claim;
 }
