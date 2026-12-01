@@ -17,6 +17,7 @@ import { ActingAs } from "./launch/ActingAs.tsx";
 import { hashFor, parseHash } from "./route.ts";
 import { DEMO_JOB_ID, setActiveJob, useActiveJob } from "./active-job.ts";
 import { WorkspaceGate, type WorkspaceAccount } from "./workspace-auth.tsx";
+import { useSampleSeed } from "./launch/sample-seed.ts";
 import {
   BrandMark,
   IconActivity,
@@ -66,6 +67,7 @@ function Workspace({ account }: { account: WorkspaceAccount | null }) {
   const [accountError, setAccountError] = useState("");
   const activeJob = useActiveJob();
   const selectedJob = account?.jobs.find((job) => job.id === activeJob);
+  useSampleSeed(account?.session.company_id ?? null, selectedJob?.id ?? null, selectedJob?.name ?? "");
   const apply = (nextScreen: Name, nextLaunch: string | null, push: boolean) => {
     setScreen(nextScreen);
     setLaunch(nextLaunch);

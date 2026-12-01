@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { get } from "../../api.ts";
 import { Card, Check, Errors, Honest, Kpis, Ok, Page, Select, Status, Text, download } from "../kit.tsx";
-import { useTenantProfile, todayCT } from "../job.ts";
+import { useJob, useTenantProfile, todayCT } from "../job.ts";
+import { DEMO_JOB_ID, useActiveJob } from "../../active-job.ts";
 import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, writeStore, nowCentral } from "../store.ts";
 import {
   DEFAULT_SUPPORT,
@@ -120,18 +121,21 @@ export function UsersScreen() {
 }
 
 export function LegalHoldScreen() {
-  const jobId = "demo-job";
+  const activeJob = useActiveJob();
+  const { header } = useJob();
+  const jobId = activeJob === DEMO_JOB_ID ? "demo-job" : activeJob;
+  const jobLabel = activeJob === DEMO_JOB_ID ? "Demo job (MOCK)" : `${header?.insured_name ?? activeJob} (MOCK)`;
   const [holds, setHolds] = useLaunch<Hold[]>("legal-holds", [{ jobId, onHold: false, reason: "", effective: "", history: [] }]);
   const [reason, setReason] = useState("");
   const [eff, setEff] = useState(todayCT());
   const [by, setBy] = useState("");
   const [err, setErr] = useState<string[]>([]);
-  const h = holds.find((x) => x.jobId === jobId)!;
-  const save = (n: Hold) => setHolds(holds.map((x) => (x.jobId === jobId ? n : x)));
+  const h = holds.find((x) => x.jobId === jobId) ?? { jobId, onHold: false, reason: "", effective: "", history: [] };
+  const save = (n: Hold) => setHolds(holds.some((x) => x.jobId === jobId) ? holds.map((x) => (x.jobId === jobId ? n : x)) : [...holds, n]);
   return (
     <Page id={35} title="Legal hold and retention" desc="A hold stops any user, retention rule, or cancellation from deleting or purging a job's records. Auto-purge is off by default." gate="Company admin">
       <Honest works="Place and release holds with reasons and history; deletion checks on Leaving honor every hold." />
-      <Kpis items={[{ label: "Job", value: "Demo job (MOCK)" }, { label: "Hold", value: h.onHold ? "On hold" : "Released" }, { label: "Auto-purge", value: "Off" }]} />
+      <Kpis items={[{ label: "Job", value: jobLabel }, { label: "Hold", value: h.onHold ? "On hold" : "Released" }, { label: "Auto-purge", value: "Off" }]} />
       <Card title={h.onHold ? "Release hold" : "Place hold"}>
         <div className="launch-form">
           <Text label="Reason" value={reason} onChange={setReason} />
