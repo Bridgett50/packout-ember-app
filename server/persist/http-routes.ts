@@ -1,6 +1,7 @@
 // HTTP routes that write and read durable claim rows through ClaimStore.
-import { getClaimStore, liveSpendEntries } from "./wiring.ts";
-import { getJob, setJobInventoryLines } from "../jobs.ts";
+import { getClaimStore, liveSpendEntries, persistJob } from "./wiring.ts";
+import { getJob, listJobRecords, setJobInventoryLines } from "../jobs.ts";
+import { nextHumanJobNumber } from "../intake-pipeline.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "../rbac.ts";
 import type { DirectPaySigner, FinalSignoffSigner, ContactMethod } from "./store.ts";
 import { assertContactAttempt, flagTextOnZeroPath, smsPathUpgraded } from "../contact.ts";
@@ -144,6 +145,16 @@ export async function handlePersistRoutes(method: string, url: string, body: str
       flagged_text_unproven: flagTextOnZeroPath(contactMethod),
       updated_at: new Date().toISOString(),
     });
+    const saved = getJob(jobId);
+    if (saved && saved.kind !== "demo") {
+      saved.intake = stringFields({ ...parsed, preferred_contact: contactMethod });
+      saved.preferredContact = contactMethod;
+      if (!saved.humanJobNumber) {
+        const stored = await store.listJobs();
+        saved.humanJobNumber = nextHumanJobNumber([...stored.map((j) => j.human_job_number ?? ""), ...listJobRecords().map((j) => j.humanJobNumber ?? "")].filter(Boolean));
+      }
+      await persistJob(saved);
+    }
     return json(200, await store.getIntakeByJob(jobId));
   }
   if (path === "/api/preferred-contact") {
@@ -159,6 +170,8 @@ export async function handlePersistRoutes(method: string, url: string, body: str
       updated_at: String(input.updated_at ?? new Date().toISOString()),
     });
     await startSlaClockIfSwitched(jobId, prior?.method, methodValue as ContactMethod);
+    const saved = getJob(jobId);
+    if (saved && saved.kind !== "demo") saved.preferredContact = methodValue;
     return json(200, await store.getPreferredContact(jobId));
   }
   if (path === "/api/contact/attempt" && method === "POST") {
@@ -442,7 +455,14 @@ async function handleDirectPay(store: NonNullable<ReturnType<typeof getClaimStor
     signed_at: String(s.signed_at ?? new Date().toISOString()),
     signature: (s.signature && typeof s.signature === "object") ? s.signature : {},
   })));
+  rec.directPayStatus = String(input.status ?? "draft");
   return json(200, await store.getDirectPayDocument(jobId));
+}
+
+function stringFields(input: Record<string, unknown>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(input)) if (typeof v === "string") out[k] = v.slice(0, 200);
+  return out;
 }
 
 

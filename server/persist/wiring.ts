@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { openClaimStore, databaseUrlFromEnv, type ClaimStore, type JobType, type ShareLinkRecord, type PortalLinkRecord, type SpendLogRecord } from "./store.ts";
 import { bindInvoicePersist, hydrateInvoices } from "../invoice.ts";
 import { LOVING_GRACE_COMPANY_ID, LOVING_GRACE_LEGAL_NAME } from "../company.ts";
-import { loadJobRecord, setJobInventoryLines, jobInventoryLines, recordJobRoomPhoto, type PackOutJob } from "../jobs.ts";
+import { getJob, loadJobRecord, setJobInventoryLines, jobInventoryLines, recordJobRoomPhoto, type PackOutJob } from "../jobs.ts";
 import { loadJobExterior, storedExterior, type StoredExterior } from "../job-exterior.ts";
 import type { ShareStore, ShareSnapshot } from "../share.ts";
 import type { PortalStore, PortalLink, PortalUpload, AuditEntry } from "../portal-links.ts";
@@ -140,6 +140,16 @@ async function hydrateFromStore(store: ClaimStore): Promise<void> {
       sendFailed: (job.payload as { send_failed?: unknown } | undefined)?.send_failed === true,
       discardHold: (job.payload as { discard_hold?: PackOutJob["discardHold"] } | undefined)?.discard_hold ?? undefined,
     });
+  }
+  for (const job of await store.listJobs()) {
+    const rec = getJob(job.id);
+    if (!rec || rec.kind === "demo") continue;
+    const intake = await store.getIntakeByJob(job.id);
+    if (intake?.parsed && typeof intake.parsed === "object") {
+      rec.intake = Object.fromEntries(Object.entries(intake.parsed as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+    }
+    rec.preferredContact = (await store.getPreferredContact(job.id))?.method ?? rec.intake?.preferred_contact ?? null;
+    rec.directPayStatus = (await store.getDirectPayDocument(job.id))?.status ?? null;
   }
   for (const job of await store.listJobs()) {
     for (const photo of await store.listPhotosByJob(job.id)) {

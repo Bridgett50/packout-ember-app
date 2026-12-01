@@ -9,7 +9,7 @@ services:
     plan: free
     region: oregon
     branch: judge-live-demo
-    autoDeployTrigger: "off"
+    autoDeploy: false
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/keep-warm
