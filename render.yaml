@@ -1,24 +1,33 @@
-# Blueprint only. This file does not create a Render service, database, cron, or disk.
-# A person applies it later, with auto-deploy off and a $0 spend limit, if Bridgett says Go.
-# PACKOUT_DATABASE_URL is read from the process environment only, never from a committed file.
-# APP_MODE is not set to replay when a database URL is provided. Hosted auth is required.
+# Judge live demo Blueprint (free plan, $0). Fictional data only.
+# APP_MODE is replay: no live model calls. No MODEL_API_KEY, no EMBER_LIVE_ENABLED, no Meta, Twilio, Zoho or Square secrets.
+# PACKOUT_DATABASE_URL comes from the free Render Postgres below (never committed).
+# PACKOUT_OWNER_EMAIL is deliberately unset so nobody can register as the Loving Grace owner on this public demo.
 services:
   - type: web
-    name: packout-ember
+    name: packout-ember-judge-demo
     runtime: node
     plan: free
+    region: oregon
+    branch: judge-live-demo
+    autoDeployTrigger: "off"
     buildCommand: npm ci && npm run build
     startCommand: npm start
-    autoDeploy: false
     healthCheckPath: /api/keep-warm
     envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
       - key: APP_MODE
-        value: private
-      - key: PACKOUT_DATABASE_URL
-        sync: false
+        value: replay
       - key: PACKOUT_REQUIRE_AUTH
         value: "yes"
-      - key: PACKOUT_OWNER_EMAIL
-        value: "bridgettsanders50@lovinggracetechnologies.com"
-      - key: EMBER_LIVE_ENABLED
-        value: "no"
+      - key: PACKOUT_DATABASE_URL
+        fromDatabase:
+          name: packout-ember-judge-db
+          property: connectionString
+databases:
+  - name: packout-ember-judge-db
+    plan: free
+    region: oregon
+    databaseName: packout_ember_judge_db
+    user: packout_ember_judge_db_user
+    postgresMajorVersion: "16"
