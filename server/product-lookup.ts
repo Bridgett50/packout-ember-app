@@ -471,7 +471,8 @@ export function isProductDetailUrl(url: string): boolean {
   if (CATEGORY_PATH.test(pathLower)) return false;
   if (parts[0] === "c" || parts[0] === "shop") return false;
   if (PDP_PATH.test(pathLower)) return true;
-  const last = (parts[parts.length - 1] ?? "").replace(/\.html?$/, "");
+  const last = (parts[parts.length - 1] ?? "").replace(/\.(html?|aspx?)$/, "");
+  if (/^c-\d+(-|$)/.test(last)) return false; // numbered category pages such as /c-99-keyboards.aspx
   if (last.length >= 8 && last.includes("-") && !REVIEW_PATH.test(last) && last !== "keyword.php") return true;
   return false;
 }
