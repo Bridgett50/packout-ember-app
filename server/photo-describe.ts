@@ -6,7 +6,6 @@
 // Caps live here, in code: at most 30 describes and $0.25 a day (env can only lower them), a sticky stop on any
 // billing error, and a polite message past either cap. The daily count is rebuilt from the saved spend log on the
 // first call of a day, so a restart does not reset it when a database is attached.
-import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { itemDraftSchema } from "./item-schema.ts";
 import { attachDraftValidation } from "./draft-validate.ts";
@@ -23,8 +22,31 @@ export const DESCRIBE_MAX_OUTPUT_TOKENS = 1000;
 
 export function photoDescribeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return String(env.PHOTO_DESCRIBE ?? "").trim().toLowerCase() === "muse"
-    && Boolean(env.MODEL_API_KEY)
+    && (Boolean(env.MODEL_API_KEY) || museRelay(env) !== null)
     && (env.MODEL_API_BASE || DEFAULT_API_BASE) === DEFAULT_API_BASE;
+}
+
+/** Optional relay (a Cloudflare Worker, relay code in cf-relay/): Meta answers 404 model_not_found to this key from the
+ * judge host's network, so the same request can go through the relay. URL and secret come from env only. */
+export function museRelay(env: NodeJS.ProcessEnv = process.env): { apiBase: string; secret: string } | null {
+  const url = String(env.MUSE_RELAY_URL ?? "").trim().replace(/\/+$/, "");
+  const secret = String(env.MUSE_RELAY_SECRET ?? "").trim();
+  if (!/^https:\/\/[^/]+/.test(url) || secret.length < 24) return null;
+  return { apiBase: url.endsWith("/v1") ? url : `${url}/v1`, secret };
+}
+
+/** Try the relay first, then the direct call. A billing or cap error from the relay is not retried directly. */
+export function withFallback(primary: DescribeClient, fallback: DescribeClient | null): DescribeClient {
+  return {
+    async respond(req) {
+      try {
+        return await primary.respond(req);
+      } catch (e) {
+        if (!fallback || isBillingError(e)) throw e;
+        return fallback.respond(req);
+      }
+    },
+  };
 }
 
 function chicagoDay(now: Date): string {
@@ -199,20 +221,6 @@ export function lineFromDraft(draft: Record<string, any>, ctx: { id: string; pho
 }
 
 /** Describe one stored photo, build the line, then run the store lookup on it. Never throws. */
-// TEMPORARY diagnostic (to be removed): once per process, after a 404, list the models this key can see from this server.
-let modelsLogged = false;
-async function logVisibleModels(base: string, key: string): Promise<void> {
-  try {
-    const res = await fetch(`${base}/models`, { headers: { Authorization: `Bearer ${key}` } });
-    const text = (await res.text()).split(key).join("[key]");
-    let ids = "";
-    try { ids = (JSON.parse(text).data ?? []).map((m: any) => m.id).slice(0, 30).join(", "); } catch { ids = text.slice(0, 200); }
-    console.error(`photo describe diag: base ${base}, sent model ${EMBER_MODEL}, node ${process.version}, GET /models -> HTTP ${res.status}: ${ids || "(none)"}`);
-  } catch (err) {
-    console.error(`photo describe diag: GET /models failed: ${(err instanceof Error ? err.message : String(err)).split(key).join("[key]").slice(0, 200)}`);
-  }
-}
-
 export async function describeUploadedPhoto(
   input: { photoId: string; room: string; bytes: Uint8Array },
   deps: DescribeDeps,
@@ -245,12 +253,10 @@ export async function describeUploadedPhoto(
     const msg = e instanceof Error ? e.message : String(e);
     // Server log only (never sent to the browser). The key is stripped out first.
     const key = process.env.MODEL_API_KEY;
-    const fp = key ? `len ${key.length}, sha ${createHash("sha256").update(key).digest("hex").slice(0, 6)}` : "no key";
-    console.error(`photo describe failed (key ${fp}): ${(key ? msg.split(key).join("[key]") : msg).slice(0, 300)}`);
-    if (/HTTP 404/.test(msg) && key && !modelsLogged) {
-      modelsLogged = true;
-      await logVisibleModels(env.MODEL_API_BASE || DEFAULT_API_BASE, key);
-    }
+    const relaySecret = process.env.MUSE_RELAY_SECRET;
+    let safe = key ? msg.split(key).join("[key]") : msg;
+    if (relaySecret) safe = safe.split(relaySecret).join("[relay secret]");
+    console.error(`photo describe failed: ${safe.slice(0, 300)}`);
     if (isBillingError(e)) {
       haltDescribeForBilling(msg);
       return { status: "billing", message: "Photo descriptions are paused because of a billing problem. Your photo is saved, and you can add the line yourself." };
