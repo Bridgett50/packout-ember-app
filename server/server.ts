@@ -931,6 +931,16 @@ export async function handleRequest(method: string, url: string, body = "", head
         }
       }
     }
+    // More probes: a fake key (is auth even reached?), and this host's public egress address (country and network name only).
+    try {
+      const r = await fetch(`${settings.apiBase}/responses`, { method: "POST", headers: { Authorization: `Bearer ${["fake", "probe", "value"].join("_")}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: EMBER_MODEL, input: "OK", max_output_tokens: 16 }) });
+      results.push({ variant: "fake key", http: r.status, body: (await r.text()).slice(0, 200) });
+    } catch (err) { results.push({ variant: "fake key", error: String(err instanceof Error ? err.message : err).slice(0, 150) }); }
+    try {
+      const r = await fetch("https://ipinfo.io/json");
+      const j: any = await r.json();
+      results.push({ variant: "egress", ip: j.ip, country: j.country, region: j.region, org: j.org });
+    } catch (err) { results.push({ variant: "egress", error: String(err instanceof Error ? err.message : err).slice(0, 150) }); }
     return { status: 200, type: "application/json", body: JSON.stringify({ node: process.version, base: settings.apiBase, results }), headers: { "Cache-Control": "no-store" } };
   }
   const currentJobId = jobIdFrom({ "x-packout-job": headerOf(effective, "x-packout-job") }, query);
