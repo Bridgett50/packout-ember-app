@@ -1,5 +1,7 @@
 # Judge live demo Blueprint (free plan, $0). Fictional data only.
 # APP_MODE is replay: no live model calls. No MODEL_API_KEY, no EMBER_LIVE_ENABLED, no Meta, Twilio, Zoho or Square secrets.
+# Live store lookup is ON (Serper Shopping only, no AI pick): SERPER_API_KEY is a secret set in the Render dashboard (sync: false, never committed).
+# Hard caps: PRODUCT_LOOKUP_DAILY_CAP lookups a day and PRODUCT_LOOKUP_SESSION_CAP per review session (server/lookup-cap.ts).
 # PACKOUT_DATABASE_URL comes from the free Render Postgres below (never committed).
 # PACKOUT_OWNER_EMAIL is deliberately unset so nobody can register as the Loving Grace owner on this public demo.
 services:
@@ -22,6 +24,14 @@ services:
         value: "yes"
       - key: PRODUCT_MATCH_SEED
         value: data/proof/judge-store-matches.json
+      - key: PRODUCT_LOOKUP
+        value: serper
+      - key: SERPER_API_KEY
+        sync: false
+      - key: PRODUCT_LOOKUP_DAILY_CAP
+        value: "100"
+      - key: PRODUCT_LOOKUP_SESSION_CAP
+        value: "15"
       - key: PACKOUT_DATABASE_URL
         fromDatabase:
           name: packout-ember-judge-db

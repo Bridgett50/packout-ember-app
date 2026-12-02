@@ -19,6 +19,7 @@ import { buildPortalView, portalInventoryCsv } from "./portal-view.ts";
 import { checkSenderDns } from "./sender-dns.ts";
 import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
+import { reserveLookup, dailyLookupCap, sessionLookupCap, lookupsUsedToday } from "./lookup-cap.ts";
 import type { MatchLookupOptions } from "./product-match.ts";
 import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
 import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
@@ -345,6 +346,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       serperEnabled: serperEnabled(),
       bestBuyEnabled: bestBuyEnabled(),
       serperCreditsUsed: countSerperCredits(),
+      productLookupDailyCap: dailyLookupCap(),
+      productLookupSessionCap: sessionLookupCap(),
+      productLookupUsedToday: lookupsUsedToday(),
       store: persistStoreBackend(),
     });
     if (path === "/api/job") return json(200, jobFx());
@@ -787,6 +791,8 @@ function productLookupOptions(): MatchLookupOptions {
     allowLive: enabled,
     fetchImpl: enabled ? fetch : undefined,
     ember,
+    // No Muse Ember client (replay demo, no model key): pick with a plain word-match rule instead of AI.
+    heuristicPick: enabled && !ember,
   };
 }
 
@@ -880,6 +886,11 @@ export async function handleRequest(method: string, url: string, body = "", head
     return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
   }
   const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+  // Only actions that really call Serper count against the caps (lookup, retry, and reject, which looks up a replacement).
+  if (action === "lookup" || action === "retry" || action === "reject") {
+    const gate = reserveLookup(expected ?? "anonymous");
+    if (!gate.ok) return json(429, { error: gate.error, limit: gate.reason });
+  }
   try {
     const product_match = await review.decideProductMatchAsync(item, action, {
       product_name: parsedBody.product_name,
