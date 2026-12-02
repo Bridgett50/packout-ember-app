@@ -80,6 +80,8 @@ export interface MatchLookupOptions {
   bestBuyKey?: string;
   creditLogPath?: string;
   skipFailedCheckRetry?: boolean;
+  /** When no Muse Ember client is connected, pick with a plain word-overlap rule (no AI). */
+  heuristicPick?: boolean;
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -283,7 +285,47 @@ async function pickCandidate(
   if (candidates.length === 0) return null;
   if (options.pick) return options.pick(candidates);
   if (options.ember) return emberPickCandidate(item, candidates, options.ember);
+  if (options.heuristicPick) return heuristicPickCandidate(item, candidates);
   return null;
+}
+
+const STOP_WORDS = new Set(["with", "and", "the", "for", "next", "against", "shown", "from", "that", "this", "small", "large", "light", "dark"]);
+
+// Title words that mean a toy, accessory, or print rather than the item itself (unless the photo description says so too).
+const NOT_THE_ITEM = new Set(["toy", "thumb", "kalimba", "miniature", "mini", "kids", "kid", "children", "dollhouse", "replica", "cover", "case", "bench", "poster", "sticker", "print", "painting", "decal", "ornament", "figurine", "keychain", "stool", "canvas", "sheet", "sheets", "comforter", "bedding", "pillowcase", "pillowcases", "wall", "art", "framed", "bag", "bags"].map((w) => stem(w)));
+
+function words(text: string): string[] {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+}
+
+function stem(word: string): string {
+  return word.length > 4 && word.endsWith("s") ? word.slice(0, -1) : word;
+}
+
+/**
+ * Plain, non-AI fallback picker used only when Muse Ember is not connected (the public judge demo).
+ * The candidate's title must contain the item's category word (for example "lamp"), and the best word overlap
+ * with the photo description wins. The reason says plainly that no AI picked it.
+ */
+export function heuristicPickCandidate(
+  item: ProductMatchItem,
+  candidates: ShoppingCandidate[],
+): { candidate: ShoppingCandidate; reason: string } | null {
+  const category = words(item.category).map(stem);
+  const wanted = new Set(words(`${item.brand ?? ""} ${item.model ?? ""} ${item.description}`).map(stem));
+  let best: { candidate: ShoppingCandidate; score: number } | null = null;
+  for (const candidate of candidates) {
+    if (!candidate.price || candidate.price_value < 0) continue;
+    const slug = candidate.link_url.split("?")[0].split("/").slice(3).join(" ");
+    const title = new Set(words(`${candidate.product_name} ${slug}`).map(stem));
+    if (category.length > 0 && !category.some((w) => title.has(w))) continue;
+    if ([...title].some((w) => NOT_THE_ITEM.has(w) && !wanted.has(w))) continue;
+    let score = 0;
+    for (const w of title) if (wanted.has(w)) score += 1;
+    if (!best || score > best.score) best = { candidate, score };
+  }
+  if (!best) return null;
+  return { candidate: best.candidate, reason: "Closest word match to the photo description (picked by a plain word-match rule, not AI)." };
 }
 
 
