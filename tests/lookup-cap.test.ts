@@ -77,3 +77,11 @@ test("the no-AI picker skips toys and accessories, and numbered category pages a
   assert.equal(isProductDetailUrl("https://www.royaltonmusic.com/c-99-keyboards.aspx"), false);
   assert.equal(isProductDetailUrl("https://www.musicstore.com/products/yamaha-upright-piano"), true);
 });
+
+test("short category slugs are not product pages, product slugs with ids or long names are", () => {
+  assert.equal(isProductDetailUrl("https://www.westmusic.com/digital-pianos-keyboards/home-keyboards/digital-pianos"), false);
+  assert.equal(isProductDetailUrl("https://www.westmusic.com/yamaha-p-45-88-key-digital-piano-black"), true);
+  const guitar = { category: "Guitar", description: "Black and white electric guitar", brand: null, model: null };
+  const canvas = cand("Close-Up Of A Black And White Electric Guitar Large Canvas", "https://www.canvasstore.com/products/guitar-canvas", "$66.00", "Canvasstore");
+  assert.equal(heuristicPickCandidate(guitar, [canvas]), null);
+});
