@@ -148,6 +148,12 @@ export class ReviewState {
       return seeded;
     }
     if (existing) return existing;
+    // A line made from an uploaded photo arrives with the match its automatic lookup found.
+    const carried = (item as { product_match?: ProductMatch }).product_match;
+    if (carried && typeof carried === "object" && carried.status && carried.status !== "unmatched") {
+      this.productMatches.set(item.id, carried);
+      return carried;
+    }
     const match = suggestProductMatch(item as unknown as ProductMatchItem);
     this.productMatches.set(item.id, match);
     return match;

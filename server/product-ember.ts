@@ -49,7 +49,7 @@ function itemBlurb(item: PhraseItem): string {
 // Words that carry no shopping signal: filler, camera talk, and condition words (we shop for a replacement).
 const QUERY_NOISE = new Set([
   "a", "an", "the", "of", "with", "and", "to", "in", "on", "at", "by", "for", "from", "is", "are", "its", "it", "this", "that",
-  "visible", "shown", "showing", "appears", "appear", "lit", "open", "closed", "close", "up", "closeup", "view", "photo", "image", "picture",
+  "visible", "including", "includes", "include", "shown", "showing", "appears", "appear", "lit", "open", "closed", "close", "up", "closeup", "view", "photo", "image", "picture",
   "old", "worn", "damaged", "broken", "dirty", "used", "some", "two", "three", "several", "various",
 ]);
 
