@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-12-01T23:55:00.000Z",
+  "zone": "America/Chicago",
+  "price_date": "2026-12-01",
+  "note": "Prices re-checked on the retailer pages on Dec 1, 2026 (America/Chicago). Target item-040 was omitted because today's price could not be read from the page. Wayfair item-015 price was read from the product page via a page-fetch tool after curl received HTTP 429. No prices were invented. Links had tracking query tails removed.",
+  "omitted": [
+    {
+      "id": "item-040",
+      "store": "Target",
+      "url": "https://www.target.com/p/expressive-black-metal-collection-table-lamp-with-scalloped-linen-threshold-8482/-/A-95065008",
+      "reason": "Product page loaded, but today's price was not visible in the fetched HTML or Target's public API responses."
+    }
+  ],
+  "matches": {
+    "item-043": {
+      "product_name": "Sagebrook Home Metal Dome Table Lamp",
+      "model": null,
+      "link_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html",
+      "link_kind": "product_page",
+      "price": "$225.00",
+      "price_source": "Results via Serper (Google Shopping)",
+      "price_date": "2026-12-01",
+      "price_as_of": "2026-12-01T23:55:00.000Z",
+      "store": "Mathis Home",
+      "status": "auto_accepted",
+      "auto_matched": true,
+      "history": [
+        {
+          "at": "2026-12-01T23:55:00.000Z",
+          "action": "auto_matched",
+          "label": "Auto-matched: similar item.",
+          "product_name": "Sagebrook Home Metal Dome Table Lamp",
+          "link_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html",
+          "link_kind": "product_page",
+          "price": "$225.00",
+          "store": "Mathis Home"
+        }
+      ],
+      "search_phrase": "white domed shade table lamp",
+      "pick_reason": "Metal dome table lamp matches white domed shade and metal base description.",
+      "attribution": "Results via Serper (Google Shopping)",
+      "source_kind": "serper",
+      "link_resolution": "google_redirect",
+      "live_check": {
+        "ok": true,
+        "status": 200,
+        "final_url": "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html",
+        "redirected_from_google": false,
+        "at": "2026-12-01T23:55:00.000Z"
+      }
+    },
+    "item-014": {
+      "product_name": "Striped Glass Vase",
+      "model": null,
+      "link_url": "https://galorehome.com/products/grain-striped-glass-vase",
+      "link_kind": "product_page",
+      "price": "$20.95",
+      "price_source": "Results via Serper (Google Shopping)",
+      "price_date": "2026-12-01",
+      "price_as_of": "2026-12-01T23:55:00.000Z",
+      "store": "Galore Home",
+      "status": "auto_accepted",
+      "auto_matched": true,
+      "history": [
+        {
+          "at": "2026-12-01T23:55:00.000Z",
+          "action": "auto_matched",
+          "label": "Auto-matched: similar item.",
+          "product_name": "Striped Glass Vase",
+          "link_url": "https://galorehome.com/products/grain-striped-glass-vase",
+          "link_kind": "product_page",
+          "price": "$20.95",
+          "store": "Galore Home"
+        }
+      ],
+      "search_phrase": "clear glass vase with brown vertical stripe accents",
+      "pick_reason": "Striped glass vase matches clear glass vase with brown vertical stripe accents",
+      "attribution": "Results via Serper (Google Shopping)",
+      "source_kind": "serper",
+      "link_resolution": "google_redirect",
+      "live_check": {
+        "ok": true,
+        "status": 200,
+        "final_url": "https://galorehome.com/products/grain-striped-glass-vase",
+        "redirected_from_google": false,
+        "at": "2026-12-01T23:55:00.000Z"
+      }
+    },
+    "item-015": {
+      "product_name": "Eriksay Low Profile Upholstered Platform Bed with Wingback Headboard Wade Logan",
+      "model": null,
+      "link_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
+      "link_kind": "product_page",
+      "price": "$159.99",
+      "price_source": "Results via Serper (Google Shopping)",
+      "price_date": "2026-12-01",
+      "price_as_of": "2026-12-01T23:55:00.000Z",
+      "store": "Wayfair",
+      "status": "auto_accepted",
+      "auto_matched": true,
+      "history": [
+        {
+          "at": "2026-12-01T23:55:00.000Z",
+          "action": "auto_matched",
+          "label": "Auto-matched: similar item.",
+          "product_name": "Eriksay Low Profile Upholstered Platform Bed with Wingback Headboard Wade Logan",
+          "link_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
+          "link_kind": "product_page",
+          "price": "$159.99",
+          "store": "Wayfair"
+        }
+      ],
+      "search_phrase": "bed with black upholstered headboard grey sheets and",
+      "pick_reason": "Upholstered platform bed with wingback headboard matches the described bed type and has a numeric price.",
+      "attribution": "Results via Serper (Google Shopping)",
+      "source_kind": "serper",
+      "link_resolution": "google_redirect",
+      "live_check": {
+        "ok": true,
+        "status": 200,
+        "final_url": "https://www.wayfair.com/furniture/pdp/wade-logan-eriksay-low-profile-upholstered-platform-bed-with-wingback-headboard-w006477627.html",
+        "redirected_from_google": false,
+        "at": "2026-12-01T23:55:00.000Z"
+      }
+    },
+    "item-002": {
+      "product_name": "Article Brown Loveseat Sofa 72\" Italian Leather Tufted Seat Walnut Legs",
+      "model": null,
+      "link_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan",
+      "link_kind": "product_page",
+      "price": "$1599.00",
+      "price_source": "Results via Serper (Google Shopping)",
+      "price_date": "2026-12-01",
+      "price_as_of": "2026-12-01T23:55:00.000Z",
+      "store": "Article",
+      "status": "auto_accepted",
+      "auto_matched": true,
+      "history": [
+        {
+          "at": "2026-12-01T23:55:00.000Z",
+          "action": "auto_matched",
+          "label": "Auto-matched: similar item.",
+          "product_name": "Article Brown Loveseat Sofa 72\" Italian Leather Tufted Seat Walnut Legs",
+          "link_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan",
+          "link_kind": "product_page",
+          "price": "$1599.00",
+          "store": "Article"
+        }
+      ],
+      "search_phrase": "tan upholstered loveseat sofa beside small dark wood",
+      "pick_reason": "Brown tufted loveseat with walnut legs closest matches tan upholstered loveseat and dark wood side table.",
+      "attribution": "Results via Serper (Google Shopping)",
+      "source_kind": "serper",
+      "link_resolution": "google_redirect",
+      "live_check": {
+        "ok": true,
+        "status": 200,
+        "final_url": "https://www.article.com/product/24184/sven-72-tufted-leather-loveseat-charme-tan",
+        "redirected_from_google": false,
+        "at": "2026-12-01T23:55:00.000Z"
+      }
+    }
+  }
+}
