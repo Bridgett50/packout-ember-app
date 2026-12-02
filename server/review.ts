@@ -41,6 +41,12 @@ export class ReviewState {
   private exportConfirmed = false;
   private productMatches = new Map<string, ProductMatch>();
   private shareToken: string | null = null;
+  private uploaded: DraftItem[] = [];
+
+  // Lines made from photos uploaded in this session (Muse described them). They sit above the recorded replay on Review.
+  uploadedLines(): DraftItem[] { return this.uploaded; }
+  addUploadedLine(line: DraftItem) { this.uploaded = [line, ...this.uploaded]; this.offeredItems.add(line.id); }
+  withUploaded<T extends DraftItem>(base: T[]): DraftItem[] { return [...this.uploaded, ...base]; }
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
@@ -130,6 +136,12 @@ export class ReviewState {
       return seeded;
     }
     if (existing) return existing;
+    // A line made from an uploaded photo arrives with the match its automatic lookup found.
+    const carried = (item as { product_match?: ProductMatch }).product_match;
+    if (carried && typeof carried === "object" && carried.status && carried.status !== "unmatched") {
+      this.productMatches.set(item.id, carried);
+      return carried;
+    }
     const match = suggestProductMatch(item as unknown as ProductMatchItem);
     this.productMatches.set(item.id, match);
     return match;

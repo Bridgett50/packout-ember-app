@@ -2,6 +2,18 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
 import { post, postQuiet, postSilent } from "../api.ts";
 import { pickAutoLookupIds } from "../lookup-auto.ts";
+
+// Shrink a photo in the browser before upload: 1024 px longest side, JPEG.
+async function photoToBase64(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const url = canvas.toDataURL("image/jpeg", 0.8);
+  return url.slice(url.indexOf(",") + 1);
+}
 import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
 import { clean, fmtDateTime } from "../claim.ts";
 import { type OpsData, type PackoutDayFlagView } from "../ops.ts";
@@ -76,7 +88,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
 
   return (
     <li className="item-row">
-      <img className="item-thumb" src={`/${item.photo}`} alt={cleanTitle(item.description)} loading="lazy" />
+      <img className="item-thumb" src={item.photo_data_url ?? `/${item.photo}`} alt={cleanTitle(item.description)} loading="lazy" />
       <div className="item-main">
         <div className="item-title-line">
           <span className="item-name">{cleanTitle(item.description)}</span>
@@ -349,6 +361,28 @@ export default function Review() {
   const [autoBusy, setAutoBusy] = useState<Set<string>>(() => new Set());
   const [autoNote, setAutoNote] = useState("");
   const autoStarted = useRef(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState("");
+  const photoDescribeOn = status?.photoDescribe === true;
+  const onPhoto = useCallback(async (file: File) => {
+    if (!token) return;
+    setPhotoBusy(true);
+    setPhotoMsg("");
+    try {
+      const data_base64 = await photoToBase64(file);
+      const res = await postSilent("/api/review/photo", { reviewToken: token, data_base64, content_type: "image/jpeg", filename: file.name });
+      if (res.ok && res.data?.status === "described" && res.data.line) {
+        setItems((prev) => prev ? [res.data.line, ...prev] : [res.data.line]);
+        setPhotoMsg("Described by Muse Ember. The new line is at the top of the list, with a store match when one was found.");
+      } else {
+        setPhotoMsg(String(res.data?.message ?? res.data?.error ?? "The photo could not be added."));
+      }
+    } catch {
+      setPhotoMsg("The photo could not be read. Try a JPEG or PNG.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }, [token]);
   const productLookupOn = status?.productLookup === true;
   useEffect(() => {
     if (autoStarted.current || !items || !token || !productLookupOn) return;
@@ -544,6 +578,15 @@ export default function Review() {
       ) : (
         <>
           {autoNote && <p className="product-match-note" data-testid="auto-lookup-note">{autoNote}</p>}
+          {photoDescribeOn && (
+            <div className="product-match" data-testid="review-add-photo">
+              <label className="btn btn-sm">{photoBusy ? "Describing the photo…" : "Add a photo"}
+                <input type="file" accept="image/*" capture="environment" disabled={photoBusy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void onPhoto(f); e.target.value = ""; }} />
+              </label>
+              <span className="muted"> Muse Ember describes it, then the app looks up a store match from that description.</span>
+              {photoMsg && <p className="product-match-note" data-testid="review-photo-msg">{photoMsg}</p>}
+            </div>
+          )}
           {closer.length > 0 && (
             <div className="group-section">
               <div className="group-head">
