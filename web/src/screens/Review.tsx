@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
-import { post, postQuiet } from "../api.ts";
+import { post, postQuiet, postSilent } from "../api.ts";
+import { pickAutoLookupIds } from "../lookup-auto.ts";
 import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
 import { clean, fmtDateTime } from "../claim.ts";
 import { type OpsData, type PackoutDayFlagView } from "../ops.ts";
@@ -18,7 +19,7 @@ function cleanCondition(s: string) {
 // R9: every line is rendered and acked on screen before it can be approved. There is no "approve all".
 // The list and review token are loaded once; approve/reject updates local state and does not reload
 // /api/review (which would be chatty and, before token stability, could 403/409 on a fast second click).
-function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch }: {
+function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch, lookingUp }: {
   item: any;
   reviewToken: string;
   acked: boolean;
@@ -26,6 +27,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
   onAct: (id: string, action: "approve" | "reject") => void;
   onSaveEdit: (id: string, patch: Record<string, unknown>) => void;
   onProductMatch: (id: string, body: Record<string, unknown>) => void;
+  lookingUp?: boolean;
 }) {
   const sent = useRef(false);
   const [editing, setEditing] = useState(false);
@@ -145,6 +147,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               ))}
             </ol>
           )}
+          {lookingUp ? <p className="product-match-note" data-testid={`auto-lookup-${item.id}`}>Looking up a store match from the description…</p> : null}
           <p className="product-match-note">A found store match is auto-accepted. If there is no match, leave cost blank and add a link, or look up again. Approving the inventory line does not change the match.</p>
           <div className="item-actions">
             <button type="button" className="btn btn-sm" onClick={() => setEditingMatch((v) => !v)}>
@@ -297,6 +300,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
 export default function Review() {
   const { data } = useData("/api/review");
   const { data: ops } = useData<OpsData>("/api/ops");
+  const { data: status } = useData("/api/status");
   const [token, setToken] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
@@ -339,6 +343,42 @@ export default function Review() {
       }
     });
   }, [token]);
+
+  // Scanlily-style: once the lines are on screen with their AI descriptions, look up store links for the ones with
+  // no match yet. The manual "Look up store match" button stays as a backup. Server caps still apply.
+  const [autoBusy, setAutoBusy] = useState<Set<string>>(() => new Set());
+  const [autoNote, setAutoNote] = useState("");
+  const autoStarted = useRef(false);
+  const productLookupOn = status?.productLookup === true;
+  useEffect(() => {
+    if (autoStarted.current || !items || !token || !productLookupOn) return;
+    const ids = pickAutoLookupIds(items, ackedIds);
+    if (ids.length === 0) return;
+    const timer = setTimeout(() => {
+      if (autoStarted.current) return;
+      autoStarted.current = true;
+      void (async () => {
+        for (const id of ids) {
+          setAutoBusy((prev) => new Set(prev).add(id));
+          try {
+            const res = await postSilent("/api/review/product-match", { id, reviewToken: token, action: "lookup" });
+            if (res.ok && res.data?.product_match) {
+              setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, product_match: res.data.product_match } : i) : prev);
+            } else if (res.status === 429) {
+              setAutoNote(String(res.data?.error ?? "The store lookup limit was reached."));
+              setAutoBusy(new Set());
+              return;
+            }
+          } catch {
+            // a failed automatic lookup is quiet; the manual button is still there
+          } finally {
+            setAutoBusy((prev) => { const next = new Set(prev); next.delete(id); return next; });
+          }
+        }
+      })();
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [items, token, ackedIds, productLookupOn]);
 
   if (!items || !token) {
     return (
@@ -503,6 +543,7 @@ export default function Review() {
         </div>
       ) : (
         <>
+          {autoNote && <p className="product-match-note" data-testid="auto-lookup-note">{autoNote}</p>}
           {closer.length > 0 && (
             <div className="group-section">
               <div className="group-head">
@@ -511,7 +552,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {closer.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} lookingUp={autoBusy.has(i.id)} />
                 ))}
               </ul>
             </div>
@@ -525,7 +566,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {confident.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} lookingUp={autoBusy.has(i.id)} />
                 ))}
               </ul>
             </div>

@@ -47,7 +47,7 @@ import {
   SERPER_ATTRIBUTION,
   type ShoppingCandidate,
 } from "../server/product-lookup.ts";
-import { searchPhraseFromItem } from "../server/product-ember.ts";
+import { searchPhraseFromItem, descriptionKeywords } from "../server/product-ember.ts";
 import { ReviewState } from "../server/review.ts";
 import { toCsv } from "../server/export.ts";
 
@@ -104,7 +104,7 @@ test("default replay leaves a line unmatched, with blank cost and no invented li
 });
 
 test("a search phrase uses brand and model when they are readable, otherwise plain words", () => {
-  assert.equal(searchPhraseFromItem({ category: "Lamp", description: "unused", brand: "Acme", model: "L-200" }), "Acme L-200");
+  assert.match(searchPhraseFromItem({ category: "Lamp", description: "unused", brand: "Acme", model: "L-200" }), /^acme l-200\b/);
   const phrase = searchQueryFromItem(item);
   assert.match(phrase, /white/);
   assert.match(phrase, /lamp/);
@@ -603,4 +603,21 @@ test("PRODUCT_MATCH_SEED replaces a stored unmatched match and leaves an accepte
     else process.env.PRODUCT_MATCH_SEED = prev;
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the search query is built from the AI description: key shopping words, no room scene, about 8-12 words, item name only as a fallback", () => {
+  const couch = { category: "Couch", brand: null, model: null, description: "Light blue sectional couch with orange, patterned, yellow and green pillows, next to a small white table and floor lamp" };
+  const q = searchPhraseFromItem(couch);
+  assert.equal(q, "light blue sectional couch orange patterned yellow green pillows");
+  assert.doesNotMatch(q, /floor|lamp|table/);
+  const oven = { category: "Oven", brand: "Miele", model: null, description: "Miele built-in stainless steel oven with black glass door and top digital display" };
+  const words = searchPhraseFromItem(oven).split(" ");
+  assert.equal(words[0], "miele");
+  assert.ok(words.length >= 8 && words.length <= 12, String(words.length));
+  assert.ok(words.includes("stainless") && words.includes("steel") && words.includes("black"));
+  assert.equal(searchPhraseFromItem({ category: "Washing machine", brand: null, model: null, description: "" }), "washing machine");
+  const piano = { category: "Piano", brand: null, model: null, description: "Old dark wood keyboard musical instrument with visible keys, buttons and mechanical interior components, lid open" };
+  assert.equal(searchPhraseFromItem(piano).split(" ")[0], "piano");
+  assert.ok(searchPhraseFromItem(piano).split(" ").length <= 12);
+  assert.deepEqual(descriptionKeywords(couch, 3), ["light", "blue", "sectional"]);
 });
