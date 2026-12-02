@@ -19,7 +19,7 @@ import {
   type LiveOffer,
   type ShoppingCandidate,
 } from "./product-lookup.ts";
-import { emberPickCandidate, emberSearchPhrase, searchPhraseFromItem } from "./product-ember.ts";
+import { emberPickCandidate, emberSearchPhrase, searchPhraseFromItem, descriptionKeywords } from "./product-ember.ts";
 
 export type ProductMatchStatus = "auto_accepted" | "edited" | "rejected" | "unmatched" | "search_fallback";
 export type ProductLinkKind = "product_page" | "search" | "manual";
@@ -312,7 +312,9 @@ export function heuristicPickCandidate(
   candidates: ShoppingCandidate[],
 ): { candidate: ShoppingCandidate; reason: string } | null {
   const category = words(item.category).map(stem);
-  const wanted = new Set(words(`${item.brand ?? ""} ${item.model ?? ""} ${item.description}`).map(stem));
+  // Match against the key words of the AI-written description (brand, model, size, material, color, ...).
+  const wanted = new Set(descriptionKeywords(item, 20).filter((w) => w.length >= 3).map(stem));
+  const identity = new Set(words(`${item.brand ?? ""} ${item.model ?? ""}`).map(stem));
   let best: { candidate: ShoppingCandidate; score: number } | null = null;
   for (const candidate of candidates) {
     if (!candidate.price || candidate.price_value < 0) continue;
@@ -321,7 +323,7 @@ export function heuristicPickCandidate(
     if (category.length > 0 && !category.some((w) => title.has(w))) continue;
     if ([...title].some((w) => NOT_THE_ITEM.has(w) && !wanted.has(w))) continue;
     let score = 0;
-    for (const w of title) if (wanted.has(w)) score += 1;
+    for (const w of title) if (wanted.has(w)) score += identity.has(w) ? 3 : 1;
     if (!best || score > best.score) best = { candidate, score };
   }
   if (!best) return null;
