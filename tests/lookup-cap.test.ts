@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reserveLookup, resetLookupCapsForTests, lookupsUsedToday } from "../server/lookup-cap.ts";
 import { lookupProductMatch, heuristicPickCandidate } from "../server/product-match.ts";
-import { liveProductLookupEnabled, SERPER_ATTRIBUTION, type ShoppingCandidate } from "../server/product-lookup.ts";
+import { liveProductLookupEnabled, isProductDetailUrl, SERPER_ATTRIBUTION, type ShoppingCandidate } from "../server/product-lookup.ts";
 
 const lamp = { category: "Lamp", description: "Table lamp with white domed shade and metal base, lit", brand: null, model: null };
 
@@ -66,4 +66,14 @@ test("the no-AI picker needs the category word, prefers more word overlap, and s
   });
   assert.equal(match.store, "Bstore");
   assert.match(match.pick_reason ?? "", /not AI/);
+});
+
+test("the no-AI picker skips toys and accessories, and numbered category pages are not product pages", () => {
+  const piano = { category: "Piano", description: "Old dark wood piano with keys visible", brand: null, model: null };
+  const toy = cand("Walnut Thumb Piano", "https://www.craftstore.com/products/walnut-thumb-piano", "$69.00", "Craftstore");
+  const real = cand("Upright Piano Yamaha", "https://www.musicstore.com/products/yamaha-upright-piano", "$3999.00", "Musicstore");
+  assert.equal(heuristicPickCandidate(piano, [toy]), null);
+  assert.equal(heuristicPickCandidate(piano, [toy, real])?.candidate.store, "Musicstore");
+  assert.equal(isProductDetailUrl("https://www.royaltonmusic.com/c-99-keyboards.aspx"), false);
+  assert.equal(isProductDetailUrl("https://www.musicstore.com/products/yamaha-upright-piano"), true);
 });

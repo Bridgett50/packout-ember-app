@@ -291,6 +291,9 @@ async function pickCandidate(
 
 const STOP_WORDS = new Set(["with", "and", "the", "for", "next", "against", "shown", "from", "that", "this", "small", "large", "light", "dark"]);
 
+// Title words that mean a toy, accessory, or print rather than the item itself (unless the photo description says so too).
+const NOT_THE_ITEM = new Set(["toy", "thumb", "kalimba", "miniature", "mini", "kids", "kid", "children", "dollhouse", "replica", "cover", "case", "bench", "poster", "sticker", "print", "painting", "decal", "ornament", "figurine", "keychain", "stool"]);
+
 function words(text: string): string[] {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
 }
@@ -315,6 +318,7 @@ export function heuristicPickCandidate(
     if (!candidate.price || candidate.price_value < 0) continue;
     const title = new Set(words(candidate.product_name).map(stem));
     if (category.length > 0 && !category.some((w) => title.has(w))) continue;
+    if ([...title].some((w) => NOT_THE_ITEM.has(w) && !wanted.has(w))) continue;
     let score = 0;
     for (const w of title) if (wanted.has(w)) score += 1;
     if (!best || score > best.score) best = { candidate, score };
