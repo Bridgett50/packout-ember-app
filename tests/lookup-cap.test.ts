@@ -116,3 +116,11 @@ test("automatic lookup picks only on-screen lines with a description, no match, 
   assert.deepEqual(pickAutoLookupIds(items, new Set(["e"])), ["e"]);
   assert.deepEqual(pickAutoLookupIds(items, all, 1), ["a"]);
 });
+
+test("the plain picker skips accessories such as a piano stand when the description does not mention them", () => {
+  const piano = { category: "Piano", description: "Dark wood keyboard musical instrument with keys", brand: null, model: null };
+  const stand = cand("Mid-Century Piano Stand Wood Keyboard Table Desk", "https://www.etsyshop.com/products/piano-stand", "$300.00", "Etsyshop");
+  const real = cand("Yamaha Digital Piano 88 keys", "https://www.musicstore.com/products/yamaha-digital-piano", "$900.00", "Musicstore");
+  assert.equal(heuristicPickCandidate(piano, [stand]), null);
+  assert.equal(heuristicPickCandidate(piano, [stand, real])?.candidate.store, "Musicstore");
+});
