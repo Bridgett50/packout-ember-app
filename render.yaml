@@ -38,6 +38,11 @@ services:
         value: muse
       - key: MODEL_API_KEY
         sync: false
+      # Optional Muse relay (Cloudflare Worker, code in cf-relay/): Meta answers 404 to our key from this host's network.
+      - key: MUSE_RELAY_URL
+        sync: false
+      - key: MUSE_RELAY_SECRET
+        sync: false
       - key: PHOTO_DESCRIBE_DAILY_CAP
         value: "30"
       - key: PHOTO_DESCRIBE_DAILY_USD
