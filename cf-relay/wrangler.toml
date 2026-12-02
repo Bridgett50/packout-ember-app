@@ -1,0 +1,9 @@
+name = "muse-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+account_id = "f13802b06291214d8a512984b270b248"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "RELAY_COUNT"
+id = "2d729735fa064b90b47d8d2280280503"
