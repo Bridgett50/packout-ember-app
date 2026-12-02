@@ -6,7 +6,7 @@ import { todayCT } from "../job.ts";
 import { useLaunch, nowCentral, uid, activeTenant } from "../store.ts";
 import { DEFAULT_GOV } from "../access.ts";
 import {
-  FEMA_DISCLAIMER, FEMA_DOCS, FERPA_REMINDER, PRESERVATION_PROFILES, SBA_DISCLAIMER, SBA_DOCS, campusErrors, femaAppealWindow, femaErrors, femaPageStamp,
+  FEMA_DISCLAIMER, FEMA_DOCS, FERPA_REMINDER, PRESERVATION_PROFILES, SBA_DISCLAIMER, SBA_DOCS, campusErrors, campusSavedAt, saveCampusMode, femaAppealWindow, femaErrors, femaPageStamp,
   govErrors, preservationErrors, sbaErrors,
   type CampusMode, type FemaFile, type GovMode, type PreservationItem, type PreservationProfile, type SbaFile,
 } from "../logic/programs.ts";
@@ -103,7 +103,7 @@ export function CampusScreen() {
   const [m, setM] = useLaunch<CampusMode>("campus", { institutionRuleRef: "", items: [] });
   const [desc, setDesc] = useState("");
   const [owner, setOwner] = useState<"student" | "institution">("student");
-  const [saved, setSaved] = useState(false);
+  const savedAt = campusSavedAt(m);
   const errs = campusErrors(m);
   const list = (o: "student" | "institution") => m.items.filter((i) => i.owner === o);
   return (
@@ -124,8 +124,12 @@ export function CampusScreen() {
         {(["student", "institution"] as const).map((o) => <Card key={o} title={o === "student" ? `Student-owned (${list(o).length})` : `Institution-owned (${list(o).length})`}><ul className="launch-rows">{list(o).map((i) => <li key={i.id}>{i.description}</li>)}</ul></Card>)}
       </div>
       <Errors list={errs} />
-      {saved && !errs.length && <Ok>Campus mode saved.</Ok>}
-      <button type="button" className="btn btn-primary" onClick={() => setSaved(true)}>Save mode</button>
+      {savedAt && !errs.length && <Ok data-testid="campus-saved">Saved mode at {savedAt} (kept with this company in this browser).</Ok>}
+      <button type="button" className="btn btn-primary" onClick={() => {
+        const result = saveCampusMode(m, nowCentral());
+        if (!result.ok) return;
+        setM(result.mode);
+      }}>Save mode</button>
     </Page>
   );
 }

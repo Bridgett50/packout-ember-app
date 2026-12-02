@@ -74,6 +74,13 @@ export const CUSTODY_LABEL: Record<CustodyKind, string> = {
 
 export interface CustodyEntry { id: string; date: string; kind: CustodyKind; location: string; method: string; by: string; condition: string; handoffPhoto: PhotoRef | null; notes: string }
 
+export function addCustodyEntry(entries: CustodyEntry[], entry: CustodyEntry, dateOfLoss: string): { ok: true; entries: CustodyEntry[] } | { ok: false; error: string } {
+  if (dateOfLoss && isIsoDate(entry.date) && daysBetween(dateOfLoss, entry.date) < 0) {
+    return { ok: false, error: `Entry dated ${entry.date} is before the date of loss (${dateOfLoss}).` };
+  }
+  return { ok: true, entries: [...entries, entry] };
+}
+
 export function validateCustodyLog(dateOfLoss: string, entries: CustodyEntry[], today: string): string[] {
   const errs: string[] = [];
   if (!isIsoDate(dateOfLoss)) return ["Date of loss is missing on the claim."];
@@ -129,7 +136,8 @@ export type DiscardStatus = "proposed" | "approved" | "rejected" | "held" | "dis
 export interface DiscardLine {
   id: string; room: string; description: string; category: string; reason: string; replacementCost: string;
   qty: number; identicalGroup: boolean; beforePhoto: PhotoRef | null;
-  authorizer: { name: string; role: string; signed: boolean } | null;
+  customerSignoff: { name: string; signed: boolean } | null;
+  carrierSignoff: { name: string; signed: boolean } | null;
   disposalMethod: string; disposalProof: PhotoRef | null; status: DiscardStatus;
 }
 
@@ -155,8 +163,8 @@ export function transition(l: DiscardLine, to: DiscardStatus): DiscardLine {
   if (to === "approved") {
     const pe = proposeErrors(l);
     if (pe.length) throw new Error(pe[0]);
-    if (!l.authorizer || !l.authorizer.name.trim() || !AUTHORIZER_ROLES.includes(l.authorizer.role) || !l.authorizer.signed) {
-      throw new Error("Written authorization is always required: authorizer name, role, and visible signature.");
+    if (!l.customerSignoff?.name.trim() || !l.customerSignoff.signed || !l.carrierSignoff?.name.trim() || !l.carrierSignoff.signed) {
+      throw new Error("The customer and the carrier must both sign before any discard.");
     }
   }
   if (to === "disposed") {

@@ -33,7 +33,7 @@ export function LiveLinksScreen() {
   useEffect(() => { if (reviewToken) load(); }, [reviewToken, load]);
   return (
     <Page id="13 · 14" title="Customer and adjuster live links" desc="Revocable, time-limited, view-only links. The customer sees progress and their own uploads; the adjuster sees only approved photos, items, boxes, custody, and approved uploads." gate="Portals">
-      <Honest works="Real links served by this app: random tokens, expiry, revoke, every view and download logged, and no unapproved AI drafts ever shown." notYet="Links live in server memory; a server restart ends them until a hosted database is connected. Links and uploads belong to the active company in this browser session; switching company shows that company's links only." />
+      <Honest works="Real links served by this app: random tokens, expiry, revoke, every view and download logged, and no unapproved AI drafts ever shown." notYet="Links live in server memory; a server restart ends them until a hosted database is connected. Each link is scoped to the job it was created for. Links and uploads belong to the active company in this browser session; switching company shows that company's links only." />
       <Card title="Create a link">
         <div className="launch-form">
           <Select label="Who it is for" value={role} onChange={setRole} options={[{ value: "adjuster", label: "Adjuster" }, { value: "customer", label: "Customer (policyholder)" }]} />
@@ -41,7 +41,7 @@ export function LiveLinksScreen() {
         </div>
         {linkBlock && <Errors list={[linkBlock]} />}
         <button type="button" className="btn btn-primary" disabled={!reviewToken || Boolean(linkBlock)} onClick={async () => { if (linkBlock) return; await post("/api/portal/links", { role, ttlHours: Number(hours), reviewToken, company }); load(); }}>Create link</button>
-        <p className="small muted">Approve lines on Review first; portals only ever show approved lines.</p>
+        <p className="small muted">Portals only ever show approved lines. A new job can still open an empty portal until lines are approved on Review.</p>
       </Card>
       {links.map((l) => (
         <Card key={l.token} title={`${l.role === "adjuster" ? "Adjuster" : "Customer"} link`} actions={<span className={`badge ${l.live ? "badge-success" : "badge-neutral"}`}>{l.revokedAt ? "Revoked" : l.live ? "Live" : "Expired"}</span>}>
@@ -82,11 +82,11 @@ export function UploadQueueScreen() {
           <p className="small">{u.room}{u.itemId ? ` · item ${u.itemId}` : ""}{u.kind === "receipt" ? ` · ${u.vendor} · ${u.date} · $${u.amount}` : ""}{u.note ? ` · “${u.note}”` : ""}</p>
           {u.flags.length > 0 && <p className="small">{u.flags.map((f) => <span key={f} className="badge badge-warn">{f}</span>)}</p>}
           {u.status === "in_review" && queueBlock && <Errors list={[queueBlock]} />}
-          {u.status === "in_review" && !queueBlock && <>
+          {u.status === "in_review" && <>
             <Text label="Note to the insured (required to send back)" value={notes[u.id] ?? ""} onChange={(v) => setNotes({ ...notes, [u.id]: v })} />
             <div className="launch-actions">
-              <button type="button" className="btn btn-sm btn-primary" onClick={async () => { await post("/api/portal/queue/decide", { id: u.id, decision: "approve", note: notes[u.id] ?? "", reviewToken, company }); load(); }}>Approve</button>
-              <button type="button" className="btn btn-sm" onClick={async () => { await post("/api/portal/queue/decide", { id: u.id, decision: "send_back", note: notes[u.id] ?? "", reviewToken, company }); load(); }}>Send back</button>
+              <button type="button" className="btn btn-sm btn-primary" disabled={Boolean(queueBlock)} onClick={async () => { if (queueBlock) return; await post("/api/portal/queue/decide", { id: u.id, decision: "approve", note: notes[u.id] ?? "", reviewToken, company }); load(); }}>Approve</button>
+              <button type="button" className="btn btn-sm" disabled={Boolean(queueBlock)} onClick={async () => { if (queueBlock) return; await post("/api/portal/queue/decide", { id: u.id, decision: "send_back", note: notes[u.id] ?? "", reviewToken, company }); load(); }}>Send back</button>
             </div>
           </>}
           {u.reviewNote && <p className="small muted">Note: {u.reviewNote}</p>}

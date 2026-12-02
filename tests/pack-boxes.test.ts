@@ -6,12 +6,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const raw = readFileSync("data/fixtures/pack.json", "utf8");
 const pack = JSON.parse(raw);
 const run = JSON.parse(readFileSync("data/fixtures/run.json", "utf8"));
 const practice = JSON.parse(readFileSync("data/gate2-run/pack-practice.json", "utf8"));
-const JSON_HDR = { "content-type": "application/json" };
+const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
 // What the pack log says went in each box: every accepted assign_item_to_box step.
 function loggedContents(): Map<string, string[]> {

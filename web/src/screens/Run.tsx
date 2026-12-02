@@ -1,8 +1,11 @@
 import { useMemo, useState } from "react";
 import { useData } from "../useData.ts";
+import { DEMO_JOB_ID, useActiveJob } from "../active-job.ts";
 import { IconSearch } from "../components/Icons.tsx";
 import { MATERIAL_LABELS, type OpsData } from "../ops.ts";
 import { clean, fmtDateTime } from "../claim.ts";
+import { postChecked } from "../api.ts";
+import { InventoryPhoto } from "../components/InventoryPhoto.tsx";
 
 function cleanTitle(s: string) {
   const cleaned = s.replace(/^MOCK draft:\s*/i, "");
@@ -10,10 +13,15 @@ function cleanTitle(s: string) {
 }
 
 export default function Run() {
-  const { data } = useData("/api/run");
+  const { data, error, reload } = useData("/api/run");
   const { data: ops } = useData<OpsData>("/api/ops");
+  const { data: status } = useData<{ inventoryReplayEnabled?: boolean }>("/api/status");
+  const isDemo = useActiveJob() === DEMO_JOB_ID;
   const [roomFilter, setRoomFilter] = useState("All");
   const [query, setQuery] = useState("");
+  const [running, setRunning] = useState(false);
+  const [generated, setGenerated] = useState(false);
+  const [runError, setRunError] = useState("");
 
   const items: any[] = data?.items ?? [];
   const rooms = useMemo(() => ["All", ...Array.from(new Set(items.map((i) => i.room)))], [items]);
@@ -31,6 +39,7 @@ export default function Run() {
     });
   }, [items, roomFilter, query]);
 
+  if (error) return <p role="alert">Could not load inventory drafts. <button className="btn btn-sm" onClick={reload}>Try again</button></p>;
   if (!data) {
     return (
       <section className="skeleton-stack" aria-label="Loading run drafts">
@@ -49,16 +58,41 @@ export default function Run() {
         <div>
           <h1 className="page-title">Draft inventory run</h1>
           <p className="page-desc">
-            Room-scan drafts use the Lovable shape: contents, condition, and materials_needed (boxes, wrap, picture boxes, wardrobe boxes, dish packs, tools, and labor or vendor) from a recorded muse-ember-1.0 call on licensed CC BY 2.0 stills. Item drafts below are the existing sample inventory. Live product-match runs used muse-ember-1.0, {data.batch_size} photos per request at 512 px.
+            {isDemo
+              ? <>Recorded Muse Ember room-scan results on licensed sample photos for the fictional Jordan Ellery seeded demo claim.</>
+              : <>Inventory drafts for this job. Review each line before it can appear in an export.</>}
           </p>
         </div>
       </div>
+
+      {!isDemo && status && <section className="card card-pad group-section" aria-label="Generate inventory drafts">
+        {status.inventoryReplayEnabled ? (
+          <>
+            <p>Generate test drafts from this job’s saved room photos. Replay uses sample results and makes no live model calls.</p>
+            <button type="button" className="btn btn-primary" disabled={running || generated || items.length > 0} onClick={async () => {
+              setRunning(true);
+              setRunError("");
+              try {
+                await postChecked("/api/run/inventory");
+                setGenerated(true);
+                reload();
+              } catch (e) {
+                setRunError(e instanceof Error ? e.message : "Could not generate inventory drafts.");
+              } finally {
+                setRunning(false);
+              }
+            }}>{running ? "Generating drafts…" : "Generate test drafts"}</button>
+            {(generated || items.length > 0) && <p>Drafts are available for this job. Open Review to decide them.</p>}
+            {runError && <p role="alert">{runError}</p>}
+          </>
+        ) : <p>Live inventory generation is unavailable on this build.</p>}
+      </section>}
 
       <div className="kpi-grid">
         <div className="kpi-card">
           <span className="kpi-label">Draft items</span>
           <strong className="kpi-value">{items.length}</strong>
-          <span className="kpi-hint">Sample preview set</span>
+          {isDemo && <span className="kpi-hint">Sample preview set</span>}
         </div>
         <div className="kpi-card">
           <span className="kpi-label">Closer look flagged</span>
@@ -66,13 +100,13 @@ export default function Run() {
           <span className="kpi-hint">Low confidence or high value</span>
         </div>
         <div className="kpi-card">
-          <span className="kpi-label">Demo photo pool</span>
+          <span className="kpi-label">{isDemo ? "Demo photo pool" : "Photos processed"}</span>
           <strong className="kpi-value">{data.photos_total}</strong>
-          <span className="kpi-hint">Batch size {data.batch_size} @ 512 px</span>
+          {isDemo && <span className="kpi-hint">Batch size {data.batch_size} @ 512 px</span>}
         </div>
       </div>
 
-      {ops && (
+      {isDemo && ops && (
         <section className="card card-pad" aria-label="Room-scan materials needed" style={{ marginBottom: 20 }} data-testid="room-scan">
           <div className="page-head" style={{ marginBottom: 8 }}>
             <div>
@@ -93,7 +127,7 @@ export default function Run() {
             ))}
           </div>
           <div className="materials-stack">
-            {ops.materials.rooms.map((room) => (
+            {(ops.materials.rooms ?? []).map((room) => (
               <article key={room.room} className="card materials-card" aria-label={`${room.room} materials`}>
                 <div className="item-title-line">
                   <span className="item-name">{room.room}</span>
@@ -177,7 +211,7 @@ export default function Run() {
                   i.needs_review ? "badge-warn" : "badge-neutral";
                 return (
                   <div key={i.id} className="item-row">
-                    <img className="item-thumb" src={`/${i.photo}`} alt={cleanTitle(i.description)} loading="lazy" />
+                    <InventoryPhoto photo={i.photo} alt={cleanTitle(i.description)} />
                     <div className="item-main">
                       <div className="item-title-line">
                         <span className="item-name">{cleanTitle(i.description)}</span>
