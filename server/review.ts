@@ -123,12 +123,13 @@ export class ReviewState {
 
   productMatchFor(item: DraftItem): ProductMatch {
     const existing = this.productMatches.get(item.id);
-    if (existing) return existing;
     const seeded = seededMatch(item.id);
-    if (seeded) {
+    // A saved unmatched placeholder yields to a verified seed. Accepted, edited, or manual matches are left alone.
+    if (seeded && (!existing || existing.status === "unmatched")) {
       this.productMatches.set(item.id, seeded);
       return seeded;
     }
+    if (existing) return existing;
     const match = suggestProductMatch(item as unknown as ProductMatchItem);
     this.productMatches.set(item.id, match);
     return match;

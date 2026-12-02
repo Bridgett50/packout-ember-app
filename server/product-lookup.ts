@@ -471,8 +471,13 @@ export function isProductDetailUrl(url: string): boolean {
   if (CATEGORY_PATH.test(pathLower)) return false;
   if (parts[0] === "c" || parts[0] === "shop") return false;
   if (PDP_PATH.test(pathLower)) return true;
-  const last = (parts[parts.length - 1] ?? "").replace(/\.html?$/, "");
-  if (last.length >= 8 && last.includes("-") && !REVIEW_PATH.test(last) && last !== "keyword.php") return true;
+  // Filter, browse, and category paths (for example /shop/home/bed-linen-sets/f/colour-white) are not product pages.
+  if (parts.some((part) => part === "f" || part === "shop" || part === "category" || part === "categories" || part === "browse")) return false;
+  const last = (parts[parts.length - 1] ?? "").replace(/\.(html?|aspx?)$/, "");
+  if (/^c-\d+(-|$)/.test(last)) return false; // numbered category pages such as /c-99-keyboards.aspx
+  // A bare slug that is plural and short with no id (for example /digital-pianos) is a category page.
+  const slugLooksLikeProduct = /\d/.test(last) || last.split("-").filter(Boolean).length >= 4 || !/s$/.test(last);
+  if (last.length >= 8 && last.includes("-") && slugLooksLikeProduct && !REVIEW_PATH.test(last) && last !== "keyword.php") return true;
   return false;
 }
 
