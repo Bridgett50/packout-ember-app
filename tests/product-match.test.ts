@@ -1,7 +1,7 @@
 // Real-lookup pipeline tests with injected Serper/Best Buy payloads. No live network, no fictional catalog.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -563,4 +563,47 @@ test("a line with no usable link stays unmatched", async () => {
   assert.equal(match.link_url, "");
   assert.equal(match.price, null);
   assert.equal(productMatchLabel(match), "No store match yet, add a link");
+});
+
+
+test("PRODUCT_MATCH_SEED replaces a stored unmatched match and leaves an accepted one alone", () => {
+  const prev = process.env.PRODUCT_MATCH_SEED;
+  const dir = mkdtempSync(join(tmpdir(), "packout-seed-"));
+  const seedPath = join(dir, "seed.json");
+  const seeded = {
+    product_name: "Sagebrook Home Metal Dome Table Lamp",
+    model: null,
+    link_url: "https://www.mathishome.com/mathis-home/home-decor/decor-direct-ship/metal-22-in-dome-table-lamp/SGDS-50084-02.html",
+    link_kind: "product_page",
+    price: "$225.00",
+    price_source: "Results via Serper (Google Shopping)",
+    price_date: "2026-12-01",
+    store: "Mathis Home",
+    status: "auto_accepted",
+    auto_matched: true,
+    history: [],
+  };
+  writeFileSync(seedPath, JSON.stringify({ matches: { "item-043": seeded } }));
+  process.env.PRODUCT_MATCH_SEED = seedPath;
+  const item = { id: "item-043", needs_review: false, status: "draft", category: "Lamp", description: "Dome lamp", brand: null, model: null };
+  try {
+    const r = new ReviewState();
+    r.applySnapshot({
+      productMatches: [["item-043", unmatchedMatch({ category: "Lamp", description: "Dome lamp", brand: null, model: null })]],
+    });
+    const match = r.productMatchFor(item);
+    assert.equal(match.status, "auto_accepted");
+    assert.equal(match.price, "$225.00");
+    assert.equal(match.link_url, seeded.link_url);
+    assert.equal(match.store, "Mathis Home");
+
+    const kept = new ReviewState();
+    kept.setProductMatch("item-043", { ...seeded, product_name: "Keep the reviewer edit", status: "edited", auto_matched: false });
+    assert.equal(kept.productMatchFor(item).product_name, "Keep the reviewer edit");
+    assert.equal(kept.productMatchFor(item).status, "edited");
+  } finally {
+    if (prev === undefined) delete process.env.PRODUCT_MATCH_SEED;
+    else process.env.PRODUCT_MATCH_SEED = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
