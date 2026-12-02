@@ -515,6 +515,9 @@ function RoomPhotoForm({ onSaved }: { onSaved: () => void }) {
   const [room, setRoom] = useState("Living room");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const { data: status } = useData("/api/status");
+  const describeOn = status?.photoDescribe === true;
+  const [described, setDescribed] = useState<any | null>(null);
   return (
     <form
       className="exterior-form-block"
@@ -523,6 +526,7 @@ function RoomPhotoForm({ onSaved }: { onSaved: () => void }) {
         e.preventDefault();
         if (!file) return;
         setBusy(true);
+        setDescribed(null);
         try {
           const data_base64 = await fileToBase64(file);
           const res = await post("/api/job/photos", {
@@ -535,6 +539,7 @@ function RoomPhotoForm({ onSaved }: { onSaved: () => void }) {
           });
           if (!res.error) {
             setFile(null);
+            if (res.describe) setDescribed(res.describe);
             onSaved();
           }
         } finally {
@@ -548,7 +553,26 @@ function RoomPhotoForm({ onSaved }: { onSaved: () => void }) {
         <input value={room} onChange={(e) => setRoom(e.target.value)} required />
       </label>
       <DevicePhotoCapture onFile={setFile} />
-      <button type="submit" className="btn btn-primary" disabled={!file || busy}>Add room photo</button>
+      {describeOn && <p className="materials-note" data-testid="describe-note">When you add a photo, Muse Ember describes it and the app looks up a store match from that description. Open Review to see the new line.</p>}
+      <button type="submit" className="btn btn-primary" disabled={!file || busy}>{busy && describeOn ? "Describing the photo…" : "Add room photo"}</button>
+      {described && (
+        <div className="product-match" data-testid="describe-result">
+          {described.status === "described" && described.line ? (
+            <>
+              <p><strong>Described by Muse Ember:</strong> {described.line.description}</p>
+              <p className="muted">Item type: {described.line.category ?? "unknown"}{described.line.brand ? ` · Brand: ${described.line.brand}` : ""}</p>
+              {described.line.product_match?.search_phrase ? <p className="muted">Store search: {described.line.product_match.search_phrase}</p> : null}
+              {described.line.product_match?.link_url && described.line.product_match.link_kind === "product_page" ? (
+                <p>Store match: <a href={described.line.product_match.link_url} target="_blank" rel="noreferrer">{described.line.product_match.product_name || "Open product page"}</a>{described.line.product_match.store ? ` at ${described.line.product_match.store}` : ""}{described.line.product_match.price ? ` · ${described.line.product_match.price}` : ""}</p>
+              ) : (
+                <p className="muted">No store page found yet. Open Review to look again or add a link.</p>
+              )}
+            </>
+          ) : (
+            <p className="muted">{described.message}</p>
+          )}
+        </div>
+      )}
     </form>
   );
 }

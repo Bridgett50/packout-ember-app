@@ -20,7 +20,9 @@ import { checkSenderDns } from "./sender-dns.ts";
 import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
 import { reserveLookup, dailyLookupCap, sessionLookupCap, lookupsUsedToday } from "./lookup-cap.ts";
-import type { MatchLookupOptions } from "./product-match.ts";
+import { lookupProductMatch, type MatchLookupOptions } from "./product-match.ts";
+import { describeUploadedPhoto, photoDescribeEnabled, fakeDescribeClient, describeUsageToday, dailyDescribeCap, dailyDescribeUsd, type DescribeClient, type DescribeOutcome } from "./photo-describe.ts";
+import { jobInventoryLines, setJobInventoryLines } from "./jobs.ts";
 import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
 import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
@@ -33,7 +35,7 @@ import type { PackOutJob } from "./jobs.ts";
 import { isDiscardPhoto, validateDiscardHold } from "./discard-hold.ts";
 import { requiredPerm, roleAllows, roleDeniedMessage } from "./rbac.ts";
 import { addExteriorPhoto, applyStoredExterior, clearJobExterior, confirmExteriorAddress, exteriorOptions, ExteriorError } from "./job-exterior.ts";
-import { bindPersistTargets, bindReviewSessionRestore, persistDataDirFromEnv, persistDatabaseUrlFromEnv, persistStoreBackend, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistReviewSession, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob } from "./persist/wiring.ts";
+import { bindPersistTargets, bindReviewSessionRestore, persistDataDirFromEnv, persistDatabaseUrlFromEnv, persistStoreBackend, openServerStore, getClaimStore, persistJob, persistExterior, persistReview, persistReviewSession, persistShare, persistPortalLink, persistPortalUpload, reviewSnapshotFor, liveSpendEntries, liveSpendEntriesForJob, persistInventoryLines } from "./persist/wiring.ts";
 import { handlePersistRoutes } from "./persist/http-routes.ts";
 import { handleIntakeRoutes } from "./persist/intake-routes.ts";
 import { handleClientContactRoutes } from "./persist/client-contact-routes.ts";
@@ -349,6 +351,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       productLookupDailyCap: dailyLookupCap(),
       productLookupSessionCap: sessionLookupCap(),
       productLookupUsedToday: lookupsUsedToday(),
+      photoDescribe: photoDescribeEnabled() || process.env.PHOTO_DESCRIBE_FAKE === "yes",
+      photoDescribeDailyCap: dailyDescribeCap(),
+      photoDescribeDailyUsd: dailyDescribeUsd(),
+      photoDescribeUsedToday: describeUsageToday().count,
       store: persistStoreBackend(),
     });
     if (path === "/api/job") return json(200, jobFx());
@@ -711,6 +717,13 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
 }
 
 
+// Lines made from photos uploaded on a job sit above the recorded replay lines on a sample job.
+function withUploadedLines(run: any, jobId: string) {
+  const own = jobInventoryLines(jobId);
+  if (!own.length) return run;
+  return { ...run, items: [...own.map((item) => ({ ...item, image_id: item.image_id ?? item.id })), ...run.items] };
+}
+
 function fixturesFor(jobId: string) {
   const cat = catalogFor(jobId);
   if (cat.kind === "missing") return { kind: "missing" as const, sample: false, id: jobId, job: null as any, claim: null as any, ops: null as any, run: null as any, pack: null as any };
@@ -719,7 +732,7 @@ function fixturesFor(jobId: string) {
       // Fictional sample job (MOCK claim number): show the recorded replay with this job's saved intake on top.
       const job = fixture("job");
       job.job = { ...(job.job ?? {}), name: cat.rec.name };
-      return { kind: "blank" as const, sample: true, id: cat.id, job, claim: sampleClaim(cat.rec), ops: applyStoredExterior(fixture("ops"), cat.id), run: fixture("run"), pack: fixture("pack") };
+      return { kind: "blank" as const, sample: true, id: cat.id, job, claim: sampleClaim(cat.rec), ops: applyStoredExterior(fixture("ops"), cat.id), run: withUploadedLines(fixture("run"), cat.id), pack: fixture("pack") };
     }
     return { kind: "blank" as const, sample: false, id: cat.id, job: cat.job, claim: withSavedIntake(cat.claim, cat.rec), ops: applyStoredExterior(cat.ops, cat.id), run: cat.run, pack: cat.pack };
   }
@@ -768,6 +781,72 @@ function shareClaimLabel(claim: { customer?: { insured_name?: string }; claim?: 
   const num = String(claim?.claim?.claim_number ?? "").trim();
   const label = [name, num].filter(Boolean).join(" · ");
   return label || "Fictional PackOut Ember claim (MOCK)";
+}
+
+let describeClientForTests: DescribeClient | null | undefined;
+export function setDescribeClientForTests(client: DescribeClient | null | undefined): void {
+  describeClientForTests = client;
+}
+
+// The same Muse Ember client the offline run script uses. Only built when PHOTO_DESCRIBE=muse and a key is set.
+function describeClient(): DescribeClient | null {
+  if (describeClientForTests !== undefined) return describeClientForTests;
+  if (process.env.PHOTO_DESCRIBE_FAKE === "yes") return fakeDescribeClient();
+  if (!photoDescribeEnabled()) return null;
+  try {
+    return new EmberClient({
+      mode: "private", // tags the ledger entry only; the real limits are the caps in photo-describe.ts and the $6 ledger stop
+      liveEnabled: true,
+      apiKey: process.env.MODEL_API_KEY,
+      apiBase: settings.apiBase,
+      ledger,
+    });
+  } catch {
+    return null;
+  }
+}
+
+// After a room photo is stored: Muse describes it, the line is saved, then the store lookup runs on the description.
+async function describeAfterUpload(method: string, path: string, body: string, result: HandleResult, jobId: string): Promise<HandleResult> {
+  if (method !== "POST" || path !== "/api/job/photos" || result.status !== 200) return result;
+  let req: Record<string, any> = {};
+  try { req = JSON.parse(body); } catch { return result; }
+  if (String(req.kind ?? "room") !== "room") return result;
+  const client = describeClient();
+  if (!client) return result;
+  const store = getClaimStore();
+  let saved: Record<string, any> = {};
+  try { saved = JSON.parse(String(result.body)); } catch { return result; }
+  const photo = store && typeof saved.id === "string" ? await store.getPhoto(saved.id) : null;
+  if (!photo?.bytes) return result;
+  const lookupEnabled = liveProductLookupEnabled();
+  const outcome: DescribeOutcome = await describeUploadedPhoto(
+    { photoId: saved.id, room: String(saved.room ?? req.room ?? ""), bytes: photo.bytes },
+    {
+      client,
+      loadSpend: store ? () => store.listAllSpend() : undefined,
+      nextLineId: () => `live-${String(jobInventoryLines(jobId).filter((l) => String(l.id).startsWith("live-")).length + 1).padStart(3, "0")}`,
+      lookup: lookupEnabled
+        ? async (item) => {
+            const gate = reserveLookup(`photo-upload:${jobId}`);
+            if (!gate.ok) return null;
+            return lookupProductMatch(item, productLookupOptions());
+          }
+        : undefined,
+    },
+  );
+  const view: Record<string, unknown> = { status: outcome.status, message: outcome.message };
+  if (outcome.status === "described") {
+    const existing = jobInventoryLines(jobId);
+    let n = existing.filter((l) => String(l.id).startsWith("live-")).length + 1;
+    while (existing.some((l) => l.id === outcome.line.id)) outcome.line.id = `live-${String(n++).padStart(3, "0")}`;
+    setJobInventoryLines(jobId, [...existing, outcome.line]);
+    await persistInventoryLines(jobId);
+    view.line = outcome.line;
+    view.cost_usd = outcome.cost_usd;
+    view.usage = outcome.usage;
+  }
+  return { ...result, body: JSON.stringify({ ...saved, describe: view }) };
 }
 
 function productLookupOptions(): MatchLookupOptions {
@@ -844,7 +923,7 @@ export async function handleRequest(method: string, url: string, body = "", head
   const contactRouted = await handleClientContactRoutes(method, url, body, effective, currentJobId);
   if (contactRouted) return contactRouted;
   const photoRouted = await handleDevicePhotoRoutes(method, url, body, effective, currentJobId);
-  if (photoRouted) return photoRouted;
+  if (photoRouted) return describeAfterUpload(method, path, body, photoRouted, currentJobId);
   const inventoryRouted = await handleJobInventoryRoutes(method, url, body, effective, currentJobId);
   if (inventoryRouted) return inventoryRouted;
   if (getClaimStore()) {
@@ -885,7 +964,7 @@ export async function handleRequest(method: string, url: string, body = "", head
   if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
     return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
   }
-  const baseItem = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+  const baseItem = (fixturesFor(currentJobId).run ?? fixture("run")).items.find((i: any) => i.id === parsedBody.id);
   // Use the line as the reviewer sees it, so an edited AI description feeds the search.
   const item = baseItem ? review.itemWithEdits(baseItem) : baseItem;
   // Only actions that really call Serper count against the caps (lookup, retry, and reject, which looks up a replacement).
