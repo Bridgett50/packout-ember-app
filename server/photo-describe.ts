@@ -199,6 +199,20 @@ export function lineFromDraft(draft: Record<string, any>, ctx: { id: string; pho
 }
 
 /** Describe one stored photo, build the line, then run the store lookup on it. Never throws. */
+// TEMPORARY diagnostic (to be removed): once per process, after a 404, list the models this key can see from this server.
+let modelsLogged = false;
+async function logVisibleModels(base: string, key: string): Promise<void> {
+  try {
+    const res = await fetch(`${base}/models`, { headers: { Authorization: `Bearer ${key}` } });
+    const text = (await res.text()).split(key).join("[key]");
+    let ids = "";
+    try { ids = (JSON.parse(text).data ?? []).map((m: any) => m.id).slice(0, 30).join(", "); } catch { ids = text.slice(0, 200); }
+    console.error(`photo describe diag: base ${base}, sent model ${EMBER_MODEL}, node ${process.version}, GET /models -> HTTP ${res.status}: ${ids || "(none)"}`);
+  } catch (err) {
+    console.error(`photo describe diag: GET /models failed: ${(err instanceof Error ? err.message : String(err)).split(key).join("[key]").slice(0, 200)}`);
+  }
+}
+
 export async function describeUploadedPhoto(
   input: { photoId: string; room: string; bytes: Uint8Array },
   deps: DescribeDeps,
@@ -233,6 +247,10 @@ export async function describeUploadedPhoto(
     const key = process.env.MODEL_API_KEY;
     const fp = key ? `len ${key.length}, sha ${createHash("sha256").update(key).digest("hex").slice(0, 6)}` : "no key";
     console.error(`photo describe failed (key ${fp}): ${(key ? msg.split(key).join("[key]") : msg).slice(0, 300)}`);
+    if (/HTTP 404/.test(msg) && key && !modelsLogged) {
+      modelsLogged = true;
+      await logVisibleModels(env.MODEL_API_BASE || DEFAULT_API_BASE, key);
+    }
     if (isBillingError(e)) {
       haltDescribeForBilling(msg);
       return { status: "billing", message: "Photo descriptions are paused because of a billing problem. Your photo is saved, and you can add the line yourself." };
