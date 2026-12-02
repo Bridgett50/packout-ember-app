@@ -473,7 +473,9 @@ export function isProductDetailUrl(url: string): boolean {
   if (PDP_PATH.test(pathLower)) return true;
   const last = (parts[parts.length - 1] ?? "").replace(/\.(html?|aspx?)$/, "");
   if (/^c-\d+(-|$)/.test(last)) return false; // numbered category pages such as /c-99-keyboards.aspx
-  if (last.length >= 8 && last.includes("-") && !REVIEW_PATH.test(last) && last !== "keyword.php") return true;
+  // A bare slug that is plural and short with no id (for example /digital-pianos) is a category page.
+  const slugLooksLikeProduct = /\d/.test(last) || last.split("-").filter(Boolean).length >= 4 || !/s$/.test(last);
+  if (last.length >= 8 && last.includes("-") && slugLooksLikeProduct && !REVIEW_PATH.test(last) && last !== "keyword.php") return true;
   return false;
 }
 
