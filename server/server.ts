@@ -911,6 +911,28 @@ export async function handleRequest(method: string, url: string, body = "", head
       .map(({ id, name, humanJobNumber }) => ({ id, name, humanJobNumber }));
     return { status: 200, type: "application/json", body: JSON.stringify({ jobs }), headers: { "Cache-Control": "no-store" } };
   }
+  // TEMPORARY DEBUG (to be removed): text-only Muse probes from this host, signed-in users only. Tells host vs image.
+  if (path === "/api/debug/muse-probe" && method === "GET") {
+    if (!session) return { status: 401, type: "application/json", body: JSON.stringify({ error: "Sign in required." }) };
+    const key = process.env.MODEL_API_KEY;
+    const results: unknown[] = [];
+    if (key && process.env.PHOTO_DESCRIBE === "muse") {
+      const variants: Array<[string, Record<string, unknown>]> = [
+        ["text only", { model: EMBER_MODEL, input: "Reply with the single word OK.", max_output_tokens: 16, reasoning: { effort: "minimal" } }],
+        ["text + instructions", { model: EMBER_MODEL, instructions: "You answer in one word.", input: [{ role: "user", content: [{ type: "input_text", text: "Reply with the single word OK." }] }], max_output_tokens: 16, reasoning: { effort: "minimal" } }],
+      ];
+      for (const [name, body] of variants) {
+        try {
+          const r = await fetch(`${settings.apiBase}/responses`, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          const t = (await r.text()).split(key).join("[key]");
+          results.push({ variant: name, http: r.status, body: t.slice(0, 300), request_id: r.headers.get("x-request-id") ?? r.headers.get("cf-ray") ?? null });
+        } catch (err) {
+          results.push({ variant: name, error: String(err instanceof Error ? err.message : err).split(key).join("[key]").slice(0, 200) });
+        }
+      }
+    }
+    return { status: 200, type: "application/json", body: JSON.stringify({ node: process.version, base: settings.apiBase, results }), headers: { "Cache-Control": "no-store" } };
+  }
   const currentJobId = jobIdFrom({ "x-packout-job": headerOf(effective, "x-packout-job") }, query);
   if (session && path !== "/api/status" && currentJobId && !isDemoJob(currentJobId)) {
     const job = getJob(currentJobId);
