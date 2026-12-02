@@ -42,6 +42,12 @@ export class ReviewState {
   private productMatches = new Map<string, ProductMatch>();
   private shareToken: string | null = null;
   private edits = new Map<string, Record<string, unknown>>();
+  // Lines made from photos uploaded in this Review session. They sit above the recorded replay.
+  private uploaded: DraftItem[] = [];
+
+  uploadedLines(): DraftItem[] { return this.uploaded; }
+  addUploadedLine(line: DraftItem) { this.uploaded = [line, ...this.uploaded]; this.offeredItems.add(line.id); }
+  withUploaded<T extends DraftItem>(base: T[]): DraftItem[] { return [...this.uploaded, ...base]; }
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
 

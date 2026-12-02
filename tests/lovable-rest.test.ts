@@ -15,6 +15,7 @@ import { CARRIER_REVIEW_LABEL, projectExportView, validateExportPreview } from "
 import { validateMaterialsTakeoff } from "../server/materials-takeoff.ts";
 import { loadCommittedTrace } from "../server/trace-summary.ts";
 import { OWNER_ROLE_HDR } from "./owner-headers.ts";
+import { BANNED_SAMPLE } from "../server/assignment-intake.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ops = JSON.parse(readFileSync(join(ROOT, "data/fixtures/ops.json"), "utf8"));
@@ -43,7 +44,7 @@ test("pack-back stages use Lovable's six labels in order, with a photo to advanc
   assert.equal(byStatus.returned_to_room.delivery_signoff?.status, "signed");
   assert.equal(byStatus.closed.close_signoff?.status, "signed");
   assert.ok(byStatus.closed.advances.every((a) => a.photo.startsWith("photos/")));
-  assert.doesNotMatch(JSON.stringify(ops.packback), /the client|the client/i);
+  assert.doesNotMatch(JSON.stringify(ops.packback), BANNED_SAMPLE);
 
   const noPhoto = structuredClone(ops.packback.boxes);
   noPhoto[1].advances[0].photo = "";
@@ -77,7 +78,7 @@ test("chain of custody events use Lovable event types and MOCK-CUST- ids", () =>
   const bad = structuredClone(ops.custody_events);
   bad[0].event_type = "teleported";
   assert.equal(validateCustodyEvents(bad, boxIds).ok, false);
-  assert.doesNotMatch(JSON.stringify(ops.custody_events), /the client|the client/i);
+  assert.doesNotMatch(JSON.stringify(ops.custody_events), BANNED_SAMPLE);
 });
 
 test("the consent packet has Work, Packout, Discard, Offsite Storage, and Final Signoff, a recorded send-to-carrier, and carrier rules that are never auto-applied", () => {

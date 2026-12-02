@@ -9,6 +9,8 @@ import {
   ASSIGNMENT_FIELDS,
   assignmentDraftFromObject,
   bannedSampleName,
+  bannedSampleProbe,
+  BANNED_SAMPLE,
   confirmAssignmentFields,
   confirmationsForDraft,
   parseAssignmentEmail,
@@ -35,9 +37,9 @@ test("the ops fixture is a MOCK fictional sample and never names a real claimant
   assert.equal(ops.mock, true);
   assert.match(ops.label, /MOCK/);
   const blob = JSON.stringify(ops);
-  assert.doesNotMatch(blob, /the client|the client/i);
+  assert.doesNotMatch(blob, BANNED_SAMPLE);
   assert.equal(bannedSampleName(blob), false);
-  assert.equal(bannedSampleName("the client the client"), true);
+  assert.equal(bannedSampleName(bannedSampleProbe()), true);
 });
 
 test("parseAssignmentEmail reads every field from the fictional assignment email", () => {
@@ -60,7 +62,7 @@ test("parseAssignmentEmail refuses an empty email, a missing field, a non-MOCK c
   const badClaim = parseAssignmentEmail(realNumber);
   assert.equal(badClaim.ok, false);
   if (!badClaim.ok) assert.ok(badClaim.errors.some((e) => /claim_number/.test(e)));
-  const banned = ops.intake.raw_email.replace("Jordan Ellery (MOCK)", "the client the client");
+  const banned = ops.intake.raw_email.replace("Jordan Ellery (MOCK)", bannedSampleProbe());
   const bannedResult = parseAssignmentEmail(banned);
   assert.equal(bannedResult.ok, false);
   if (!bannedResult.ok) assert.ok(bannedResult.errors.some((e) => /banned name/.test(e)));
@@ -104,7 +106,7 @@ test("confirmAssignmentFields requires every field, allows an edit, and refuses 
   if (changed.ok) assert.equal(changed.record?.co_insured, "Riley Ellery (MOCK)");
 
   const banned = all.map((row) =>
-    row.field === "insured_name" ? { ...row, edited_value: "the client the client" } : row,
+    row.field === "insured_name" ? { ...row, edited_value: bannedSampleProbe() } : row,
   );
   const bannedResult = confirmAssignmentFields(draft, banned);
   assert.equal(bannedResult.ok, false);
@@ -169,7 +171,7 @@ test("every in-scope room has a MOCK placard that stays on record until packout 
     assert.match(svg, /MOCK-CLM-2026-000417/);
     assert.match(svg, /Leave posted until packout is complete/);
     assert.match(svg, /Not a photo of a real house/);
-    assert.doesNotMatch(svg, /the client|the client/i);
+    assert.doesNotMatch(svg, BANNED_SAMPLE);
   }
 });
 
@@ -211,7 +213,7 @@ test("validateStaging rejects two teams in the same location and a team on two l
   if (!twiceResult.ok) assert.ok(twiceResult.errors.some((e) => /more than one staging location/.test(e)));
 
   const banned = structuredClone(ops.staging);
-  banned[0].name = "the client house drive";
+  banned[0].name = `${bannedSampleProbe().split(" ")[0]} house drive`;
   const bannedResult = validateStaging(banned, roomsInScope);
   assert.equal(bannedResult.ok, false);
 });
@@ -224,5 +226,5 @@ test("the claim fixture appointment is a confirmed fictional inspection window i
   assert.equal(appt.with, claim.customer.insured_name);
   assert.equal(fmtDateTime(appt.starts_at), "Nov 14, 2026, 10:00 AM CT");
   assert.equal(fmtTimeRange(appt.starts_at, appt.ends_at), "Nov 14, 2026, 10:00 AM–12:00 PM CT");
-  assert.doesNotMatch(JSON.stringify(appt), /the client|the client/i);
+  assert.doesNotMatch(JSON.stringify(appt), BANNED_SAMPLE);
 });

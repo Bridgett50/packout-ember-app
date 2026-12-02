@@ -10,7 +10,7 @@
 2. **Set Meta Billing spend alert at `$5.00`** on the Meta Billing dashboard before making the first API call (gives early email warning well under the `$6.00` code hard stop and `$10.00` event cap).
 3. Verify clean repo baseline on `packout-ember-app`:
    - `npm test` -> exit 0
-   - `npm run check` -> exit 0 (9/9 checkers, including `check-facts`)
+   - `npm run check` -> exit 0 (11/11 checkers in `checkers/run-all.mjs`, including `check-facts`)
    - `npm run build` -> exit 0
    - `npm run typecheck` -> exit 0
 4. Keep `.env` untracked (`git status` must never show `.env` staged; `check-secrets` scans all commits). Configure server env only on the box/owner machine:
@@ -87,11 +87,11 @@ Follow the build and test order from `docs/game-plan.txt` §§5, 7, 8, 10:
 6. **Feature C (Voice notes):**
    - Build ONLY if the day-one audio probe on `muse-ember-1.0` succeeded; otherwise omit rather than using any non-Ember transcription model.
 7. **Holdout run ([TARGET 200 labeled photos]; planned cap $0.50):**
-   - The frozen item-label holdout is 118 Open Images photos with human-verified labels in `data/splits/holdout.txt`, cut by a deterministic stratified rule (documented in that file's header) so every label with two or more photos appears in both holdout and `data/splits/tune.txt`. Tune stays 50. Do not use holdout ids for prompt tuning or the 50-photo run. Damaged-room photos are scored separately as a room-damage-type set (`data/splits/room-damage.txt`) and are not counted in the item-label holdout. 200 verified CC BY 2.0 photos (168 Open Images V7 + 32 damaged-room) are in `packout-ember-app/photos/manifest.csv`. The [TARGET 200-photo] holdout is a sourcing target; the true holdout size is the count in `data/splits/holdout.txt`.
+   - The frozen item-label holdout is 118 Open Images photos with human-verified labels in `data/splits/holdout.txt`, cut by a deterministic stratified rule (documented in that file's header) so every label with two or more photos appears in both holdout and `data/splits/tune.txt`. Tune stays 50. Do not use holdout ids for prompt tuning or the 50-photo run. Damaged-room photos are scored separately as a room-damage-type set (`data/splits/room-damage.txt`) and are not counted in the item-label holdout. The demo pool is 206 photos in `photos/manifest.csv` (168 Open Images, 32 damaged-room, 6 exterior). 200 of those (168 Open Images V7 + 32 damaged-room) were the Nov 27 scale set. The [TARGET 200-photo] holdout is a sourcing target; the true holdout size is the count in `data/splits/holdout.txt`.
    - Score item-label holdout predictions against Open Images human labels only, reporting overall accuracy, a per-label breakdown, and macro (per-label-averaged) accuracy (`server/score.ts`). Score damaged-room photos separately against their room-damage-type labels.
    - Record true measured overall, per-label, and macro accuracy (never invented or mock) and publish the complete **Misses** list in `README.md`.
 8. **Scale run ([TARGET 2,000 photos]; budget check planned after Call #1/#2 calibration, planned cap $0.50 real spend):**
-   - The scale target is [TARGET 2,000 photos] (250 batches of 8). The true licensed count is 200 photos in `photos/manifest.csv`; if that is still the ready count by Sun Nov 29, the run and script use 200, not 2,000.
+   - The scale target is [TARGET 2,000 photos] (250 batches of 8). The licensed pool is 206 photos in `photos/manifest.csv` (168 Open Images, 32 damaged-room, 6 exterior). The Nov 27 scale run used 200 of them (168 item + 32 damaged), not 2,000.
    - Plan the scale run's budget check *after* Call #1/#2 `IMAGE_TOKENS_MAX` calibration (note: uncalibrated `IMAGE_TOKENS_MAX = 2_000` would reserve `~$0.80` in the ledger vs `~$0.23` real).
    - Record exact measured items/minute, total tokens, total USD, and USD/item (from Muse's returned usage numbers, not the ledger reservation floor) for `README.md` and the 3-minute demo video.
 9. **Freeze to Replay mode & Gate 2 double-check:**

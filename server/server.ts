@@ -5,6 +5,7 @@ import { MAX_HTTP_BODY_BYTES, BODY_TOO_LARGE_MESSAGE } from "./http-body-limit.t
 import { readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { randomBytes } from "node:crypto";
+import sharp from "sharp";
 import { resolveStatic } from "./static.ts";
 import { readSettings, assertLiveDemoStorage, listenAddress, HARD_STOP_USD, LIVE_DEMO_CAP_USD, EMBER_MODEL } from "./config.ts";
 import { Ledger } from "./ledger.ts";
@@ -21,7 +22,7 @@ import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
 import { reserveLookup, dailyLookupCap, sessionLookupCap, lookupsUsedToday } from "./lookup-cap.ts";
 import { lookupProductMatch, type MatchLookupOptions } from "./product-match.ts";
-import { describeUploadedPhoto, photoDescribeEnabled, museRelay, withFallback, fakeDescribeClient, describeUsageToday, dailyDescribeCap, dailyDescribeUsd, type DescribeClient, type DescribeOutcome } from "./photo-describe.ts";
+import { describeUploadedPhoto, photoDescribeEnabled, museRelay, withFallback, fakeDescribeClient, describeUsageToday, dailyDescribeCap, dailyDescribeUsd, photoDescribeClientPlan, photoBytesToDataUrl, type DescribeClient, type DescribeOutcome } from "./photo-describe.ts";
 import { jobInventoryLines, setJobInventoryLines } from "./jobs.ts";
 import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
 import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
@@ -351,10 +352,11 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       productLookupDailyCap: dailyLookupCap(),
       productLookupSessionCap: sessionLookupCap(),
       productLookupUsedToday: lookupsUsedToday(),
-      photoDescribe: photoDescribeEnabled() || process.env.PHOTO_DESCRIBE_FAKE === "yes",
+      photoDescribe: process.env.PHOTO_DESCRIBE_FAKE === "yes" || (photoDescribeEnabled() && settings.liveEnabled),
       photoDescribeDailyCap: dailyDescribeCap(),
       photoDescribeDailyUsd: dailyDescribeUsd(),
       photoDescribeUsedToday: describeUsageToday().count,
+      photoDescribeSpentUsd: ledger.totalUsd((e) => e.feature === "photo_describe"),
       store: persistStoreBackend(),
     });
     if (path === "/api/job") return json(200, jobFx());
@@ -408,8 +410,9 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (snap) review!.applySnapshot(snap);
       if (getClaimStore()) portals.rebindOwner(review!, undefined, currentJobId);
       const run = runFx();
-      const reviewToken = review!.markListed(run.items);
-      run.items = run.items.map((i: any) => {
+      const items = review!.withUploaded(run.items);
+      const reviewToken = review!.markListed(items);
+      const listed = items.map((i: any) => {
         const edited = review!.itemWithEdits(i);
         return {
           ...edited,
@@ -417,7 +420,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
           product_match: review!.productMatchFor(edited),
         };
       });
-      return json(200, { ...run, reviewToken });
+      return json(200, { ...run, items: listed, reviewToken });
     }
 
     const checkReviewToken = (): HandleResult | null => {
@@ -447,7 +450,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (m && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        const item = review!.itemWithEdits(runFx().items.find((i: any) => i.id === m[1]) ?? { id: m[1], needs_review: false, status: "draft" });
+        const item = review!.itemWithEdits(review!.withUploaded(runFx().items).find((i: any) => i.id === m[1]) ?? { id: m[1], needs_review: false, status: "draft" });
         review!.decide(item, m[2] as "approve" | "reject");
         return json(200, { id: m[1], status: review!.status(m[1]) });
       }
@@ -788,16 +791,21 @@ export function setDescribeClientForTests(client: DescribeClient | null | undefi
   describeClientForTests = client;
 }
 
-// The same Muse Ember client the offline run script uses. Only built when PHOTO_DESCRIBE=muse and a key is set.
+// The same Muse Ember client the offline run script uses. Built only when PHOTO_DESCRIBE=muse,
+// EMBER_LIVE_ENABLED=yes, and a key or relay is set. Every call is charged against LIVE_DEMO_CAP_USD.
 function describeClient(): DescribeClient | null {
   if (describeClientForTests !== undefined) return describeClientForTests;
   if (process.env.PHOTO_DESCRIBE_FAKE === "yes") return fakeDescribeClient();
   if (!photoDescribeEnabled()) return null;
+  const plan = photoDescribeClientPlan(settings);
+  if (!plan) return null;
   const build = (apiBase: string, apiKey: string | undefined): DescribeClient | null => {
     try {
       return new EmberClient({
-        mode: "private", // tags the ledger entry only; the real limits are the caps in photo-describe.ts and the $6 ledger stop
-        liveEnabled: true,
+        mode: plan.mode,
+        liveEnabled: plan.liveEnabled,
+        hasPasscode: plan.hasPasscode,
+        enforceLiveDemoCap: plan.enforceLiveDemoCap,
         apiKey,
         apiBase,
         ledger,
@@ -853,6 +861,61 @@ async function describeAfterUpload(method: string, path: string, body: string, r
     view.usage = outcome.usage;
   }
   return { ...result, body: JSON.stringify({ ...saved, describe: view }) };
+}
+
+const MAX_UPLOADED_LINES = 10;
+
+// POST /api/review/photo: Muse describes the photo, the line is added to this session's Review, and the store lookup runs on it.
+async function handlePhotoUpload(headers: HeaderMap, body: string): Promise<HandleResult> {
+  const json = (status: number, data: unknown): HandleResult => ({ status, type: "application/json", body: JSON.stringify(data) });
+  const review = lookupSession(headers);
+  if (!review) return json(403, { error: "Missing or invalid review token." });
+  const ct = headerOf(headers, "content-type").split(";")[0].trim().toLowerCase();
+  if (ct !== "application/json") return json(415, { error: "Content-Type must be application/json." });
+  let parsed: Record<string, any> = {};
+  try {
+    const v = JSON.parse(body);
+    if (!v || typeof v !== "object" || Array.isArray(v)) return json(400, { error: "JSON body must be an object." });
+    parsed = v;
+  } catch {
+    return json(400, { error: "Malformed JSON body." });
+  }
+  const expected = review.getReviewToken();
+  const provided = typeof parsed.reviewToken === "string" ? parsed.reviewToken : headerOf(headers, "x-review-token");
+  if (!expected || !provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
+  const client = describeClient();
+  if (!client) return json(409, { error: "Photo descriptions are off on this server." });
+  if (review.uploadedLines().length >= MAX_UPLOADED_LINES) return json(429, { error: "This session already has 10 photo lines. Start a new session to add more." });
+  let bytes: Buffer;
+  try {
+    bytes = Buffer.from(String(parsed.data_base64 ?? ""), "base64");
+    if (bytes.length === 0 || bytes.length > 1_300_000) return json(400, { error: "The photo is empty or too large. Use a photo under 1 MB." });
+    await sharp(bytes).metadata();
+  } catch {
+    return json(400, { error: "The photo could not be read. Use a JPEG, PNG, or WebP." });
+  }
+  const jpeg = await sharp(bytes, { failOn: "none" }).rotate().resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+  const photoId = `photo-${randomBytes(6).toString("hex")}`;
+  const outcome = await describeUploadedPhoto(
+    { photoId, room: String(parsed.room ?? "").slice(0, 80), bytes: jpeg },
+    {
+      client,
+      loadSpend: async () => ledger.entries().map((e) => ({ feature: String(e.feature), recorded_at: String(e.time), cost_usd: Number(e.cost_usd) })),
+      nextLineId: () => `item-${100 + review.uploadedLines().length + 1}`,
+      lookup: liveProductLookupEnabled()
+        ? async (item) => {
+            const gate = reserveLookup(expected ?? "anonymous");
+            if (!gate.ok) return null;
+            return lookupProductMatch(item, productLookupOptions());
+          }
+        : undefined,
+    },
+  );
+  if (outcome.status !== "described") return json(200, { status: outcome.status, message: outcome.message });
+  const thumb = await photoBytesToDataUrl(jpeg);
+  const line = { ...outcome.line, photo: "", photo_data_url: thumb };
+  review.addUploadedLine(line as unknown as DraftItem);
+  return json(200, { status: "described", message: outcome.message, line, cost_usd: outcome.cost_usd });
 }
 
 function productLookupOptions(): MatchLookupOptions {

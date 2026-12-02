@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "zone": "America/Chicago",
+  "about_time_ct": "22:18",
+  "calls": 3,
+  "feature": "photo_describe",
+  "route": "live judge demo, Muse through the cf-relay Cloudflare Worker",
+  "total_usd_stated": 0.0005911,
+  "teapot_usd_stated": 0.0001782,
+  "token_rows_in_repo": false,
+  "gate2_csv": "data/gate2-run/ledger.csv",
+  "note": "These three Dec 1, 2026 photo-describe calls are logged by the live judge demo's spend log on that deployment. They are not rows in data/gate2-run/ledger.csv. The line-level token counts from that spend log are not in this repository, so this file does not invent them. total_usd_stated is the total already recorded for those three calls. teapot_usd_stated is the stated cost of one of the three (a teapot photo). The on-screen spend meter reads photo_describe rows from the server ledger (GET /api/status photoDescribeSpentUsd)."
+}

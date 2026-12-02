@@ -9,7 +9,7 @@
 import sharp from "sharp";
 import { itemDraftSchema } from "./item-schema.ts";
 import { attachDraftValidation } from "./draft-validate.ts";
-import { PHOTO_MAX_PX, DEFAULT_API_BASE, EMBER_MODEL } from "./config.ts";
+import { PHOTO_MAX_PX, DEFAULT_API_BASE, EMBER_MODEL, type AppMode } from "./config.ts";
 import { costUsd, type Usage } from "./pricing.ts";
 import type { EmberRequest } from "./ember-client.ts";
 import type { ProductMatch, ProductMatchItem } from "./product-match.ts";
@@ -35,14 +35,36 @@ export function museRelay(env: NodeJS.ProcessEnv = process.env): { apiBase: stri
   return { apiBase: url.endsWith("/v1") ? url : `${url}/v1`, secret };
 }
 
-/** Try the relay first, then the direct call. A billing or cap error from the relay is not retried directly. */
+/** Photo describe may run while APP_MODE is replay, but only when live calls are on, and every call is under the $0.50 cap. */
+export function photoDescribeClientPlan(settings: { mode: AppMode; liveEnabled: boolean; hasPasscode?: boolean }): {
+  mode: "private" | "live-demo";
+  liveEnabled: true;
+  hasPasscode: boolean;
+  enforceLiveDemoCap: true;
+} | null {
+  if (!settings.liveEnabled) return null;
+  return {
+    mode: settings.mode === "live-demo" ? "live-demo" : "private",
+    liveEnabled: true,
+    hasPasscode: Boolean(settings.hasPasscode),
+    enforceLiveDemoCap: true,
+  };
+}
+
+/** A relay HTTP 429 or daily-cap error must stop. Do not fall through to the direct Meta key. */
+export function isRelayStopError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b429\b|rate_limit_exceeded|relay daily cap|daily cap reached/i.test(msg);
+}
+
+/** Try the relay first, then the direct call. A billing error, HTTP 429, or relay cap error is not retried on the direct key. */
 export function withFallback(primary: DescribeClient, fallback: DescribeClient | null): DescribeClient {
   return {
     async respond(req) {
       try {
         return await primary.respond(req);
       } catch (e) {
-        if (!fallback || isBillingError(e)) throw e;
+        if (!fallback || isBillingError(e) || isRelayStopError(e)) throw e;
         return fallback.respond(req);
       }
     },
