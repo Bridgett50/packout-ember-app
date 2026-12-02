@@ -2,7 +2,7 @@
 
 **Script:** `docs/demo-script.md` (same spoken cut as v1). App captured at Bridgett50/packout-ember-app @ 11ba459.
 **Repo:** https://github.com/Bridgett50/packout-ember-app
-**Published video:** https://www.youtube.com/watch?v=1eV7wq2e8R8
+**Published video:** https://www.youtube.com/watch?v=Q1URzNPo-jA
 **Picture:** a real 1920×1080 screen recording of the replay app (`APP_MODE=replay`) clicking the seven screens, scrolling, opening the Ember result card, clicking Accept, showing Discard Authorization, Pack stages, Export Carrier vs Insured views, and Trace. Dense Run and Pack-agent-log beats use zoom/highlight on the relevant cost and tool-check lines rather than a full-screen raw JSON dump.
 **Claim data:** fictional MOCK only (Jordan Ellery, MOCK-CLM-2026-000417).
 **Numbers** on callouts and captions trace to `data/gate2-run/ledger.csv` and `summary.json`: 150 calls, measured $0.058055196, reservation floor $0.231925813, $6 hard stop inside the $10 cap.
@@ -24,7 +24,7 @@
 - A Meta Billing usage screenshot is not available; Trace and the close card use the committed export figures.
 - The live judge demo is https://packout-ember-judge-demo.onrender.com (Render). This Nov 27 cut is a $0 replay; the close card points at the public repo.
 - This replay job does not show an **Auto-matched: similar item** badge. The cut shows "No store match yet, add a link" and states the similar-item labeling rule.
-- The published video is https://www.youtube.com/watch?v=1eV7wq2e8R8.
+- The published video is https://www.youtube.com/watch?v=Q1URzNPo-jA.
 
 ## Voice, music, captions
 
