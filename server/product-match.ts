@@ -292,7 +292,7 @@ async function pickCandidate(
 const STOP_WORDS = new Set(["with", "and", "the", "for", "next", "against", "shown", "from", "that", "this", "small", "large", "light", "dark"]);
 
 // Title words that mean a toy, accessory, or print rather than the item itself (unless the photo description says so too).
-const NOT_THE_ITEM = new Set(["toy", "thumb", "kalimba", "miniature", "mini", "kids", "kid", "children", "dollhouse", "replica", "cover", "case", "bench", "poster", "sticker", "print", "painting", "decal", "ornament", "figurine", "keychain", "stool", "canvas", "sheet", "sheets", "comforter", "bedding", "pillowcase", "pillowcases", "wall", "art", "framed"].map((w) => stem(w)));
+const NOT_THE_ITEM = new Set(["toy", "thumb", "kalimba", "miniature", "mini", "kids", "kid", "children", "dollhouse", "replica", "cover", "case", "bench", "poster", "sticker", "print", "painting", "decal", "ornament", "figurine", "keychain", "stool", "canvas", "sheet", "sheets", "comforter", "bedding", "pillowcase", "pillowcases", "wall", "art", "framed", "bag", "bags"].map((w) => stem(w)));
 
 function words(text: string): string[] {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
@@ -316,7 +316,8 @@ export function heuristicPickCandidate(
   let best: { candidate: ShoppingCandidate; score: number } | null = null;
   for (const candidate of candidates) {
     if (!candidate.price || candidate.price_value < 0) continue;
-    const title = new Set(words(candidate.product_name).map(stem));
+    const slug = candidate.link_url.split("?")[0].split("/").slice(3).join(" ");
+    const title = new Set(words(`${candidate.product_name} ${slug}`).map(stem));
     if (category.length > 0 && !category.some((w) => title.has(w))) continue;
     if ([...title].some((w) => NOT_THE_ITEM.has(w) && !wanted.has(w))) continue;
     let score = 0;

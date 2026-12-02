@@ -85,3 +85,9 @@ test("short category slugs are not product pages, product slugs with ids or long
   const canvas = cand("Close-Up Of A Black And White Electric Guitar Large Canvas", "https://www.canvasstore.com/products/guitar-canvas", "$66.00", "Canvasstore");
   assert.equal(heuristicPickCandidate(guitar, [canvas]), null);
 });
+
+test("the no-AI picker also reads the link slug, so a bedding set is not picked for a bed", () => {
+  const bed = { category: "Bed", description: "Bed with black upholstered headboard and grey pillows", brand: null, model: null };
+  const set = cand("Nestl Bed in a Bag", "https://www.mystore.com/p/nestl-queen-size-bedding-set/-/A-93721057", "$44.49", "Mystore");
+  assert.equal(heuristicPickCandidate(bed, [set]), null);
+});
