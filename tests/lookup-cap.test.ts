@@ -91,3 +91,8 @@ test("the no-AI picker also reads the link slug, so a bedding set is not picked 
   const set = cand("Nestl Bed in a Bag", "https://www.mystore.com/p/nestl-queen-size-bedding-set/-/A-93721057", "$44.49", "Mystore");
   assert.equal(heuristicPickCandidate(bed, [set]), null);
 });
+
+test("filter and shop-category paths are not product pages", () => {
+  assert.equal(isProductDetailUrl("https://www.next.us/en/shop/home/bed-linen-sets/f/colour-white-pattern-geometric"), false);
+  assert.equal(isProductDetailUrl("https://www.target.com/p/nestl-bed-in-a-bag/-/A-93721057"), true);
+});
