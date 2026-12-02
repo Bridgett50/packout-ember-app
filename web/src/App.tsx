@@ -105,6 +105,7 @@ function Workspace({ account }: { account: WorkspaceAccount | null }) {
   const Screen = SCREENS[screen];
 
   const spent = status?.spentUsd ?? 0;
+  const photoSpent = status?.photoDescribeSpentUsd ?? 0;
   const hardStop = status?.hardStopUsd ?? 6;
   const pct = Math.min(100, Math.round((spent / hardStop) * 1000) / 10);
   const jobTitle = (selectedJob?.name ?? jobData?.job?.name ?? "Demo job").replace(/\s*\(MOCK\)\s*/i, "");
@@ -206,6 +207,10 @@ function Workspace({ account }: { account: WorkspaceAccount | null }) {
               <div className="spend-row">
                 <span>Spend cap</span>
                 <strong>${spent.toFixed(2)} / ${hardStop.toFixed(2)}</strong>
+              </div>
+              <div className="spend-row">
+                <span>Photo describe</span>
+                <strong>${photoSpent.toFixed(6)}</strong>
               </div>
               <div className="meter-track">
                 <div className="meter-fill" style={{ width: `${pct}%` }} />

@@ -3,6 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { handleRequest, setDescribeClientForTests } from "../server/server.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 import { resetDescribeCapsForTests, type DescribeClient } from "../server/photo-describe.ts";
 
 beforeEach(() => { resetDescribeCapsForTests(); setDescribeClientForTests(undefined); });
@@ -34,7 +35,7 @@ test("an uploaded photo is described, added above the replay lines, shown-acked,
   assert.equal(items.length, 51);
   const shown = await post("/api/review/shown", { reviewToken: token, id: "item-101" }, cookie);
   assert.equal(shown.status, 200, String(shown.body));
-  const approved = await post("/api/review/item-101/approve", { reviewToken: token }, cookie);
+  const approved = await handleRequest("POST", "/api/review/item-101/approve", JSON.stringify({ reviewToken: token }), { cookie, "content-type": "application/json", ...OWNER_ROLE_HDR }, "127.0.0.1");
   assert.equal(approved.status, 200, String(approved.body));
 });
 
@@ -60,4 +61,6 @@ test("status reports the describe step and its caps", async () => {
   assert.equal(s.photoDescribe, false);
   assert.equal(s.photoDescribeDailyCap, 30);
   assert.equal(s.photoDescribeDailyUsd, 0.25);
+  assert.equal(typeof s.photoDescribeSpentUsd, "number");
+  assert.ok(s.photoDescribeSpentUsd >= 0);
 });

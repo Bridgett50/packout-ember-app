@@ -18,6 +18,7 @@ import {
   discardHoldCleared,
   validateDiscardHold,
 } from "../server/discard-hold.ts";
+import { BANNED_SAMPLE, bannedSampleProbe } from "../server/assignment-intake.ts";
 import { validatePackoutDayFlags } from "../server/packout-match.ts";
 import { parseMaterialsNeeded, validateMaterialsTakeoff } from "../server/materials-takeoff.ts";
 
@@ -59,7 +60,7 @@ test("the ops exterior gate is complete for the fictional single-family sample, 
   assert.equal(result.verification.property_type, "single_family");
   assert.equal(result.photos.length, 6);
   assert.ok(result.photos.every((p) => p.is_required && p.gps_is_fictional && p.photo.startsWith("photos/")));
-  assert.doesNotMatch(JSON.stringify(ops.exterior), /Beverly|Ingram/i);
+  assert.doesNotMatch(JSON.stringify(ops.exterior), BANNED_SAMPLE);
   assert.doesNotMatch(JSON.stringify(ops.exterior), /\bcaused by\b|\bis covered\b|\bnot covered\b/i);
 });
 
@@ -125,7 +126,7 @@ test("Discard Authorization stays on hold unless both the insured and the carrie
   assert.equal(validateDiscardHold(noPhoto).ok, false);
 
   const banned = structuredClone(ops.discard_hold);
-  banned.item.description = "Item from Beverly Ingram's house";
+  banned.item.description = `Item from ${bannedSampleProbe()}'s house`;
   assert.equal(validateDiscardHold(banned).ok, false);
 });
 
@@ -142,5 +143,5 @@ test("packout-day flags require different licensed inspection and later stills",
   const same = structuredClone(ops.packout_day_match.flags);
   same[0].packout_photo = same[0].inspection_photo;
   assert.equal(validatePackoutDayFlags(same, roomsInScope).ok, false);
-  assert.doesNotMatch(JSON.stringify(ops.packout_day_match), /Beverly|Ingram/i);
+  assert.doesNotMatch(JSON.stringify(ops.packout_day_match), BANNED_SAMPLE);
 });

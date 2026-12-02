@@ -1,5 +1,6 @@
 # Judge live demo Blueprint (free plan, $0). Fictional data only.
-# APP_MODE is replay and EMBER_LIVE_ENABLED stays off. The one live Muse Ember step is describing an uploaded room photo (PHOTO_DESCRIBE=muse).
+# APP_MODE is replay. Photo describe is the one live Muse Ember step (PHOTO_DESCRIBE=muse) and it requires EMBER_LIVE_ENABLED=yes.
+# That step is charged against the $0.50 live-demo cap (LIVE_DEMO_CAP_USD). A relay HTTP 429 does not fall through to the direct key.
 # MODEL_API_KEY is a secret set in the Render dashboard (sync: false, never committed). Caps in server/photo-describe.ts: at most 30 describes and $0.25 a day, stop on any billing error.
 # No Twilio, Zoho or Square secrets.
 # Live store lookup is ON (Serper Shopping only, no AI pick): SERPER_API_KEY is a secret set in the Render dashboard (sync: false, never committed).
@@ -22,6 +23,8 @@ services:
         value: 22.18.0
       - key: APP_MODE
         value: replay
+      - key: EMBER_LIVE_ENABLED
+        value: "yes"
       - key: PACKOUT_REQUIRE_AUTH
         value: "yes"
       - key: PRODUCT_MATCH_SEED

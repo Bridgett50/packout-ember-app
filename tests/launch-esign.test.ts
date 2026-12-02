@@ -8,6 +8,7 @@ import {
   type InkStroke,
 } from "../web/src/launch/logic/esign.ts";
 import { DEMO_TENANT, changeOrderDoc, directPay, headerFromClaim, payInstructionsCheck, workAuthorization, NON_ASSIGNMENT_NOTICE } from "../web/src/launch/logic/agreements.ts";
+import { BANNED_SAMPLE } from "../server/assignment-intake.ts";
 import { buildPdf, wrap, pdfSafe } from "../web/src/launch/logic/pdf.ts";
 
 const claim = JSON.parse(readFileSync("data/fixtures/claim.json", "utf8"));
@@ -27,10 +28,10 @@ async function consented(doc = workAuthorization(header)) {
   return { doc, state: giveConsent(newSignState(h), { checked: true, typedCode: accessCode(h), name: "Jordan Ellery", now: NOW }) };
 }
 
-test("header comes from the MOCK claim with (MOCK) tags stripped, and never from Beverly data", () => {
+test("header comes from the MOCK claim with (MOCK) tags stripped, and never from a real client's data", () => {
   assert.equal(header.claim_number, "MOCK-CLM-2026-000417");
   assert.equal(header.insured_name, "Jordan Ellery");
-  assert.doesNotMatch(JSON.stringify(header), /beverly|ingram/i);
+  assert.doesNotMatch(JSON.stringify(header), BANNED_SAMPLE);
 });
 
 test("ink gate refuses empty, dots, straight lines, out-of-box, malformed, and oversized signatures", () => {

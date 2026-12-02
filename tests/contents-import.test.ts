@@ -18,6 +18,7 @@ import {
   parseMoney,
   stateFromAddress,
 } from "../server/contents-import.ts";
+import { BANNED_SAMPLE } from "../server/assignment-intake.ts";
 import { buildProductLinksWorkbook, productLinksToCsv, PRODUCT_LINKS_HEADERS } from "../server/product-links.ts";
 import { ReviewState } from "../server/review.ts";
 import { OWNER_ROLE_HDR } from "./owner-headers.ts";
@@ -115,7 +116,7 @@ test("claim block, title, and note use our own labels and fictional MOCK values"
   assert.match(CONTENTS_NOTE, /PackOut's own/);
   assert.match(CONTENTS_NOTE, /download that system's own template/);
   assert.doesNotMatch(String(val(1, 7)), /https:\/\//);
-  assert.doesNotMatch(String(val(1, 7)), /Beverly|Ingram/i);
+  assert.doesNotMatch(String(val(1, 7)), BANNED_SAMPLE);
 });
 
 test("a priced line carries quantity, unit price, a computed line total, source, and date", () => {

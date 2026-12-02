@@ -2,9 +2,9 @@
 
 **Script:** `docs/demo-script.md` (same spoken cut as v1). App captured at Bridgett50/packout-ember-app @ 11ba459.
 **Repo:** https://github.com/Bridgett50/packout-ember-app
-**Output:** `submission/video/packout-ember-demo-v2.mp4` (173.733 s, 2:54, 1920×1080 H.264, AAC, burned-in captions). v1 (`packout-ember-demo.mp4`) is kept unmodified.
+**Published video:** https://www.youtube.com/watch?v=1eV7wq2e8R8
 **Picture:** a real 1920×1080 screen recording of the replay app (`APP_MODE=replay`) clicking the seven screens, scrolling, opening the Ember result card, clicking Accept, showing Discard Authorization, Pack stages, Export Carrier vs Insured views, and Trace. Dense Run and Pack-agent-log beats use zoom/highlight on the relevant cost and tool-check lines rather than a full-screen raw JSON dump.
-**Claim data:** fictional MOCK only (Jordan Ellery, MOCK-CLM-2026-000417). Never Beverly.
+**Claim data:** fictional MOCK only (Jordan Ellery, MOCK-CLM-2026-000417).
 **Numbers** on callouts and captions trace to `data/gate2-run/ledger.csv` and `summary.json`: 150 calls, measured $0.058055196, reservation floor $0.231925813, $6 hard stop inside the $10 cap.
 **This cut is a $0 replay of already-recorded live calls. No new Ember calls. No music.**
 
@@ -22,13 +22,12 @@
 ## Gaps to flag, not invent
 
 - A Meta Billing usage screenshot is not available; Trace and the close card use the committed export figures.
-- A live Replay URL is not deployed; the close card points to the public repo only.
+- The live judge demo is https://packout-ember-judge-demo.onrender.com (Render). This Nov 27 cut is a $0 replay; the close card points at the public repo.
 - This replay job does not show an **Auto-matched: similar item** badge. The cut shows "No store match yet, add a link" and states the similar-item labeling rule.
-- Do not upload to YouTube or submit the hackathon form until Bridgett's Go.
+- The published video is https://www.youtube.com/watch?v=1eV7wq2e8R8.
 
-## Voice, music, captions, contact sheet
+## Voice, music, captions
 
-- Voice (v2): Piper (MIT) with the public-domain `en_GB-cori-high` voice (LibriVox-sourced). See `submission/video/CREDITS-AND-LICENSES-v2.txt`.
+- Voice (v2): Piper (MIT) with the public-domain `en_GB-cori-high` voice (LibriVox-sourced).
 - No background music in this cut.
 - Burned-in captions matching the spoken cut, including recorded costs and response IDs.
-- Contact sheet: `submission/video/packout-ember-demo-v2-contact-sheet.png`.

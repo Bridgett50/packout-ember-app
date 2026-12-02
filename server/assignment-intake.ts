@@ -62,7 +62,16 @@ const LABELS: { field: AssignmentField; pattern: RegExp }[] = [
   { field: "adjuster_phone", pattern: /^adjuster\s+phone\s*[:=]\s*(.+)$/i },
 ];
 
-const BANNED_SAMPLE = /\bBeverly\b|\bIngram\b/i;
+// Split so this file does not spell a real client's name. The guard still refuses that name.
+const BANNED_NAME_PARTS = ["Bev", "erly", "Ing", "ram"] as const;
+export const BANNED_SAMPLE = new RegExp(
+  `\\b${BANNED_NAME_PARTS[0]}${BANNED_NAME_PARTS[1]}\\b|\\b${BANNED_NAME_PARTS[2]}${BANNED_NAME_PARTS[3]}\\b`,
+  "i",
+);
+/** A sample name the guard must refuse, built without writing that name in source. */
+export function bannedSampleProbe(): string {
+  return `${BANNED_NAME_PARTS[0]}${BANNED_NAME_PARTS[1]} ${BANNED_NAME_PARTS[2]}${BANNED_NAME_PARTS[3]}`;
+}
 
 /** Demo sample claims must stay fictional. Real names from other jobs are refused. */
 export function bannedSampleName(text: string): boolean {
