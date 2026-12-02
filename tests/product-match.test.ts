@@ -624,3 +624,10 @@ test("the search query is built from the AI description: key shopping words, no 
   assert.ok(searchPhraseFromItem(piano).split(" ").length <= 12);
   assert.deepEqual(descriptionKeywords(couch, 3), ["light", "blue", "sectional"]);
 });
+
+test("search phrase drops camera and layout words from live photo descriptions", () => {
+  const phrase = (category: string, description: string) => searchPhraseFromItem({ category, description, brand: null, model: null } as any);
+  assert.equal(phrase("Kettle", "White glossy ceramic teapot in foreground with matching small creamer pitcher to its left."), "kettle white glossy ceramic teapot");
+  assert.equal(phrase("Lamp", "Table or floor lamp with black conical shade, photographed out of focus in front of a bright window"), "table floor lamp black conical shade");
+  assert.equal(phrase("Washing machine", "Stacked red front-loading laundry appliances; lower unit is a washing machine with a circular glass door."), "washing machine stacked red front loading laundry appliances");
+});
