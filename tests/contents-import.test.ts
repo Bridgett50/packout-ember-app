@@ -20,6 +20,7 @@ import {
 } from "../server/contents-import.ts";
 import { buildProductLinksWorkbook, productLinksToCsv, PRODUCT_LINKS_HEADERS } from "../server/product-links.ts";
 import { ReviewState } from "../server/review.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const fictionalClaim = {
   customer: {
@@ -186,7 +187,7 @@ test("text that looks like a formula is stored as plain text, not a formula", ()
 
 test("the confirmed export route returns our contents workbook of approved lines only", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   assert.equal(handle("GET", "/api/export.contents.xlsx").status, 409);
   assert.equal(handle("GET", "/api/export.contents-import.xlsx").status, 404, "old route name is gone");
   const rev = handle("GET", "/api/review");

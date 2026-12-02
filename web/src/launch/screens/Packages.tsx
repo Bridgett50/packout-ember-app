@@ -9,7 +9,7 @@ import { useLaunch, nowCentral, uid } from "../store.ts";
 import { useAccess } from "../access.ts";
 import { APPROVE_LABEL, holdChange, packageSendBlock } from "../logic/access.ts";
 import {
-  NFIP_DISCLAIMER, POL_EXHIBITS, editAnswer, nfipCsv, nfipLineErrors, nfipPolDeadline, nfipTotals, packageReadiness, planSplit, polDateErrors,
+  NFIP_DISCLAIMER, POL_EXHIBITS, editAnswer, nfipCsv, nfipLineErrors, nfipPolDeadline, nfipTotals, packageNotReadyReasons, packageReadiness, planSplit, polDateErrors,
   prefillCarrierAnswers, recordScan, returnSummary,
   type CarrierAnswer, type NfipLine, type OutboundBox, type PackageFile, type PolDates, type ReturnScan, type ReturnStatus,
 } from "../logic/packages.ts";
@@ -58,17 +58,23 @@ export function PackageScreen() {
   const [compress, setCompress] = useState(true);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useLaunch<{ at: string; action: string }[]>("package-log", []);
+  const [why, setWhy] = useState<string[]>([]);
+  const [checkedReady, setCheckedReady] = useState(false);
   const plan = planSplit(files, limit, compress);
   const access = useAccess();
   const [hold, setHold] = useLaunch<boolean>("hold-package-send", false);
+  const [invoiceGenerated] = useLaunch<boolean>("both-totals-generated", false);
   const sendBlock = packageSendBlock(access);
-  const ready = packageReadiness({ approvedPhotos: exp?.approvedCount ?? 0, spreadsheetReady: (exp?.approvedCount ?? 0) > 0, templateVerified: false, invoiceReady: true, workAuthSigned: Boolean(wa?.completedAt), directPaySigned: Boolean(dp?.completedAt), senderVerified: tenant.sender_verified, tooLarge: plan.tooLarge.length });
+  const ready = packageReadiness({ approvedPhotos: exp?.approvedCount ?? 0, spreadsheetReady: (exp?.approvedCount ?? 0) > 0, templateVerified: false, invoiceReady: invoiceGenerated, workAuthSigned: Boolean(wa?.completedAt), directPaySigned: Boolean(dp?.completedAt), senderVerified: tenant.sender_verified, tooLarge: plan.tooLarge.length });
   const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
   return (
     <Page id={11} title="Carrier or program package" desc="Readiness checklist plus a compress-and-split planner so every email stays under the size limit. Never a shared-drive link." gate="Packages">
       <Honest works="Readiness gate, real file sizes from your device, in-browser photo compression, and an email-by-email split plan." notYet="Sending: you attach each planned email's files and send from your verified business mailbox." />
-      <Card title="Readiness" actions={<button type="button" className="btn btn-sm" onClick={() => setLog([...log, { at: nowCentral(), action: ready.ready ? "checked: ready" : "checked: not ready" }])}>Check readiness</button>}>
+      <Card title="Readiness" actions={<button type="button" className="btn btn-sm" onClick={() => { const reasons = packageNotReadyReasons(ready); setWhy(reasons); setCheckedReady(reasons.length === 0); setLog([...log, { at: nowCentral(), action: ready.ready ? "checked: ready" : `checked: not ready because ${reasons.join("; ")}` }]); }}>Check readiness</button>}>
         <ul className="launch-checklist">{ready.items.map((i) => <li key={i.label}><Status ok={i.ok} yes="Ready" no="Missing" /> {i.label} <span className="muted small">· {i.note}</span></li>)}</ul>
+        {why.length > 0 && <Errors list={why} />}
+        {why.length > 0 && <p className="small" data-testid="why-not-ready">Not ready because: {why.join("; ")}</p>}
+        {checkedReady && <Ok>Package is ready to send.</Ok>}
       </Card>
       <Card title="Attachment planner">
         <div className="launch-form">

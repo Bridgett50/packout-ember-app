@@ -41,14 +41,41 @@ export class ReviewState {
   private exportConfirmed = false;
   private productMatches = new Map<string, ProductMatch>();
   private shareToken: string | null = null;
-  private uploaded: DraftItem[] = [];
-
-  // Lines made from photos uploaded in this session (Muse described them). They sit above the recorded replay on Review.
-  uploadedLines(): DraftItem[] { return this.uploaded; }
-  addUploadedLine(line: DraftItem) { this.uploaded = [line, ...this.uploaded]; this.offeredItems.add(line.id); }
-  withUploaded<T extends DraftItem>(base: T[]): DraftItem[] { return [...this.uploaded, ...base]; }
+  private edits = new Map<string, Record<string, unknown>>();
 
   status(id: string, base = "draft"): string { return this.decisions.get(id) ?? base; }
+
+  itemWithEdits<T extends DraftItem>(item: T): T {
+    const patch = this.edits.get(item.id);
+    return patch ? { ...item, ...patch, edited: true } : item;
+  }
+
+  editItem(item: DraftItem | undefined, patch: Record<string, unknown>): DraftItem {
+    if (!item) throw new ApprovalError("Unknown line.");
+    const allowed = ["description", "category", "condition_observed", "qty", "est_value", "brand", "model"] as const;
+    const next: Record<string, unknown> = { ...(this.edits.get(item.id) ?? {}) };
+    for (const key of allowed) {
+      if (!(key in patch)) continue;
+      const value = patch[key];
+      if (key === "qty") {
+        const n = typeof value === "number" ? value : Number.parseInt(String(value), 10);
+        if (!Number.isFinite(n) || n < 1) throw new ApprovalError("Quantity must be at least 1.");
+        next.qty = Math.floor(n);
+        continue;
+      }
+      if (value == null) continue;
+      const s = String(value).trim();
+      if (key === "description" && !s) throw new ApprovalError("Description cannot be empty.");
+      if (s) next[key] = s;
+    }
+    if (typeof next.description !== "string" && typeof item.description === "string") {
+      // keep existing
+    }
+    this.edits.set(item.id, next);
+    this.exportConfirmed = false;
+    return this.itemWithEdits(item);
+  }
+
   boxStatus(boxId: string): "approved" | "draft" { return this.approvedBoxes.has(boxId) ? "approved" : "draft"; }
   getReviewToken(): string | null { return this.reviewToken; }
   isExportConfirmed(): boolean { return this.exportConfirmed; }
@@ -94,22 +121,6 @@ export class ReviewState {
     if (decision === "reject") for (const [b, ids] of this.approvedBoxes) if (ids.includes(item.id)) this.approvedBoxes.delete(b);
   }
 
-  // Approves a list of confident lines the person was looking at. Refuses the whole list if any line was not
-  // shown, needs a closer look (low confidence or high value), or is unknown. There is no "approve all".
-  approveListed(ids: string[], items: DraftItem[]): string[] {
-    if (!Array.isArray(ids) || ids.length === 0) throw new ApprovalError("No lines listed.");
-    const byId = new Map(items.map((i) => [i.id, i]));
-    for (const id of ids) {
-      const it = byId.get(id);
-      if (!it) throw new ApprovalError(`Unknown line ${id}.`);
-      if (!this.shownItems.has(id)) throw new ApprovalError(`${id} has not been shown on the Review screen.`);
-      if (it.needs_review) throw new ApprovalError(`${id} needs a closer look and must be approved on its own.`);
-    }
-    for (const id of ids) this.decisions.set(id, "approved");
-    this.exportConfirmed = false;
-    return ids;
-  }
-
   // A box is final only after a person approves it on the Pack screen, and only if every line in it is approved.
   approveBox(box: Box | undefined) {
     if (!box) throw new ApprovalError("Unknown box.");
@@ -130,7 +141,8 @@ export class ReviewState {
   productMatchFor(item: DraftItem): ProductMatch {
     const existing = this.productMatches.get(item.id);
     const seeded = seededMatch(item.id);
-    // A saved unmatched placeholder yields to a verified seed. Accepted, edited, or manual matches are left alone.
+    // A saved unmatched placeholder (common on the judge demo jobs) yields to a verified seed.
+    // Accepted, edited, or manual matches are left alone.
     if (seeded && (!existing || existing.status === "unmatched")) {
       this.productMatches.set(item.id, seeded);
       return seeded;
@@ -197,14 +209,15 @@ export class ReviewState {
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
       .map((i) => {
-        const match = this.productMatchFor(i);
+        const edited = this.itemWithEdits(i);
+        const match = this.productMatchFor(edited);
         const exported = approvedProductExport(match);
         return {
-          id: i.id,
-          room: String(i.room ?? ""),
-          description: String(i.description ?? ""),
-          category: String(i.category ?? ""),
-          photo: String(i.photo ?? ""),
+          id: edited.id,
+          room: String(edited.room ?? ""),
+          description: String(edited.description ?? ""),
+          category: String(edited.category ?? ""),
+          photo: String(edited.photo ?? ""),
           link_kind: match.link_kind,
           match_label: productMatchLabel(match),
           match_reason: match.pick_reason ?? "",
@@ -226,6 +239,40 @@ export class ReviewState {
     for (const b of boxes) if (this.approvedBoxes.has(b.box_id)) for (const id of b.items) boxOf.set(id, b.box_id);
     return items
       .filter((i) => this.decisions.get(i.id) === "approved")
-      .map((i) => ({ ...i, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatchFor(i)) }));
+      .map((i) => {
+        const edited = this.itemWithEdits(i);
+        return { ...edited, status: "approved", box_id: boxOf.get(i.id) ?? "", ...approvedProductExport(this.productMatchFor(edited)) };
+      });
+  }
+
+
+  toSnapshot(): Record<string, unknown> {
+    return {
+      decisions: [...this.decisions.entries()],
+      offeredItems: [...this.offeredItems],
+      shownItems: [...this.shownItems],
+      shownBoxes: [...this.shownBoxes],
+      approvedBoxes: [...this.approvedBoxes.entries()],
+      exportConfirmed: this.exportConfirmed,
+      productMatches: [...this.productMatches.entries()],
+      edits: [...this.edits.entries()],
+      shareToken: this.shareToken,
+      reviewToken: this.reviewToken,
+    };
+  }
+
+  applySnapshot(raw: Record<string, unknown>): void {
+    const asPairs = (v: unknown): [string, any][] => Array.isArray(v) ? v as [string, any][] : [];
+    const asStrs = (v: unknown): string[] => Array.isArray(v) ? v.map((x) => String(x)) : [];
+    this.decisions = new Map(asPairs(raw.decisions));
+    this.offeredItems = new Set(asStrs(raw.offeredItems));
+    this.shownItems = new Set(asStrs(raw.shownItems));
+    this.shownBoxes = new Set(asStrs(raw.shownBoxes));
+    this.approvedBoxes = new Map(asPairs(raw.approvedBoxes));
+    this.exportConfirmed = raw.exportConfirmed === true;
+    this.productMatches = new Map(asPairs(raw.productMatches));
+    this.edits = new Map(asPairs(raw.edits));
+    this.shareToken = raw.shareToken == null ? null : String(raw.shareToken);
+    this.reviewToken = raw.reviewToken == null || raw.reviewToken === "" ? null : String(raw.reviewToken);
   }
 }

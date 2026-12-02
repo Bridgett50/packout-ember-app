@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { get } from "../../api.ts";
 import { Card, Check, Errors, Honest, Kpis, Ok, Page, Select, Status, Text, download } from "../kit.tsx";
-import { useTenantProfile, todayCT } from "../job.ts";
-import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, nowCentral } from "../store.ts";
+import { useJob, useTenantProfile, todayCT } from "../job.ts";
+import { DEMO_JOB_ID, useActiveJob } from "../../active-job.ts";
+import { DEFAULT_TENANT, activeTenant, readPlatform, setActiveTenant, useLaunch, useTenant, writePlatform, writeStore, nowCentral } from "../store.ts";
 import {
   DEFAULT_SUPPORT,
   EXPORT_WINDOW_DAYS, LEAVING_ALSO_DOWNLOAD, LEAVING_EXPORT_LABEL, LEGAL_DOCS, leavingExport, PERMISSIONS, ROLES, canCreateJob, canDeleteAccount, deletionBlocked, exportDaysLeft, invite, placeHold,
-  releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
+  ownerMembers, releaseHold, removeUser, signupErrors, slugId, startCancellation, supportGaps,
   type Cancellation, type Hold, type Member, type PayStatus, type Role, type SupportInfo, type Tenant,
 } from "../logic/admin.ts";
 import { DEFAULT_ACTOR, DEFAULT_MEMBERS, DEFAULT_SUBSCRIPTION, type Subscription } from "../access.ts";
@@ -53,13 +54,18 @@ export function SignupScreen() {
         <Check label="I confirm I control this business mailbox (no email code is sent yet)" checked={t.emailConfirmed} onChange={(v) => setT({ ...t, emailConfirmed: v })} />
         {LEGAL_DOCS.map((d) => <Check key={d.id} label={`I accept the ${d.label} (${d.version})`} checked={t.acceptances.some((a) => a.doc === d.id)} onChange={(v) => setT({ ...t, acceptances: v ? [...t.acceptances.filter((a) => a.doc !== d.id), { doc: d.id, version: d.version, at: nowCentral() }] : t.acceptances.filter((a) => a.doc !== d.id) })} />)}
         <Errors list={err} />
-        {created && <Ok>Created {created}. It starts empty; switch to it to set it up.</Ok>}
+        {created && <Ok>Created {created}. It is now the active company and you are its Owner. It starts empty; switched to it.</Ok>}
         <button type="button" className="btn btn-primary" onClick={() => {
           const e = signupErrors(t, list.map((x) => x.id));
           setErr(e);
           if (e.length) return;
           const rec: Tenant = { ...t, id: slugId(t.legalName), createdAt: nowCentral() };
+          const owner = rec.businessEmail.trim().toLowerCase();
+          writeStore("members", ownerMembers(owner), rec.id);
+          writeStore("acting-as", owner, rec.id);
+          writeStore("subscription", DEFAULT_SUBSCRIPTION, rec.id);
           writePlatform("tenants", [...list, rec]);
+          setActiveTenant(rec.id);
           setCreated(rec.dba || rec.legalName);
         }}>Create company</button>
       </Card>
@@ -72,7 +78,7 @@ export function BillingScreen() {
   const gate = canCreateJob(plan.status);
   return (
     <Page id={31} title="Subscription and billing" desc="The company's PackOut subscription. A failed payment blocks new jobs but never blocks exporting existing jobs." gate="Company admin">
-      <Honest works="Plan and payment status. Create job on Project home (24) reads this status and is refused while payment has failed or no plan is active; exporting existing jobs is never blocked." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here." />
+      <Honest works="Plan and payment status. Create job on Project home (24) reads this status and is refused while payment has failed or no plan is active; exporting existing jobs is never blocked." notYet="Live card billing through the Loving Grace Square account; plan prices are set by Bridgett and not shown here. A Starter MOCK trial is the default so Create job works; it is not a live charge. Set payment to Failed or No plan to block new jobs." />
       <Kpis items={[{ label: "Plan", value: plan.plan || "None" }, { label: "Payment", value: plan.status }, { label: "New jobs", value: gate.ok ? "Allowed" : "Blocked" }, { label: "Export existing jobs", value: "Always allowed" }]} />
       <Card title="Manage plan">
         <div className="launch-form">
@@ -94,7 +100,7 @@ export function UsersScreen() {
   const [err, setErr] = useState<string[]>([]);
   return (
     <Page id={32} title="Users and roles" desc="Per-company roles. Removing someone blocks them at once from the launch actions that check access: company signatures, package and payment-instruction sends, live links, the upload queue, and new jobs." gate="Company admin">
-      <Honest works="Invite, role permissions, Owner protections, and immediate removal. The launch actions listed above ask who is acting before they run; with Enforce role-based access on (Government mode, on by default) they also check the role." notYet="Sign-in accounts: until hosted sign-in is connected, 'Acting as' picks whose permissions apply, and the checks run in this browser. The seven hackathon screens (Review, Pack, Export) are a single-reviewer demo and do not check users." />
+      <Honest works="Invite, role permissions, Owner protections, and immediate removal. With PACKOUT_REQUIRE_AUTH, Review, Pack, Export, and share use a server-issued session; the browser cannot switch roles with 'Acting as'." notYet="Email one-time codes wait until the PR 4 mailer is connected. until hosted sign-in is connected on a deployment without PACKOUT_REQUIRE_AUTH, 'Acting as' still sends a role header and the server trusts it." />
       <Card title="Acting as">
         <Select label="Member" value={actor} onChange={setActor} options={members.filter((m) => m.active).map((m) => ({ value: m.email, label: `${m.email} (${m.role})` }))} />
       </Card>
@@ -115,18 +121,21 @@ export function UsersScreen() {
 }
 
 export function LegalHoldScreen() {
-  const jobId = "demo-job";
+  const activeJob = useActiveJob();
+  const { header } = useJob();
+  const jobId = activeJob === DEMO_JOB_ID ? "demo-job" : activeJob;
+  const jobLabel = activeJob === DEMO_JOB_ID ? "Demo job (MOCK)" : `${header?.insured_name ?? activeJob} (MOCK)`;
   const [holds, setHolds] = useLaunch<Hold[]>("legal-holds", [{ jobId, onHold: false, reason: "", effective: "", history: [] }]);
   const [reason, setReason] = useState("");
   const [eff, setEff] = useState(todayCT());
   const [by, setBy] = useState("");
   const [err, setErr] = useState<string[]>([]);
-  const h = holds.find((x) => x.jobId === jobId)!;
-  const save = (n: Hold) => setHolds(holds.map((x) => (x.jobId === jobId ? n : x)));
+  const h = holds.find((x) => x.jobId === jobId) ?? { jobId, onHold: false, reason: "", effective: "", history: [] };
+  const save = (n: Hold) => setHolds(holds.some((x) => x.jobId === jobId) ? holds.map((x) => (x.jobId === jobId ? n : x)) : [...holds, n]);
   return (
     <Page id={35} title="Legal hold and retention" desc="A hold stops any user, retention rule, or cancellation from deleting or purging a job's records. Auto-purge is off by default." gate="Company admin">
       <Honest works="Place and release holds with reasons and history; deletion checks on Leaving honor every hold." />
-      <Kpis items={[{ label: "Job", value: "Demo job (MOCK)" }, { label: "Hold", value: h.onHold ? "On hold" : "Released" }, { label: "Auto-purge", value: "Off" }]} />
+      <Kpis items={[{ label: "Job", value: jobLabel }, { label: "Hold", value: h.onHold ? "On hold" : "Released" }, { label: "Auto-purge", value: "Off" }]} />
       <Card title={h.onHold ? "Release hold" : "Place hold"}>
         <div className="launch-form">
           <Text label="Reason" value={reason} onChange={setReason} />

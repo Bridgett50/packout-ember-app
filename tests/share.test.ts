@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from "../server/share.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const row = {
   id: "item-001",
@@ -54,7 +55,7 @@ test("a revoked or unknown token does not serve the snapshot", () => {
 
 test("POST /api/share creates a live page and revoke takes it down", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   const tooSoon = handle("POST", "/api/share", JSON.stringify({ reviewToken: "nope" }), JSON_HDR);
   assert.equal(tooSoon.status, 403);
   const rev = handle("GET", "/api/review");
@@ -101,7 +102,7 @@ test("POST /api/share creates a live page and revoke takes it down", async () =>
 
 test("B4: a second session cannot revoke another session's adjuster share link; the page stays up", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
   const open = () => {
     const rev = handle("GET", "/api/review", "", {}, `10.9.0.${Math.floor(Math.random() * 200) + 1}`);
     const cookie = String((rev as { headers?: Record<string, string> }).headers?.["Set-Cookie"] || "").split(";")[0];

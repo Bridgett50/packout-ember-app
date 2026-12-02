@@ -56,6 +56,12 @@ export const PERMISSIONS: Record<Role, Permission[]> = {
 
 export interface Member { email: string; role: Role; active: boolean; revokedAt: string | null }
 
+export function ownerMembers(email: string): Member[] {
+  const addr = email.trim().toLowerCase();
+  if (!addr) throw new Error("A company owner email is required.");
+  return [{ email: addr, role: "Owner", active: true, revokedAt: null }];
+}
+
 export function can(members: Member[], email: string, perm: Permission): boolean {
   const m = members.find((x) => x.email.toLowerCase() === email.toLowerCase());
   return Boolean(m && m.active && PERMISSIONS[m.role].includes(perm));

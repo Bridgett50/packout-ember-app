@@ -21,6 +21,14 @@ export const ASSIGNMENT_FIELDS = [
 
 export type AssignmentField = (typeof ASSIGNMENT_FIELDS)[number];
 export type AssignmentDraft = Record<AssignmentField, string>;
+export type PreferredContactMethod = "call" | "text" | "email";
+export type ParseOptions = { privateIntake?: boolean };
+
+export function privateIntakeEnabled(opts?: ParseOptions, env: Record<string, string | undefined> = process.env): boolean {
+  if (opts && "privateIntake" in opts) return Boolean(opts.privateIntake);
+  const v = (env.PACKOUT_PRIVATE_INTAKE ?? "").trim().toLowerCase();
+  return v === "yes" || v === "true" || v === "1";
+}
 
 export interface FieldConfirmation {
   field: AssignmentField;
@@ -61,7 +69,32 @@ export function bannedSampleName(text: string): boolean {
   return BANNED_SAMPLE.test(text);
 }
 
-export function parseAssignmentEmail(text: string): { ok: true; draft: AssignmentDraft } | { ok: false; errors: string[] } {
+const PREFERRED_LINE = /^(?:preferred\s+contact(?:\s+method)?|contact\s+method)\s*[:=]\s*(.+)$/i;
+
+export function preferredContactFromText(text: string): { ok: true; method: PreferredContactMethod } | { ok: false; error: string } {
+  let seen: string | null = null;
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    const m = PREFERRED_LINE.exec(line.trim());
+    if (!m) continue;
+    seen = m[1].trim().toLowerCase();
+  }
+  if (seen == null || seen === "") return { ok: true, method: "call" };
+  if (seen === "call" || seen === "text" || seen === "email") return { ok: true, method: seen };
+  return { ok: false, error: "preferred contact method must be call, text, or email" };
+}
+
+export function roomsInScopeFromText(text: string): string[] {
+  const lineRe = /^(?:rooms(?:\s+in\s+scope)?)\s*[:=]\s*(.+)$/i;
+  let seen = "";
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    const m = lineRe.exec(line.trim());
+    if (m) seen = m[1].trim();
+  }
+  if (!seen) return [];
+  return seen.split(/\s*,\s*/).map((r) => r.trim()).filter(Boolean).map((r) => r.slice(0, 80));
+}
+
+export function parseAssignmentEmail(text: string, opts?: ParseOptions): { ok: true; draft: AssignmentDraft; preferred_contact: PreferredContactMethod } | { ok: false; errors: string[] } {
   const errors: string[] = [];
   if (typeof text !== "string" || !text.trim()) return { ok: false, errors: ["assignment email is empty"] };
   if (bannedSampleName(text)) {
@@ -88,14 +121,18 @@ export function parseAssignmentEmail(text: string): { ok: true; draft: Assignmen
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date_of_loss)) {
     errors.push("date_of_loss must be YYYY-MM-DD");
   }
-  if (draft.claim_number && !/^MOCK-/.test(draft.claim_number)) {
-    errors.push("claim_number must be a MOCK sample number");
+  if (!privateIntakeEnabled(opts)) {
+    if (draft.claim_number && !/^MOCK-/.test(draft.claim_number)) {
+      errors.push("claim_number must be a MOCK sample number");
+    }
+    if (draft.policy_number && !/^MOCK-/.test(draft.policy_number)) {
+      errors.push("policy_number must be a MOCK sample number");
+    }
   }
-  if (draft.policy_number && !/^MOCK-/.test(draft.policy_number)) {
-    errors.push("policy_number must be a MOCK sample number");
-  }
+  const preferred = preferredContactFromText(text);
+  if (!preferred.ok) errors.push(preferred.error);
   if (errors.length) return { ok: false, errors };
-  return { ok: true, draft };
+  return { ok: true, draft, preferred_contact: preferred.ok ? preferred.method : "call" };
 }
 
 /** Accept a muse-ember-1.0 JSON draft (or any plain object) and run the same field checks. */
@@ -112,7 +149,7 @@ export function assignmentDraftFromObject(input: unknown): { ok: true; draft: As
   return parseAssignmentEmail(lines.join("\n"));
 }
 
-export function confirmAssignmentFields(draft: AssignmentDraft, confirmations: FieldConfirmation[]): ConfirmResult {
+export function confirmAssignmentFields(draft: AssignmentDraft, confirmations: FieldConfirmation[], opts?: ParseOptions): ConfirmResult {
   const errors: string[] = [];
   const byField = new Map<AssignmentField, FieldConfirmation>();
   for (const row of confirmations) {
@@ -138,11 +175,13 @@ export function confirmAssignmentFields(draft: AssignmentDraft, confirmations: F
     if (bannedSampleName(chosen)) errors.push(`value is not a fictional sample (banned name): ${field}`);
     record[field] = chosen;
   }
-  if (record.claim_number && !/^MOCK-/.test(record.claim_number)) {
-    errors.push("claim_number must be a MOCK sample number");
-  }
-  if (record.policy_number && !/^MOCK-/.test(record.policy_number)) {
-    errors.push("policy_number must be a MOCK sample number");
+  if (!privateIntakeEnabled(opts)) {
+    if (record.claim_number && !/^MOCK-/.test(record.claim_number)) {
+      errors.push("claim_number must be a MOCK sample number");
+    }
+    if (record.policy_number && !/^MOCK-/.test(record.policy_number)) {
+      errors.push("policy_number must be a MOCK sample number");
+    }
   }
   if (record.date_of_loss && !/^\d{4}-\d{2}-\d{2}$/.test(record.date_of_loss)) {
     errors.push("date_of_loss must be YYYY-MM-DD");

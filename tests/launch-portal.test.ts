@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { PortalStore, MAX_TTL_HOURS } from "../server/portal-links.ts";
 import { validateUpload, thumbBytes, MAX_THUMB_BYTES } from "../web/src/launch/logic/uploads.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
-const JSON_HDR = { "content-type": "application/json" };
+const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 const thumb = `data:image/jpeg;base64,${Buffer.from("fake-jpeg-bytes-for-test").toString("base64")}`;
 const upload = (over: Record<string, unknown> = {}) => ({
   kind: "receipt", fileName: "receipt.jpg", sha256: createHash("sha256").update("x").digest("hex"), originalBytes: 2048, capturedAt: "2026-11-20T10:00:00-06:00",

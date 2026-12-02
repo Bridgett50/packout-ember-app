@@ -14,6 +14,7 @@ import { estimatePlanFromTakeoff, validateEstimatePlan } from "../server/estimat
 import { CARRIER_REVIEW_LABEL, projectExportView, validateExportPreview } from "../server/export-views.ts";
 import { validateMaterialsTakeoff } from "../server/materials-takeoff.ts";
 import { loadCommittedTrace } from "../server/trace-summary.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ops = JSON.parse(readFileSync(join(ROOT, "data/fixtures/ops.json"), "utf8"));
@@ -188,11 +189,7 @@ test("GET /api/ops runs the discard, pack-back, consent, and export-view checks 
   const body = JSON.parse(String(r.body));
   assert.equal(body.discard_hold_cleared, true);
   assert.equal(body.consent_packet_complete, true);
-  assert.ok(body.export_views);
-  assert.equal(body.export_views.carrier.audience, "carrier");
-  assert.equal(body.export_views.carrier.hidden_internal_notes, 2);
-  assert.ok(body.export_views.carrier.lines.every((l: { internal_note: string | null }) => l.internal_note === null));
-  assert.ok(body.export_views.insured.lines.every((l: { internal_note: string | null }) => l.internal_note === null));
+  assert.equal(body.export_views, undefined);
   assert.equal(body.export_preview, undefined);
   const raw = String(r.body);
   assert.equal(raw.includes("Crew only:"), false);
@@ -230,4 +227,38 @@ test("canAdvance requires a licensed photo and still blocks a closed box", async
   assert.equal(withPhoto.ok, true);
   const closed = { ...openBox, current_status: "closed" as const };
   assert.equal(canAdvance(closed, "photos/openimages/80a17b76041f644e.jpg").ok, false);
+});
+
+test("GTM-2: Carrier Review and Insured preview list only approved export lines, not the fixture MOCK drafts", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
+  const exp0 = JSON.parse(String(handle("GET", "/api/export").body));
+  assert.ok(exp0.export_views);
+  assert.equal(exp0.export_views.carrier.lines.length, 0);
+  assert.equal(exp0.export_views.insured.lines.length, 0);
+  assert.doesNotMatch(JSON.stringify(exp0.export_views), /MOCK draft/);
+
+  const rev = handle("GET", "/api/review");
+  const cookie = rev.headers!["Set-Cookie"].split(";")[0];
+  const token = JSON.parse(String(rev.body)).reviewToken;
+  const hdr = { ...JSON_HDR, cookie };
+  const piano = JSON.parse(String(rev.body)).items.find((i: { id: string; description: string }) => i.id === "item-005");
+  assert.ok(piano);
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: piano.id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${piano.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+
+  const exp = JSON.parse(String(handle("GET", "/api/export", "", { cookie }).body));
+  assert.equal(exp.approvedCount, 1);
+  assert.equal(exp.export_views.carrier.lines.length, 1);
+  assert.equal(exp.export_views.insured.lines.length, 1);
+  assert.equal(exp.export_views.carrier.lines[0].id, "item-005");
+  assert.equal(exp.export_views.carrier.lines[0].description, piano.description);
+  assert.equal(exp.export_views.carrier.lines[0].internal_note, null);
+  assert.doesNotMatch(JSON.stringify(exp.export_views), /MOCK draft/);
+  assert.doesNotMatch(JSON.stringify(exp.export_views), /Table lamp, ceramic base/);
+  assert.equal(exp.export_views.carrier.lines.some((l: { id: string }) => l.id === "item-001"), false);
+
+  const ui = readFileSync(new URL("../web/src/screens/Export.tsx", import.meta.url), "utf8");
+  assert.match(ui, /data\.export_views/);
+  assert.doesNotMatch(ui, /ops\?\.export_views/);
 });

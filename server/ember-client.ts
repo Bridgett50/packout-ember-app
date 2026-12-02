@@ -2,7 +2,7 @@
 // Gate 1: never used. It refuses to construct unless live calls are explicitly enabled in private or live-demo mode.
 import { readFileSync } from "node:fs";
 import { EMBER_MODEL, HARD_STOP_USD, LIVE_DEMO_CAP_USD, MAX_OUTPUT_TOKENS_LIMIT, type AppMode } from "./config.ts";
-import { Ledger, BudgetExceededError } from "./ledger.ts";
+import { Ledger, BudgetExceededError, flushLedgerSpend } from "./ledger.ts";
 import { estimateInputTokens, worstCaseUsd, rebuildInput, sanitizeImages, assertJsonSchemaSize, costUsd, USAGE_SUSPECT_INPUT_FACTOR, type Usage } from "./pricing.ts";
 import { isTruncatedResponse } from "./pack-turn.ts";
 
@@ -96,6 +96,7 @@ export class EmberClient {
           send_failed: true,
           error: redactSecret(e instanceof Error ? e.message : String(e), this.o.apiKey),
         });
+        await flushLedgerSpend();
       }
       throw e;
     }
@@ -143,6 +144,7 @@ export class EmberClient {
       ...(usageValid ? {} : { usage_missing: true }),
       ...(usageSuspect ? { usage_suspect: true } : {}),
     });
+    await flushLedgerSpend();
     return { id: json?.id ?? "unknown", text: extractText(json), usage, raw: json, truncated: isTruncatedResponse(json) };
   }
 
