@@ -96,3 +96,23 @@ test("filter and shop-category paths are not product pages", () => {
   assert.equal(isProductDetailUrl("https://www.next.us/en/shop/home/bed-linen-sets/f/colour-white-pattern-geometric"), false);
   assert.equal(isProductDetailUrl("https://www.target.com/p/nestl-bed-in-a-bag/-/A-93721057"), true);
 });
+
+import { pickAutoLookupIds, AUTO_LOOKUP_MAX } from "../web/src/lookup-auto.ts";
+
+test("automatic lookup picks only on-screen lines with a description, no match, and no earlier try, up to the page limit", () => {
+  const fresh = (id: string, extra: Record<string, unknown> = {}) => ({ id, description: "Blue couch", product_match: { status: "unmatched", history: [{}] }, ...extra });
+  const items = [
+    fresh("a"),
+    fresh("b", { description: "" }),
+    fresh("c", { product_match: { status: "auto_accepted", link_url: "https://x.example/p/1", history: [{}] } }),
+    fresh("d", { product_match: { status: "unmatched", history: [{}, {}] } }),
+    fresh("e"),
+    ...["f", "g", "h", "i", "j", "k", "l"].map((id) => fresh(id)),
+  ];
+  const all = new Set(items.map((i) => i.id));
+  const picked = pickAutoLookupIds(items, all);
+  assert.deepEqual(picked.slice(0, 3), ["a", "e", "f"]);
+  assert.equal(picked.length, AUTO_LOOKUP_MAX);
+  assert.deepEqual(pickAutoLookupIds(items, new Set(["e"])), ["e"]);
+  assert.deepEqual(pickAutoLookupIds(items, all, 1), ["a"]);
+});

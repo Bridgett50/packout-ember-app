@@ -885,7 +885,9 @@ export async function handleRequest(method: string, url: string, body = "", head
   if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
     return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
   }
-  const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+  const baseItem = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+  // Use the line as the reviewer sees it, so an edited AI description feeds the search.
+  const item = baseItem ? review.itemWithEdits(baseItem) : baseItem;
   // Only actions that really call Serper count against the caps (lookup, retry, and reject, which looks up a replacement).
   if (action === "lookup" || action === "retry" || action === "reject") {
     const gate = reserveLookup(expected ?? "anonymous");

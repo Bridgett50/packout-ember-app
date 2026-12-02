@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
-import { post, postQuiet } from "../api.ts";
+import { post, postQuiet, postChecked, ApiError } from "../api.ts";
+import { pickAutoLookupIds } from "../lookup-auto.ts";
 import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
 import { displayLineLabel } from "../labels.ts";
 import { useAccess } from "../launch/access.ts";
@@ -21,7 +22,7 @@ function cleanCondition(s: string) {
 // R9: every line is rendered and acked on screen before it can be approved. There is no "approve all".
 // The list and review token are loaded once; approve/reject updates local state and does not reload
 // /api/review (which would be chatty and, before token stability, could 403/409 on a fast second click).
-function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch, onLookup, canApprove, lookupOff }: {
+function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch, onLookup, canApprove, lookupOff, lookingUp }: {
   item: any;
   reviewToken: string;
   acked: boolean;
@@ -32,6 +33,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
   onLookup: (id: string) => void;
   canApprove: boolean;
   lookupOff: boolean;
+  lookingUp?: boolean;
 }) {
   const sent = useRef(false);
   const [editing, setEditing] = useState(false);
@@ -118,6 +120,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               match.status === "search_fallback" ? "Price shown on Google Shopping" :
               "Auto-matched: similar item"
             }</span>
+            {lookingUp ? <span className="product-match-reason" data-testid={`auto-lookup-${item.id}`}>Looking up a store match from the description…</span> : null}
             {match.pick_reason ? <span className="product-match-reason">{match.pick_reason}</span> : null}
           </div>
           <div className="item-fields">
@@ -365,6 +368,42 @@ export default function Review() {
     });
   }, [token]);
 
+  // Scanlily-style: once the lines are on screen with their AI descriptions, look up store links for the ones with
+  // no match yet. The manual "Look up store match" button stays as a backup. Server caps still apply.
+  const [autoBusy, setAutoBusy] = useState<Set<string>>(() => new Set());
+  const [autoNote, setAutoNote] = useState("");
+  const autoStarted = useRef(false);
+  const productLookupOn = status?.productLookup === true;
+  useEffect(() => {
+    if (autoStarted.current || !items || !token || !productLookupOn) return;
+    const ids = pickAutoLookupIds(items, ackedIds);
+    if (ids.length === 0) return;
+    const timer = setTimeout(() => {
+      if (autoStarted.current) return;
+      autoStarted.current = true;
+      void (async () => {
+        for (const id of ids) {
+          setAutoBusy((prev) => new Set(prev).add(id));
+          try {
+            const res: any = await postChecked("/api/review/product-match", { id, reviewToken: token, action: "lookup" });
+            if (res && res.product_match) {
+              setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, product_match: res.product_match } : i) : prev);
+            }
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 429) {
+              setAutoNote(e.message);
+              setAutoBusy(new Set());
+              return;
+            }
+          } finally {
+            setAutoBusy((prev) => { const next = new Set(prev); next.delete(id); return next; });
+          }
+        }
+      })();
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [items, token, ackedIds, productLookupOn]);
+
   if (!items || !token) {
     return (
       <section className="skeleton-stack" aria-label="Loading review queue">
@@ -526,6 +565,7 @@ export default function Review() {
         </div>
       ) : (
         <>
+          {autoNote && <p className="product-match-note" data-testid="auto-lookup-note">{autoNote}</p>}
           {closer.length > 0 && (
             <div className="group-section">
               <div className="group-head">
@@ -534,7 +574,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {closer.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} onLookup={onLookup} canApprove={canApprove} lookupOff={lookupOff} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} onLookup={onLookup} canApprove={canApprove} lookupOff={lookupOff} lookingUp={autoBusy.has(i.id)} />
                 ))}
               </ul>
             </div>
@@ -548,7 +588,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {confident.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} onLookup={onLookup} canApprove={canApprove} lookupOff={lookupOff} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} onLookup={onLookup} canApprove={canApprove} lookupOff={lookupOff} lookingUp={autoBusy.has(i.id)} />
                 ))}
               </ul>
             </div>
