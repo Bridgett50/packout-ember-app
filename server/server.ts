@@ -10,7 +10,7 @@ import { Ledger } from "./ledger.ts";
 import { toCsv } from "./export.ts";
 import { buildContentsImportWorkbook, claimFromFixture } from "./contents-import.ts";
 import { buildProductLinksWorkbook, productLinksToCsv } from "./product-links.ts";
-import { ReviewState, ApprovalError } from "./review.ts";
+import { ReviewState, ApprovalError, type DraftItem } from "./review.ts";
 import { ShareStore, isShareToken, renderSharePage, renderShareMissing } from "./share.ts";
 import { PortalStore, isPortalToken } from "./portal-links.ts";
 import { buildPortalView, portalInventoryCsv } from "./portal-view.ts";
@@ -18,7 +18,9 @@ import { checkSenderDns } from "./sender-dns.ts";
 import { EmberClient } from "./ember-client.ts";
 import { countSerperCredits, liveProductLookupEnabled, serperEnabled, bestBuyEnabled } from "./product-lookup.ts";
 import { reserveLookup, dailyLookupCap, sessionLookupCap, lookupsUsedToday } from "./lookup-cap.ts";
-import type { MatchLookupOptions } from "./product-match.ts";
+import { lookupProductMatch, type MatchLookupOptions } from "./product-match.ts";
+import { describeUploadedPhoto, photoDescribeEnabled, museRelay, withFallback, fakeDescribeClient, describeUsageToday, dailyDescribeCap, dailyDescribeUsd, photoBytesToDataUrl, type DescribeClient } from "./photo-describe.ts";
+import sharp from "sharp";
 import { placardRemainsOnRecord, renderPlacardSvg, type RoomPlacard } from "./field-ops.ts";
 import { renderPaperQrSvg, type PaperQrLabel } from "./pack-labels.ts";
 import { loadCommittedTrace } from "./trace-summary.ts";
@@ -204,6 +206,10 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       productLookupDailyCap: dailyLookupCap(),
       productLookupSessionCap: sessionLookupCap(),
       productLookupUsedToday: lookupsUsedToday(),
+      photoDescribe: photoDescribeEnabled() || process.env.PHOTO_DESCRIBE_FAKE === "yes",
+      photoDescribeDailyCap: dailyDescribeCap(),
+      photoDescribeDailyUsd: dailyDescribeUsd(),
+      photoDescribeUsedToday: describeUsageToday().count,
     });
     if (path === "/api/job") return json(200, fixture("job"));
     if (path === "/api/claim") return json(200, fixture("claim"));
@@ -235,6 +241,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
     // Review lists every drafted line and issues a per-session reviewToken; lines require shown-ack before approval.
     if (path === "/api/review" && method === "GET") {
       const run = fixture("run");
+      run.items = review!.withUploaded(run.items);
       const reviewToken = review!.markListed(run.items);
       run.items = run.items.map((i: any) => ({
         ...i,
@@ -263,7 +270,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
       if (m && method === "POST") {
         const tokErr = checkReviewToken();
         if (tokErr) return tokErr;
-        review!.decide(fixture("run").items.find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
+        review!.decide(review!.withUploaded(fixture("run").items).find((i: any) => i.id === m[1]), m[2] as "approve" | "reject");
         return json(200, { id: m[1], status: review!.status(m[1]) });
       }
       if (path === "/api/review/approve-listed" && method === "POST") {
@@ -271,7 +278,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (tokErr) return tokErr;
         const ids = parsedBody.ids;
         if (!Array.isArray(ids)) return json(400, { error: "Body must be JSON: {\"ids\": [...], \"reviewToken\": \"...\"}" });
-        return json(200, { approved: review!.approveListed(ids, fixture("run").items) });
+        return json(200, { approved: review!.approveListed(ids, review!.withUploaded(fixture("run").items)) });
       }
       if (path === "/api/review/product-match" && method === "POST") {
         const tokErr = checkReviewToken();
@@ -281,7 +288,7 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
         if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
           return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
         }
-        const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+        const item = review!.withUploaded(fixture("run").items).find((i: any) => i.id === parsedBody.id);
         const product_match = review!.decideProductMatch(item, action, {
           product_name: parsedBody.product_name,
           model: parsedBody.model,
@@ -529,6 +536,91 @@ export function handle(method: string, url: string, body = "", headers: HeaderMa
   return { status: 404, type: "application/json", body: JSON.stringify({ error: "not found" }) };
 }
 
+let describeClientForTests: DescribeClient | null | undefined;
+export function setDescribeClientForTests(client: DescribeClient | null | undefined): void {
+  describeClientForTests = client;
+}
+
+// The same Muse Ember client the offline run script uses. Only built when PHOTO_DESCRIBE=muse and a key is set.
+function describeClient(): DescribeClient | null {
+  if (describeClientForTests !== undefined) return describeClientForTests;
+  if (process.env.PHOTO_DESCRIBE_FAKE === "yes") return fakeDescribeClient();
+  if (!photoDescribeEnabled()) return null;
+  const build = (apiBase: string, apiKey: string | undefined): DescribeClient | null => {
+    try {
+      return new EmberClient({
+        mode: "private", // tags the ledger entry only; the real limits are the caps in photo-describe.ts and the $6 ledger stop
+        liveEnabled: true,
+        apiKey,
+        apiBase,
+        ledger,
+      });
+    } catch {
+      return null;
+    }
+  };
+  // Optional relay (cf-relay/, a Cloudflare Worker) first, then the direct call as the fallback.
+  const direct = process.env.MODEL_API_KEY ? build(settings.apiBase, process.env.MODEL_API_KEY) : null;
+  const relay = museRelay();
+  const viaRelay = relay ? build(relay.apiBase, relay.secret) : null;
+  return viaRelay ? withFallback(viaRelay, direct) : direct;
+}
+
+const MAX_UPLOADED_LINES = 10;
+
+// POST /api/review/photo: Muse describes the photo, the line is added to this session's Review, and the store lookup runs on it.
+async function handlePhotoUpload(headers: HeaderMap, body: string): Promise<HandleResult> {
+  const json = (status: number, data: unknown): HandleResult => ({ status, type: "application/json", body: JSON.stringify(data) });
+  const review = lookupSession(headers);
+  if (!review) return json(403, { error: "Missing or invalid review token." });
+  const ct = headerOf(headers, "content-type").split(";")[0].trim().toLowerCase();
+  if (ct !== "application/json") return json(415, { error: "Content-Type must be application/json." });
+  let parsed: Record<string, any> = {};
+  try {
+    const v = JSON.parse(body);
+    if (!v || typeof v !== "object" || Array.isArray(v)) return json(400, { error: "JSON body must be an object." });
+    parsed = v;
+  } catch {
+    return json(400, { error: "Malformed JSON body." });
+  }
+  const expected = review.getReviewToken();
+  const provided = typeof parsed.reviewToken === "string" ? parsed.reviewToken : headerOf(headers, "x-review-token");
+  if (!expected || !provided || provided !== expected) return json(403, { error: "Missing or invalid review token." });
+  const client = describeClient();
+  if (!client) return json(409, { error: "Photo descriptions are off on this server." });
+  if (review.uploadedLines().length >= MAX_UPLOADED_LINES) return json(429, { error: "This session already has 10 photo lines. Start a new session to add more." });
+  let bytes: Buffer;
+  try {
+    bytes = Buffer.from(String(parsed.data_base64 ?? ""), "base64");
+    if (bytes.length === 0 || bytes.length > 1_300_000) return json(400, { error: "The photo is empty or too large. Use a photo under 1 MB." });
+    await sharp(bytes).metadata();
+  } catch {
+    return json(400, { error: "The photo could not be read. Use a JPEG, PNG, or WebP." });
+  }
+  const jpeg = await sharp(bytes, { failOn: "none" }).rotate().resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+  const photoId = `photo-${randomBytes(6).toString("hex")}`;
+  const outcome = await describeUploadedPhoto(
+    { photoId, room: String(parsed.room ?? "").slice(0, 80), bytes: jpeg },
+    {
+      client,
+      loadSpend: async () => ledger.entries().map((e) => ({ feature: String(e.feature), recorded_at: String(e.time), cost_usd: Number(e.cost_usd) })),
+      nextLineId: () => `item-${100 + review.uploadedLines().length + 1}`,
+      lookup: liveProductLookupEnabled()
+        ? async (item) => {
+            const gate = reserveLookup(expected ?? "anonymous");
+            if (!gate.ok) return null;
+            return lookupProductMatch(item, productLookupOptions());
+          }
+        : undefined,
+    },
+  );
+  if (outcome.status !== "described") return json(200, { status: outcome.status, message: outcome.message });
+  const thumb = await photoBytesToDataUrl(jpeg);
+  const line = { ...outcome.line, photo: "", photo_data_url: thumb };
+  review.addUploadedLine(line as unknown as DraftItem);
+  return json(200, { status: "described", message: outcome.message, line, cost_usd: outcome.cost_usd });
+}
+
 function productLookupOptions(): MatchLookupOptions {
   const enabled = liveProductLookupEnabled();
   let ember: EmberClient | null = null;
@@ -570,6 +662,7 @@ export async function handleRequest(method: string, url: string, body = "", head
     const result = await checkSenderDns((q.get("domain") ?? "").trim().toLowerCase(), (q.get("selector") ?? "").trim());
     return { status: result.error ? 400 : 200, type: "application/json", body: JSON.stringify(result) };
   }
+  if (method === "POST" && path === "/api/review/photo") return handlePhotoUpload(headers, body);
   const liveRoute = method === "POST" && (path === "/api/review/product-match" || path === "/api/review/product-lookup");
   if (!liveRoute || !liveProductLookupEnabled()) return handle(method, url, body, headers, remoteAddress);
 
@@ -596,7 +689,7 @@ export async function handleRequest(method: string, url: string, body = "", head
   if (action !== "approve" && action !== "reject" && action !== "edit" && action !== "retry" && action !== "lookup") {
     return json(400, { error: "Body must include action: reject, edit, retry, lookup, or approve." });
   }
-  const item = fixture("run").items.find((i: any) => i.id === parsedBody.id);
+  const item = review.withUploaded(fixture("run").items).find((i: any) => i.id === parsedBody.id);
   // Only actions that really call Serper count against the caps (lookup, retry, and reject, which looks up a replacement).
   if (action === "lookup" || action === "retry" || action === "reject") {
     const gate = reserveLookup(expected ?? "anonymous");
@@ -624,7 +717,8 @@ if (process.argv[1]?.endsWith("server.ts")) {
   const { host, port } = listenAddress();
   createServer((req, res) => {
     let body = "";
-    req.on("data", (c) => { body += c; if (body.length > 65_536) req.destroy(); });
+    const bodyLimit = (req.url || "").split("?")[0] === "/api/review/photo" ? 1_800_000 : 65_536;
+    req.on("data", (c) => { body += c; if (body.length > bodyLimit) req.destroy(); });
     req.on("end", () => {
       void handleRequest(req.method || "GET", req.url || "/", body, req.headers, req.socket.remoteAddress || "").then((r) => {
         res.writeHead(r.status, { "Content-Type": r.type, ...(r.headers ?? {}) });
