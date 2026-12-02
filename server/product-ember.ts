@@ -46,20 +46,51 @@ function itemBlurb(item: PhraseItem): string {
     .join("\n");
 }
 
+// Words that carry no shopping signal: filler, camera talk, and condition words (we shop for a replacement).
+const QUERY_NOISE = new Set([
+  "a", "an", "the", "of", "with", "and", "to", "in", "on", "at", "by", "for", "from", "is", "are", "its", "it", "this", "that",
+  "visible", "shown", "showing", "appears", "appear", "lit", "open", "closed", "close", "up", "closeup", "view", "photo", "image", "picture",
+  "old", "worn", "damaged", "broken", "dirty", "used", "some", "two", "three", "several", "various",
+]);
+
+// Where the description stops describing the item and starts describing the room around it.
+const SCENE_BREAK = /\b(?:next to|beside|besides|against|in front of|near|behind|on top of|placed on|sitting on|inside|in a room|in the room|with a view)\b/;
+
+function plainWords(text: string): string[] {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w.length >= 2);
+}
+
+/**
+ * Key shopping words from the AI-written item description (brand, model, size, material, color, and so on).
+ * Brand and model come first, then the description with filler and room-scene words removed.
+ * Falls back to the item name (category) only when there is no description.
+ */
+export function descriptionKeywords(item: PhraseItem, max = 12): string[] {
+  const out: string[] = [];
+  const add = (word: string) => {
+    if (word && !out.includes(word)) out.push(word);
+  };
+  // Brand and model keep their own spelling (for example "L-200").
+  `${item.brand ?? ""} ${item.model ?? ""}`.toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z0-9-]/g, "")).filter(Boolean).forEach(add);
+  const description = (item.description ?? "").trim();
+  if (!description) {
+    plainWords(item.category ?? "").forEach(add);
+    return out.slice(0, max);
+  }
+  const lower = description.toLowerCase();
+  const cut = lower.search(SCENE_BREAK);
+  const core = cut >= 12 ? lower.slice(0, cut) : lower;
+  const coreWords = plainWords(core).filter((w) => !QUERY_NOISE.has(w));
+  const category = plainWords(item.category ?? "");
+  const stems = new Set(coreWords.map((w) => (w.endsWith("s") ? w.slice(0, -1) : w)));
+  const missingCategory = category.filter((w) => !stems.has(w.endsWith("s") ? w.slice(0, -1) : w));
+  if (out.length === 0) missingCategory.forEach(add); // keep the item type up front when the description never says it
+  coreWords.forEach(add);
+  return out.slice(0, max);
+}
+
 export function searchPhraseFromItem(item: PhraseItem): string {
-  const brand = item.brand?.trim() ?? "";
-  const model = item.model?.trim() ?? "";
-  if (brand && model) return `${brand} ${model}`.replace(/\s+/g, " ").trim();
-  const words = [brand, model, item.description || item.category]
-    .filter((part): part is string => Boolean(part && part.trim()))
-    .join(" ")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .split(" ")
-    .filter((word) => word.length >= 2)
-    .slice(0, 8);
-  return words.join(" ").trim();
+  return descriptionKeywords(item, 12).join(" ").trim();
 }
 
 export async function emberSearchPhrase(item: PhraseItem, ember: EmberClient): Promise<string> {

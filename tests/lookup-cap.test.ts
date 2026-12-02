@@ -96,3 +96,31 @@ test("filter and shop-category paths are not product pages", () => {
   assert.equal(isProductDetailUrl("https://www.next.us/en/shop/home/bed-linen-sets/f/colour-white-pattern-geometric"), false);
   assert.equal(isProductDetailUrl("https://www.target.com/p/nestl-bed-in-a-bag/-/A-93721057"), true);
 });
+
+import { pickAutoLookupIds, AUTO_LOOKUP_MAX } from "../web/src/lookup-auto.ts";
+
+test("automatic lookup picks only on-screen lines with a description, no match, and no earlier try, up to the page limit", () => {
+  const fresh = (id: string, extra: Record<string, unknown> = {}) => ({ id, description: "Blue couch", product_match: { status: "unmatched", history: [{}] }, ...extra });
+  const items = [
+    fresh("a"),
+    fresh("b", { description: "" }),
+    fresh("c", { product_match: { status: "auto_accepted", link_url: "https://x.example/p/1", history: [{}] } }),
+    fresh("d", { product_match: { status: "unmatched", history: [{}, {}] } }),
+    fresh("e"),
+    ...["f", "g", "h", "i", "j", "k", "l"].map((id) => fresh(id)),
+  ];
+  const all = new Set(items.map((i) => i.id));
+  const picked = pickAutoLookupIds(items, all);
+  assert.deepEqual(picked.slice(0, 3), ["a", "e", "f"]);
+  assert.equal(picked.length, AUTO_LOOKUP_MAX);
+  assert.deepEqual(pickAutoLookupIds(items, new Set(["e"])), ["e"]);
+  assert.deepEqual(pickAutoLookupIds(items, all, 1), ["a"]);
+});
+
+test("the plain picker skips accessories such as a piano stand when the description does not mention them", () => {
+  const piano = { category: "Piano", description: "Dark wood keyboard musical instrument with keys", brand: null, model: null };
+  const stand = cand("Mid-Century Piano Stand Wood Keyboard Table Desk", "https://www.etsyshop.com/products/piano-stand", "$300.00", "Etsyshop");
+  const real = cand("Yamaha Digital Piano 88 keys", "https://www.musicstore.com/products/yamaha-digital-piano", "$900.00", "Musicstore");
+  assert.equal(heuristicPickCandidate(piano, [stand]), null);
+  assert.equal(heuristicPickCandidate(piano, [stand, real])?.candidate.store, "Musicstore");
+});
