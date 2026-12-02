@@ -6,6 +6,7 @@
 // Caps live here, in code: at most 30 describes and $0.25 a day (env can only lower them), a sticky stop on any
 // billing error, and a polite message past either cap. The daily count is rebuilt from the saved spend log on the
 // first call of a day, so a restart does not reset it when a database is attached.
+import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { itemDraftSchema } from "./item-schema.ts";
 import { attachDraftValidation } from "./draft-validate.ts";
@@ -230,7 +231,8 @@ export async function describeUploadedPhoto(
     const msg = e instanceof Error ? e.message : String(e);
     // Server log only (never sent to the browser). The key is stripped out first.
     const key = process.env.MODEL_API_KEY;
-    console.error(`photo describe failed: ${(key ? msg.split(key).join("[key]") : msg).slice(0, 300)}`);
+    const fp = key ? `len ${key.length}, sha ${createHash("sha256").update(key).digest("hex").slice(0, 6)}` : "no key";
+    console.error(`photo describe failed (key ${fp}): ${(key ? msg.split(key).join("[key]") : msg).slice(0, 300)}`);
     if (isBillingError(e)) {
       haltDescribeForBilling(msg);
       return { status: "billing", message: "Photo descriptions are paused because of a billing problem. Your photo is saved, and you can add the line yourself." };
