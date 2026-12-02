@@ -228,6 +228,9 @@ export async function describeUploadedPhoto(
     return { status: "described", line, cost_usd: cost, usage: res.usage, response_id: res.id, message: "Described by Muse Ember." };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
+    // Server log only (never sent to the browser). The key is stripped out first.
+    const key = process.env.MODEL_API_KEY;
+    console.error(`photo describe failed: ${(key ? msg.split(key).join("[key]") : msg).slice(0, 300)}`);
     if (isBillingError(e)) {
       haltDescribeForBilling(msg);
       return { status: "billing", message: "Photo descriptions are paused because of a billing problem. Your photo is saved, and you can add the line yourself." };
