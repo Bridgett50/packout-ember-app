@@ -1,7 +1,8 @@
 // Who may do what on the launch screens, in one place. Pure rules; the screens read them through ../access.ts.
 // Removal always blocks. Role checks apply when "Enforce role-based access" is on (Government mode, on by default).
-// These checks run in this browser for the launch screens only; until hosted sign-in is connected, the server
-// does not know who is acting. The seven hackathon screens (Review, Pack, Export) are a single-reviewer demo path.
+// Launch screens check the acting member in this browser. Review, Pack, and Export also send the acting role
+// header to the server, which refuses approvals when role checks are on and the role cannot approve, or when
+// the role header is missing. Until hosted sign-in is connected, the server trusts the browser-sent role.
 import { PERMISSIONS, canCreateJob, type Member, type PayStatus, type Permission } from "./admin.ts";
 
 export interface AccessContext { members: Member[]; actor: string; rbacEnforced: boolean; payStatus: PayStatus; holdPackageSend: boolean }
@@ -28,14 +29,28 @@ export function packageSendBlock(ctx: AccessContext): string | null {
 
 export interface JobRecord { id: string; name: string; createdAt: string; createdBy: string }
 
+export function jobNameSaved(name: string): { name: string; shortened: boolean } {
+  const trimmed = name.trim();
+  if (trimmed.length <= 120) return { name: trimmed, shortened: false };
+  return { name: trimmed.slice(0, 120), shortened: true };
+}
+
+export function nextJobId(jobs: JobRecord[], now = Date.now()): string {
+  const used = new Set(jobs.map((j) => j.id));
+  let n = 1;
+  while (used.has(`job-${n}`)) n += 1;
+  return `job-${n}-${now.toString(36)}`;
+}
+
 /** New jobs need an active plan and a member allowed to create jobs. Existing jobs can always be exported. */
-export function createJob(jobs: JobRecord[], name: string, ctx: AccessContext, at: string, id = `job-${jobs.length + 1}`): JobRecord[] {
+export function createJob(jobs: JobRecord[], name: string, ctx: AccessContext, at: string, id?: string): JobRecord[] {
   const pay = canCreateJob(ctx.payStatus);
   if (!pay.ok) throw new Error(pay.reason);
   const block = actionBlock(ctx, "create_jobs");
   if (block) throw new Error(block);
-  if (!name.trim()) throw new Error("Name the job.");
-  return [...jobs, { id, name: name.trim().slice(0, 120), createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
+  const saved = jobNameSaved(name);
+  if (!saved.name) throw new Error("Name the job.");
+  return [...jobs, { id: id ?? nextJobId(jobs), name: saved.name, createdAt: at, createdBy: ctx.actor.trim().toLowerCase() }];
 }
 
 /** The approve buttons on screens 2 and 11 only log an approval; the app never sends the email. */

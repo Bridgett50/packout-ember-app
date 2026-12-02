@@ -67,15 +67,18 @@ test("mold flag: water event and dated photos first, policy note, banned coverag
 });
 
 test("non-salvageable gate: photo, reason, cost, always-on written authorization with visible signature, disposal proof", () => {
-  const l: DiscardLine = { id: "d1", room: "Kitchen", description: "Melted toaster", category: "Small appliance", reason: "Melted housing, wiring exposed", replacementCost: "39.99", qty: 1, identicalGroup: false, beforePhoto: photo(), authorizer: null, disposalMethod: "", disposalProof: null, status: "proposed" };
+  const l: DiscardLine = { id: "d1", room: "Kitchen", description: "Melted toaster", category: "Small appliance", reason: "Melted housing, wiring exposed", replacementCost: "39.99", qty: 1, identicalGroup: false, beforePhoto: photo(), customerSignoff: null, carrierSignoff: null, disposalMethod: "", disposalProof: null, status: "proposed" };
+  const customer = { name: "Jordan Ellery (MOCK)", signed: true };
+  const carrier = { name: "Avery Quinlan (MOCK)", signed: true };
   assert.deepEqual(proposeErrors(l), []);
   assert.equal(proposeErrors({ ...l, beforePhoto: null, reason: "bad", replacementCost: "" }).length, 3);
   assert.match(proposeErrors({ ...l, qty: 3 })[0], /identical/);
-  assert.throws(() => transition(l, "approved"), /Written authorization is always required/);
-  assert.throws(() => transition({ ...l, authorizer: { name: "Sam", role: "Supervisor", signed: false } }, "approved"), /visible signature/);
-  assert.throws(() => transition({ ...l, authorizer: { name: "Sam", role: "Janitor", signed: true } }, "approved"), /authorization/);
+  assert.throws(() => transition(l, "approved"), /customer and the carrier/);
+  assert.throws(() => transition({ ...l, customerSignoff: customer, carrierSignoff: null }, "approved"), /customer and the carrier/);
+  assert.throws(() => transition({ ...l, customerSignoff: { ...customer, signed: false }, carrierSignoff: carrier }, "approved"), /customer and the carrier/);
+  assert.throws(() => transition({ ...l, customerSignoff: customer, carrierSignoff: { ...carrier, signed: false } }, "approved"), /customer and the carrier/);
   assert.throws(() => transition(l, "disposed"), /Cannot go from proposed to disposed/);
-  const approved = transition({ ...l, authorizer: { name: "Sam", role: "Adjuster", signed: true } }, "approved");
+  const approved = transition({ ...l, customerSignoff: customer, carrierSignoff: carrier }, "approved");
   assert.throws(() => transition(approved, "disposed"), /disposal method/);
   assert.throws(() => transition({ ...approved, disposalMethod: "Dumpster" }, "disposed"), /proof photo/);
   assert.equal(transition({ ...approved, disposalMethod: "Dumpster", disposalProof: photo("proof") }, "disposed").status, "disposed");

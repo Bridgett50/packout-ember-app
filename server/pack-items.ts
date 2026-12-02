@@ -34,7 +34,7 @@ export function packLines(pack: PackFixture, runItems: DraftItem[]): Map<string,
 /** Boxes whose items are Review ids, so box approval and export refer to the right lines. */
 export function appPackBoxes(pack: PackFixture, runItems: DraftItem[]): (Box & { size?: string; fragile?: boolean })[] {
   const ids = packToReviewIds(pack, runItems);
-  return pack.boxes.map((b) => ({ ...b, items: b.items.map((id) => ids.get(id) ?? `unmapped:${id}`) }));
+  return (pack.boxes ?? []).map((b) => ({ ...b, items: (b.items ?? []).map((id) => ids.get(id) ?? `unmapped:${id}`) }));
 }
 
 export function boxLines(pack: PackFixture, runItems: DraftItem[], box: { items: string[] }): PackLine[] {

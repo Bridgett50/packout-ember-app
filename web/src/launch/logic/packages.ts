@@ -68,6 +68,11 @@ export function packageReadiness(s: { approvedPhotos: number; spreadsheetReady: 
   return { ready: items.every((i) => i.ok), items };
 }
 
+export function packageNotReadyReasons(r: PackageReadiness): string[] {
+  if (r.ready) return [];
+  return r.items.filter((i) => !i.ok).map((i) => `${i.label}: ${i.note}`);
+}
+
 // ---- 12. Proof of Loss exhibits ----
 export const POL_EXHIBITS = ["Inventory", "Photos", "Invoices", "Signed authorizations", "Receipts", "Custody log", "Scope-change log"] as const;
 export interface PolDates { requestDate: string; insuredSignatureDate: string; submissionDate: string }

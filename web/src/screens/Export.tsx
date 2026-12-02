@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { useData } from "../useData.ts";
 import { post } from "../api.ts";
+import { useAccess } from "../launch/access.ts";
+import { actionBlock } from "../launch/logic/access.ts";
 import { IconCheck, IconDownload, IconShield } from "../components/Icons.tsx";
-import { type OpsData, type ExportViewLine } from "../ops.ts";
+import { type ExportViewLine } from "../ops.ts";
 
 export default function Export() {
   const { data, reload } = useData("/api/export");
-  const { data: ops } = useData<OpsData>("/api/ops");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [audience, setAudience] = useState<"carrier" | "insured">("carrier");
+  const access = useAccess();
+  const exportBlock = actionBlock(access, "approve_items");
+  const shareBlock = actionBlock(access, "send_packages");
 
   if (!data) {
     return (
@@ -50,22 +54,25 @@ export default function Export() {
         </div>
       </div>
 
-      {ops?.export_views && (
+      {data.export_views && (
         <section className="card card-pad" aria-label="Carrier and insured export views" data-testid="export-views" style={{ marginBottom: 20 }}>
           <header className="info-card-head">
             <span className="info-card-icon"><IconShield size={17} /></span>
-            <h2 className="info-card-title">{ops.export_views[audience].label}</h2>
+            <h2 className="info-card-title">{data.export_views[audience].label}</h2>
           </header>
           <div className="tabs" role="tablist" aria-label="Export audience">
             <button type="button" role="tab" aria-selected={audience === "carrier"} className={`tab-btn${audience === "carrier" ? " active" : ""}`} onClick={() => setAudience("carrier")}>Carrier Review</button>
             <button type="button" role="tab" aria-selected={audience === "insured"} className={`tab-btn${audience === "insured" ? " active" : ""}`} onClick={() => setAudience("insured")}>Insured view</button>
           </div>
           <p className="page-desc" style={{ margin: "10px 0 0" }}>
-            {ops.export_views[audience].hidden_internal_notes} internal note(s) are hidden in this view.
-            {ops.export_views[audience].paid_links_note} There are no paid or Sponsored links in this demo (the money model is a roadmap, not built). Ordinary pricing-support links may appear in the Insured view and on the Product Links report; they are not tagged as paid.
+            {data.export_views[audience].hidden_internal_notes} internal note(s) are hidden in this view.
+            {data.export_views[audience].paid_links_note} There are no paid or Sponsored links in this demo (the money model is a roadmap, not built). Ordinary pricing-support links may appear in the Insured view and on the Product Links report; they are not tagged as paid.
           </p>
+          {data.export_views[audience].lines.length === 0 && (
+            <p className="page-desc">Approve a line on Review to preview what the carrier or the insured will see. This preview uses the same approved lines as the download.</p>
+          )}
           <ul className="export-preview-list">
-            {ops.export_views[audience].lines.map((line: ExportViewLine) => {
+            {(data.export_views[audience].lines ?? []).map((line: ExportViewLine) => {
               return (
                 <li key={line.id} className="compare-pair">
                   <div className="item-title-line">
@@ -108,15 +115,18 @@ export default function Export() {
         </div>
 
         {!data.exportConfirmed ? (
+          <>
+          {exportBlock && <p className="page-desc" role="status">{exportBlock} Confirm export is limited to roles that can approve items.</p>}
           <button
             type="button"
             className="btn btn-primary"
-            disabled={!canConfirm}
+            disabled={!canConfirm || Boolean(exportBlock)}
             onClick={() => setConfirmOpen(true)}
           >
             <IconCheck size={16} />
-            {canConfirm ? "Confirm export" : "Approve a line on Review first"}
+            {exportBlock ? exportBlock : canConfirm ? "Confirm export" : "Approve a line on Review first"}
           </button>
+          </>
         ) : (
           <div className="item-actions">
             <a className="btn btn-primary" href="/api/export.csv" download="packout-ember-export.csv">
@@ -197,6 +207,7 @@ export default function Export() {
             </table>
           </div>
         )}
+        {shareBlock && <p className="muted" style={{ marginTop: 12 }}>{shareBlock}</p>}
         <div className="item-actions" style={{ marginTop: 16 }} data-testid="adjuster-share-link">
           {data.shareLink && !data.shareLink.revoked ? (
             <>
@@ -207,7 +218,8 @@ export default function Export() {
               <button
                 type="button"
                 className="btn btn-sm btn-danger-soft"
-                onClick={() => post("/api/share/revoke", { reviewToken: data.reviewToken, token: data.shareLink.token }).then(() => reload())}
+                disabled={Boolean(shareBlock)}
+                onClick={() => { if (shareBlock) return; void post("/api/share/revoke", { reviewToken: data.reviewToken, token: data.shareLink.token }).then(() => reload()); }}
               >
                 Revoke link
               </button>
@@ -216,8 +228,8 @@ export default function Export() {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!data.adjusterShare || data.adjusterShare.length === 0}
-              onClick={() => post("/api/share", { reviewToken: data.reviewToken }).then(() => reload())}
+              disabled={Boolean(shareBlock) || (!(data.adjusterShare && data.adjusterShare.length > 0) && !data.allowEmptyShare)}
+              onClick={() => { if (shareBlock) return; void post("/api/share", { reviewToken: data.reviewToken }).then(() => reload()); }}
             >
               Create adjuster share link
             </button>

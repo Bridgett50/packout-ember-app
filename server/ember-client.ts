@@ -2,7 +2,7 @@
 // Gate 1: never used. It refuses to construct unless live calls are explicitly enabled in private or live-demo mode.
 import { readFileSync } from "node:fs";
 import { EMBER_MODEL, HARD_STOP_USD, LIVE_DEMO_CAP_USD, MAX_OUTPUT_TOKENS_LIMIT, type AppMode } from "./config.ts";
-import { Ledger, BudgetExceededError } from "./ledger.ts";
+import { Ledger, BudgetExceededError, flushLedgerSpend } from "./ledger.ts";
 import { estimateInputTokens, worstCaseUsd, rebuildInput, sanitizeImages, assertJsonSchemaSize, costUsd, USAGE_SUSPECT_INPUT_FACTOR, type Usage } from "./pricing.ts";
 import { isTruncatedResponse } from "./pack-turn.ts";
 
@@ -27,6 +27,8 @@ export interface EmberClientOptions {
   ledger: Ledger;
   fetchImpl?: typeof fetch;
   maxRetries?: number;
+  /** Charge this call against LIVE_DEMO_CAP_USD even when mode is private. Photo describe sets this so it cannot skip the $0.50 cap. */
+  enforceLiveDemoCap?: boolean;
 }
 
 const isFiniteNonNeg = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
@@ -49,7 +51,7 @@ export class EmberClient {
 
   async respond(req: EmberRequest): Promise<{ id: string; text: string; usage: Usage; raw: unknown; truncated: boolean }> {
     const { ledger } = this.o;
-    const liveDemo = this.o.mode === "live-demo";
+    const liveDemo = this.o.mode === "live-demo" || this.o.enforceLiveDemoCap === true;
     if (!Number.isInteger(req.maxOutputTokens) || req.maxOutputTokens <= 0 || req.maxOutputTokens > MAX_OUTPUT_TOKENS_LIMIT) {
       throw new BudgetExceededError(`Refused: maxOutputTokens must be an integer from 1 to ${MAX_OUTPUT_TOKENS_LIMIT} (got ${req.maxOutputTokens}). No call made.`);
     }
@@ -96,6 +98,7 @@ export class EmberClient {
           send_failed: true,
           error: redactSecret(e instanceof Error ? e.message : String(e), this.o.apiKey),
         });
+        await flushLedgerSpend();
       }
       throw e;
     }
@@ -143,6 +146,7 @@ export class EmberClient {
       ...(usageValid ? {} : { usage_missing: true }),
       ...(usageSuspect ? { usage_suspect: true } : {}),
     });
+    await flushLedgerSpend();
     return { id: json?.id ?? "unknown", text: extractText(json), usage, raw: json, truncated: isTruncatedResponse(json) };
   }
 

@@ -96,7 +96,7 @@ export function BothTotalsScreen() {
   const [att] = useAttachment();
   const [usage, setUsage] = useUsage();
   const [which, setWhich] = useLaunch<"company" | "profile">("billing-total-choice", "company");
-  const [generated, setGenerated] = useState(false);
+  const [generated, setGenerated] = useLaunch<boolean>("both-totals-generated", false);
   const profile = att ? profiles.find((p) => p.id === att.profileId) ?? null : null;
   let totals: ReturnType<typeof bothTotals> | undefined; let err = "";
   try { totals = bothTotals(rates, usage, profile, att); } catch (e) { err = (e as Error).message; }

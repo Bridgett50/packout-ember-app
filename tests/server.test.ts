@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolveStatic } from "../server/static.ts";
+import { BANNED_SAMPLE } from "../server/assignment-intake.ts";
 import { toPosixPath, stripCr } from "../checkers/lib.mjs";
 
 const ATTACKS = [
@@ -99,7 +100,8 @@ test("R10/R6: GET /api/claim serves the MOCK Customer & Claim fixture with ficti
   for (const e of [c.customer.email, c.adjuster.email]) assert.match(e, /@example\.com$/);
   assert.match(c.claim.claim_number, /^MOCK-/);
   assert.match(c.claim.policy_number, /^MOCK-/);
-  assert.doesNotMatch(String(r.body), /actual[_ ]cash|\bacv\b|depreciation|the client|the client/i);
+  assert.doesNotMatch(String(r.body), /actual[_ ]cash|\bacv\b|depreciation/i);
+  assert.doesNotMatch(String(r.body), BANNED_SAMPLE);
 });
 
 test("GET /api/ops serves the MOCK intake, materials, placards, and staging fixture", async () => {
@@ -126,7 +128,7 @@ test("GET /api/ops serves the MOCK intake, materials, placards, and staging fixt
   }
   assert.equal(ops.staging.length, 3);
   assert.equal(new Set(ops.staging.map((s: { name: string }) => s.name)).size, 3);
-  assert.doesNotMatch(String(r.body), /the client|the client/i);
+  assert.doesNotMatch(String(r.body), BANNED_SAMPLE);
 });
 
 test("GET /api/claim includes the confirmed fictional inspection appointment", async () => {
@@ -137,5 +139,5 @@ test("GET /api/claim includes the confirmed fictional inspection appointment", a
   assert.equal(c.schedule.inspection_appointment.status, "confirmed");
   assert.equal(c.schedule.inspection_appointment.starts_at, "2026-11-14T10:00:00-06:00");
   assert.equal(c.schedule.inspection_appointment.with, c.customer.insured_name);
-  assert.doesNotMatch(JSON.stringify(c.schedule.inspection_appointment), /the client|the client/i);
+  assert.doesNotMatch(JSON.stringify(c.schedule.inspection_appointment), BANNED_SAMPLE);
 });

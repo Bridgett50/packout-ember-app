@@ -23,6 +23,8 @@ export interface ShareSnapshot {
   created_at: string;
   revoked: boolean;
   claim_label: string;
+  /** Job the link was created for. Recipient views use this job, not the request's active job. */
+  jobId: string;
   rows: ShareRow[];
   /** The review session that created the link. Only that session may revoke it. Never sent to the client. */
   owner?: unknown;
@@ -45,13 +47,14 @@ export function isShareToken(value: string): boolean {
 export class ShareStore {
   private shares = new Map<string, ShareSnapshot>();
 
-  create(rows: ShareRow[], claimLabel = "Fictional PackOut Ember demo claim (MOCK)", owner?: unknown): ShareSnapshot {
+  create(rows: ShareRow[], claimLabel = "Fictional PackOut Ember claim (MOCK)", owner?: unknown, jobId = ""): ShareSnapshot {
     const token = randomBytes(32).toString("hex");
     const snapshot: ShareSnapshot = {
       token,
       created_at: new Date().toISOString(),
       revoked: false,
       claim_label: claimLabel,
+      jobId,
       rows: rows.map((row) => ({ ...row })),
       owner,
     };
@@ -71,6 +74,14 @@ export class ShareStore {
     existing.revoked = true;
     this.shares.set(token, existing);
     return existing;
+  }
+
+  clear(): void { this.shares.clear(); }
+
+  listAll(): ShareSnapshot[] { return [...this.shares.values()].map((s) => ({ ...s, rows: s.rows.map((r) => ({ ...r })) })); }
+
+  importSnapshot(snapshot: ShareSnapshot): void {
+    this.shares.set(snapshot.token, snapshot);
   }
 }
 
@@ -131,7 +142,7 @@ export function renderSharePage(snapshot: ShareSnapshot): string {
 <body>
   <header>
     <h1>Adjuster share</h1>
-    <p>${escapeHtml(snapshot.claim_label)}</p>
+    <p data-job-id="${escapeHtml(snapshot.jobId)}">${escapeHtml(snapshot.claim_label)}</p>
   </header>
   <main>
     <div class="banner">This is a read-only PackOut Ember demo page with fictional MOCK inventory. It is not a signed-in portal and not a live insurance claim.</div>

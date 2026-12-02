@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { ReviewState, ApprovalError } from "../server/review.ts";
 import { toCsv } from "../server/export.ts";
 import { appPackBoxes } from "../server/pack-items.ts";
+import { OWNER_ROLE_HDR } from "./owner-headers.ts";
 
 const run = JSON.parse(readFileSync("data/fixtures/run.json", "utf8"));
 const pack = JSON.parse(readFileSync("data/fixtures/pack.json", "utf8"));
@@ -15,22 +16,19 @@ const closer = items.filter((i: any) => i.needs_review);
 const boxes = appPackBoxes(pack, items);
 const box = boxes[0];
 
-test("a line that was never shown cannot be approved, alone or in a list", () => {
+test("a line that was never shown cannot be approved", () => {
   const r = new ReviewState();
   assert.throws(() => r.decide(items[0], "approve"), ApprovalError);
-  assert.throws(() => r.approveListed([confident[0].id], items), ApprovalError);
   assert.equal(r.status(items[0].id), "draft");
 });
 
-test("listed approval takes only shown, confident lines; a line that needs a closer look refuses the whole list", () => {
+test("a shown line can be approved on its own; a closer-look line is still decided one at a time", () => {
   const r = new ReviewState();
   r.markShown(items);
   assert.ok(closer.length > 0 && confident.length > 1);
-  assert.throws(() => r.approveListed([confident[0].id, closer[0].id], items), ApprovalError);
-  assert.equal(r.status(confident[0].id), "draft");
-  assert.throws(() => r.approveListed([], items), ApprovalError);
-  assert.throws(() => r.approveListed(["item-999"], items), ApprovalError);
-  r.approveListed([confident[0].id], items);
+  r.decide(items.find((i: any) => i.id === closer[0].id), "approve");
+  assert.equal(r.status(closer[0].id), "approved");
+  r.decide(items.find((i: any) => i.id === confident[0].id), "approve");
   assert.equal(r.status(confident[0].id), "approved");
 });
 
@@ -67,7 +65,7 @@ test("export holds approved lines only; box_id is blank until the box is approve
 
 test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 415 non-JSON POST, and Confirm export gate", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
   // POST without Content-Type: application/json -> 415
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, "{}").status, 415);
@@ -85,7 +83,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   const tokenA = JSON.parse(String(revA.body)).reviewToken;
   assert.ok(cookieA.startsWith("pe_session="));
   assert.ok(typeof tokenA === "string" && tokenA.length > 10);
-  const hdrA = { "content-type": "application/json", cookie: cookieA };
+  const hdrA = { "content-type": "application/json", ...OWNER_ROLE_HDR, cookie: cookieA };
 
   // GET /api/review alone is NOT enough: approval before shown-ack returns 409
   assert.equal(handle("POST", `/api/review/${confident[0].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 409);
@@ -106,11 +104,8 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: closer[0].id, reviewToken: tokenA }), hdrA).status, 200);
   assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: confident[1].id, reviewToken: tokenA }), hdrA).status, 200);
 
-  // Closer item still cannot be approved via approve-listed
-  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [closer[0].id], reviewToken: tokenA }), hdrA).status, 409);
-
-  // Shown confident line can be approved
-  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[1].id], reviewToken: tokenA }), hdrA).status, 200);
+  // Shown confident line is approved one at a time (the list route is gone)
+  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenA }), hdrA).status, 200);
 
   // Visitor B has isolated state: Visitor A's approval & shown-ack do not apply to Visitor B
   const revB = handle("GET", "/api/review");
@@ -119,7 +114,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
   assert.notEqual(cookieA, cookieB);
   const runB = JSON.parse(String(handle("GET", "/api/run", "", { cookie: cookieB }).body));
   assert.ok(runB.items.every((i: any) => i.status === "draft"));
-  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenB }), { "content-type": "application/json", cookie: cookieB }).status, 409);
+  assert.equal(handle("POST", `/api/review/${confident[1].id}/approve`, JSON.stringify({ reviewToken: tokenB }), { "content-type": "application/json", ...OWNER_ROLE_HDR, cookie: cookieB }).status, 409);
 
   // Export CSV still refused for Visitor A until explicit Confirm export
   assert.equal(handle("GET", "/api/export.csv", "", { cookie: cookieA }).status, 409);
@@ -137,7 +132,7 @@ test("findings 10 & 11: per-visitor session, reviewToken, shown-ack per line, 41
 
 test("C1: sessions are created only on GET /api/review; 1000 cookieless /api/status calls do not evict an active session", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
   const statusNoCookie = handle("GET", "/api/status");
   assert.equal(statusNoCookie.status, 200);
@@ -170,7 +165,7 @@ test("C8: GET /api/review keeps the same review token; a second approve with the
   const cookie = first.headers!["Set-Cookie"].split(";")[0];
   const token = JSON.parse(String(first.body)).reviewToken;
   const items = JSON.parse(String(first.body)).items.filter((i: any) => !i.needs_review);
-  const hdr = { "content-type": "application/json", cookie };
+  const hdr = { "content-type": "application/json", ...OWNER_ROLE_HDR, cookie };
 
   const second = handle("GET", "/api/review", "", { cookie });
   assert.equal(JSON.parse(String(second.body)).reviewToken, token);
@@ -188,7 +183,7 @@ test("C8: GET /api/review keeps the same review token; a second approve with the
 
 test("B1: 1001 cookieless GET /api/review do not evict an active reviewed session; new-session creates are capped per IP", async () => {
   const { handle } = await import("../server/server.ts");
-  const JSON_HDR = { "content-type": "application/json" };
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
 
   const rev = handle("GET", "/api/review", "", {}, "203.0.113.1");
   const cookie = rev.headers!["Set-Cookie"].split(";")[0];
@@ -245,4 +240,63 @@ test("R9: 30 distinct X-Forwarded-For values from one socket without TRUST_PROXY
   }
   assert.equal(created, 20);
   assert.equal(limited, 10);
+});
+
+test("GTM-1: there is no approve-all or approve-listed control on Review or on the server", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
+  assert.equal(handle("POST", "/api/review/approve-listed", JSON.stringify({ ids: [confident[0].id] }), JSON_HDR).status, 404);
+  assert.equal(handle("POST", "/api/review/approve-confident", JSON.stringify({ ids: [confident[0].id] }), JSON_HDR).status, 404);
+  const ui = readFileSync("web/src/screens/Review.tsx", "utf8");
+  assert.doesNotMatch(ui, /approve-listed/);
+  assert.doesNotMatch(ui, /Approve \$\{.*\} confident lines/);
+  assert.doesNotMatch(ui, /confirm the listed confident lines together/);
+  const server = readFileSync("server/server.ts", "utf8");
+  assert.doesNotMatch(server, /approve-listed/);
+  const reviewSrc = readFileSync("server/review.ts", "utf8");
+  assert.doesNotMatch(reviewSrc, /approveListed/);
+});
+
+test("GTM-3: a Review Save changes edit appears in the CSV, contents rows, and export preview", async () => {
+  const { handle } = await import("../server/server.ts");
+  const JSON_HDR = { "content-type": "application/json", ...OWNER_ROLE_HDR };
+  const rev = handle("GET", "/api/review");
+  const cookie = rev.headers!["Set-Cookie"].split(";")[0];
+  const body = JSON.parse(String(rev.body));
+  const token = body.reviewToken;
+  const item = body.items.find((i: { id: string }) => i.id === "item-001");
+  const original = String(item.description);
+  assert.ok(original);
+  const hdr = { ...JSON_HDR, cookie };
+  const edited = "MOCK-EDIT-QA-ZEBRA sofa (sample)";
+  const editRes = handle("POST", `/api/review/${item.id}/edit`, JSON.stringify({
+    reviewToken: token,
+    description: edited,
+    category: item.category,
+    condition_observed: "Edited condition (MOCK)",
+  }), hdr);
+  assert.equal(editRes.status, 200, String(editRes.body));
+  const saved = JSON.parse(String(editRes.body));
+  assert.equal(saved.description, edited);
+
+  const listed = JSON.parse(String(handle("GET", "/api/review", "", { cookie }).body));
+  const after = listed.items.find((i: { id: string }) => i.id === "item-001");
+  assert.equal(after.description, edited);
+
+  assert.equal(handle("POST", "/api/review/shown", JSON.stringify({ id: item.id, reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", `/api/review/${item.id}/approve`, JSON.stringify({ reviewToken: token }), hdr).status, 200);
+  assert.equal(handle("POST", "/api/export/confirm", JSON.stringify({ reviewToken: token }), hdr).status, 200);
+
+  const csv = String(handle("GET", "/api/export.csv", "", { cookie }).body);
+  assert.match(csv, /MOCK-EDIT-QA-ZEBRA sofa \(sample\)/);
+  const csvRow = csv.split("\n").find((line) => line.startsWith("item-001,")) ?? "";
+  assert.doesNotMatch(csvRow, /Light blue sectional couch/);
+
+  const exp = JSON.parse(String(handle("GET", "/api/export", "", { cookie }).body));
+  assert.equal(exp.export_views.carrier.lines[0].description, edited);
+  const share = exp.adjusterShare.find((r: { id: string }) => r.id === "item-001");
+  assert.equal(share.description, edited);
+
+  const ui = readFileSync("web/src/screens/Review.tsx", "utf8");
+  assert.match(ui, /\/api\/review\/\$\{id\}\/edit|\/api\/review\/.+" \+ id \+ "\/edit|\/api\/review\/\$\{item\.id\}\/edit/);
 });

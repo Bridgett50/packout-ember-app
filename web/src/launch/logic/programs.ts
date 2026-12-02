@@ -59,8 +59,18 @@ export function preservationErrors(profile: PreservationProfile | "", item: Pres
 
 // ---- 28. Campus ----
 export interface CampusItem { id: string; description: string; owner: "student" | "institution" }
-export interface CampusMode { institutionRuleRef: string; items: CampusItem[] }
+export interface CampusMode { institutionRuleRef: string; items: CampusItem[]; savedAt?: string }
 export const FERPA_REMINDER = "FERPA reminder: student names and records tied to these items are education records. Share only with school officials who have a legitimate educational interest, or with written consent.";
+
+export function campusSavedAt(m: CampusMode): string | null {
+  return m.savedAt && m.savedAt.trim() ? m.savedAt.trim() : null;
+}
+
+export function saveCampusMode(m: CampusMode, at: string): { ok: true; mode: CampusMode } | { ok: false; errors: string[] } {
+  const errors = campusErrors(m);
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, mode: { ...m, savedAt: at } };
+}
 
 export function campusErrors(m: CampusMode): string[] {
   const e: string[] = [];

@@ -1,20 +1,11 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useData } from "../useData.ts";
-import { post, postQuiet, postSilent } from "../api.ts";
+import { post, postQuiet, postChecked, ApiError } from "../api.ts";
 import { pickAutoLookupIds } from "../lookup-auto.ts";
-
-// Shrink a photo in the browser before upload: 1024 px longest side, JPEG.
-async function photoToBase64(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const url = canvas.toDataURL("image/jpeg", 0.8);
-  return url.slice(url.indexOf(",") + 1);
-}
 import { IconAlert, IconCheck, IconCheckCircle, IconClose, IconEdit } from "../components/Icons.tsx";
+import { displayLineLabel } from "../labels.ts";
+import { useAccess } from "../launch/access.ts";
+import { actionBlock } from "../launch/logic/access.ts";
 import { clean, fmtDateTime } from "../claim.ts";
 import { type OpsData, type PackoutDayFlagView } from "../ops.ts";
 import MockSignaturePad from "../components/MockSignaturePad.tsx";
@@ -31,7 +22,7 @@ function cleanCondition(s: string) {
 // R9: every line is rendered and acked on screen before it can be approved. There is no "approve all".
 // The list and review token are loaded once; approve/reject updates local state and does not reload
 // /api/review (which would be chatty and, before token stability, could 403/409 on a fast second click).
-function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch, lookingUp }: {
+function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProductMatch, onLookup, canApprove, lookupOff, lookingUp }: {
   item: any;
   reviewToken: string;
   acked: boolean;
@@ -39,6 +30,9 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
   onAct: (id: string, action: "approve" | "reject") => void;
   onSaveEdit: (id: string, patch: Record<string, unknown>) => void;
   onProductMatch: (id: string, body: Record<string, unknown>) => void;
+  onLookup: (id: string) => void;
+  canApprove: boolean;
+  lookupOff: boolean;
   lookingUp?: boolean;
 }) {
   const sent = useRef(false);
@@ -88,10 +82,11 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
 
   return (
     <li className="item-row">
-      <img className="item-thumb" src={item.photo_data_url ?? `/${item.photo}`} alt={cleanTitle(item.description)} loading="lazy" />
+      <InventoryPhoto photo={item.photo} alt={cleanTitle(item.description)} />
       <div className="item-main">
         <div className="item-title-line">
           <span className="item-name">{cleanTitle(item.description)}</span>
+          <span className="mono muted small">{displayLineLabel(item.id)}</span>
           <span className={`badge ${pct >= 80 ? "badge-teal" : "badge-warn"}`}>{pct}% conf</span>
           {item.high_value && <span className="badge badge-warn">High value</span>}
           {item.edited && <span className="badge badge-teal">Edited</span>}
@@ -125,6 +120,7 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               match.status === "search_fallback" ? "Price shown on Google Shopping" :
               "Auto-matched: similar item"
             }</span>
+            {lookingUp ? <span className="product-match-reason" data-testid={`auto-lookup-${item.id}`}>Looking up a store match from the description…</span> : null}
             {match.pick_reason ? <span className="product-match-reason">{match.pick_reason}</span> : null}
           </div>
           <div className="item-fields">
@@ -166,9 +162,10 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               <IconEdit size={14} />
               {editingMatch ? "Close match" : (match.status === "unmatched" || !match.link_url ? "Add a link" : "Change match")}
             </button>
-            <button type="button" className="btn btn-sm" disabled={!acked} onClick={() => onProductMatch(item.id, { action: "lookup" })}>
+            <button type="button" className="btn btn-sm" disabled={!acked} onClick={() => onLookup(item.id)}>
               Look up store match
             </button>
+            {lookupOff && <p className="product-match-note" data-testid="lookup-off">Store lookup is off in this session. Add a link yourself, or run with lookup enabled.</p>}
             <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked || match.status === "unmatched"} onClick={() => onProductMatch(item.id, { action: "reject" })}>
               <IconClose size={14} />
               Reject and look up again
@@ -184,11 +181,11 @@ function ReviewRow({ item, reviewToken, acked, onAck, onAct, onSaveEdit, onProdu
               <IconEdit size={14} />
               {editing ? "Close" : "Edit"}
             </button>
-            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked} onClick={() => onAct(item.id, "reject")}>
+            <button type="button" className="btn btn-sm btn-danger-soft" disabled={!acked || !canApprove} onClick={() => onAct(item.id, "reject")}>
               <IconClose size={14} />
               Reject
             </button>
-            <button type="button" className="btn btn-sm btn-primary" disabled={!acked} onClick={() => onAct(item.id, "approve")}>
+            <button type="button" className="btn btn-sm btn-primary" disabled={!acked || !canApprove} onClick={() => onAct(item.id, "approve")}>
               <IconCheck size={14} />
               Approve
             </button>
@@ -313,6 +310,10 @@ export default function Review() {
   const { data } = useData("/api/review");
   const { data: ops } = useData<OpsData>("/api/ops");
   const { data: status } = useData("/api/status");
+  const access = useAccess();
+  const approveBlock = actionBlock(access, "approve_items");
+  const canApprove = !approveBlock;
+  const lookupOff = status ? status.productLookup === false : false;
   const [token, setToken] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
@@ -322,7 +323,7 @@ export default function Review() {
     if (!ops?.packout_day_match) return;
     setFlagDecisions((prev) => {
       const next = { ...prev };
-      for (const f of ops.packout_day_match!.flags) {
+      for (const f of ops.packout_day_match!.flags ?? []) {
         if (!(f.id in next)) next[f.id] = f.status;
       }
       return next;
@@ -332,7 +333,7 @@ export default function Review() {
   useEffect(() => {
     if (!data) return;
     if (!token && typeof data.reviewToken === "string") setToken(data.reviewToken);
-    setItems((prev) => prev ?? data.items);
+    setItems((prev) => prev ?? (Array.isArray(data.items) ? data.items : []));
   }, [data, token]);
 
   const onAck = useCallback((id: string) => {
@@ -345,11 +346,23 @@ export default function Review() {
   }, []);
 
   const onSaveEdit = useCallback((id: string, patch: Record<string, unknown>) => {
-    setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, ...patch, edited: true } : i) : prev);
-  }, []);
+    post(`/api/review/${id}/edit`, { reviewToken: token, ...patch }).then((res) => {
+      if (res && res.id === id) {
+        setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, ...res, edited: true } : i) : prev);
+      }
+    });
+  }, [token]);
 
   const onProductMatch = useCallback((id: string, body: Record<string, unknown>) => {
     post("/api/review/product-match", { id, reviewToken: token, ...body }).then((res) => {
+      if (res && res.product_match) {
+        setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, product_match: res.product_match } : i) : prev);
+      }
+    });
+  }, [token]);
+
+  const onLookup = useCallback((id: string) => {
+    post("/api/review/product-lookup", { id, reviewToken: token }).then((res) => {
       if (res && res.product_match) {
         setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, product_match: res.product_match } : i) : prev);
       }
@@ -361,28 +374,6 @@ export default function Review() {
   const [autoBusy, setAutoBusy] = useState<Set<string>>(() => new Set());
   const [autoNote, setAutoNote] = useState("");
   const autoStarted = useRef(false);
-  const [photoBusy, setPhotoBusy] = useState(false);
-  const [photoMsg, setPhotoMsg] = useState("");
-  const photoDescribeOn = status?.photoDescribe === true;
-  const onPhoto = useCallback(async (file: File) => {
-    if (!token) return;
-    setPhotoBusy(true);
-    setPhotoMsg("");
-    try {
-      const data_base64 = await photoToBase64(file);
-      const res = await postSilent("/api/review/photo", { reviewToken: token, data_base64, content_type: "image/jpeg", filename: file.name });
-      if (res.ok && res.data?.status === "described" && res.data.line) {
-        setItems((prev) => prev ? [res.data.line, ...prev] : [res.data.line]);
-        setPhotoMsg("Described by Muse Ember. The new line is at the top of the list, with a store match when one was found.");
-      } else {
-        setPhotoMsg(String(res.data?.message ?? res.data?.error ?? "The photo could not be added."));
-      }
-    } catch {
-      setPhotoMsg("The photo could not be read. Try a JPEG or PNG.");
-    } finally {
-      setPhotoBusy(false);
-    }
-  }, [token]);
   const productLookupOn = status?.productLookup === true;
   useEffect(() => {
     if (autoStarted.current || !items || !token || !productLookupOn) return;
@@ -395,16 +386,16 @@ export default function Review() {
         for (const id of ids) {
           setAutoBusy((prev) => new Set(prev).add(id));
           try {
-            const res = await postSilent("/api/review/product-match", { id, reviewToken: token, action: "lookup" });
-            if (res.ok && res.data?.product_match) {
-              setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, product_match: res.data.product_match } : i) : prev);
-            } else if (res.status === 429) {
-              setAutoNote(String(res.data?.error ?? "The store lookup limit was reached."));
+            const res: any = await postChecked("/api/review/product-match", { id, reviewToken: token, action: "lookup" });
+            if (res && res.product_match) {
+              setItems((prev) => prev ? prev.map((i) => i.id === id ? { ...i, product_match: res.product_match } : i) : prev);
+            }
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 429) {
+              setAutoNote(e.message);
               setAutoBusy(new Set());
               return;
             }
-          } catch {
-            // a failed automatic lookup is quiet; the manual button is still there
           } finally {
             setAutoBusy((prev) => { const next = new Set(prev); next.delete(id); return next; });
           }
@@ -445,14 +436,12 @@ export default function Review() {
 
   const closer = visible.filter((i: any) => i.needs_review);
   const confident = visible.filter((i: any) => !i.needs_review);
-  const confidentDrafts = items.filter((i: any) => !i.needs_review && i.status === "draft");
-  const allConfidentAcked = confidentDrafts.every((i: any) => ackedIds.has(i.id));
-
   return (
     <section className="group-section">
       <div className="page-head">
         <div>
           <h1 className="page-title">Review drafts</h1>
+          {approveBlock ? <p className="page-desc" role="status">{approveBlock}</p> : null}
           <p className="page-desc">
             Human approval still unlocks each inventory draft. The packout-day check shows inspection stills beside later stills; a person has to accept or reject each flag. Ember's own recorded flag is labeled as Ember's result. Discard Authorization (Lovable) stays on hold until both the insured and the carrier have signed on a MOCK SignaturePad and a photo is on the hold.
           </p>
@@ -467,7 +456,7 @@ export default function Review() {
           </header>
           <p className="page-desc" style={{ margin: 0 }}>{ops.packout_day_match.label} {ops.packout_day_match.source}</p>
           <div className="compare-stack">
-            {ops.packout_day_match.flags.map((flag: PackoutDayFlagView) => {
+            {(ops.packout_day_match.flags ?? []).map((flag: PackoutDayFlagView) => {
               const status = flagDecisions[flag.id] ?? flag.status;
               const flagLabel = flag.flag === "different_room_check_pairing" ? "different room, check the pairing" : flag.flag.replace(/_/g, " ");
               return (
@@ -517,7 +506,7 @@ export default function Review() {
           <p className="discard-warning">{ops.discard_hold.warning}</p>
           <p className="materials-note"><span className="item-field-label">Item:</span> {ops.discard_hold.item.id} · {ops.discard_hold.item.room} · {clean(ops.discard_hold.item.description)}</p>
           <figure className="discard-photo">
-            <img src={"/" + ops.discard_hold.photo} alt="Discard hold photo (licensed sample still)" width={320} height={240} />
+            <img src={ops.discard_hold.photo.startsWith("/") ? ops.discard_hold.photo : "/" + ops.discard_hold.photo} alt="Discard hold photo" width={320} height={240} />
             <figcaption className="muted small">Hold photo required with both sign-offs. Licensed CC BY 2.0 sample still, not a photo from a real loss.</figcaption>
           </figure>
           <div className="signature-row">
@@ -578,15 +567,6 @@ export default function Review() {
       ) : (
         <>
           {autoNote && <p className="product-match-note" data-testid="auto-lookup-note">{autoNote}</p>}
-          {photoDescribeOn && (
-            <div className="product-match" data-testid="review-add-photo">
-              <label className="btn btn-sm">{photoBusy ? "Describing the photo…" : "Add a photo"}
-                <input type="file" accept="image/*" capture="environment" disabled={photoBusy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void onPhoto(f); e.target.value = ""; }} />
-              </label>
-              <span className="muted"> Muse Ember describes it, then the app looks up a store match from that description.</span>
-              {photoMsg && <p className="product-match-note" data-testid="review-photo-msg">{photoMsg}</p>}
-            </div>
-          )}
           {closer.length > 0 && (
             <div className="group-section">
               <div className="group-head">
@@ -595,7 +575,7 @@ export default function Review() {
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {closer.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} lookingUp={autoBusy.has(i.id)} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} onLookup={onLookup} canApprove={canApprove} lookupOff={lookupOff} lookingUp={autoBusy.has(i.id)} />
                 ))}
               </ul>
             </div>
@@ -605,11 +585,11 @@ export default function Review() {
             <div className="group-section">
               <div className="group-head">
                 <h2 className="group-title">Confident lines ({confident.length})</h2>
-                <span className="muted" style={{ fontSize: 13 }}>Approve individually or confirm the listed confident lines together</span>
+                <span className="muted" style={{ fontSize: 13 }}>Approve each confident line on its own</span>
               </div>
               <ul className="item-stack" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {confident.map((i: any) => (
-                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} lookingUp={autoBusy.has(i.id)} />
+                  <ReviewRow key={i.id} item={i} reviewToken={token} acked={ackedIds.has(i.id)} onAck={onAck} onAct={act} onSaveEdit={onSaveEdit} onProductMatch={onProductMatch} onLookup={onLookup} canApprove={canApprove} lookupOff={lookupOff} lookingUp={autoBusy.has(i.id)} />
                 ))}
               </ul>
             </div>
@@ -617,32 +597,7 @@ export default function Review() {
         </>
       )}
 
-      {confidentDrafts.length > 0 && (
-        <div className="bulk-bar">
-          <div>
-            <strong>{confidentDrafts.length} confident draft lines remaining</strong>
-            <div className="muted" style={{ fontSize: 13 }}>
-              {allConfidentAcked
-                ? "All listed confident lines have been rendered and are ready for batch approval."
-                : "Scroll or wait a moment for all listed lines to register as shown."}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!allConfidentAcked}
-            onClick={() => post("/api/review/approve-listed", { ids: confidentDrafts.map((i: any) => i.id), reviewToken: token }).then((res) => {
-              if (Array.isArray(res?.approved)) {
-                const done = new Set(res.approved);
-                setItems((prev) => prev ? prev.map((i) => done.has(i.id) ? { ...i, status: "approved" } : i) : prev);
-              }
-            })}
-          >
-            <IconCheck size={16} />
-            Approve {confidentDrafts.length} confident lines listed above
-          </button>
-        </div>
-      )}
     </section>
   );
 }
+import { InventoryPhoto } from "../components/InventoryPhoto.tsx";

@@ -95,9 +95,9 @@ test("B11: npm test needs only Node packages; no test shells out to Python, and 
 
 test("B12: the README links the demo video and no longer says the video does not exist", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/m);
+  assert.match(readme, /^Demo video: https:\/\/www\.youtube\.com\/watch\?v=1eV7wq2e8R8$/m);
+  assert.match(readme, /https:\/\/packout-ember-judge-demo\.onrender\.com/);
   assert.doesNotMatch(readme, /a deployment, and the demo video/);
-  assert.match(readme, /^Demo video: https:\/\/drive\.google\.com\/file\/d\/1xOZXjUTGzwlo5vKTEp7htt5yiAeOV3RQ\/view$/m);
   assert.doesNotMatch(readme, /recorded before the v2\.1 review fixes|1rLSpjl90kroe5nrXuq9rZmaBMYd92W83/);
 });
 
