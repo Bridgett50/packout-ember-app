@@ -3,7 +3,6 @@
 Public repository: https://github.com/Bridgett50/packout-ember-app
 
 Demo video: https://www.youtube.com/watch?v=Q1URzNPo-jA
-
 The video's end card shows commit 989733b; later commits on main change documentation only.
 
 **Gate 2 is open as of Nov 25, 2026 (CT), after owner Go at 1:31 PM CT.** Live `muse-ember-1.0` calls are made with `scripts/run-live.ts` (`checkers/gate.json` has `"liveCallsAllowed": true`). In replay mode the seven screens load a $0 replay of that live run (`data/fixtures/*.json`, labeled `replay: true`) built from the 50-photo tune, self-check, and pack results; Customer & Claim stays fictional MOCK sample data (`data/fixtures/claim.json`). The auditable run export is `data/gate2-run/`. HTTP `/api/live/*` is not the owner-run path.
