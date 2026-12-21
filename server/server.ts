@@ -185,7 +185,7 @@ function createSession(): { review: ReviewState; setCookie: string } {
   return { review, setCookie: `pe_session=${sid}; Path=/; HttpOnly; SameSite=Lax` };
 }
 
-const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 
 // Company (tenant) ids match the browser store's slug rule (web/src/launch/store.ts storeKey).
 function companyId(v: unknown): string | null {

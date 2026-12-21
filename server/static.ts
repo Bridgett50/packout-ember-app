@@ -31,6 +31,10 @@ export function resolveStatic(urlPath: string, root: string): string | null {
   // Check dot-segments only below realBase so parent deploy folders containing a dot (e.g. .deploy) are allowed.
   const rel = real.slice(realBase.length + sep.length);
   if (!rel || rel.split(sep).some((s) => s.startsWith("."))) return null;
-  if (!statSync(real).isFile()) return null;
-  return real;
+  // A directory serves its index.html, so /packout/ opens the PackOut app.
+  const target = statSync(real).isDirectory() ? resolve(real, "index.html") : real;
+  if (!existsSync(target) || !statSync(target).isFile()) return null;
+  const realTarget = realpathSync(target);
+  if (!realTarget.startsWith(realBase + sep)) return null;
+  return realTarget;
 }
