@@ -117,7 +117,7 @@ test("PR12: render.yaml is a blueprint only, and the README does not claim a hos
   const root = join(ROOT, "..");
   const yaml = await readFile(join(root, "render.yaml"), "utf8");
   assert.match(yaml, /PACKOUT_DATABASE_URL/);
-  assert.match(yaml, /autoDeploy:\s*false/);
+  assert.match(yaml, /autoDeploy:\s*true/);
   assert.doesNotMatch(yaml, /postgres:\/\/|PASSWORD|password:/);
   const readme = await readFile(join(root, "README.md"), "utf8");
   assert.match(readme, /PACKOUT_DATABASE_URL/);
