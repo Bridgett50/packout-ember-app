@@ -880,7 +880,12 @@ function exportScreen() {
     '<section class="card"><h2>The file</h2>' +
     '<p class="muted">One row per item, with all four tabs and the photo names: description, pricing link with its source and date, value, and what she paid or Unknown. Nothing is sent anywhere. The file downloads to this device only.</p>' +
     '<button type="button" class="primary huge" data-action="download-csv">Download the spreadsheet</button>' +
-    '<p class="muted small" style="margin-top:10px">It opens in Excel, Numbers, and Google Sheets.</p></section>';
+    '<p class="muted small" style="margin-top:10px">It opens in Excel, Numbers, and Google Sheets.</p></section>' +
+    '<section class="card"><h2>Backup of the items</h2>' +
+    '<p class="muted">Items live on this device only. Download a backup file and keep it somewhere safe, or bring it to another phone, iPad, or computer and restore it there. Restoring never writes over an item that is already here: the copy already on this device stands, and only new items are added. Photos stay on the device that took them in; the backup carries the item details and the photo names.</p>' +
+    '<div class="row"><button type="button" class="primary huge" data-action="download-backup">Download a backup</button>' +
+    '<button type="button" class="huge" data-action="restore-backup">Restore a backup</button></div>' +
+    '<p class="muted small" id="backup-words" style="margin-top:10px"></p></section>';
 }
 
 /* ---------- download ---------- */
@@ -949,6 +954,72 @@ function downloadCsv() {
   a.download = "packout-items-" + todayISO() + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+
+/* ---------- backup of the items, off this device and back ---------- */
+
+function buildBackup() {
+  return JSON.stringify({
+    kind: "packout-items-backup", version: 1, savedAt: new Date().toISOString(),
+    itemCount: items.length, items: items
+  }, null, 2);
+}
+function parseBackup(text) {
+  // A backup that does not check out is refused whole. Nothing half loads.
+  var raw;
+  try { raw = JSON.parse(text); } catch (e) { throw new Error("That file is not a PackOut backup. Nothing was restored."); }
+  if (!raw || raw.kind !== "packout-items-backup" || raw.version !== 1 || !Array.isArray(raw.items))
+    throw new Error("That file is not a PackOut backup. Nothing was restored.");
+  raw.items.forEach(function (i) {
+    if (!i || typeof i.id !== "string" || !i.id || typeof i.name !== "string")
+      throw new Error("That backup holds an item with no id or no name. Nothing was restored.");
+  });
+  return raw.items;
+}
+function restoreBackup(text) {
+  var incoming = parseBackup(text);
+  var seen = Object.create(null);
+  items.forEach(function (i) { seen[i.id] = true; });
+  var added = 0, skipped = 0;
+  incoming.forEach(function (i) {
+    if (seen[i.id]) { skipped += 1; return; }  // the copy already here stands, never overwritten
+    seen[i.id] = true; items.push(i); added += 1;
+  });
+  if (added) saveItems();
+  return { added: added, skipped: skipped };
+}
+function downloadBackup() {
+  var blob = new Blob([buildBackup()], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "packout-backup-" + todayISO() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+function pickBackupFile() {
+  var input = document.createElement("input");
+  input.type = "file"; input.accept = ".json,application/json";
+  input.addEventListener("change", function () {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var done = function (text) {
+      var words = document.getElementById("backup-words");
+      try {
+        var r = restoreBackup(text);
+        if (words) words.textContent = "Backup restored. " + r.added + " new item" + (r.added === 1 ? "" : "s") +
+          " added" + (r.skipped ? ", " + r.skipped + " already here and left exactly as they were" : "") + ".";
+        render();
+        var w2 = document.getElementById("backup-words");
+        if (w2 && words) w2.textContent = words.textContent;
+      } catch (e) {
+        var w3 = document.getElementById("backup-words");
+        if (w3) w3.textContent = e && e.message ? String(e.message) : "That file could not be restored.";
+      }
+    };
+    if (file.text) file.text().then(done);
+    else { var reader = new FileReader(); reader.onload = function () { done(String(reader.result || "")); }; reader.readAsText(file); }
+  });
+  input.click();
 }
 
 /* ---------- saving forms, with the honesty rules ---------- */
@@ -1137,6 +1208,8 @@ document.addEventListener("click", function (event) {
     }
   }
   else if (action === "download-csv") downloadCsv();
+  else if (action === "download-backup") downloadBackup();
+  else if (action === "restore-backup") pickBackupFile();
 });
 
 document.addEventListener("submit", function (event) {

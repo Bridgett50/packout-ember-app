@@ -2,7 +2,7 @@
 /* PackOut offline shell. Caches only the named shell files below, never every
    GET, never photos, item data, pricing pages, or any other address.
    Photos and items live in the browser storage the app itself manages. */
-var CACHE = "packout-shell-v3";
+var CACHE = "packout-shell-v4";
 var SHELL = ["./", "index.html", "app.js", "styles.css", "manifest.webmanifest", "icon.svg"];
 var SHELL_PATHS = SHELL.map(function (item) { return new URL(item, self.location.href).pathname; });
 
